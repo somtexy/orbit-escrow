@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OrbitEscrow — Freelancer invoice escrow on Stellar</title>
+<style>
+  :root{--bg:#070b16;--card:#0e1526;--line:#1d2947;--text:#e8edf7;--muted:#93a3c4;--accent:#7c5cff;--accent2:#00d4a6;--warn:#ffb020}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:radial-gradient(900px 500px at 80% -10%,#1b2450 0,var(--bg) 55%);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55}
+  .wrap{max-width:1020px;margin:0 auto;padding:28px 18px 70px}
+  header{display:flex;justify-content:space-between;align-items:center;padding:6px 0 26px}
+  .logo{font-weight:800;font-size:22px;letter-spacing:.3px}.logo span{color:var(--accent2)}
+  .pill{border:1px solid var(--line);border-radius:999px;padding:5px 13px;color:var(--muted);font-size:13px}
+  h1{font-size:clamp(30px,5.4vw,52px);line-height:1.12;max-width:760px}
+  h1 em{font-style:normal;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);max-width:680px;margin:16px 0 30px;font-size:17px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:760px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+  .card h2{font-size:18px;margin-bottom:14px}
+  .steps{display:grid;gap:14px}
+  .step{display:flex;gap:13px}.num{flex:0 0 30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff}
+  .step p{color:var(--muted);font-size:14.5px}.step b{color:var(--text)}
+  label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
+  input{width:100%;background:#0a1120;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:11px 12px;font-size:15px}
+  button{width:100%;margin-top:14px;border:0;border-radius:12px;padding:13px;font-size:15px;font-weight:700;cursor:pointer;color:#fff;background:linear-gradient(90deg,var(--accent),#5a3df0)}
+  button.secondary{background:#16223f;border:1px solid var(--line)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  #log{margin-top:16px;background:#0a1120;border:1px solid var(--line);border-radius:12px;padding:14px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;white-space:pre-wrap;word-break:break-all;max-height:300px;overflow:auto;color:#b9c7e6}
+  #log a{color:var(--accent2)}
+  .note{margin-top:18px;border-left:3px solid var(--warn);padding:10px 14px;color:var(--muted);font-size:14px;background:#141a2c;border-radius:0 12px 12px 0}
+  footer{color:var(--muted);font-size:13px;margin-top:36px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><div class="logo">Orbit<span>Escrow</span></div><div class="pill">Stellar testnet · live demo</div></header>
+
+  <h1>Freelancers get paid across borders. <em>Without the trust problem.</em></h1>
+  <p class="sub">A client locks an invoice payment on Stellar before work starts. The freelancer can see the money is real, delivers, and claims it in seconds. If the deadline passes unclaimed, the client reclaims it automatically. No bank middleman, fees under a cent, anywhere in the world.</p>
+
+  <div class="grid">
+    <div class="card">
+      <h2>How it works</h2>
+      <div class="steps">
+        <div class="step"><div class="num">1</div><p><b>Invoice created.</b> Freelancer sets amount + deadline and shares it with the client.</p></div>
+        <div class="step"><div class="num">2</div><p><b>Client locks funds.</b> Payment goes into a Stellar claimable balance — visible to both sides, controlled by neither.</p></div>
+        <div class="step"><div class="num">3</div><p><b>Freelancer delivers &amp; claims.</b> One transaction, settled in ~5 seconds, verifiable on-chain.</p></div>
+        <div class="step"><div class="num">4</div><p><b>Or the client reclaims.</b> If the deadline passes with no claim, only the client can take the funds back.</p></div>
+      </div>
+      <div class="note"><b>Honest limitation:</b> this MVP is time-locked escrow, not approval escrow — the freelancer can claim any time before the deadline. Client-approved release via a Soroban contract is the roadmap.</div>
+    </div>
+
+    <div class="card">
+      <h2>Try it live (testnet, free)</h2>
+      <label>Invoice amount (XLM)</label>
+      <input id="amount" type="number" value="25" min="1" step="1">
+      <label>Claim deadline (minutes from now)</label>
+      <input id="minutes" type="number" value="10" min="1" step="1">
+      <button id="setupBtn">1 · Create demo accounts (Friendbot)</button>
+      <button id="lockBtn" disabled>2 · Client locks the invoice</button>
+      <div class="row">
+        <button id="claimBtn" class="secondary" disabled>3 · Freelancer claims</button>
+        <button id="reclaimBtn" class="secondary" disabled>Client reclaims*</button>
+      </div>
+      <div id="log">Demo accounts are generated in your browser and funded with free testnet XLM. Nothing here touches real money.</div>
+    </div>
+  </div>
+
+  <footer>*Reclaim only works after the deadline passes — try a 1-minute deadline to see it. · Built for Stellar Hacks: Full Orbit</footer>
+</div>
+
+<script src="https://unpkg.com/@stellar/stellar-sdk@17.5.0/dist/stellar-sdk.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

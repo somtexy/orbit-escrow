@@ -1,0 +1,16 @@
+{
+  "name": "orbit-escrow",
+  "version": "1.0.0",
+  "description": "Freelancer invoice escrow on Stellar (claimable balances)",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "demo": "node demo.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@stellar/stellar-sdk": "^17.5.0"
+  }
+}

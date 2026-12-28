@@ -1,0 +1,15 @@
+Client    : GBL6QMARNCLQ4TVO5RCMDKN746PHKPCKIKETFB37JSSR4PJ5DIHU5YDE
+Freelancer: GDQZKGOX6WW4M75XP5YAFGMLS5ENLWRXVUSBSLVT6PLOHI5W6QLUTIV4
+Both funded by Friendbot (testnet).
+
+Invoice #1 locked (25 XLM, 10-min deadline)
+  lock tx : e954380fa14546921bcdc27209cce9d39fa1430369bf976fb81ccd37c6f93e4d
+  balance : 00000000c8984010ad10a219af34415c304491bf63b2e038e9d29c7c6384666632274235
+  freelancer claim tx: bd6ff759d521ba6e1fc236556cefac0928dfd316b8bbe98c19529c25514fccca
+
+Invoice #2 locked (10 XLM, 20-second deadline)
+  lock tx : 6f431ada206632fb3ed117cffe9b8d12fbe88e63b9caa0344524174908d0434c
+  waiting for deadline to pass...
+  client reclaim tx: 6db90f72160b44187317f67f236d38764fc2dcacd28d3a7e57b150d10d7f3017
+
+Done. Verify any hash at https://stellar.expert/explorer/testnet/tx/<hash>
