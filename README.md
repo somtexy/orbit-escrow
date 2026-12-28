@@ -1,52 +1,85 @@
 # OrbitEscrow
 
-**Freelancer invoice escrow on Stellar — get paid across borders without the trust problem.**
+**Project workspaces with on-chain escrow on Stellar — one space, every
+freelancer paid safely.**
 
-A client locks an invoice payment into a Stellar claimable balance before work
-starts. The freelancer can verify the money is real on-chain, delivers, and
-claims it in one ~5-second transaction. If the deadline passes unclaimed, only
-the client can reclaim the funds. No bank middleman, sub-cent fees, works
-anywhere in the world — built for freelancers in places like Nigeria working
-for international clients, where PayPal/Wise escrow often isn't available.
+Live demo: **https://somtexy.github.io/orbit-escrow** · Built for
+**Stellar Hacks: Full Orbit**
 
-Built for **Stellar Hacks: Full Orbit**.
+Anyone can create a **Workspace / Project**, invite freelancers into the
+space (by Stellar address or invite link), and agree amount, deadline and
+terms per task inside it. Multiple freelancers work in one space; each
+task gets its **own escrow**: payment locked into a Stellar claimable
+balance before work starts, freelancer verifies the money is real
+on-chain, delivers, and claims in ~5 seconds. If a task deadline passes
+unclaimed, only the payer can reclaim. No fixed employer/freelancer
+roles — whoever starts the project creates the space. Built for teams and
+freelancers in places like Nigeria working across borders, where
+PayPal/Wise escrow often isn't available.
 
-## How it works
+## Product
 
-1. **Invoice** — freelancer sets an amount and a claim deadline.
-2. **Lock** — client submits `CreateClaimableBalance` with two claimants:
-   - freelancer: `BEFORE_ABSOLUTE_TIME(deadline)`
-   - client: `NOT(BEFORE_ABSOLUTE_TIME(deadline))`
-3. **Claim** — freelancer submits `ClaimClaimableBalance` before the deadline.
-4. **Reclaim** — after the deadline, only the client can claim it back.
+- **Landing page** — workspace model, how it works, verified proof, FAQ.
+- **Connect Wallet** — Freighter (`@stellar/freighter-api` via CDN, loaded
+  on demand). Keys never touch the app; every transaction is reviewed
+  in-app, then confirmed/signed in Freighter. Testnet funding (Friendbot)
+  built in.
+- **Demo Mode** — no wallet needed: a sample workspace ("Website Redesign
+  Project") with you + two demo freelancers (Ada, Bola) and agreed tasks,
+  all Friendbot-funded in-browser, clearly labelled.
+- **Workspaces list** — every project with member/task counts and
+  locked/claimed totals; create a workspace in seconds.
+- **Workspace detail** — members/invite (add by address, copy invite
+  link), tasks & escrows list, agree a new task (freelancer, amount,
+  deadline, description, agreed terms), lock escrow, freelancer claims,
+  payer reclaims, live status/countdown, explorer links, workspace totals
+  (locked / claimed / agreed-unfunded / members / tasks).
+- **Invite links** — workspace or per-task links encode the space and
+  agreed terms; a freelancer opening one sees the workspace and their
+  task, and can claim with their own wallet once funded.
+- **Import by claimable balance ID** — workspace records are browser-local
+  (`localStorage`, no backend yet); the on-chain escrow is the source of
+  truth and can be imported into any workspace on any device.
+- **Transaction history** — every lock/claim/reclaim with Stellar Expert
+  explorer links. Responsive mobile design, clear loading/error/empty
+  states. v2 invoices migrate into an "Imported escrows" workspace.
 
-Every step is a real Stellar transaction with a hash anyone can verify on a
-testnet explorer.
+## How the escrow works (per task)
 
-## Run the live demo (browser)
+1. **Agree** — inside the workspace: freelancer, amount, deadline, terms.
+2. **Lock** — payer submits `CreateClaimableBalance` with two claimants:
+   freelancer `BEFORE_ABSOLUTE_TIME(deadline)`, payer
+   `NOT(BEFORE_ABSOLUTE_TIME(deadline))`.
+3. **Claim** — freelancer submits `ClaimClaimableBalance` before deadline.
+4. **Reclaim** — after deadline, only the payer can claim it back.
 
-Open `index.html` in a browser (or serve the folder: `npx serve .`).
-Click through: create demo accounts (Friendbot funds them with free testnet
-XLM) → lock the invoice → freelancer claims. Set a 1-minute deadline and try
-"Client reclaims" before and after it passes to see the predicate enforce the
-rules. No real money, no wallet extension needed.
+## How to test (judges)
 
-## Run the end-to-end script (Node)
+**Fastest — Demo Mode (no wallet):** open the live demo → *Start Demo
+Mode* → sample workspace appears with Ada (design, 25 XLM) and Bola
+(copy, 10 XLM) → *Lock 25 XLM escrow* on Ada's task → *Freelancer
+claims*. Lock a task with a 1-minute deadline to see payer reclaim
+rejected by Stellar before the deadline and succeed after it. Create
+your own workspace and invite more freelancers to see the team model.
 
+**Wallet Mode:** install Freighter, switch to **Testnet**, *Connect
+Freighter*, fund via the in-app Friendbot button if needed, create a
+workspace, invite a freelancer by address, agree a task, lock it. The
+freelancer opens the invite link and connects their own Freighter to
+claim.
+
+**Terminal proof:**
 ```bash
 npm install
-node demo.mjs
+node demo.mjs   # proves both exits, prints tx hashes
+node test.mjs   # 30/30 logic tests
 ```
-
-This creates fresh testnet accounts and proves **both** exits: freelancer
-claims invoice #1 before its deadline; client reclaims invoice #2 after a
-20-second deadline. It prints every transaction hash.
 
 ## Verified testnet run (28 Dec 2026)
 
-End-to-end run of `node demo.mjs` on Stellar testnet — both exits proven.
-Client `GBL6QMARNCLQ4TVO5RCMDKN746PHKPCKIKETFB37JSSR4PJ5DIHU5YDE`,
-freelancer `GDQZKGOX6WW4M75XP5YAFGMLS5ENLWRXVUSBSLVT6PLOHI5W6QLUTIV4`
+Both exits proven end-to-end. Payer
+`GBL6QMARNCLQ4TVO5RCMDKN746PHKPCKIKETFB37JSSR4PJ5DIHU5YDE`, freelancer
+`GDQZKGOX6WW4M75XP5YAFGMLS5ENLWRXVUSBSLVT6PLOHI5W6QLUTIV4`
 (Friendbot-funded testnet accounts, no real money).
 
 | Step | Transaction |
@@ -54,7 +87,7 @@ freelancer `GDQZKGOX6WW4M75XP5YAFGMLS5ENLWRXVUSBSLVT6PLOHI5W6QLUTIV4`
 | Invoice #1 lock (25 XLM) | [`e954380fa14546921bcdc27209cce9d39fa1430369bf976fb81ccd37c6f93e4d`](https://stellar.expert/explorer/testnet/tx/e954380fa14546921bcdc27209cce9d39fa1430369bf976fb81ccd37c6f93e4d) |
 | Freelancer claim | [`bd6ff759d521ba6e1fc236556cefac0928dfd316b8bbe98c19529c25514fccca`](https://stellar.expert/explorer/testnet/tx/bd6ff759d521ba6e1fc236556cefac0928dfd316b8bbe98c19529c25514fccca) |
 | Invoice #2 lock (10 XLM, 20s deadline) | [`6f431ada206632fb3ed117cffe9b8d12fbe88e63b9caa0344524174908d0434c`](https://stellar.expert/explorer/testnet/tx/6f431ada206632fb3ed117cffe9b8d12fbe88e63b9caa0344524174908d0434c) |
-| Client reclaim after deadline | [`6db90f72160b44187317f67f236d38764fc2dcacd28d3a7e57b150d10d7f3017`](https://stellar.expert/explorer/testnet/tx/6db90f72160b44187317f67f236d38764fc2dcacd28d3a7e57b150d10d7f3017) |
+| Payer reclaim after deadline | [`6db90f72160b44187317f67f236d38764fc2dcacd28d3a7e57b150d10d7f3017`](https://stellar.expert/explorer/testnet/tx/6db90f72160b44187317f67f236d38764fc2dcacd28d3a7e57b150d10d7f3017) |
 
 Invoice #1 claimable balance ID:
 `00000000c8984010ad10a219af34415c304491bf63b2e038e9d29c7c6384666632274235`
@@ -63,25 +96,119 @@ All four transactions verified `successful: true` on Horizon testnet
 
 ## Honest limitations
 
-- **Time-locked, not approval escrow.** The freelancer can claim any time
-  before the deadline; the client's protection is the reclaim-after-deadline
-  path, not a release button. Client-approved release needs a Soroban
-  contract — that's the roadmap, along with dispute resolution.
-- Demo uses native XLM on testnet to avoid trustline friction. Production
-  invoices would use USDC on Stellar for price stability, with a local
-  off-ramp (exchange/bank) for cashing out to naira.
-- Demo keys are generated in-browser for the hackathon. Production would use
-  Freighter/wallet signing — keys never touch the app.
+- **Time-locked, not approval escrow.** A freelancer can claim any time
+  before their task deadline; payer protection is reclaim-after-deadline.
+  Client-approved release needs a Soroban contract — roadmap, plus
+  disputes.
+- Testnet XLM to avoid trustline friction. Production: USDC on Stellar +
+  local off-ramp to naira.
+- Static app, no backend: workspace records live in the browser's
+  `localStorage`; invite links carry the space/terms, and the on-chain
+  claimable balance (import by ID) is the source of truth. Cross-device
+  sync/accounts/indexer is roadmap.
+- Freighter is desktop-extension based; mobile wallet support is roadmap.
+  Demo Mode covers judges/mobile.
 
-## Business model sketch
+## Business model
 
-1–2% fee per invoice, aimed at freelancers and small agencies outside
-Upwork/PayPal coverage. The hard parts are trust, disputes, and fiat
-off-ramps — Stellar solves the settlement layer (fast, cheap, global);
-OrbitEscrow builds the invoice/escrow experience on top.
+1–2% fee per task escrow, aimed at teams/agencies and freelancers
+outside Upwork/PayPal coverage. Hard parts: trust, disputes, fiat
+off-ramps. Stellar solves settlement (fast, cheap, global); OrbitEscrow
+builds the workspace + escrow experience on top.
 
 ## Stack
 
-Plain HTML/JS + `@stellar/stellar-sdk` + Horizon testnet. No build step,
-no backend, no contract deploy — Stellar's native claimable balances are the
+Static HTML/CSS/JS (GitHub Pages) + `@stellar/stellar-sdk` +
+`@stellar/freighter-api` (CDN) + Horizon/Soroban RPC testnet. No build
+step, no backend, no contract deploy — native claimable balances are the
 escrow primitive.
+
+## v4 — scenario-complete, mutual-agreement close, fees
+
+**Custody truth:** there is no platform/space wallet holding funds — that
+would be custody, trust and regulation risk. "Funding a workspace" means
+locking each task into its own Stellar claimable balance; the workspace
+budget (total agreed / locked / reclaimable / claimed / unfunded /
+returned / fees) is the non-custodial vault view.
+
+**Fees:** proposed **1% platform fee** — payer pays agreed amount + fee,
+freelancer receives the full agreed amount, shown before signing. Demo
+Mode collects it as a second operation in the same lock transaction to
+the demo platform account. Wallet mode collects only when
+`FEE_RECIPIENT` in `logic.js` is set to the platform address; until then
+the fee is displayed, never silently taken.
+
+**Delete/close is mutual-agreement only.** Nobody — including the
+workspace creator/employer — can wake up and delete a space other people
+have agreed/locked tasks in. Flow: propose close → every member with an
+agreed/locked task approves (wallet mode: recorded by connected address;
+Demo Mode: simulated member approvals) → locked escrows must first be
+claimed, reclaimed after deadline, or released back by agreement → only
+then delete. **Archive** only hides the workspace locally; it does not
+affect on-chain escrows, which stay claimable/reclaimable and importable
+by balance ID.
+
+### Scenario table
+| Scenario | v4 behaviour |
+|---|---|
+| Create workspace / invite / agree task | Implemented (address or invite link, duplicate member rejected) |
+| Lock / claim early / reclaim after deadline | Implemented on testnet, verified hashes below |
+| Reclaim before deadline | Rejected by network, plain-English error |
+| Freelancer never claims | Payer reclaims after deadline |
+| Employer deletes space alone | **Blocked** — mutual close proposal + all approvals + no locked escrows |
+| Archive workspace | Local hide only, escrows untouched |
+| Refund before deadline | Request + freelancer "Release back to payer" (claim + payment, retry if step 2 fails) |
+| Member removed before/after lock | View-only removal, warning; locked escrow stays claimable by their address |
+| Wrong wallet / invite opened by wrong person | Signer check names correct address; invite carries terms, not keys |
+| Insufficient balance | Checked before lock (amount + fee + reserve) |
+| Expired deadline task / claim too late | Rejected with explanation |
+| Amount edit after lock | Blocked; edit draft only, create new task for changes |
+| Partial / milestone payments | Multiple milestone tasks per freelancer, one-click copy |
+| Dispute / parties not agreeing | **Appeal to Customer Support** (v5): CS chats with both parties, records resolution; parties execute by signing |
+| Lost device / localStorage | Import escrow by claimable balance ID on any device |
+| Double lock/claim/reclaim | Guarded in-app, impossible on-chain once settled |
+| Network mismatch (Freighter mainnet) | Detected, signing blocked until testnet |
+| Friendbot failure | Clear retry error |
+| Platform fee | 1% proposed, preview + confirm breakdown, demo collects on-chain |
+| Custodial space/platform wallet | **Not implemented, deliberately** — non-custodial claimable balances only |
+| Approval release / dispute arbitration | Roadmap (Soroban), stated honestly |
+
+## v5 — Appeal to Customer Support
+
+If parties are not agreeing — workspace close blocked, task dispute,
+refund refused, claim dispute — either party presses **Appeal to
+Support** on the task card or in the workspace Appeals section (the
+close section also links straight to a close-blocked appeal).
+
+- **Appeal form:** disagreement category, your side (description),
+  desired outcome. One open appeal per task; continuing happens in its
+  thread.
+- **Support chat thread in the workspace:** party messages + CS
+  messages, so CS chats with **both parties** in one place. Appeal
+  status: **Open → CS reviewing → Waiting on parties → Resolved**
+  (reopen allowed).
+- **Demo Mode:** clearly labelled demo CS responder ("Simulate CS
+  reply (demo)") so judges see the full flow; demo CS decisions are
+  labelled as demo.
+- **Wallet mode:** no backend yet, so messages/appeals are recorded
+  locally and **Export appeal pack** copies a plain-text pack (workspace,
+  category, task, both sides' thread, resolution) to send to support.
+  Set `SUPPORT_CONTACT` in `logic.js` to the support email/handle.
+  CS replies/decisions from the support channel are recorded back
+  in-app (status controls + resolution form).
+- **CS resolution actions recorded:** release to freelancer, release
+  back to payer, split via new tasks (follow-up milestone task created),
+  extend deadline via new task (7-day follow-up task created), close
+  workspace by CS decision (substitutes for close approvals — locked
+  escrows still block deletion until settled/released).
+- **Honesty:** CS cannot unilaterally move claimable-balance funds in
+  this MVP — nobody can, that is the non-custodial guarantee. A
+  resolution is an agreement recorded after CS hears both parties, then
+  executed by the parties' own signatures (claim / release-back /
+  reclaim / locking split-extend tasks). Roadmap: Soroban arbitration
+  escrow where CS/arbitrator is a co-signer who can enforce a decision.
+
+Try it: Demo Mode → lock Ada's task → **Appeal to Support** on the task
+→ submit appeal → *Simulate CS reply (demo)* → record a split resolution
+→ follow-up task appears; or propose close, refuse approvals, appeal
+close-blocked, record CS close decision.

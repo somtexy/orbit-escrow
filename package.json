@@ -1,14 +1,12 @@
 {
   "name": "orbit-escrow",
-  "version": "1.0.0",
-  "description": "Freelancer invoice escrow on Stellar (claimable balances)",
-  "main": "index.js",
+  "version": "4.0.0",
+  "description": "Project workspaces with per-task freelancer escrow on Stellar \u2014 non-custodial, 1% proposed platform fee, delete/archive/refund scenarios handled honestly",
+  "type": "module",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "demo": "node demo.mjs"
+    "demo": "node demo.mjs",
+    "test": "node test.mjs"
   },
-  "keywords": [],
-  "author": "",
   "license": "ISC",
   "dependencies": {
     "@stellar/stellar-sdk": "^17.5.0"
