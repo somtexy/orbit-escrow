@@ -3,13 +3,13 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OrbitEscrow — Project workspaces with on-chain escrow on Stellar</title>
 <meta name="description" content="Create a project workspace, invite your freelancers, agree amount and terms, and lock each task's payment on Stellar before work starts.">
-<link rel="icon" type="image/png" href="favicon.png?v=17"><link rel="shortcut icon" href="favicon.ico?v=17">
+<link rel="icon" type="image/png" href="favicon.png?v=18"><link rel="shortcut icon" href="favicon.ico?v=18">
 <meta property="og:title" content="OrbitEscrow — Every freelancer paid safely"><meta property="og:description" content="Project workspaces with on-chain escrow on Stellar."><meta property="og:image" content="https://somtexy.github.io/orbit-escrow/logo.png"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://somtexy.github.io/orbit-escrow/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=17">
+<link rel="stylesheet" href="styles.css?v=18">
 <style id="logo-size-fix">/* v15 critical: logo can never render at natural 512px, even if styles.css is cached/stale */
 .logo{min-width:0;overflow:hidden}
 .logoimg{width:34px!important;height:34px!important;min-width:34px;max-width:34px!important;max-height:34px!important;object-fit:contain!important;flex:0 0 34px!important;display:block;border-radius:50%}
@@ -39,7 +39,7 @@ code,.hc-meta a,.account span{font-family:"IBM Plex Mono",ui-monospace,Menlo,Con
 </head><body>
 <div class="bg"></div>
 <header class="nav">
-  <a class="logo" href="#top"><img class="logoimg" src="logo.png?v=17" width="34" height="34" alt="OrbitEscrow logo">Orbit<em>Escrow</em></a>
+  <a class="logo" href="#top"><img class="logoimg" src="logo.png?v=18" width="34" height="34" alt="OrbitEscrow logo">Orbit<em>Escrow</em></a>
   <nav class="navlinks" id="landingNav" aria-label="Main">
     <a href="#features" data-nav="features">Features</a><a href="#how-it-works" data-nav="how-it-works">How It Works</a><a href="#pricing" data-nav="pricing">Pricing</a><a href="#security" data-nav="security">Security</a><a href="#docs" data-nav="docs">Docs</a><a href="#faq" data-nav="faq">FAQ</a>
   </nav>
@@ -102,7 +102,7 @@ code,.hc-meta a,.account span{font-family:"IBM Plex Mono",ui-monospace,Menlo,Con
 <section id="app" class="section appwrap">
  <div class="dashlayout">
   <aside class="sidebar" aria-label="Dashboard">
-    <div class="sidebrand"><img class="logoimg" src="logo.png?v=17" width="40" height="40" alt="OrbitEscrow logo"><b>OrbitEscrow</b><small>Stellar Testnet</small></div>
+    <div class="sidebrand"><img class="logoimg" src="logo.png?v=18" width="40" height="40" alt="OrbitEscrow logo"><b>OrbitEscrow</b><small>Stellar Testnet</small></div>
     <nav class="sidenav">
       <a href="#app" data-dash="overview">▦ Overview</a>
       <a href="#app" data-dash="workspaces">🗂 Workspaces</a>
@@ -440,7 +440,7 @@ code,.hc-meta a,.account span{font-family:"IBM Plex Mono",ui-monospace,Menlo,Con
 </main>
 <footer class="sitefooter">
  <div class="footgrid">
-  <div class="footbrand"><a class="logo" href="#top"><img class="logoimg" src="logo.png?v=17" width="34" height="34" alt="OrbitEscrow logo">Orbit<em>Escrow</em></a>
+  <div class="footbrand"><a class="logo" href="#top"><img class="logoimg" src="logo.png?v=18" width="34" height="34" alt="OrbitEscrow logo">Orbit<em>Escrow</em></a>
    <p>Project workspaces with on-chain escrow on Stellar. One space, every freelancer paid safely.</p>
    <p class="footnote">● Stellar Testnet · No real funds · Built for Stellar Hacks: Full Orbit</p></div>
   <nav aria-label="Product"><h4>Product</h4><a href="#features" data-nav="features">Features</a><a href="#how-it-works" data-nav="how-it-works">How It Works</a><a href="#pricing" data-nav="pricing">Pricing &amp; Fees</a><a href="#use-cases" data-nav="use-cases">Use Cases</a><a href="#app" data-nav="app">Dashboard</a></nav>
@@ -465,7 +465,7 @@ code,.hc-meta a,.account span{font-family:"IBM Plex Mono",ui-monospace,Menlo,Con
   <div class="modalbtns"><button class="btn primary hidden" id="txClose">Done</button></div>
 </div></div>
 <div id="walletModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Connect wallet"><div class="modalcard walletcard">
-  <div class="wallethead"><h3><img class="logoimg small" src="logo.png?v=17" width="32" height="32" alt=""> Connect Wallet</h3><button class="btn ghost small" id="walletClose">✕</button></div>
+  <div class="wallethead"><h3><img class="logoimg small" src="logo.png?v=18" width="32" height="32" alt=""> Connect Wallet</h3><button class="btn ghost small" id="walletClose">✕</button></div>
   <p class="formnote">Stellar <b>testnet</b> only — no real money. You sign every transaction in your own wallet; OrbitEscrow never sees your keys.</p>
   <div id="walletList" class="walletlist"></div>
   <div id="walletDiag" class="walletdiag" aria-live="polite"></div>
@@ -497,6 +497,47 @@ function init(){var els=document.querySelectorAll(".reveal,.cards4 article,.card
  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){document.documentElement.classList.add("fonts-loaded")});}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();})();
 </script>
+
+<script>/* v18 connect fallback: opens wallet modal even if app module/SDK CDN fails */
+(function(){
+window.__orbitConnectFallback=true;
+function toast(msg){var t=document.getElementById("toast");if(!t)return;t.textContent=msg;t.className="toast err";setTimeout(function(){t.classList.add("hidden")},7000)}
+function rows(){
+ var ua=navigator.userAgent||"",android=/Android/i.test(ua),ios=/iPhone|iPad/i.test(ua);
+ var varial=android?"https://play.google.com/store/apps/details?id=org.stellar.freighterwallet":ios?"https://apps.apple.com/app/id6743947720":"https://www.varialwallet.com";
+ var lobstr=android?"https://play.google.com/store/apps/details?id=com.lobstr.client":ios?"https://apps.apple.com/app/id1404357892":"https://lobstr.co";
+ function row(name,desc,href,init,color){return '<a class="walletrow" href="'+href+'" target="_blank" rel="noopener" style="text-decoration:none"><span class="wicon" style="background:'+color+'">'+init+'</span><span><b>'+name+'</b><small>'+desc+'</small></span><span class="wmeta"><span class="waction">Open / install ›</span></span></a>'}
+ return row("Varial (Freighter)","Stellar wallet app / extension",varial,"V","#6d4aff")
+  +row("Albedo","Web signer — no install needed","https://albedo.link","A","#0e9f8a")
+  +row("xBull","Stellar wallet extension","https://xbull.app","X","#f5a623")
+  +row("LOBSTR","Stellar wallet app",lobstr,"L","#2f7df6")
+  +row("Hana","Stellar wallet","https://hana.network","H","#e05299")
+  +row("Rabet","Stellar wallet extension","https://rabet.io","R","#8a5cf6")
+  +'<button class="walletrow" id="fallbackDemo" type="button"><span class="wicon" style="background:#14b8a6">▶</span><span><b>Demo Mode</b><small>Free testnet — no wallet needed</small></span><span class="wmeta"><span class="waction">Start ›</span></span></button>'
+  +'<p class="formnote">App is still loading or a script was blocked in this browser. Wallet links above work now; tap Demo Mode to retry loading the full app.</p>';
+}
+function openFallback(){
+ var m=document.getElementById("walletModal");if(!m)return;
+ var list=document.getElementById("walletList");
+ if(list&&!list.children.length){list.innerHTML=rows();
+  var d=document.getElementById("fallbackDemo");
+  if(d)d.onclick=function(){if(window.__orbitAppReady){m.classList.add("hidden");var b=document.getElementById("demoBtn");if(b)b.click()}
+   else{toast("Full app did not load in this browser — reloading to retry…");setTimeout(function(){location.reload()},900)}};}
+ m.classList.remove("hidden");m.style.zIndex="200";
+ var diag=document.getElementById("walletDiag");
+ if(diag&&!window.__orbitAppReady)diag.innerHTML="<b>Wallet check:</b> connect fallback active — full app script not ready yet in this browser.";
+}
+document.addEventListener("click",function(e){
+ var c=e.target.closest("[data-connect],#connectBtn");
+ if(c){setTimeout(function(){var m=document.getElementById("walletModal");
+   if(m&&m.classList.contains("hidden"))openFallback()},60);return}
+ if(e.target.closest("#walletClose")){document.getElementById("walletModal").classList.add("hidden");return}
+ if(e.target.id==="walletModal")e.target.classList.add("hidden");
+});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){var m=document.getElementById("walletModal");if(m)m.classList.add("hidden")}});
+window.__orbitOpenWalletFallback=openFallback;
+})();
+</script>
 <script src="https://unpkg.com/@stellar/stellar-sdk@17.5.0/dist/stellar-sdk.min.js"></script>
-<script type="module" src="app.js?v=17"></script>
+<script type="module" src="app.js?v=18"></script>
 </body></html>

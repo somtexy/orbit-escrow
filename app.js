@@ -1,18 +1,18 @@
-import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,encodeShare,decodeShare,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,normalizeFreighterApi,freighterUnavailableMessage,detectVarialEnvironment,varialDiagnostics,adaptWalletProvider,raceTimeout,VARIAL_DETECT_DELAYS,detectWalletEnvironments,walletDiagnostics,WALLETS,platformOf,walletAction,detectWallets,normalizeAlbedoApi,signedXdrFrom,parseRoute,routeHash,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,reconnectPlan,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList}from"./logic.js?v=17";
-import{WALLETCONNECT_PROJECT_ID}from"./config.js?v=17";
-import{backendConfigured,hasSession,requestLoginNonce,verifyWalletSignature,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,myNotifications,postRating,postDeliverable,postAppealMessage}from"./backend.js?v=17";
+import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,encodeShare,decodeShare,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,normalizeFreighterApi,freighterUnavailableMessage,detectVarialEnvironment,varialDiagnostics,adaptWalletProvider,raceTimeout,VARIAL_DETECT_DELAYS,detectWalletEnvironments,walletDiagnostics,WALLETS,platformOf,walletAction,detectWallets,normalizeAlbedoApi,signedXdrFrom,parseRoute,routeHash,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,reconnectPlan,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList}from"./logic.js?v=18";
+import{WALLETCONNECT_PROJECT_ID}from"./config.js?v=18";
+import{backendConfigured,hasSession,requestLoginNonce,verifyWalletSignature,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,myNotifications,postRating,postDeliverable,postAppealMessage}from"./backend.js?v=18";
 const $=id=>document.getElementById(id);
-const SDK=window.StellarSdk, NET=SDK.Networks.TESTNET;
-const horizon=new SDK.Horizon.Server("https://horizon-testnet.stellar.org");
-const rpc=new SDK.rpc.Server("https://soroban-testnet.stellar.org");
+const SDK=window.StellarSdk||null, NET=SDK?SDK.Networks.TESTNET:"Test SDF Network ; September 2015";
+const horizon=SDK?new SDK.Horizon.Server("https://horizon-testnet.stellar.org"):null;
+const rpc=SDK&&SDK.rpc?new SDK.rpc.Server("https://soroban-testnet.stellar.org"):null;
+if(!SDK)console.warn("Stellar SDK CDN did not load; wallet modal still opens, transactions need SDK.");
 let mode=null; // 'wallet' | 'demo'
 let walletAddr=null, freighter=null, walletNetwork=null, walletKind=null, albedoApi=null;
 let sep60Provider=null,wcProvider=null,wcSession=null,injectedProvider=null; // v17
 let demoAccounts=[]; // [{name,kp}] memory only; [0]=you, rest demo freelancers
 let reconnecting=false,pendingReconnect=null; // v13 persistent wallet session
 let settlementDraftTaskId=null; // v13 settlement form open for this task
-let workspaces=JSON.parse(localStorage.getItem("orbit_workspaces_v3")||"[]");
-let txs=JSON.parse(localStorage.getItem("orbit_txs_v3")||"[]");
+let workspaces=[],txs=[];try{workspaces=JSON.parse(localStorage.getItem("orbit_workspaces_v3")||"[]");txs=JSON.parse(localStorage.getItem("orbit_txs_v3")||"[]")}catch(e){workspaces=[];txs=[]}
 let selectedWsId=localStorage.getItem("orbit_selected_ws")||null;
 // Migrate v2 invoices into an "Imported escrows" workspace once.
 (function migrate(){try{const old=JSON.parse(localStorage.getItem("orbit_invoices")||"[]");
@@ -389,6 +389,8 @@ function updateWalletBadges(probe){
   });
 }
 async function openWalletModal(){
+ try{
+  $("walletModal").classList.remove("hidden");
   const platform=platformOf(navigator.userAgent||"");
   const envs=detectWalletEnvironments(window,navigator.userAgent||"");
   const detected=detectWallets(window,navigator.userAgent||"");
@@ -409,9 +411,17 @@ async function openWalletModal(){
   renderWalletDiag(null);
   // Live detection: poll 0/500/1500/3000ms, badges + diagnostics update.
   probeWallets(p=>{updateWalletBadges(p);renderWalletDiag(p)});
+ }catch(e){console.error(e);$("walletModal").classList.remove("hidden");
+  if(window.__orbitOpenWalletFallback)window.__orbitOpenWalletFallback();
+  toast("Wallet list opened in fallback mode — "+(e&&e.message?e.message:"script error"),true)}
 }
 function closeWalletModal(){$("walletModal").classList.add("hidden")}
 async function connectWallet(btn){openWalletModal()}
+/* v18: wire Connect immediately, before any later init can throw */
+document.querySelectorAll("[data-connect]").forEach(b=>b.onclick=()=>connectWallet(b));
+{const cb=$("connectBtn");if(cb)cb.onclick=e=>connectWallet(e.currentTarget);
+ const wc=$("walletClose");if(wc)wc.onclick=closeWalletModal;}
+window.__orbitAppReady=true;
 /* ---------- Routing: landing / site pages / app dashboard ---------- */
 function applyRoute(){
   const r=parseRoute(location.hash);

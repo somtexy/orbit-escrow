@@ -164,7 +164,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);
 .msg span{color:var(--muted2);font-size:12px;margin-left:8px}
 .msg p{color:var(--text);margin-top:4px;white-space:pre-wrap;font-size:14.5px;line-height:1.6}
 .msg.cs{border-color:rgba(0,212,166,.5);background:rgba(0,212,166,.06)}
-.modal{position:fixed;inset:0;background:rgba(2,4,10,.78);backdrop-filter:blur(6px);display:grid;place-items:center;z-index:60;padding:16px}
+.modal{position:fixed;inset:0;background:rgba(2,4,10,.78);backdrop-filter:blur(6px);display:grid;place-items:center;z-index:200;padding:16px;pointer-events:auto}
 .modalcard{background:linear-gradient(170deg,var(--card2),var(--card));border:1px solid rgba(124,140,200,.35);border-radius:21px;padding:27px;max-width:480px;width:100%;box-shadow:0 34px 80px rgba(0,0,0,.6);max-height:92vh;overflow:auto}
 .modalcard h3{margin-bottom:15px;font-size:21px}
 .kv{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid var(--line-soft);font-size:14px}
@@ -184,7 +184,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);
 .detected{color:var(--accent2);font-weight:800;font-size:12px}
 .notdetected{color:var(--muted2);font-weight:700;font-size:12px}
 .waction{display:block;color:var(--accent2);font-weight:800;font-size:13px;margin-top:3px}
-.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#0d2a20;border:1px solid var(--accent2);color:var(--text);padding:14px 21px;border-radius:14px;z-index:80;font-weight:600;font-size:15px;line-height:1.5;max-width:min(92vw,560px);text-align:center;box-shadow:0 20px 44px rgba(0,0,0,.55)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#0d2a20;border:1px solid var(--accent2);color:var(--text);padding:14px 21px;border-radius:14px;z-index:300;font-weight:600;font-size:15px;line-height:1.5;max-width:min(92vw,560px);text-align:center;box-shadow:0 20px 44px rgba(0,0,0,.55)}
 .toast.err{background:#2c1420;border-color:var(--danger)}
 .spinner{display:inline-block;width:15px;height:15px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:-2px;margin-right:7px}
 @keyframes spin{to{transform:rotate(360deg)}}
