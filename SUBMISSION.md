@@ -108,3 +108,7 @@ keys; paste Supabase URL + anon key into `config.js` for Backend Mode
 
 ## v16 (2026-12-29) — animation/font visibility fix
 Cache-bust all CSS/JS (`?v=16`), inline critical font/animation CSS, independent inline count-up (hero 0→335/485 on load) + scroll-reveal engine, Google Fonts preconnect/preload/display=swap. Reduced-motion respected.
+
+
+## v17 — wallet detection for every wallet
+Varial mobile in-app browser detected via its `window.stellar` beacon + `FreighterMobile/` UA marker (beacon carries no signer — mobile connects over WalletConnect v2, `stellar:testnet` / `stellar_signXDR`; set the free `WALLETCONNECT_PROJECT_ID` in `config.js` from cloud.reown.com). Detection polls 0/500/1500/3000ms for Varial, xBull (`window.xBullSDK`), Rabet (`window.rabet`), Hana (`window.hanaWallet`), LOBSTR signer/WalletConnect, Albedo web signer, plus SEP-60 provider announcements; badges and a plain-English wallet-check panel update live. Desktop Varial tries `@stellar/varial-sdk` then `@stellar/freighter-api`, with `requestAccess` fallback if `isConnected` races/times out.

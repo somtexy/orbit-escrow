@@ -234,10 +234,71 @@ export function normalizeFreighterApi(mod){
   }
   return null;
 }
-export function freighterUnavailableMessage(isMobile){
+export function freighterUnavailableMessage(isMobile,env){
+  if(env&&env.insideVarial&&!env.bridge)
+    return "You're inside the Varial app ✓ — Varial mobile connects to dApps over WalletConnect. Tap Varial above to connect that way, or use Albedo / Demo Mode here.";
   return isMobile
-    ?"Freighter is a desktop browser wallet — it can't connect on this phone. Use Demo Mode here, or open this page on a computer with Freighter installed."
-    :"Freighter wallet not found. Install Freighter on this computer, switch it to Testnet, then connect — or use Demo Mode.";
+    ?"Varial mobile connects over WalletConnect — open OrbitEscrow inside the Varial app and tap Connect, or use Albedo (web signer) / Demo Mode on this phone."
+    :"Varial wallet not found. Install Varial on this computer, switch it to Testnet, then connect — or use Demo Mode.";
+}
+/* ---------- v17: Varial mobile in-app browser detection ----------
+   Research (Dec 2026): Varial mobile's in-app browser injects a beacon-only
+   window.stellar = {provider, platform, version} plus a FreighterMobile/
+   User-Agent marker. It carries NO signing methods — mobile dApp connection
+   is WalletConnect v2 (stellar:testnet, stellar_signXDR). The desktop
+   extension answers @stellar/varial-sdk / @stellar/freighter-api over
+   window.postMessage. A newer WebView bridge (window.stellar activated with
+   documentToken/protocolVersion + ReactNativeWebView.postMessage) and SEP-60
+   provider announcements are also recognised if present. */
+export const VARIAL_DETECT_DELAYS=[0,500,1500,3000];
+export function detectVarialEnvironment(g={},ua=""){
+  const stellar=(g&&typeof g.stellar==="object"&&g.stellar)||null;
+  const uaMarker=/FreighterMobile\/|VarialMobile\//i.test(ua||"");
+  const provider=stellar&&typeof stellar.provider==="string"?stellar.provider:null;
+  const platform=stellar&&typeof stellar.platform==="string"?stellar.platform:null;
+  const version=stellar&&stellar.version!=null?String(stellar.version):null;
+  const beacon=!!stellar&&(uaMarker||/freighter|varial/i.test(provider||"")||!!platform);
+  const globals=["freighterApi","freighter","varial","varialWallet"].filter(k=>!!(g&&g[k]));
+  const bridgeMethods=!!stellar&&["signTransaction","requestAccess","getAddress"].some(k=>typeof stellar[k]==="function");
+  const bridge=bridgeMethods||!!(stellar&&(stellar.documentToken||stellar.protocolVersion))||globals.length>0;
+  const insideVarial=uaMarker||beacon;
+  const transport=bridge?"injected-provider":insideVarial?"beacon-walletconnect":"none";
+  return{insideVarial,beacon,provider,platform,version,uaMarker,
+    reactNativeWebView:!!(g&&g.ReactNativeWebView&&typeof g.ReactNativeWebView.postMessage==="function"),
+    globals,bridge,transport,
+    label:bridge?"Varial provider detected":insideVarial?"Inside Varial app":"Varial not detected"};
+}
+export function varialDiagnostics(env,apiConnected){
+  if(!env)return["Wallet check: not run yet"];
+  const lines=[];
+  lines.push(env.insideVarial?"✓ Inside Varial app (in-app browser)":"○ Not inside the Varial app");
+  if(env.beacon)lines.push("✓ Varial beacon found"+(env.platform?" · "+env.platform:"")+(env.version?" · v"+env.version:""));
+  if(env.uaMarker)lines.push("✓ Varial browser signature recognised");
+  if(env.globals&&env.globals.length)lines.push("✓ Wallet provider injected ("+env.globals.join(", ")+")");
+  if(env.bridge)lines.push("✓ Signing provider available in this page");
+  else if(env.insideVarial)lines.push("→ Mobile connection uses WalletConnect (Varial mobile has no in-page signer)");
+  if(apiConnected===true)lines.push("✓ Varial extension answered — ready to connect");
+  else if(apiConnected===false&&!env.insideVarial)lines.push("○ No Varial extension answered in this browser");
+  return lines;
+}
+// Adapt an injected SEP-43-style provider (getAddress/signTransaction, maybe
+// no isConnected/requestAccess) to the shape the app uses.
+export function adaptWalletProvider(p){
+  if(!p||typeof p.signTransaction!=="function")return null;
+  if(typeof p.isConnected!=="function"&&typeof p.requestAccess!=="function"&&typeof p.getAddress!=="function")return null;
+  return{
+    isConnected:typeof p.isConnected==="function"?p.isConnected.bind(p):async()=>({isConnected:true}),
+    requestAccess:typeof p.requestAccess==="function"?p.requestAccess.bind(p):async()=>{
+      const r=await p.getAddress();const address=typeof r==="string"?r:(r&&(r.address||r.publicKey));
+      return address?{address}:{error:{message:"Wallet did not return an account."}};},
+    signTransaction:p.signTransaction.bind(p),
+    getNetwork:typeof p.getNetwork==="function"?p.getNetwork.bind(p):undefined,
+    signMessage:typeof p.signMessage==="function"?p.signMessage.bind(p):undefined,
+  };
+}
+export function raceTimeout(promise,ms,fallback){
+  return Promise.race([Promise.resolve(promise),
+    new Promise(res=>setTimeout(()=>res(fallback),ms))]);
 }
 
 /* ---------- v7 wallet connect modal registry ---------- */
@@ -255,14 +316,14 @@ export const WALLETS=[
  {id:"albedo",name:"Albedo",initials:"A",color:"#00d4a6",kind:"web",signing:true,
   desc:"Web signer — no install, works on phone & desktop",
   installUrl:"https://albedo.link"},
- {id:"lobstr",name:"LOBSTR",initials:"L",color:"#ff5c7a",kind:"mobile+extension",signing:false,
-  desc:"Popular Stellar mobile wallet (signing via Freighter/Demo in MVP)",
+ {id:"lobstr",name:"LOBSTR",initials:"L",color:"#ff5c7a",kind:"mobile+extension",signing:true,
+  desc:"Stellar mobile wallet & signer extension — WalletConnect on mobile",
   installUrl:"https://lobstr.co",
   androidPackage:"com.lobstr.client",
   androidStore:"https://play.google.com/store/apps/details?id=com.lobstr.client",
   iosStore:"https://apps.apple.com/us/app/lobstr-stellar-lumens-wallet/id1404357892"},
- {id:"hana",name:"Hana",initials:"H",color:"#4da3ff",kind:"extension",signing:false,
-  desc:"Multi-chain wallet extension (signing via Freighter/Demo in MVP)",
+ {id:"hana",name:"Hana",initials:"H",color:"#4da3ff",kind:"extension+mobile",signing:true,
+  desc:"Stellar wallet extension & mobile — WalletConnect on mobile",
   installUrl:"https://hana.network"},
  {id:"rabet",name:"Rabet",initials:"R",color:"#c4aaff",kind:"extension",signing:true,
   desc:"Stellar browser extension wallet",
@@ -280,10 +341,14 @@ export function androidIntentUrl(pkg,fallback){
   return `intent://open#Intent;package=${pkg};S.browser_fallback_url=${encodeURIComponent(fallback)};end`;
 }
 // Decide what clicking a wallet does. detected: extension/provider present in page.
-export function walletAction(wallet,detected,platform){
+export function walletAction(wallet,detected,platform,env){
   if(!wallet)return{type:"none"};
   if(wallet.id==="demo")return{type:"demo",label:"Start Demo"};
   if(wallet.id==="albedo")return{type:"connect",label:"Connect"}; // web popup, no install
+  if(env&&env.insideApp&&!env.bridge)
+    return{type:"walletconnect",label:"Connect"}; // in-app browser detected; WalletConnect transport
+  if(wallet.id==="freighter"&&env&&env.insideVarial&&!env.bridge)
+    return{type:"walletconnect",label:"Connect"};
   if(detected)return{type:"connect",label:"Connect"};
   if(platform==="android"&&wallet.androidPackage)
     return{type:"open-app-or-store",label:"Open / Get app",url:androidIntentUrl(wallet.androidPackage,wallet.androidStore),fallback:wallet.androidStore};
@@ -292,16 +357,64 @@ export function walletAction(wallet,detected,platform){
   if(platform!=="desktop")return{type:"install",label:"Get wallet",url:wallet.installUrl};
   return{type:"install",label:"Install",url:wallet.installUrl};
 }
-export function detectWallets(g={}){
-  return{
-    freighter:!!(g.freighterApi),
-    xbull:!!(g.xBullSDK),
-    albedo:true, // web signer, always available via popup
-    lobstr:false, // signer-extension API has no reliable page global
-    hana:!!(g.hanaWallet||g.hana),
-    rabet:!!(g.rabet),
-    demo:true,
-  };
+/* v17: detection for ALL wallets. Injected globals (extension):
+   Varial window.freighterApi, xBull window.xBullSDK, Rabet window.rabet,
+   Hana window.hanaWallet, LOBSTR signer extension (no reliable global —
+   @lobstrco/signer-extension-api is a library, probed in app.js).
+   In-app browsers: Varial beacon/UA; other wallets recognised by UA marker.
+   Mobile apps without an in-page signer connect over WalletConnect v2. */
+export const WALLET_GLOBALS={
+  freighter:["freighterApi","freighter","varial","varialWallet"],
+  xbull:["xBullSDK","xbull"],
+  albedo:[],
+  lobstr:["lobstr","lobstrSigner","lobstrWallet"],
+  hana:["hanaWallet","hana"],
+  rabet:["rabet"],
+  demo:[],
+};
+export const WALLET_UA_MARKERS={
+  freighter:/FreighterMobile\/|VarialMobile\//i,
+  xbull:/xBull/i,
+  lobstr:/LOBSTR/i,
+  hana:/HanaWallet|Hana\//i,
+  rabet:/Rabet/i,
+};
+export function detectWalletEnvironments(g={},ua=""){
+  const varial=detectVarialEnvironment(g,ua);
+  const out={};
+  for(const id of["freighter","xbull","albedo","lobstr","hana","rabet","demo"]){
+    const globals=(WALLET_GLOBALS[id]||[]).filter(k=>!!(g&&g[k]));
+    const uaMarker=!!(WALLET_UA_MARKERS[id]&&WALLET_UA_MARKERS[id].test(ua||""));
+    const insideApp=id==="freighter"?varial.insideVarial:uaMarker;
+    const providerObj=globals.length?(g[globals[0]]):null;
+    const bridge=id==="freighter"?varial.bridge
+      :!!providerObj&&["signTransaction","signXDR","sign","connect","getPublicKey","getAddress","requestAccess"].some(k=>typeof providerObj[k]==="function");
+    const detected=id==="albedo"||id==="demo"?true:globals.length>0||insideApp;
+    out[id]={id,detected,globals,uaMarker,insideApp,bridge,
+      via:globals.length?"injected":insideApp?"in-app-browser":(id==="albedo"?"web":id==="demo"?"demo":"none"),
+      transport:bridge?"injected-provider":insideApp?"walletconnect":(id==="albedo"?"web-popup":id==="demo"?"demo":"none"),
+      label:detected?(insideApp&&!globals.length?"Detected — in-app browser":"Detected"):"Not detected"};
+  }
+  out.freighter.varial=varial;
+  return out;
+}
+export function walletDiagnostics(envs,apiConnected){
+  const lines=[];
+  const names={freighter:"Varial",xbull:"xBull",albedo:"Albedo",lobstr:"LOBSTR",hana:"Hana",rabet:"Rabet"};
+  for(const id of["freighter","xbull","albedo","lobstr","hana","rabet"]){
+    const e=envs&&envs[id];if(!e)continue;
+    if(e.via==="injected")lines.push("✓ "+names[id]+" detected in this browser"+(e.globals.length?" ("+e.globals.join(", ")+")":""));
+    else if(e.via==="in-app-browser")lines.push("✓ You're inside the "+names[id]+" app — connects over WalletConnect");
+    else if(e.via==="web")lines.push("✓ Albedo web signer — no install, works here");
+    else lines.push("○ "+names[id]+" not detected here");
+  }
+  if(apiConnected===true)lines.push("✓ Varial extension answered — ready to connect");
+  return lines;
+}
+export function detectWallets(g={},ua=""){
+  const envs=detectWalletEnvironments(g,ua);
+  return{freighter:envs.freighter.detected,xbull:envs.xbull.detected,albedo:true,
+    lobstr:envs.lobstr.detected,hana:envs.hana.detected,rabet:envs.rabet.detected,demo:true};
 }
 export function normalizeAlbedoApi(mod){
   const c=[mod,mod?.default,mod?.default?.default].find(x=>x&&typeof x.publicKey==="function"&&typeof x.tx==="function");
@@ -556,7 +669,7 @@ export function settlementExecution(task,settlement,nowUnix){
 // only a marker: demo keys are never persisted, so resuming demo creates
 // fresh throwaway accounts (workspaces stay saved locally).
 export const WALLET_SESSION_KEY="orbit_wallet_session_v1";
-export const RECONNECTABLE_WALLETS=["freighter","xbull","albedo","rabet"];
+export const RECONNECTABLE_WALLETS=["freighter","xbull","albedo","rabet","lobstr","hana","walletconnect"];
 export function serializeWalletSession({mode,walletKind,address,network,at}={}){
   if(mode==="demo")return{mode:"demo",at:at||Date.now()};
   if(mode!=="wallet"||!RECONNECTABLE_WALLETS.includes(walletKind)||!isStellarAddress(address||""))return null;

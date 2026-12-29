@@ -392,3 +392,9 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);
 .settlehistory summary{cursor:pointer;color:var(--muted)}
 .settle-reminder{border-color:rgba(139,92,246,.5)}
 @media(prefers-reduced-motion:reduce){.settlebar i{transition:none}}
+
+/* v17 wallet diagnostics */
+.walletdiag{border:1px solid var(--line-soft);border-radius:14px;padding:12px 14px;background:rgba(124,92,255,.07);font-size:13px;line-height:1.65;color:var(--muted)}
+.walletdiag:empty{display:none}
+.walletdiag b{color:var(--text);font-family:var(--font-display)}
+.walletdiag .diagbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}

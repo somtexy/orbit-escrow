@@ -1,11 +1,13 @@
-import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,encodeShare,decodeShare,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,normalizeFreighterApi,freighterUnavailableMessage,WALLETS,platformOf,walletAction,detectWallets,normalizeAlbedoApi,signedXdrFrom,parseRoute,routeHash,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,reconnectPlan,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList}from"./logic.js?v=16";
-import{backendConfigured,hasSession,requestLoginNonce,verifyWalletSignature,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,myNotifications,postRating,postDeliverable,postAppealMessage}from"./backend.js?v=16";
+import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,encodeShare,decodeShare,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,normalizeFreighterApi,freighterUnavailableMessage,detectVarialEnvironment,varialDiagnostics,adaptWalletProvider,raceTimeout,VARIAL_DETECT_DELAYS,detectWalletEnvironments,walletDiagnostics,WALLETS,platformOf,walletAction,detectWallets,normalizeAlbedoApi,signedXdrFrom,parseRoute,routeHash,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,reconnectPlan,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList}from"./logic.js?v=17";
+import{WALLETCONNECT_PROJECT_ID}from"./config.js?v=17";
+import{backendConfigured,hasSession,requestLoginNonce,verifyWalletSignature,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,myNotifications,postRating,postDeliverable,postAppealMessage}from"./backend.js?v=17";
 const $=id=>document.getElementById(id);
 const SDK=window.StellarSdk, NET=SDK.Networks.TESTNET;
 const horizon=new SDK.Horizon.Server("https://horizon-testnet.stellar.org");
 const rpc=new SDK.rpc.Server("https://soroban-testnet.stellar.org");
 let mode=null; // 'wallet' | 'demo'
 let walletAddr=null, freighter=null, walletNetwork=null, walletKind=null, albedoApi=null;
+let sep60Provider=null,wcProvider=null,wcSession=null,injectedProvider=null; // v17
 let demoAccounts=[]; // [{name,kp}] memory only; [0]=you, rest demo freelancers
 let reconnecting=false,pendingReconnect=null; // v13 persistent wallet session
 let settlementDraftTaskId=null; // v13 settlement form open for this task
@@ -66,12 +68,21 @@ async function signAndSubmit(tx,signerPub,label){
     const xb=window.xBullSDK;
     if(!xb||typeof xb.signXDR!=="function")throw new Error("xBull not detected. Install xBull, reload, reconnect.");
     signed=signedXdrFrom(await xb.signXDR(tx.toXDR(),{network:NET,publicKey:signerPub}));
+  }else if(walletKind==="walletconnect"){
+    if(!wcProvider||!wcSession)throw new Error("WalletConnect session not active. Reconnect your mobile wallet, then sign.");
+    const res=await wcProvider.request({topic:wcSession.topic,chainId:"stellar:testnet",
+      request:{method:"stellar_signXDR",params:{xdr:tx.toXDR()}}});
+    signed=signedXdrFrom(res);
+  }else if((walletKind==="lobstr"||walletKind==="hana")&&injectedProvider){
+    const res=await injectedProvider.signTransaction(tx.toXDR(),{networkPassphrase:NET,address:signerPub});
+    if(res&&res.error)throw new Error(res.error.message||"Wallet signing was rejected.");
+    signed=signedXdrFrom(res);
   }else if(walletKind==="rabet"){
     const rb=window.rabet;
     if(!rb||typeof rb.sign!=="function")throw new Error("Rabet signing not available in this browser. Connect Varial (Freighter), xBull or Albedo to sign.");
     signed=signedXdrFrom(await rb.sign(tx.toXDR(),NET));
   }else{
-    if(!freighter||typeof freighter.signTransaction!=="function")throw new Error(freighterUnavailableMessage(isMobileDevice()));
+    if(!freighter||typeof freighter.signTransaction!=="function")throw new Error(freighterUnavailableMessage(isMobileDevice(),detectVarialEnvironment(window,navigator.userAgent||"")));
     const res=await freighter.signTransaction(tx.toXDR(),{networkPassphrase:NET,address:signerPub});
     if(res.error)throw new Error(res.error.message||"Wallet signing was rejected.");
     signed=res.signedTxXdr;
@@ -86,7 +97,7 @@ async function signAndSubmit(tx,signerPub,label){
 function friendlyError(e){
   const codes=e?.response?.data?.extras?.result_codes;
   if(codes)return"Stellar rejected it: "+JSON.stringify(codes);
-  const m=e?.message||String(e);if(/is not a function|Cannot read propert|undefined is not/i.test(m))return freighterUnavailableMessage(isMobileDevice());return m;
+  const m=e?.message||String(e);if(/is not a function|Cannot read propert|undefined is not/i.test(m))return freighterUnavailableMessage(isMobileDevice(),detectVarialEnvironment(window,navigator.userAgent||""));return m;
 }
 function recordTx(label,hash,amount){txs.unshift({label,hash,amount,at:Date.now()});txs=txs.slice(0,30);save();renderTxs()}
 
@@ -149,20 +160,86 @@ function confirmTx(title,rows){
 const isMobileDevice=()=>/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||"");
 async function loadFreighter(){
   if(freighter)return freighter;
-  for(const u of["https://cdn.jsdelivr.net/npm/@stellar/freighter-api/+esm","https://esm.sh/@stellar/freighter-api"]){
+  // Injected provider first (extension global / SEP-60 announcement / bridge)
+  for(const cand of[window.freighterApi,window.freighter,window.varial,window.varialWallet,sep60Provider,window.stellar]){
+    const api=normalizeFreighterApi(cand)||adaptWalletProvider(cand);
+    if(api){freighter=api;return freighter}}
+  for(const u of["https://cdn.jsdelivr.net/npm/@stellar/varial-sdk/+esm","https://esm.sh/@stellar/varial-sdk",
+                  "https://cdn.jsdelivr.net/npm/@stellar/freighter-api/+esm","https://esm.sh/@stellar/freighter-api"]){
     try{const api=normalizeFreighterApi(await import(u));if(api){freighter=api;return freighter}}catch(e){}}
-  return null; // API unavailable / unexpected shape — caller shows clean message
+  return null;
+}
+/* v17: poll detection — extensions/WebViews may inject after page load. */
+async function probeWallets(onUpdate){
+  let last=null;
+  for(const delay of VARIAL_DETECT_DELAYS){
+    if(delay)await new Promise(r=>setTimeout(r,delay));
+    try{window.dispatchEvent(new Event("sep0060:requestProvider"))}catch(e){}
+    const envs=detectWalletEnvironments(window,navigator.userAgent||"");
+    let apiConnected=null;
+    const f=await loadFreighter();
+    if(f){try{const c=await raceTimeout(f.isConnected(),2500,null);
+      apiConnected=!!(c&&c.isConnected&&!c.error)}catch(e){apiConnected=false}}
+    last={envs,apiConnected,varial:envs.freighter.varial};
+    if(onUpdate)onUpdate(last);
+    if(apiConnected||envs.freighter.bridge)break;
+  }
+  return last;
 }
 async function connectFreighter(){
   const f=await loadFreighter();
   if(!f)return false;
-  let conn=null;try{conn=await f.isConnected()}catch(e){}
-  if(!conn||conn.error||!conn.isConnected)return false;
-  const access=await f.requestAccess();
-  if(access.error)throw new Error(access.error.message||"Access denied in Varial (Freighter).");
+  // isConnected can race/timeout on mobile WebViews — requestAccess is the
+  // real test, so fall through to it instead of giving up.
+  try{await raceTimeout(f.isConnected(),2500,null)}catch(e){}
+  let access=null;
+  try{access=await f.requestAccess()}catch(e){
+    if(isUserRejection(e))throw e;
+    return false;}
+  if(!access||access.error||!access.address)return false;
   walletAddr=access.address;walletKind="freighter";
-  try{const net=typeof f.getNetwork==="function"?await f.getNetwork():{};walletNetwork=net.network||null;if(net.network&&net.network!=="TESTNET")toast("⚠️ Wallet is on "+net.network+". Switch to Testnet before signing.",true)}catch(e){}
+  try{const net=typeof f.getNetwork==="function"?await raceTimeout(f.getNetwork(),2500,{}):{};walletNetwork=(net&&net.network)||null;if(walletNetwork&&walletNetwork!=="TESTNET")toast("⚠️ Wallet is on "+walletNetwork+". Switch to Testnet before signing.",true)}catch(e){}
   return true;
+}
+/* WalletConnect v2 — Varial/LOBSTR/Hana MOBILE apps (no in-page signer). */
+async function connectWalletConnect(walletName){
+  if(!WALLETCONNECT_PROJECT_ID)return false;
+  let UniversalProvider=null;
+  for(const u of["https://cdn.jsdelivr.net/npm/@walletconnect/universal-provider/+esm","https://esm.sh/@walletconnect/universal-provider"]){
+    try{const m=await import(u);UniversalProvider=m.UniversalProvider||m.default;if(UniversalProvider)break}catch(e){}}
+  if(!UniversalProvider)throw new Error("WalletConnect could not load. Check connection, or use Albedo / Demo Mode.");
+  wcProvider=await UniversalProvider.init({projectId:WALLETCONNECT_PROJECT_ID,
+    metadata:{name:"OrbitEscrow",description:"Project workspaces with on-chain escrow on Stellar",
+      url:location.origin+location.pathname,icons:[location.origin+location.pathname.replace(/[^/]*$/,"")+"logo.png"]}});
+  wcProvider.on("display_uri",uri=>{
+    renderWalletDiag(null,"<b>Approve in "+esc(walletName)+"</b><br>Opening your wallet to approve the connection…"+
+      '<div class="diagbtns"><a class="btn primary small" href="'+esc(uri)+'">Open wallet app</a>'+
+      '<button class="btn ghost small" id="wcCopy">Copy connection link</button></div>');
+    const b=$("wcCopy");if(b)b.onclick=()=>copyText(uri,"WalletConnect link copied — paste it in your wallet app.");
+    try{location.href=uri}catch(e){}
+  });
+  wcSession=await wcProvider.connect({optionalNamespaces:{stellar:{
+    chains:["stellar:testnet"],
+    methods:["stellar_signXDR","stellar_signAndSubmitXDR","stellar_signMessage","stellar_signAuthEntry"],
+    events:["accountsChanged","chainChanged"]}}});
+  const accounts=wcSession?.namespaces?.stellar?.accounts||[];
+  const addr=(accounts[0]||"").split(":").pop();
+  if(!isStellarAddress(addr))throw new Error(walletName+" did not return a Stellar account on testnet. Switch the wallet to Testnet and reconnect.");
+  walletAddr=addr;walletKind="walletconnect";walletNetwork="TESTNET";
+  return true;
+}
+function renderWalletDiag(probe,extraHtml){
+  const el=$("walletDiag");if(!el)return;
+  const envs=probe?probe.envs:detectWalletEnvironments(window,navigator.userAgent||"");
+  const lines=walletDiagnostics(envs,probe?probe.apiConnected:null);
+  el.innerHTML="<b>Wallet check</b><br>"+lines.map(esc).join("<br>")+(extraHtml?"<hr>"+extraHtml:"");
+}
+function walletConnectSetupHtml(w){
+  return "<b>✓ "+esc(w.name)+" detected</b><br>Mobile wallets connect over WalletConnect. "+
+    "OrbitEscrow needs its free WalletConnect Project ID in <code>config.js</code> (cloud.reown.com) to open that connection — "+
+    "until then, connect instantly with <b>Albedo</b> (web signer, works on this phone) or <b>Demo Mode</b>."+
+    '<div class="diagbtns"><button class="btn primary small" id="diagAlbedo">Connect Albedo</button>'+
+    '<button class="btn ghost small" id="diagDemo">Demo Mode</button></div>';
 }
 async function loadAlbedo(){
   if(albedoApi)return albedoApi;
@@ -188,6 +265,17 @@ async function connectXBull(){
   walletAddr=addr;walletKind="xbull";walletNetwork=null;
   return true;
 }
+async function connectInjected(id){
+  const envs=detectWalletEnvironments(window,navigator.userAgent||"");
+  const gname=(envs[id].globals||[])[0];
+  const cand=gname?window[gname]:null;
+  const api=normalizeFreighterApi(cand)||adaptWalletProvider(cand);
+  if(!api)return false;
+  let access=null;try{access=await api.requestAccess()}catch(e){if(isUserRejection(e))throw e;return false}
+  if(!access||access.error||!access.address)return false;
+  injectedProvider=api;walletAddr=access.address;walletKind=id;walletNetwork="TESTNET";
+  return true;
+}
 async function connectRabet(){
   const rb=window.rabet;
   if(!rb||typeof rb.connect!=="function")throw new Error("Rabet detected but connect API unavailable — signing via Varial/xBull/Albedo in this MVP.");
@@ -208,7 +296,7 @@ async function reconnectWalletSession(){
   let sess=null;try{sess=parseWalletSession(localStorage.getItem(WALLET_SESSION_KEY))}catch(e){}
   if(!sess)return;
   // Freighter detection needs the API check before planning.
-  const detected=detectWallets(window);
+  const detected=detectWallets(window,navigator.userAgent||"");
   if(sess.walletKind==="freighter"&&!detected.freighter){
     const f=await loadFreighter();
     if(f){try{const c=await f.isConnected();detected.freighter=!!(c&&c.isConnected)}catch(e){}}
@@ -247,17 +335,27 @@ function finishConnect(){
 }
 async function onWalletPick(w,btn){
   const platform=platformOf(navigator.userAgent||"");
-  const detected=detectWallets(window);
-  // Freighter detection needs the API check (extension may not inject a global)
-  if(w.id==="freighter"&&!detected.freighter){
-    const f=await loadFreighter();
-    if(f){try{const c=await f.isConnected();detected.freighter=!!(c&&c.isConnected)}catch(e){}}
-  }
-  const act=walletAction(w,!!detected[w.id],platform);
+  const probe=await probeWallets(p=>{updateWalletBadges(p);renderWalletDiag(p)});
+  const envs=probe.envs,detected=detectWallets(window,navigator.userAgent||"");
+  if(probe.apiConnected)detected.freighter=true;
+  const act=walletAction(w,!!detected[w.id],platform,envs[w.id]);
   if(act.type==="demo"){closeWalletModal();if(parseRoute(location.hash).view!=="app")location.hash="#app";startDemo(btn);return}
+  if(act.type==="walletconnect"||((w.id==="lobstr"||w.id==="hana")&&platform!=="desktop"&&!envs[w.id].bridge)){
+    const done=busy(btn,"Connecting…");
+    try{
+      if(await connectWalletConnect(w.name)){finishConnect();return}
+      renderWalletDiag(probe,walletConnectSetupHtml(w));
+      const a=$("diagAlbedo"),d=$("diagDemo");
+      if(a)a.onclick=()=>onWalletPick(WALLETS.find(x=>x.id==="albedo"),a);
+      if(d)d.onclick=()=>onWalletPick(WALLETS.find(x=>x.id==="demo"),d);
+    }catch(e){toast(friendlyError(e),true)}finally{done()}
+    return;
+  }
   if(act.type==="open-app-or-store"||act.type==="open-store"||act.type==="install"){
-    toast(w.signing?"Opening "+w.name+" — install/open it, then come back and connect.":"Opening "+w.name+" — note: signing in this MVP is via Varial (Freighter), xBull, Albedo or Demo.");
-    // Android intent opens installed app, falls back to Play Store; iOS store shows Open if installed.
+    renderWalletDiag(probe,"<b>"+esc(w.name)+" not detected in this browser.</b><br>"+
+      (platform==="desktop"?"Install the extension, unlock it, reload this page — detection retries automatically.":
+       "Opening the app/store. After installing, open OrbitEscrow inside the wallet app or come back and tap Connect — detection retries automatically."));
+    toast("Opening "+w.name+" — then come back and connect.");
     if(act.type==="open-app-or-store"){location.href=act.url;setTimeout(()=>{if(!document.hidden)window.open(act.fallback,"_blank","noopener")},1800)}
     else window.open(act.url,"_blank","noopener");
     return;
@@ -269,19 +367,38 @@ async function onWalletPick(w,btn){
     else if(w.id==="albedo")ok=await connectAlbedo();
     else if(w.id==="xbull")ok=await connectXBull();
     else if(w.id==="rabet")ok=await connectRabet();
+    else if(w.id==="lobstr"||w.id==="hana")ok=await connectInjected(w.id);
     if(ok)finishConnect();
-    else toast(freighterUnavailableMessage(isMobileDevice()),true);
+    else{renderWalletDiag(probe,"<b>Couldn't connect "+esc(w.name)+" yet.</b><br>Unlock the wallet, check it's on <b>Testnet</b>, allow popups for this site, then tap "+esc(w.name)+" again. Albedo and Demo Mode work right now.");
+      toast(freighterUnavailableMessage(isMobileDevice(),probe.varial),true)}
   }catch(e){toast(friendlyError(e),true)}finally{done()}
+}
+function updateWalletBadges(probe){
+  if(!probe)return;
+  const envs=probe.envs;
+  WALLETS.forEach(w=>{
+    const row=$("walletList")?.querySelector('[data-wallet="'+w.id+'"] .wmeta');if(!row)return;
+    const e=envs[w.id];
+    const detected=w.id==="freighter"?(e.detected||probe.apiConnected):e.detected;
+    const badge=w.id==="albedo"?'<span class="detected">● Web — no install</span>'
+      :w.id==="demo"?'<span class="detected">● Free testnet</span>'
+      :detected?'<span class="detected">● '+(e.insideApp&&!e.globals.length?"Detected — in-app":"Detected")+'</span>'
+      :'<span class="notdetected">○ Not detected</span>';
+    const act=walletAction(w,!!detected,platformOf(navigator.userAgent||""),e);
+    row.innerHTML=badge+'<span class="waction">'+esc(act.label)+' ›</span>';
+  });
 }
 async function openWalletModal(){
   const platform=platformOf(navigator.userAgent||"");
-  const detected=detectWallets(window);
+  const envs=detectWalletEnvironments(window,navigator.userAgent||"");
+  const detected=detectWallets(window,navigator.userAgent||"");
   $("walletList").innerHTML=WALLETS.map(w=>{
-    const act=walletAction(w,!!detected[w.id],platform);
+    const act=walletAction(w,!!detected[w.id],platform,envs[w.id]);
+    const e=envs[w.id];
     const badge=w.id==="albedo"?'<span class="detected">● Web — no install</span>'
       :w.id==="demo"?'<span class="detected">● Free testnet</span>'
-      :detected[w.id]?'<span class="detected">● Detected</span>'
-      :'<span class="notdetected">○ Not detected</span>';
+      :detected[w.id]?'<span class="detected">● '+(e.insideApp&&!e.globals.length?"Detected — in-app":"Detected")+'</span>'
+      :'<span class="notdetected">○ Checking…</span>';
     return`<button class="walletrow" data-wallet="${w.id}">
       <span class="wicon" style="background:${w.color}">${esc(w.initials)}</span>
       <span><b>${esc(w.name)}</b><small>${esc(w.desc)}</small></span>
@@ -289,10 +406,9 @@ async function openWalletModal(){
     </button>`}).join("");
   $("walletList").querySelectorAll("[data-wallet]").forEach(b=>b.onclick=()=>onWalletPick(WALLETS.find(w=>w.id===b.dataset.wallet),b));
   $("walletModal").classList.remove("hidden");
-  // Async Freighter check updates its badge without blocking the modal.
-  loadFreighter().then(async f=>{if(!f)return;try{const c=await f.isConnected();
-    if(c&&c.isConnected){const row=$("walletList").querySelector('[data-wallet="freighter"] .wmeta');
-      if(row)row.innerHTML='<span class="detected">● Detected</span><span class="waction">Connect ›</span>'}}catch(e){}});
+  renderWalletDiag(null);
+  // Live detection: poll 0/500/1500/3000ms, badges + diagnostics update.
+  probeWallets(p=>{updateWalletBadges(p);renderWalletDiag(p)});
 }
 function closeWalletModal(){$("walletModal").classList.add("hidden")}
 async function connectWallet(btn){openWalletModal()}
@@ -1272,6 +1388,9 @@ setInterval(()=>{const a=document.activeElement;if(a&&["INPUT","TEXTAREA","SELEC
 /* ---------- v12 init ---------- */
 try{$("txClose").onclick=()=>$("txModal").classList.add("hidden")}catch(e){}
 refreshXlmPrice();setInterval(refreshXlmPrice,10*60*1000);
+window.addEventListener("sep0060:announceProvider",e=>{const p=e.detail&&(e.detail.provider||e.detail);if(p)sep60Provider=p});
+try{window.dispatchEvent(new Event("sep0060:requestProvider"))}catch(e){}
+probeWallets(()=>{});
 reconnectWalletSession(); // v13: restore saved wallet session on load
 setTimeout(renderOnboarding,1200);
 
@@ -1348,6 +1467,10 @@ async function walletSignatureLogin(btn){
       const res=await freighter.signMessage(message,{address:me});
       if(res.error)throw new Error(res.error.message||"Signing rejected.");
       signature=res.signedMessage||res.signature;
+    }else if(walletKind==="walletconnect"&&wcProvider&&wcSession){
+      const res=await wcProvider.request({topic:wcSession.topic,chainId:"stellar:testnet",
+        request:{method:"stellar_signMessage",params:{message}}});
+      signature=(res&&(res.signature||res.signedMessage))||res;
     }else if(window.xBullSDK&&typeof window.xBullSDK.signMessage==="function"){
       signature=await window.xBullSDK.signMessage(message);
     }else throw new Error("This wallet does not expose message signing here. Use Varial (Freighter) or xBull to sign in.");

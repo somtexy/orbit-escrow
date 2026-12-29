@@ -3,13 +3,13 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OrbitEscrow — Project workspaces with on-chain escrow on Stellar</title>
 <meta name="description" content="Create a project workspace, invite your freelancers, agree amount and terms, and lock each task's payment on Stellar before work starts.">
-<link rel="icon" type="image/png" href="favicon.png?v=16"><link rel="shortcut icon" href="favicon.ico?v=16">
+<link rel="icon" type="image/png" href="favicon.png?v=17"><link rel="shortcut icon" href="favicon.ico?v=17">
 <meta property="og:title" content="OrbitEscrow — Every freelancer paid safely"><meta property="og:description" content="Project workspaces with on-chain escrow on Stellar."><meta property="og:image" content="https://somtexy.github.io/orbit-escrow/logo.png"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://somtexy.github.io/orbit-escrow/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=16">
+<link rel="stylesheet" href="styles.css?v=17">
 <style id="logo-size-fix">/* v15 critical: logo can never render at natural 512px, even if styles.css is cached/stale */
 .logo{min-width:0;overflow:hidden}
 .logoimg{width:34px!important;height:34px!important;min-width:34px;max-width:34px!important;max-height:34px!important;object-fit:contain!important;flex:0 0 34px!important;display:block;border-radius:50%}
@@ -39,7 +39,7 @@ code,.hc-meta a,.account span{font-family:"IBM Plex Mono",ui-monospace,Menlo,Con
 </head><body>
 <div class="bg"></div>
 <header class="nav">
-  <a class="logo" href="#top"><img class="logoimg" src="logo.png?v=16" width="34" height="34" alt="OrbitEscrow logo">Orbit<em>Escrow</em></a>
+  <a class="logo" href="#top"><img class="logoimg" src="logo.png?v=17" width="34" height="34" alt="OrbitEscrow logo">Orbit<em>Escrow</em></a>
   <nav class="navlinks" id="landingNav" aria-label="Main">
     <a href="#features" data-nav="features">Features</a><a href="#how-it-works" data-nav="how-it-works">How It Works</a><a href="#pricing" data-nav="pricing">Pricing</a><a href="#security" data-nav="security">Security</a><a href="#docs" data-nav="docs">Docs</a><a href="#faq" data-nav="faq">FAQ</a>
   </nav>
@@ -102,7 +102,7 @@ code,.hc-meta a,.account span{font-family:"IBM Plex Mono",ui-monospace,Menlo,Con
 <section id="app" class="section appwrap">
  <div class="dashlayout">
   <aside class="sidebar" aria-label="Dashboard">
-    <div class="sidebrand"><img class="logoimg" src="logo.png?v=16" width="40" height="40" alt="OrbitEscrow logo"><b>OrbitEscrow</b><small>Stellar Testnet</small></div>
+    <div class="sidebrand"><img class="logoimg" src="logo.png?v=17" width="40" height="40" alt="OrbitEscrow logo"><b>OrbitEscrow</b><small>Stellar Testnet</small></div>
     <nav class="sidenav">
       <a href="#app" data-dash="overview">▦ Overview</a>
       <a href="#app" data-dash="workspaces">🗂 Workspaces</a>
@@ -440,7 +440,7 @@ code,.hc-meta a,.account span{font-family:"IBM Plex Mono",ui-monospace,Menlo,Con
 </main>
 <footer class="sitefooter">
  <div class="footgrid">
-  <div class="footbrand"><a class="logo" href="#top"><img class="logoimg" src="logo.png?v=16" width="34" height="34" alt="OrbitEscrow logo">Orbit<em>Escrow</em></a>
+  <div class="footbrand"><a class="logo" href="#top"><img class="logoimg" src="logo.png?v=17" width="34" height="34" alt="OrbitEscrow logo">Orbit<em>Escrow</em></a>
    <p>Project workspaces with on-chain escrow on Stellar. One space, every freelancer paid safely.</p>
    <p class="footnote">● Stellar Testnet · No real funds · Built for Stellar Hacks: Full Orbit</p></div>
   <nav aria-label="Product"><h4>Product</h4><a href="#features" data-nav="features">Features</a><a href="#how-it-works" data-nav="how-it-works">How It Works</a><a href="#pricing" data-nav="pricing">Pricing &amp; Fees</a><a href="#use-cases" data-nav="use-cases">Use Cases</a><a href="#app" data-nav="app">Dashboard</a></nav>
@@ -465,10 +465,11 @@ code,.hc-meta a,.account span{font-family:"IBM Plex Mono",ui-monospace,Menlo,Con
   <div class="modalbtns"><button class="btn primary hidden" id="txClose">Done</button></div>
 </div></div>
 <div id="walletModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Connect wallet"><div class="modalcard walletcard">
-  <div class="wallethead"><h3><img class="logoimg small" src="logo.png?v=16" width="32" height="32" alt=""> Connect Wallet</h3><button class="btn ghost small" id="walletClose">✕</button></div>
+  <div class="wallethead"><h3><img class="logoimg small" src="logo.png?v=17" width="32" height="32" alt=""> Connect Wallet</h3><button class="btn ghost small" id="walletClose">✕</button></div>
   <p class="formnote">Stellar <b>testnet</b> only — no real money. You sign every transaction in your own wallet; OrbitEscrow never sees your keys.</p>
   <div id="walletList" class="walletlist"></div>
-  <p class="formnote">On phone: tapping Varial/LOBSTR opens the app if installed, otherwise the Play/App Store. Albedo is a web signer — no install needed.</p>
+  <div id="walletDiag" class="walletdiag" aria-live="polite"></div>
+  <p class="formnote">Inside the Varial app we detect it automatically and connect over WalletConnect. Elsewhere on phone, tapping Varial/LOBSTR opens the app if installed, otherwise the store. Albedo is a web signer — no install needed.</p>
 </div></div>
 <div id="networkModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Select network"><div class="modalcard walletcard">
   <div class="wallethead"><h3>Select Network</h3><button class="btn ghost small" id="networkClose">✕</button></div>
@@ -497,5 +498,5 @@ function init(){var els=document.querySelectorAll(".reveal,.cards4 article,.card
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();})();
 </script>
 <script src="https://unpkg.com/@stellar/stellar-sdk@17.5.0/dist/stellar-sdk.min.js"></script>
-<script type="module" src="app.js?v=16"></script>
+<script type="module" src="app.js?v=17"></script>
 </body></html>
