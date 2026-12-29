@@ -1,6 +1,6 @@
 import assert from "node:assert";
 import fs from "node:fs";
-import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateMember,validateTask,statusFor,workspaceTotals,countdown,encodeShare,decodeShare,feeBreakdown,PLATFORM_FEE_PERCENT,canDeleteWorkspace,closeApprovalState,requiredApprovers,canEditTask,memberRemovalImpact,refundState,validateAppeal,appealStatusLabel,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,APPEAL_CATEGORIES,RESOLUTION_ACTIONS,normalizeFreighterApi,freighterUnavailableMessage,detectVarialEnvironment,varialDiagnostics,adaptWalletProvider,raceTimeout,VARIAL_DETECT_DELAYS,detectWalletEnvironments,walletDiagnostics,WALLETS,platformOf,walletAction,detectWallets,walletConnectDeepLink,androidIntentUrl,normalizeAlbedoApi,signedXdrFrom,parseRoute,routeHash,PAGES,PAGE_IDS,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,APP_VERSION,TX_STATES,txStateLabel,isUserRejection,txErrorState,txStateSteps,FALLBACK_XLM_USD,usdEquivalent,formatUsd,xlmUsdLabel,ONBOARDING_STEPS,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,reconnectPlan,RECONNECTABLE_WALLETS,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList,WALLET_KIT_WALLETS,kitWalletLabel,isKitLoadFailure,normalizeKitAddress}from"./logic.js";
+import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,workspaceTotals,countdown,encodeShare,decodeShare,feeBreakdown,PLATFORM_FEE_PERCENT,canDeleteWorkspace,closeApprovalState,requiredApprovers,canEditTask,memberRemovalImpact,refundState,validateAppeal,appealStatusLabel,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,APPEAL_CATEGORIES,RESOLUTION_ACTIONS,normalizeFreighterApi,freighterUnavailableMessage,detectVarialEnvironment,varialDiagnostics,adaptWalletProvider,raceTimeout,VARIAL_DETECT_DELAYS,detectWalletEnvironments,walletDiagnostics,WALLETS,platformOf,walletAction,detectWallets,walletConnectDeepLink,androidIntentUrl,normalizeAlbedoApi,signedXdrFrom,parseRoute,routeHash,PAGES,PAGE_IDS,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,APP_VERSION,TX_STATES,txStateLabel,isUserRejection,txErrorState,txStateSteps,FALLBACK_XLM_USD,usdEquivalent,formatUsd,xlmUsdLabel,ONBOARDING_STEPS,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,reconnectPlan,RECONNECTABLE_WALLETS,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList,WALLET_KIT_WALLETS,kitWalletLabel,isKitLoadFailure,normalizeKitAddress}from"./logic.js";
 let n=0;const t=(name,fn)=>{fn();n++;console.log("ok -",name)};
 const G1="GBL6QMARNCLQ4TVO5RCMDKN746PHKPCKIKETFB37JSSR4PJ5DIHU5YDE";
 const G2="GDQZKGOX6WW4M75XP5YAFGMLS5ENLWRXVUSBSLVT6PLOHI5W6QLUTIV4";
@@ -391,7 +391,7 @@ t("v27 Albedo-only picker, final overlay sweep, connected-state fix",()=>{
   const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
   const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
-  assert(wallet.includes('import("./wallet-kit.bundle.js?v=27")'),"kit bundled locally");
+  assert(wallet.includes('import("./wallet-kit.bundle.js?v=28")'),"kit bundled locally");
   assert(wallet.includes("new AlbedoModule()"),"Albedo registered");
   for(const m of["xBullModule","WalletConnectModule","FreighterModule","LobstrModule","HanaModule","RabetModule"])
     assert(!wallet.includes(m),m+" removed — Albedo only (v26 spec)");
@@ -407,10 +407,41 @@ t("v27 Albedo-only picker, final overlay sweep, connected-state fix",()=>{
   assert(css.includes("flex-wrap:wrap")&&css.includes(".sidenav a"),"mobile nav wraps, no overflow");
   assert(html.includes("Try Demo — no wallet, test data")&&html.includes("demoBanner"),"demo clearly separated entry+banner");
   assert(app.includes("visibleWorkspaces")&&app.includes("demo:true"),"demo data filtered from main product");
-  assert(html.includes("styles.css?v=27")&&html.includes("app.js?v=27"),"v27 cache bust");
+  assert(html.includes("styles.css?v=28")&&html.includes("app.js?v=28"),"v28 cache bust");
   assert(css.includes("v27 FINAL mobile overlay sweep"),"v27 overlay sweep present");
   assert(css.includes("overflow-x:clip"),"page overflow clipped");
   assert(css.includes("calc(100vw - 20px)"),"picker sheet equal margins");
 });
 
+t("v28 chosen workspace budget",()=>{
+  assert(!validateBudget("",{required:true}).ok);
+  assert.equal(validateBudget("500").budget,"500");
+  const ws={budget:"100",members:[],tasks:[{id:"a",amount:"25",deadlineUnix:2000},{id:"b",amount:"10",deadlineUnix:2000}]};
+  const tot=workspaceTotals(ws,1000);
+  assert.equal(tot.budget,100);assert.equal(tot.allocated,35);assert.equal(tot.remaining,65);assert(tot.budgetSet);
+  assert(budgetCheck(ws,"65").ok);
+  assert(!budgetCheck(ws,"66").ok);
+  assert(budgetCheck(ws,"90","a").ok);
+  const legacy=workspaceTotals({members:[],tasks:[{amount:"5",deadlineUnix:2000}]},1000);
+  assert.equal(legacy.budget,5);assert.equal(legacy.remaining,0);assert(!legacy.budgetSet);
+  const fs2=fs;const html=fs2.readFileSync(new URL("./index.html",import.meta.url),"utf8");
+  assert(html.includes('id="wsBudget"'),"budget field on create workspace");
+  assert(html.includes('id="explore"'),"home highlights link to separate pages");
+  const app2=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  assert(app2.includes("Sign budget")||html.includes("Sign budget"),"signed budget creation label");
+  assert(app2.includes("workspace NOT created"),"cancel signing = no workspace");
+  assert(app2.includes("budgetBalanceId"),"funded budget balance ID recorded");
+  for(const pg of ["features","how-it-works","pricing","security","use-cases","docs","faq","about","roadmap","support","terms","privacy"])
+    assert(html.includes('data-page="'+pg+'"'),pg+" own page");
+});
+t("v28 completion + 2-of-3 agreement state",()=>{
+  const base={amount:"25",balanceId:"x",deadlineUnix:9999999999};
+  assert.equal(completionState(base,1000).stage,"in-progress");
+  const del={...base,completion:{deliveredAt:1}};
+  assert.equal(completionState(del,1000).stage,"delivered");assert(!completionState(del,1000).twoOfThree);
+  const conf={...base,completion:{deliveredAt:1,payerConfirmedAt:2}};
+  assert.equal(completionState(conf,1000).stage,"confirmed");assert(completionState(conf,1000).twoOfThree);
+  assert.equal(completionState({...conf,disputed:true},1000).stage,"disputed");
+  assert.equal(completionState({...conf,closedAs:"claimed"},1000).stage,"claimed");
+});
 console.log(`\n${n}/${n} tests passed`);

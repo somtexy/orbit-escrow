@@ -1,6 +1,6 @@
-import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,encodeShare,decodeShare,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress}from"./logic.js?v=27";
-import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,signMessage as kitSignMsg,disconnectWallet as kitDisconnect}from"./wallet.js?v=27";
-import{backendConfigured,hasSession,requestLoginNonce,verifyWalletSignature,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,myNotifications,postRating,postDeliverable,postAppealMessage}from"./backend.js?v=27";
+import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,encodeShare,decodeShare,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress}from"./logic.js?v=28";
+import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,signMessage as kitSignMsg,disconnectWallet as kitDisconnect}from"./wallet.js?v=28";
+import{backendConfigured,hasSession,requestLoginNonce,verifyWalletSignature,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,myNotifications,postRating,postDeliverable,postAppealMessage}from"./backend.js?v=28";
 const $=id=>document.getElementById(id);
 const SDK=window.StellarSdk||null, NET=SDK?SDK.Networks.TESTNET:"Test SDF Network ; September 2015";
 const horizon=SDK?new SDK.Horizon.Server("https://horizon-testnet.stellar.org"):null;
@@ -217,7 +217,7 @@ async function startDemo(btn){
     }
     mode="demo";walletAddr=null;pendingReconnect=null;saveWalletSession(); // marker only — demo keys never stored
     // Sample workspace so judges immediately see the multi-freelancer model.
-    const ws={id:uid("ws"),demo:true,name:"Website Redesign Project (demo)",description:"Sample workspace — two freelancers, agreed terms, lock each task to see escrow work.",createdAt:Date.now(),owner:demoAccounts[0].kp.publicKey(),
+    const ws={id:uid("ws"),demo:true,budget:"100",budgetFunded:true,budgetDemo:true,name:"Website Redesign Project (demo)",description:"Sample workspace — two freelancers, agreed terms, lock each task to see escrow work.",createdAt:Date.now(),owner:demoAccounts[0].kp.publicKey(),
       members:demoAccounts.slice(1).map(a=>({name:a.name,address:a.kp.publicKey(),addedAt:Date.now()})),
       tasks:[
         {id:uid("task"),title:"Logo + landing page design",freelancerName:demoAccounts[1].name,freelancer:demoAccounts[1].kp.publicKey(),payer:demoAccounts[0].kp.publicKey(),amount:"25",deadlineUnix:nowUnix()+3600,description:"Final design files",terms:"Deliver Figma + PNG exports. Claim after delivery.",createdAt:Date.now(),mode:"demo"},
@@ -245,15 +245,48 @@ function exportReport(ext){const ws=selectedWs();if(!ws)return toast("Create or 
   toast("Workspace report exported ✓")}
 
 /* ---------- Workspace actions ---------- */
-function createWorkspace(){
+async function createWorkspace(){
   const v=validateWorkspace({name:$("wsName").value});
   if(!v.ok)return toast(v.error,true);
+  const bv=validateBudget($("wsBudget")?.value,{required:true});
+  if(!bv.ok)return toast(bv.error,true);
+  if(!mode)return toast("Connect Wallet first (or start Demo Mode) — the workspace budget must be signed and locked from your wallet before the workspace is created.",true);
+  const payer=myAddr();
   const tpl=templateById($("wsTemplate")?.value||"blank");
-  const ws={id:uid("ws"),name:v.name,description:$("wsDesc").value.trim()||tpl.description,createdAt:Date.now(),owner:myAddr(),members:[],tasks:tpl.tasks.map(t=>({id:uid("task"),title:t.title,freelancerName:"Assign freelancer",freelancer:"",payer:myAddr(),amount:t.amount,deadlineUnix:nowUnix()+7*86400,description:"",terms:t.terms,createdAt:Date.now(),templateDraft:true}))};
-  workspaces.unshift(ws);selectedWsId=ws.id;save();
-  $("wsName").value="";$("wsDesc").value="";
-  toast("Workspace created ✓ Now invite freelancers into the space.");
-  render();
+  const tplTotal=tpl.tasks.reduce((t,x)=>t+(Number(x.amount)||0),0);
+  if(tplTotal>Number(bv.budget))return toast(`Template tasks total ${tplTotal} XLM, above your chosen budget of ${bv.budget} XLM. Increase the budget or choose Blank Workspace.`,true);
+  const bal=await balanceOf(payer);
+  if(bal!==null&&bal<Number(bv.budget)+1)return toast(`Insufficient balance: you have ${bal} XLM, need ${bv.budget} XLM budget plus account reserve. Fund via the home-page faucet first. Workspace NOT created.`,true);
+  const ok=await confirmTx("Confirm: fund workspace budget",[["Workspace",v.name],["Budget to lock",bv.budget+" XLM (testnet)"+usdSuffix(bv.budget)],["From your wallet",shortAddr(payer)],["Where it goes","Stellar claimable balance (workspace budget escrow) — removed from your wallet, never a platform wallet"],["Custody","Non-custodial. You can reclaim the unspent budget; tasks allocate against it and lock separately."],["Network","Stellar Testnet"],["Note","Workspace is created only after this transaction confirms. Cancel = no workspace, no funds moved."]]);
+  if(!ok)return toast("Cancelled — workspace NOT created, no funds moved.",true);
+  const done=busy($("createWsBtn"),"Signing budget…");
+  try{
+    const tx=await buildTx(payer,SDK.Operation.createClaimableBalance({asset:SDK.Asset.native(),amount:String(bv.budget),claimants:[new SDK.Claimant(payer,SDK.Claimant.predicateUnconditional())]}));
+    const result=await signAndSubmit(tx,payer,"Funding workspace budget");
+    const ws={id:uid("ws"),budget:bv.budget,budgetBalanceId:balanceIdFrom(result),budgetTx:result.hash,budgetFunded:true,name:v.name,description:$("wsDesc").value.trim()||tpl.description,createdAt:Date.now(),owner:payer,members:[],tasks:tpl.tasks.map(t=>({id:uid("task"),title:t.title,freelancerName:"Assign freelancer",freelancer:"",payer,amount:t.amount,deadlineUnix:nowUnix()+7*86400,description:"",terms:t.terms,createdAt:Date.now(),templateDraft:true}))};
+    workspaces.unshift(ws);selectedWsId=ws.id;save();
+    recordTx("Workspace budget funded · "+v.name,result.hash,bv.budget);
+    $("wsName").value="";$("wsDesc").value="";if($("wsBudget"))$("wsBudget").value="";
+    toast(`Workspace created ✓ Budget ${bv.budget} XLM signed and locked on-chain. Now invite freelancers into the space.`);
+  }catch(e){toast(isUserRejection(e)?"Signing cancelled — workspace NOT created, no funds moved.":friendlyError(e)+" — workspace NOT created.",true)}
+  finally{done();render()}
+}
+async function reclaimBudget(ws,btn){
+  if(!ws.budgetBalanceId)return toast("No funded budget escrow on this workspace.",true);
+  if(!mode)return toast("Connect Wallet first.",true);
+  const signer=myAddr();
+  if(mode==="wallet"&&walletAddr!==ws.owner)return toast("Only the workspace creator "+shortAddr(ws.owner)+" can reclaim the budget. Connect that wallet.",true);
+  const ok=await confirmTx("Confirm: reclaim workspace budget",[["Workspace",ws.name],["Budget",ws.budget+" XLM (testnet)"],["To",shortAddr(signer)],["Note","This claims the budget escrow back to your wallet. Locked task escrows are separate and unchanged."]]);
+  if(!ok)return;
+  const done=busy(btn,"Reclaiming budget…");
+  try{
+    const tx=await buildTx(signer,SDK.Operation.claimClaimableBalance({balanceId:ws.budgetBalanceId}));
+    const result=await signAndSubmit(tx,signer,"Reclaiming workspace budget");
+    recordTx("Workspace budget reclaimed · "+ws.name,result.hash,ws.budget);
+    ws.budgetBalanceId=null;ws.budgetFunded=false;ws.budgetReclaimedTx=result.hash;save();
+    toast("Workspace budget reclaimed to your wallet ✓");
+  }catch(e){toast(isUserRejection(e)?"Cancelled — budget still locked.":friendlyError(e),true)}
+  finally{done();render()}
 }
 function inviteLink(ws,task){
   const data={type:"workspace-invite",workspace:{name:ws.name,description:ws.description||""},inviter:myAddr()||ws.owner||null,
@@ -276,6 +309,8 @@ function addTask(ws){
   if(!mode)return toast("Connect a wallet or start Demo Mode first — the payer locks the escrow.",true);
   const v=validateTask({amount:$("tAmount").value,freelancer,payer,deadlineUnix,nowUnix:nowUnix()});
   if(!v.ok)return toast(v.error,true);
+  const bc=budgetCheck(ws,v.amount);
+  if(!bc.ok)return toast(bc.error,true);
   const task={id:uid("task"),title:$("tTitle").value.trim()||"Freelance task",
     freelancerName:member?member.name:($("tName").value.trim()||"Freelancer"),freelancer,payer,amount:v.amount,deadlineUnix,
     description:$("tDesc").value.trim(),terms:$("tTerms").value.trim(),createdAt:Date.now(),mode};
@@ -424,6 +459,8 @@ function editTask(ws,task){
   const amt=prompt("New agreed amount (XLM) for '"+task.title+"':",task.amount);if(amt===null)return;
   const v=validateTask({amount:amt,freelancer:task.freelancer,payer:task.payer,deadlineUnix:task.deadlineUnix,nowUnix:nowUnix()});
   if(!v.ok)return toast(v.error,true);
+  const bc=budgetCheck(ws,v.amount,task.id);
+  if(!bc.ok)return toast(bc.error,true);
   task.amount=v.amount;save();toast("Task amount updated (not locked yet) ✓");render();
 }
 function deleteDraftTask(ws,task){
@@ -432,6 +469,8 @@ function deleteDraftTask(ws,task){
   ws.tasks=ws.tasks.filter(x=>x.id!==task.id);save();toast("Task deleted ✓");render();
 }
 function duplicateTask(ws,task){
+  const bc=budgetCheck(ws,task.amount);
+  if(!bc.ok)return toast(bc.error,true);
   const copy={...task,id:uid("task"),title:task.title+" (milestone)",balanceId:undefined,lockTx:undefined,settleTx:undefined,closedAs:undefined,fee:undefined,refundRequested:false,refundOwed:false,disputed:false,deadlineUnix:Math.max(task.deadlineUnix,nowUnix()+3600),createdAt:Date.now()};
   ws.tasks.unshift(copy);save();toast("Milestone copy created — edit amount/deadline, then lock separately. Partial payments = multiple milestone tasks.");render();
 }
@@ -858,9 +897,12 @@ function taskCard(ws,task,now){
     ${task.refundOwed?`<p>⚠️ Escrow claimed, refund payment still owed to payer.</p>`:""}
     ${(task.deliverables||[]).length?`<p>📦 Deliverables: ${task.deliverables.map(d=>`<a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.label)} ↗</a>`).join(" · ")}</p>`:""}
     ${(task.ratings||[]).length?`<p>${esc(reputationSummary(task.ratings).label)} — ${(task.ratings).map(r=>esc(r.review||"")).filter(Boolean).join(" · ")}</p>`:""}
+    ${(()=>{const cs=completionState(task,now);const steps=[["funded/locked",!!task.balanceId],["in progress",!!task.balanceId&&!task.completion?.deliveredAt&&!task.closedAs],["delivered",!!task.completion?.deliveredAt],["payer confirmed",!!task.completion?.payerConfirmedAt],["claimed",task.closedAs==="claimed"]];return`<div class="note"><b>Job completion:</b> ${steps.map(([n,on])=>`${on?"✅":"⬜"} ${n}`).join(" → ")}${task.disputed?" · ⚖️ <b>Disputed → 2-of-3 agreement / CS appeal</b>":""}<br><span>2-of-3 agreement (payer + freelancer + CS/arbitrator — any 2 decide release, refund or split): <b>${cs.agreement}</b>${cs.twoOfThree?" — agreement reached, freelancer can claim / parties execute resolution.":""}</span><br><span>Honest MVP: approvals are recorded here and CS appeal is live in-app; on-chain Soroban 2-of-3 arbitration escrow enforcement is roadmap, not faked. Claimable-balance deadline rules still govern funds.</span>${task.completion?.evidence?`<br>📦 Delivery evidence: <a href="${esc(task.completion.evidence)}" target="_blank" rel="noopener">${esc(task.completion.evidence)} ↗</a>`:""}</div>`})()}
     <div class="actions">
+      ${s==="locked"&&!task.completion?.deliveredAt?`<button class="btn primary small" data-delivered="${task.id}">📦 Freelancer: mark delivered</button>`:""}
+      ${s==="locked"&&task.completion?.deliveredAt&&!task.completion?.payerConfirmedAt?`<button class="btn primary small" data-confirm-done="${task.id}">✅ Payer: confirm completion</button>`:""}
       ${s==="draft"?`<button class="btn primary small" data-lock="${task.id}">🔒 Lock ${esc(task.amount)} XLM escrow</button>`:""}
-      ${s==="locked"?`<button class="btn primary small" data-claim="${task.id}">💸 Freelancer claims</button>`:""}
+      ${s==="locked"?`<button class="btn primary small" data-claim="${task.id}">💸 Freelancer claims${task.completion?.payerConfirmedAt?" (confirmed ✓)":""}</button>`:""}
       ${s==="locked"||s==="reclaimable"?`<button class="btn ghost small" data-reclaim="${task.id}">↩ Payer reclaims</button>`:""}
       ${s==="draft"?`<button class="btn ghost small" data-edit-task="${task.id}">✏️ Edit amount</button><button class="btn ghost small" data-delete-task="${task.id}">Delete task</button>`:""}
       ${s==="locked"?`<button class="btn ghost small" data-refund-req="${task.id}">↩ Request refund</button><button class="btn ghost small" data-release="${task.id}">Release back to payer</button>`:""}
@@ -876,6 +918,16 @@ function taskCard(ws,task,now){
       <button class="btn ghost small" data-proof="${task.id}">🌐 Public proof link</button>
     </div>${settlementSection(ws,task,now)}</div>`;
 }
+function markDelivered(ws,task){
+  const evidence=prompt("Delivery evidence link (files, repo, live preview). Leave blank if already added as deliverable:","") ;
+  if(evidence===null)return;
+  task.completion={...(task.completion||{}),deliveredAt:Date.now(),evidence:evidence.trim()||task.completion?.evidence||""};
+  save();toast("Marked delivered ✓ Payer reviews against agreed terms, then confirms completion — or disputes/appeals for 2-of-3 agreement.");render();
+}
+function confirmCompletion(ws,task){
+  task.completion={...(task.completion||{}),payerConfirmedAt:Date.now()};
+  save();toast("Completion confirmed ✓ 2-of-3 agreement recorded (freelancer delivered + payer confirmed). Freelancer can now claim the escrow.");render();
+}
 function renderDetail(){
   const el=$("wsDetail"),ws=selectedWs(),now=nowUnix();
   if(!ws){el.innerHTML=`<h3>Workspace</h3><div class="empty">Create a workspace on the left, or start Demo Mode to see a sample project with two freelancers.</div>`;return}
@@ -885,9 +937,16 @@ function renderDetail(){
     <div class="panelhead"><h3>${ws.archived?"📦":"🗂"} ${esc(ws.name)}${ws.archived?" (archived)":""}</h3><span><button class="btn ghost small" id="inviteWsBtn">🔗 Invite link</button> <button class="btn ghost small" id="archiveWsBtn">${ws.archived?"Unarchive":"Archive"}</button> <button class="btn danger-ghost small" id="deleteWsBtn">Delete workspace</button></span></div>
     ${ws.description?`<p class="formnote" style="font-size:15px">${esc(ws.description)}</p>`:""}
     <h3 class="txh">💰 Workspace budget — non-custodial space vault</h3>
-    <p class="formnote">There is deliberately <b>no platform/space wallet holding your money</b> — that would be custody, trust and regulation risk. "Funding the workspace" means locking each task into its own claimable balance. This vault view adds them up; only the freelancer (before deadline) or payer (after) can move each escrow.</p>
+    <p class="formnote">This budget was signed and locked from the creator wallet into a claimable-balance escrow before the workspace was created — <b>no platform/space wallet holds your money</b>. Tasks allocate against the remaining budget and lock their own escrow.</p>
+    <label>Total workspace budget (XLM)</label><input id="wsBudgetEdit" type="number" min="0.0000001" step="any" value="${esc(t.budget)}">
+    <button class="btn ghost formbtn" id="saveBudgetBtn">Save workspace budget</button>
+    <p class="formnote">${ws.budgetBalanceId?`✅ <b>Budget funded on-chain:</b> ${esc(ws.budget)} XLM locked in claimable balance <code>${esc(String(ws.budgetBalanceId).slice(0,18))}…</code>${ws.budgetTx?` · <a href="${explorerTx(ws.budgetTx)}" target="_blank" rel="noopener">funding tx ↗</a>`:""}`:ws.budgetDemo?"🧪 Demo budget (test data) — in the main product the budget is signed and locked from your wallet before creation.":t.budgetSet?"Budget chosen. Funded budget escrow appears here when created with signed funding.":""}</p>
+    <p class="formnote">Honest MVP limit: the funded budget is a locked reserve you can reclaim; each task still locks its own escrow when you approve it, allocated against this budget. Splitting the budget pool directly to freelancers is the Soroban roadmap.</p>
+    ${ws.budgetBalanceId?`<button class="btn ghost formbtn" id="reclaimBudgetBtn">↩ Reclaim unspent budget to my wallet</button>`:""}
     <div class="totals">
-      <div><b>${t.budget} XLM <small class="usdeq">${esc(usd(t.budget))}</small></b><span>total budget agreed</span></div>
+      <div><b>${t.budget} XLM <small class="usdeq">${esc(usd(t.budget))}</small></b><span>chosen workspace budget</span></div>
+      <div><b>${t.allocated} XLM</b><span>allocated to tasks</span></div>
+      <div><b>${t.remaining} XLM</b><span>remaining budget</span></div>
       <div><b>${t.locked} XLM <small class="usdeq">${esc(usd(t.locked))}</small></b><span>locked now</span></div>
       <div><b>${t.reclaimable} XLM</b><span>reclaimable</span></div>
       <div><b>${t.claimed} XLM <small class="usdeq">${esc(usd(t.claimed))}</small></b><span>claimed</span></div>
@@ -947,8 +1006,10 @@ function renderDetail(){
     <label>Claim deadline</label><input id="impDeadline" type="datetime-local" value="${defaultDeadline(60)}">
     <button class="btn ghost formbtn" id="impBtn">Add escrow to this workspace</button>
     <p class="formnote">Workspace records live in this browser (no backend yet). The on-chain claimable balance is the source of truth — import by ID on any device.</p>`;
-  const feePrev=()=>{const fb=feeBreakdown($("tAmount").value);$("feePreview").textContent=fb.ok?`Fee preview: agreed ${fb.amount} XLM + ${fb.feePercent}% platform fee ${fb.fee} XLM = payer pays ${fb.total} XLM at lock; freelancer receives full ${fb.freelancerReceives} XLM${usdSuffix(fb.freelancerReceives)}.`:""};
+  const feePrev=()=>{const fb=feeBreakdown($("tAmount").value);const bc=budgetCheck(ws,$("tAmount").value);$("feePreview").textContent=!bc.ok?("⚠️ "+bc.error):fb.ok?`Budget remaining after this task: ${bc.remaining} XLM. Fee preview: agreed ${fb.amount} XLM + ${fb.feePercent}% platform fee ${fb.fee} XLM = payer pays ${fb.total} XLM at lock; freelancer receives full ${fb.freelancerReceives} XLM${usdSuffix(fb.freelancerReceives)}.`:""};
   $("tAmount").oninput=feePrev;feePrev();
+  const rb=$("reclaimBudgetBtn");if(rb)rb.onclick=()=>reclaimBudget(ws,rb);
+  const sb=$("saveBudgetBtn");if(sb)sb.onclick=()=>{const bv=validateBudget($("wsBudgetEdit").value,{required:true});if(!bv.ok)return toast(bv.error,true);if(Number(bv.budget)<t.allocated)return toast(`Budget cannot be below ${t.allocated} XLM already allocated to tasks.`,true);ws.budget=bv.budget;save();toast(`Workspace budget saved: ${bv.budget} XLM ✓`);render()};
   $("archiveWsBtn").onclick=()=>{ws.archived=!ws.archived;save();toast(ws.archived?"Workspace archived (hidden state only — escrows untouched).":"Workspace unarchived ✓");render()};
   $("deleteWsBtn").onclick=()=>deleteWorkspace(ws);
   const pc=$("proposeCloseBtn");if(pc)pc.onclick=()=>proposeClose(ws);
@@ -1004,6 +1065,8 @@ function renderDetail(){
   $("addMemberBtn").onclick=()=>addMember(ws);
   $("addTaskBtn").onclick=()=>addTask(ws);
   $("impBtn").onclick=()=>importEscrow(ws);
+  el.querySelectorAll("[data-delivered]").forEach(b=>b.onclick=()=>markDelivered(ws,ws.tasks.find(x=>x.id===b.dataset.delivered)));
+  el.querySelectorAll("[data-confirm-done]").forEach(b=>b.onclick=()=>confirmCompletion(ws,ws.tasks.find(x=>x.id===b.dataset.confirmDone)));
   el.querySelectorAll("[data-lock]").forEach(b=>b.onclick=()=>lockTask(ws,ws.tasks.find(x=>x.id===b.dataset.lock),b));
   el.querySelectorAll("[data-claim]").forEach(b=>b.onclick=()=>settle(ws,ws.tasks.find(x=>x.id===b.dataset.claim),"claim",b));
   el.querySelectorAll("[data-reclaim]").forEach(b=>b.onclick=()=>settle(ws,ws.tasks.find(x=>x.id===b.dataset.reclaim),"reclaim",b));

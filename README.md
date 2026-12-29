@@ -381,3 +381,6 @@ Wallet picker is **Albedo only** (real logo; xBull/WalletConnect removed after p
   browser-local (Supabase schema in repo, not connected); CS cannot
   unilaterally move claimable-balance funds. Roadmap: Soroban approval
   release + 2-of-3 arbitration, USDC settlement, mainnet.
+
+## v28 (29 Dec 2026) — separate pages + signed workspace budget
+Every menu option opens its own page/screen (Features, How It Works, Pricing, Security, Use Cases, Docs, FAQ, About, Roadmap, Support, Terms, Privacy); the home page is hero + highlights + testnet faucet + Demo entry only. Creating a workspace requires choosing a total budget (XLM) and signing a transaction that locks that amount from your wallet into a Stellar claimable-balance budget escrow BEFORE the workspace is created — cancel/fail/insufficient balance = no workspace, no funds moved. Tasks allocate against remaining budget and cannot exceed it. Honest MVP limit: funded budget is a reclaimable locked reserve; each task locks its own escrow; splitting the pool directly to freelancers is the Soroban roadmap.

@@ -53,14 +53,36 @@ export function statusFor(task,nowUnix){
   return nowUnix<task.deadlineUnix?"locked":"reclaimable";
 }
 export function statusLabel(s){return{draft:"Agreed — not funded yet",locked:"Locked · freelancer can claim",reclaimable:"Deadline passed · payer can reclaim",claimed:"Claimed by freelancer ✓",reclaimed:"Reclaimed by payer ✓",refunded:"Released back to payer ✓"}[s]||s}
+export function validateBudget(value,{required=false}={}){
+  if(value===null||value===undefined||String(value).trim()==="")return required?{ok:false,error:"Choose a total budget for this workspace (XLM)."}:{ok:true,budget:null};
+  const n=Number(value);
+  if(!Number.isFinite(n)||n<=0)return{ok:false,error:"Workspace budget must be a number greater than 0 XLM."};
+  if(n>100000000)return{ok:false,error:"Workspace budget is too large."};
+  return{ok:true,budget:String(Math.round(n*1e7)/1e7)};
+}
+export function budgetCheck(ws,amount,excludeTaskId=null){
+  const allocated=(ws?.tasks||[]).filter(t=>t.id!==excludeTaskId).reduce((t,x)=>t+(Number(x.amount)||0),0);
+  const chosen=Number(ws?.budget)||0;
+  const budget=chosen>0?chosen:allocated;
+  const remaining=Math.round((budget-allocated)*1e7)/1e7;
+  const amt=Number(amount)||0;
+  if(chosen>0&&amt>remaining)return{ok:false,budget,allocated,remaining,error:`This task (${amt} XLM) exceeds the workspace budget: ${budget} XLM chosen, ${allocated} XLM already allocated, ${remaining} XLM remaining. Increase the workspace budget or lower the task amount.`};
+  return{ok:true,budget,allocated,remaining:Math.round((remaining-amt)*1e7)/1e7};
+}
 export function workspaceTotals(ws,nowUnix){
   const tasks=ws?.tasks||[];
   const sum=pred=>tasks.filter(pred).reduce((t,x)=>t+(Number(x.amount)||0),0);
   const r2=n=>Math.round(n*1e7)/1e7;
+  const allocated=r2(sum(()=>true));
+  const chosen=Number(ws?.budget)||0;
+  const budget=chosen>0?r2(chosen):allocated;
   return{
     members:(ws?.members||[]).length,
     tasks:tasks.length,
-    budget:r2(sum(()=>true)),
+    budget,
+    budgetSet:chosen>0,
+    allocated,
+    remaining:r2(budget-allocated),
     locked:r2(sum(x=>statusFor(x,nowUnix)==="locked")),
     reclaimable:r2(sum(x=>statusFor(x,nowUnix)==="reclaimable")),
     claimed:r2(sum(x=>statusFor(x,nowUnix)==="claimed")),
@@ -850,4 +872,21 @@ export function isKitLoadFailure(e){
 export function normalizeKitAddress(res){
   const a=typeof res==="string"?res:(res&&res.address);
   return isStellarAddress(a||"")?a:null;
+}
+
+export function completionState(task,nowUnix){
+  const c=task?.completion||{};
+  const s=statusFor(task,nowUnix);
+  const approvals=[];
+  if(c.deliveredAt)approvals.push("freelancer-delivered");
+  if(c.payerConfirmedAt)approvals.push("payer-confirmed");
+  if(c.csDecision)approvals.push("cs-decision");
+  let stage="agreed";
+  if(task?.closedAs==="claimed")stage="claimed";
+  else if(task?.closedAs)stage="resolved";
+  else if(task?.disputed)stage="disputed";
+  else if(c.payerConfirmedAt)stage="confirmed";
+  else if(c.deliveredAt)stage="delivered";
+  else if(s==="locked"||s==="reclaimable")stage="in-progress";
+  return{stage,approvals,agreement:approvals.length+"/3 recorded",twoOfThree:approvals.length>=2};
 }

@@ -141,3 +141,6 @@ pattern adapted to Stellar. Built-in wallet rows remain as CDN fallback.
 
 ## v26 update (29 Dec)
 Albedo-only wallet (phone-proven connect), mobile-responsive dashboard (390/360px, no overflow), connected-state consistency fixed, escrow lifecycle + claimable-balance docs added. Demo Mode lock→claim and verified testnet hashes remain the judge proof path.
+
+## v28 update (29 Dec)
+Separate page for every menu option (home = hero, highlights, faucet, Demo entry). Workspace creation: choose budget, sign funding transaction locking budget from wallet into claimable-balance escrow, workspace created only after confirmation. Tasks cannot exceed remaining budget.
