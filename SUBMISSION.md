@@ -33,7 +33,7 @@ freelancers into the space by Stellar address or invite link, and agrees
 amount, deadline and terms per task inside it. Each task gets its own
 escrow — locked before work starts, verified on-chain by the freelancer,
 claimed in ~5 seconds after delivery, reclaimable by the payer only if
-the deadline passes. It includes a premium landing page, Freighter wallet
+the deadline passes. It includes a full professional site — Home, Features, How It Works, Pricing & Fees, Security & Trust, Use Cases, Docs/Guide, FAQ, About, Roadmap, Support, Terms, Privacy — plus a separate Dashboard (sidebar desktop, bottom nav mobile, overview cards, search/filter, #app hash routing), animated landing numbers/scroll reveal respecting prefers-reduced-motion, wallet-connect modal (Varial/Freighter, xBull, Albedo sign; LOBSTR/Hana/Rabet listed, phone tap opens app or Play/App Store)
 connection (keys never touch the app), workspace/member/task management
 with totals, invite links, import-by-balance-ID, live escrow status with
 countdowns, and transaction history with explorer links. No wallet? Demo
@@ -45,8 +45,10 @@ How to test: open the demo → Start Demo Mode → sample workspace → Lock
 deadline to watch payer reclaim get rejected by Stellar before the
 deadline and succeed after it. Or connect Freighter on testnet, create
 your own workspace, invite a freelancer, and sign real transactions.
+Connected state: header shows your shortened address pill + Disconnect;
+network selector shows Stellar Testnet active (Mainnet coming soon).
 `node demo.mjs` proves both exits from the terminal; `node test.mjs`
-runs 30/30 logic tests.
+runs 41/41 logic tests.
 
 Verified testnet transactions (28 Dec 2026):
 - Lock 25 XLM: e954380fa14546921bcdc27209cce9d39fa1430369bf976fb81ccd37c6f93e4d
@@ -87,3 +89,18 @@ extend deadline via new task, close workspace by CS decision
 Honest limit: CS cannot unilaterally move claimable-balance funds in
 this MVP — resolutions are executed by the parties' own signatures;
 Soroban arbitration escrow with CS/arbitrator co-signer is the roadmap.
+
+
+**v12 polish:** transaction-state progress (awaiting signature / pending / confirmed / failed, wallet cancellation handled gracefully), live XLM→USD equivalents across hero/dashboard/tasks/confirm modals (cached, labelled estimate fallback), and a non-blocking guided onboarding checklist (skippable, dismiss-forever).
+
+**v13 polish:** settlement negotiation before CS (propose/counter/accept/reject a split % per task with full status history, "Try settlement first?" reminder banner on the appeal form, honest claim-then-pay-payer-share execution) and persistent wallet session (refresh reconnects Varial/xBull/Albedo/Rabet from public address only — never keys; disconnect forgets; demo resume creates fresh accounts).
+
+**v14 backend-ready:** full Supabase schema (profiles/@username, workspaces,
+members/roles, tasks, escrows, invites, appeals/CS chat, settlements,
+deliverables, ratings/reputation, notifications, activity, RLS), wallet
+signature login with server-side verification Edge Function, invite by
+username/email/wallet + expiring invite links, workspace sync, notifications,
+reputation ratings, deliverable evidence links, public escrow proof pages,
+workspace templates, deadline reminders. Runs in labelled Local Mode with no
+keys; paste Supabase URL + anon key into `config.js` for Backend Mode
+(BACKEND-SETUP.md). Soroban 2-of-3 arbitration escrow remains the roadmap.

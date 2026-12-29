@@ -19,11 +19,32 @@ PayPal/Wise escrow often isn't available.
 
 ## Product
 
-- **Landing page** — workspace model, how it works, verified proof, FAQ.
-- **Connect Wallet** — Freighter (`@stellar/freighter-api` via CDN, loaded
-  on demand). Keys never touch the app; every transaction is reviewed
-  in-app, then confirmed/signed in Freighter. Testnet funding (Friendbot)
-  built in.
+- **Full professional site (v9)** — hash-routed pages: Home, Features,
+  How It Works, Pricing & Fees, Security & Trust, Use Cases, Docs/Guide,
+  FAQ, About/Mission, Roadmap, Support, Terms, Privacy, plus Dashboard.
+  Professional nav + mobile menu, footer, breadcrumbs, active states.
+  Animated landing numbers (count-up 335/485 XLM, ~5s, fees), scroll
+  reveal, floating hero card with animated progress bar, gradient/orbit
+  motion — all respecting `prefers-reduced-motion`, light on mobile.
+- **Professional dashboard** — sidebar on desktop, top/bottom nav on
+  mobile, overview cards (locked/claimed/reclaimable/fees/workspaces/
+  members/tasks/open appeals), search + filter workspaces/tasks, recent
+  transactions, wallet/account card, appeals, local settings/profile.
+- **Connect Wallet** — wallet picker modal: Varial (Freighter), xBull,
+  Albedo, LOBSTR, Hana, Rabet, Demo Mode. Keys never touch the app; every
+  transaction is reviewed in-app, then confirmed/signed in your wallet.
+  Testnet funding (Friendbot) built in.
+- **Connected header** — once connected, the top-right Connect button
+  becomes your address pill (`GABC…WXYZ`, green dot, tap to copy full
+  address) with a **Disconnect** button beside it — in the landing nav,
+  dashboard connect bar and sidebar. Demo Mode shows `Demo · GABC…WXYZ`
+  with **Exit Demo**.
+- **Network selector** — beside the wallet in header/dashboard:
+  **Stellar Testnet ● Active**; Stellar Mainnet shown as *Coming soon*
+  (disabled — MVP is testnet-only, honestly). Modal shows each network's
+  passphrase with copy button. If your wallet is on the wrong network, a
+  warning banner + switch-to-Testnet instructions appear and signing is
+  blocked.
 - **Demo Mode** — no wallet needed: a sample workspace ("Website Redesign
   Project") with you + two demo freelancers (Ada, Bola) and agreed tasks,
   all Friendbot-funded in-browser, clearly labelled.
@@ -72,7 +93,7 @@ claim.
 ```bash
 npm install
 node demo.mjs   # proves both exits, prints tx hashes
-node test.mjs   # 30/30 logic tests
+node test.mjs   # 41/41 logic tests
 ```
 
 ## Verified testnet run (28 Dec 2026)
@@ -106,8 +127,7 @@ All four transactions verified `successful: true` on Horizon testnet
   `localStorage`; invite links carry the space/terms, and the on-chain
   claimable balance (import by ID) is the source of truth. Cross-device
   sync/accounts/indexer is roadmap.
-- Freighter is desktop-extension based; mobile wallet support is roadmap.
-  Demo Mode covers judges/mobile.
+- Wallet picker modal: Varial (Freighter, renamed Oct 2026), xBull and Albedo sign in-app; LOBSTR/Hana listed with official install/store links (signing via Varial/xBull/Albedo/Demo in MVP — not faked). On Android, tapping Varial/LOBSTR opens the installed app via intent, falling back to Google Play; on iOS it opens the App Store (shows Open if installed). Landing page and App/Dashboard are separate views (#app, #workspace/<id> hash routing).
 
 ## Business model
 
@@ -212,3 +232,52 @@ Try it: Demo Mode → lock Ada's task → **Appeal to Support** on the task
 → submit appeal → *Simulate CS reply (demo)* → record a split resolution
 → follow-up task appears; or propose close, refuse approvals, appeal
 close-blocked, record CS close decision.
+
+## v1.0 Testnet MVP (v11)
+- Chosen OrbitEscrow logo in nav/footer/dashboard/wallet modal, favicon + Open Graph/Twitter preview image (`logo.png`).
+- Testnet faucet button in dashboard (Friendbot funds connected wallet or demo account).
+- Activity & notifications feed: workspace, invite, task, lock/claim/reclaim, appeal and transaction events.
+- Stellar Testnet status indicator (Horizon health + latest ledger).
+- Export selected workspace report as CSV or JSON.
+- Footer changelog/version: v1.0 Testnet MVP.
+
+## v12 (2026-12-28)
+- **Transaction states:** every lock/claim/reclaim/release shows Awaiting signature → Pending on Stellar → Confirmed/Failed in a progress modal with explorer link. Cancelling in the wallet is treated as a cancellation, not an error — nothing sent, no funds moved.
+- **USD equivalents:** live XLM/USD from CoinGecko (Coinbase fallback), cached 10 minutes in localStorage; if both are unreachable a clearly labelled estimate is used. Shown on the landing hero, dashboard overview, workspace totals, task cards, transaction history, balance and the lock/claim confirm modals. Equivalents only — escrows settle in testnet XLM.
+- **Guided onboarding:** small optional checklist card in the bottom corner (connect → workspace → invite → lock → claim) with progress, minimise, skip-for-now and dismiss-forever. It never blocks or covers the app.
+
+## v13 (2026-12-28)
+- **Settlement negotiation:** per task, either party proposes a split
+  (freelancer % / payer %, slider + note, live XLM + USD preview). The
+  other party accepts, rejects, or counter-proposes; every step is kept
+  in the task's status history. Opening Appeal/CS shows a reminder —
+  "Try settlement first? Propose a split" — with a one-tap button, while
+  the appeal itself is never blocked. Honest execution: a locked
+  claimable balance cannot be split directly on-chain in this MVP, so an
+  accepted split runs as freelancer claims → pays payer share back (one
+  signed payment, "Pay payer share" button); 100%/0% splits collapse to
+  claim-and-keep / release-back; on a draft task the agreed amount is
+  reduced to the freelancer's share before anything is locked.
+- **Persistent wallet session:** wallet type, public address and network
+  are remembered in localStorage (never keys/seeds). On reload the app
+  shows a reconnecting state and reconnects: Varial (Freighter)/xBull
+  verified silently with the extension when present, Albedo/Rabet
+  address restored (signing still prompts the wallet), missing wallet =
+  one-tap Reconnect prompt. Disconnect forgets the session. Demo Mode
+  stores only a marker — demo keys are never persisted, so resuming
+  demo offers fresh throwaway accounts while workspaces stay saved.
+
+## v14 (2026-12-28) — backend-ready full product
+Supabase backend layer: `supabase-schema.sql` (profiles/@username, workspaces,
+members with roles, tasks, escrows, invites by username/email/wallet with
+expiry, appeals + CS messages, settlement proposals, deliverables, ratings/
+reputation, notifications, activity — RLS on every table), `config.js`
+(SUPABASE_URL / ANON_KEY placeholders), `backend.js` REST client, wallet
+signature login (nonce → sign → server verify via
+`supabase-functions-verify-wallet.ts`), workspace sync push/pull, invite
+accept flow (`#invite/<token>`), CS chat sync hooks, notifications panel,
+reputation rating after claim, deliverable/evidence links per task, public
+proof page (`#proof/<workspace>/<task>`), workspace templates (website /
+design / writing / dev sprint), deadline reminder banner. Honest modes:
+**Local Mode** (no keys — everything works in-browser, labelled) vs
+**Backend Mode** (keys in config.js — accounts + sync). Setup: BACKEND-SETUP.md.

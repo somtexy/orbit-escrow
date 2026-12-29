@@ -1,0 +1,324 @@
+-- OrbitEscrow v14 — Supabase schema (FIXED, re-exported 2026-12-28)
+-- IMPORTANT: delete the old query in SQL Editor first, then paste this
+-- ENTIRE file and Run. Do not edit lines while pasting on phone — a stray
+-- semicolon after "invitee_username text," caused the 42601 error.
+-- Safe to re-run: tables use IF NOT EXISTS, policies are dropped first.
+--
+-- Identity model: wallet signature login. The frontend asks the wallet to
+-- sign a nonce message; a Supabase Edge Function (see BACKEND-SETUP.md)
+-- verifies the Stellar signature server-side and issues a Supabase session.
+-- NEVER put the service_role key in the frontend — only URL + anon key.
+
+create extension if not exists pgcrypto;
+
+-- ---------- profiles ----------
+create table if not exists public.profiles (
+  id uuid primary key default gen_random_uuid(),
+  auth_user_id uuid unique references auth.users(id) on delete set null,
+  username text unique not null check (username ~ '^[a-z0-9_]{3,24}$'),
+  wallet_address text unique not null check (wallet_address ~ '^G[A-Z2-7]{55}$'),
+  display_name text,
+  avatar_url text,
+  bio text,
+  reputation_avg numeric(3,2) not null default 0,
+  reputation_count int not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- login nonces for wallet signature auth (short-lived, single use)
+create table if not exists public.login_nonces (
+  wallet_address text primary key,
+  nonce text not null,
+  expires_at timestamptz not null default now() + interval '5 minutes',
+  created_at timestamptz not null default now()
+);
+
+-- ---------- workspaces ----------
+create table if not exists public.workspaces (
+  id uuid primary key default gen_random_uuid(),
+  client_id text unique,               -- frontend local id, for sync upsert
+  name text not null,
+  description text default '',
+  owner_wallet text not null references public.profiles(wallet_address),
+  archived boolean not null default false,
+  close_proposal jsonb,
+  cs_close_decision jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.workspace_members (
+  id uuid primary key default gen_random_uuid(),
+  workspace_id uuid not null references public.workspaces(id) on delete cascade,
+  wallet_address text not null,
+  username text,
+  display_name text,
+  role text not null default 'freelancer' check (role in ('owner','freelancer','viewer','support')),
+  status text not null default 'invited' check (status in ('invited','active','removed')),
+  invited_by text,
+  created_at timestamptz not null default now(),
+  unique (workspace_id, wallet_address)
+);
+
+-- ---------- tasks & escrows ----------
+create table if not exists public.tasks (
+  id uuid primary key default gen_random_uuid(),
+  client_id text unique,
+  workspace_id uuid not null references public.workspaces(id) on delete cascade,
+  title text not null,
+  description text default '',
+  terms text default '',
+  payer_wallet text not null,
+  freelancer_wallet text not null,
+  freelancer_name text,
+  amount_xlm numeric(20,7) not null check (amount_xlm > 0),
+  fee_xlm numeric(20,7) default 0,
+  fee_percent numeric(5,2) default 1,
+  deadline_unix bigint not null,
+  status text not null default 'draft'
+    check (status in ('draft','locked','reclaimable','claimed','reclaimed','refunded')),
+  disputed boolean not null default false,
+  refund_requested boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.escrows (
+  id uuid primary key default gen_random_uuid(),
+  task_id uuid not null references public.tasks(id) on delete cascade,
+  balance_id text unique,              -- Stellar claimable balance ID (source of truth on-chain)
+  lock_tx text,
+  settle_tx text,
+  fee_tx text,
+  network text not null default 'testnet' check (network in ('testnet','mainnet')),
+  created_at timestamptz not null default now()
+);
+
+-- ---------- invites ----------
+create table if not exists public.invites (
+  id uuid primary key default gen_random_uuid(),
+  token text unique not null default encode(gen_random_bytes(18),'hex'),
+  workspace_id uuid not null references public.workspaces(id) on delete cascade,
+  task_id uuid references public.tasks(id) on delete set null,
+  invitee_username text,
+  invitee_email text,
+  invitee_wallet text,
+  role text not null default 'freelancer',
+  status text not null default 'pending' check (status in ('pending','accepted','expired','revoked')),
+  invited_by text not null,
+  expires_at timestamptz not null default now() + interval '7 days',
+  accepted_by text,
+  accepted_at timestamptz,
+  created_at timestamptz not null default now(),
+  check (invitee_username is not null or invitee_email is not null or invitee_wallet is not null)
+);
+
+-- ---------- appeals / CS chat ----------
+create table if not exists public.appeals (
+  id uuid primary key default gen_random_uuid(),
+  client_id text unique,
+  workspace_id uuid not null references public.workspaces(id) on delete cascade,
+  task_id uuid references public.tasks(id) on delete set null,
+  category text not null,
+  description text not null,
+  desired_outcome text,
+  status text not null default 'open' check (status in ('open','reviewing','waiting','resolved')),
+  opened_by text not null,
+  resolution_action text,
+  resolution_note text,
+  resolved_by text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.appeal_messages (
+  id uuid primary key default gen_random_uuid(),
+  appeal_id uuid not null references public.appeals(id) on delete cascade,
+  sender_wallet text,
+  sender_role text not null default 'party' check (sender_role in ('party','support','system')),
+  body text not null,
+  created_at timestamptz not null default now()
+);
+
+-- ---------- settlement proposals ----------
+create table if not exists public.settlement_proposals (
+  id uuid primary key default gen_random_uuid(),
+  task_id uuid not null references public.tasks(id) on delete cascade,
+  proposed_by text not null,
+  freelancer_percent numeric(5,2) not null check (freelancer_percent between 0 and 100),
+  note text default '',
+  status text not null default 'proposed'
+    check (status in ('proposed','countered','accepted','rejected','executed')),
+  history jsonb not null default '[]'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- ---------- deliverables / evidence ----------
+create table if not exists public.deliverables (
+  id uuid primary key default gen_random_uuid(),
+  task_id uuid not null references public.tasks(id) on delete cascade,
+  submitted_by text not null,
+  label text not null,
+  url text not null check (url ~ '^https?://'),
+  note text default '',
+  created_at timestamptz not null default now()
+);
+
+-- ---------- ratings / reputation ----------
+create table if not exists public.ratings (
+  id uuid primary key default gen_random_uuid(),
+  task_id uuid not null references public.tasks(id) on delete cascade,
+  rater_wallet text not null,
+  rated_wallet text not null,
+  stars int not null check (stars between 1 and 5),
+  review text default '',
+  created_at timestamptz not null default now(),
+  unique (task_id, rater_wallet),
+  check (rater_wallet <> rated_wallet)
+);
+
+-- ---------- notifications & activity ----------
+create table if not exists public.notifications (
+  id uuid primary key default gen_random_uuid(),
+  wallet_address text not null,
+  kind text not null,
+  title text not null,
+  body text default '',
+  link text,
+  read_at timestamptz,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.activity (
+  id uuid primary key default gen_random_uuid(),
+  workspace_id uuid references public.workspaces(id) on delete cascade,
+  actor_wallet text,
+  kind text not null,
+  label text not null,
+  detail text default '',
+  tx_hash text,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_members_wallet on public.workspace_members(wallet_address);
+create index if not exists idx_tasks_workspace on public.tasks(workspace_id);
+create index if not exists idx_invites_token on public.invites(token);
+create index if not exists idx_notifications_wallet on public.notifications(wallet_address, read_at);
+create index if not exists idx_appeal_messages_appeal on public.appeal_messages(appeal_id, created_at);
+
+-- reputation rollup
+create or replace function public.refresh_reputation() returns trigger as $$
+begin
+  update public.profiles set
+    reputation_avg = coalesce((select round(avg(stars)::numeric,2) from public.ratings where rated_wallet = new.rated_wallet),0),
+    reputation_count = (select count(*) from public.ratings where rated_wallet = new.rated_wallet),
+    updated_at = now()
+  where wallet_address = new.rated_wallet;
+  return new;
+end $$ language plpgsql security definer;
+drop trigger if exists trg_ratings_reputation on public.ratings;
+create trigger trg_ratings_reputation after insert or update on public.ratings
+  for each row execute function public.refresh_reputation();
+
+-- ---------- Row Level Security ----------
+-- Model: public read for profiles + proof data (escrow tx hashes are public
+-- on-chain anyway). Writes require an authenticated session whose profile
+-- wallet matches. The verify-wallet Edge Function links auth.users to the
+-- profile (auth_user_id) after checking the Stellar signature.
+-- Tighten per-table before mainnet; these starter policies are safe defaults:
+-- anon can read profiles/escrows, everything else needs auth + membership.
+alter table public.profiles enable row level security;
+alter table public.login_nonces enable row level security;      -- service role only
+alter table public.workspaces enable row level security;
+alter table public.workspace_members enable row level security;
+alter table public.tasks enable row level security;
+alter table public.escrows enable row level security;
+alter table public.invites enable row level security;
+alter table public.appeals enable row level security;
+alter table public.appeal_messages enable row level security;
+alter table public.settlement_proposals enable row level security;
+alter table public.deliverables enable row level security;
+alter table public.ratings enable row level security;
+alter table public.notifications enable row level security;
+alter table public.activity enable row level security;
+
+create or replace function public.my_wallet() returns text as $$
+  select wallet_address from public.profiles where auth_user_id = auth.uid()
+$$ language sql stable security definer;
+
+create or replace function public.is_member(ws uuid) returns boolean as $$
+  select exists (
+    select 1 from public.workspace_members
+    where workspace_id = ws and wallet_address = public.my_wallet() and status = 'active')
+  or exists (
+    select 1 from public.workspaces where id = ws and owner_wallet = public.my_wallet())
+$$ language sql stable security definer;
+
+-- profiles: public read (username lookup for invites), owner write
+drop policy if exists profiles_read on public.profiles;
+create policy profiles_read on public.profiles for select using (true);
+drop policy if exists profiles_write on public.profiles;
+create policy profiles_write on public.profiles for all to authenticated
+  using (auth_user_id = auth.uid()) with check (auth_user_id = auth.uid());
+
+-- workspaces/members/tasks: members only
+drop policy if exists workspaces_member on public.workspaces;
+create policy workspaces_member on public.workspaces for all to authenticated
+  using (public.is_member(id) or owner_wallet = public.my_wallet())
+  with check (owner_wallet = public.my_wallet());
+drop policy if exists members_member on public.workspace_members;
+create policy members_member on public.workspace_members for all to authenticated
+  using (public.is_member(workspace_id) or wallet_address = public.my_wallet())
+  with check (public.is_member(workspace_id));
+drop policy if exists tasks_member on public.tasks;
+create policy tasks_member on public.tasks for all to authenticated
+  using (public.is_member(workspace_id)) with check (public.is_member(workspace_id));
+
+-- escrows: public read (public proof page), member write via task
+drop policy if exists escrows_read on public.escrows;
+create policy escrows_read on public.escrows for select using (true);
+drop policy if exists escrows_write on public.escrows;
+create policy escrows_write on public.escrows for all to authenticated
+  using (exists (select 1 from public.tasks t where t.id = task_id and public.is_member(t.workspace_id)))
+  with check (exists (select 1 from public.tasks t where t.id = task_id and public.is_member(t.workspace_id)));
+
+-- invites: creator/member manage; anyone with token reads via Edge Function
+-- (token lookup is done server-side so tokens are not enumerable via REST)
+drop policy if exists invites_member on public.invites;
+create policy invites_member on public.invites for all to authenticated
+  using (public.is_member(workspace_id)) with check (public.is_member(workspace_id));
+
+-- appeals/messages/settlements/deliverables: workspace members + support role
+drop policy if exists appeals_member on public.appeals;
+create policy appeals_member on public.appeals for all to authenticated
+  using (public.is_member(workspace_id)) with check (public.is_member(workspace_id));
+drop policy if exists appeal_msgs_member on public.appeal_messages;
+create policy appeal_msgs_member on public.appeal_messages for all to authenticated
+  using (exists (select 1 from public.appeals a where a.id = appeal_id and public.is_member(a.workspace_id)))
+  with check (exists (select 1 from public.appeals a where a.id = appeal_id and public.is_member(a.workspace_id)));
+drop policy if exists settlements_member on public.settlement_proposals;
+create policy settlements_member on public.settlement_proposals for all to authenticated
+  using (exists (select 1 from public.tasks t where t.id = task_id and public.is_member(t.workspace_id)))
+  with check (exists (select 1 from public.tasks t where t.id = task_id and public.is_member(t.workspace_id)));
+drop policy if exists deliverables_member on public.deliverables;
+create policy deliverables_member on public.deliverables for all to authenticated
+  using (exists (select 1 from public.tasks t where t.id = task_id and public.is_member(t.workspace_id)))
+  with check (exists (select 1 from public.tasks t where t.id = task_id and public.is_member(t.workspace_id)));
+
+-- ratings: public read, rater writes own
+drop policy if exists ratings_read on public.ratings;
+create policy ratings_read on public.ratings for select using (true);
+drop policy if exists ratings_write on public.ratings;
+create policy ratings_write on public.ratings for insert to authenticated
+  with check (rater_wallet = public.my_wallet());
+
+-- notifications/activity: own / member read
+drop policy if exists notifications_own on public.notifications;
+create policy notifications_own on public.notifications for all to authenticated
+  using (wallet_address = public.my_wallet()) with check (wallet_address = public.my_wallet());
+drop policy if exists activity_member on public.activity;
+create policy activity_member on public.activity for all to authenticated
+  using (workspace_id is null or public.is_member(workspace_id))
+  with check (workspace_id is null or public.is_member(workspace_id));

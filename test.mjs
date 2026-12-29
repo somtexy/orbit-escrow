@@ -1,11 +1,18 @@
 import assert from "node:assert";
-import{shortAddr,isStellarAddress,validateWorkspace,validateMember,validateTask,statusFor,workspaceTotals,countdown,encodeShare,decodeShare,feeBreakdown,PLATFORM_FEE_PERCENT,canDeleteWorkspace,closeApprovalState,requiredApprovers,canEditTask,memberRemovalImpact,refundState,validateAppeal,appealStatusLabel,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,APPEAL_CATEGORIES,RESOLUTION_ACTIONS}from"./logic.js";
+import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateMember,validateTask,statusFor,workspaceTotals,countdown,encodeShare,decodeShare,feeBreakdown,PLATFORM_FEE_PERCENT,canDeleteWorkspace,closeApprovalState,requiredApprovers,canEditTask,memberRemovalImpact,refundState,validateAppeal,appealStatusLabel,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,APPEAL_CATEGORIES,RESOLUTION_ACTIONS,normalizeFreighterApi,freighterUnavailableMessage,WALLETS,platformOf,walletAction,detectWallets,androidIntentUrl,normalizeAlbedoApi,signedXdrFrom,parseRoute,routeHash,PAGES,PAGE_IDS,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,APP_VERSION,TX_STATES,txStateLabel,isUserRejection,txErrorState,txStateSteps,FALLBACK_XLM_USD,usdEquivalent,formatUsd,xlmUsdLabel,ONBOARDING_STEPS,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,reconnectPlan,RECONNECTABLE_WALLETS,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList}from"./logic.js";
 let n=0;const t=(name,fn)=>{fn();n++;console.log("ok -",name)};
 const G1="GBL6QMARNCLQ4TVO5RCMDKN746PHKPCKIKETFB37JSSR4PJ5DIHU5YDE";
 const G2="GDQZKGOX6WW4M75XP5YAFGMLS5ENLWRXVUSBSLVT6PLOHI5W6QLUTIV4";
 const G3="GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF";
 t("address validation",()=>{assert(isStellarAddress(G1));assert(!isStellarAddress("hello"));assert(!isStellarAddress(G1.slice(1)))});
 t("shortAddr",()=>assert.equal(shortAddr(G1),"GBL6QM…HU5YDE"));
+t("headerAddr hides middle GABC…WXYZ",()=>{assert.equal(headerAddr(G1),"GBL6…5YDE");assert.equal(headerAddr(G2),"GDQZ…TIV4");assert.equal(headerAddr(""),"—");assert.equal(headerAddr("GABC"),"GABC")});
+t("headerState connected wallet pill + disconnect",()=>{const st=headerState("wallet",G1);assert(st.connected);assert.equal(st.label,"GBL6…5YDE");assert.equal(st.fullAddress,G1);assert.equal(st.actionLabel,"Disconnect");assert(!st.demo)});
+t("headerState demo pill + exit demo",()=>{const st=headerState("demo",G1);assert(st.connected);assert.equal(st.label,"Demo · GBL6…5YDE");assert.equal(st.actionLabel,"Exit Demo");assert(st.demo)});
+t("networks: testnet active, mainnet coming soon disabled honest",()=>{assert.equal(NETWORKS.length,2);assert(NETWORKS[0].active);assert.equal(NETWORKS[0].passphrase,"Test SDF Network ; September 2015");assert(!NETWORKS[1].active);assert(NETWORKS[1].comingSoon);assert.equal(NETWORKS[1].passphrase,"Public Global Stellar Network ; September 2015")});
+t("networkState wrong network warning + switch instructions",()=>{const ns=networkState("PUBLIC","wallet");assert(ns.wrongNetwork);assert.match(ns.warning,/Testnet/);assert.match(ns.instructions,/switch to Testnet/i);assert.equal(ns.active.id,"testnet")});
+t("networkState ok on testnet/demo/unknown",()=>{assert(!networkState("TESTNET","wallet").wrongNetwork);assert(!networkState(null,"wallet").wrongNetwork);assert(!networkState("PUBLIC","demo").wrongNetwork);assert(!networkState(null,null).wrongNetwork)});
+t("headerState disconnected shows Connect Wallet",()=>{for(const st of [headerState(null,null),headerState("wallet",null),headerState("demo",null)]){assert(!st.connected);assert.equal(st.label,"Connect Wallet");assert.equal(st.actionLabel,null)}});
 t("workspace needs a name",()=>{assert(validateWorkspace({name:"Website Redesign"}).ok);assert(!validateWorkspace({name:"  "}).ok)});
 t("member invite validation",()=>{assert(validateMember({name:"Ada",address:G2,members:[]}).ok);assert(!validateMember({name:"Ada",address:"nope",members:[]}).ok)});
 t("duplicate member rejected",()=>assert(!validateMember({name:"Ada again",address:G2,members:[{name:"Ada",address:G2}]}).ok));
@@ -108,4 +115,200 @@ t("appeal pack export contains thread + honesty note",()=>{
   assert.match(pack,/Appeal to Customer Support/);assert.match(pack,/CS reviewing/);
   assert.match(pack,/Hearing both parties/);assert.match(pack,/Split via new tasks/);
   assert.match(pack,/CS cannot unilaterally move claimable-balance funds/)});
+t("freighter api normalize named exports",()=>{const api={isConnected:async()=>({isConnected:true}),requestAccess:async()=>({}),signTransaction:async()=>({})};assert.equal(normalizeFreighterApi(api),api)});
+t("freighter api normalize default wrapper (CDN +esm bug)",()=>{const api={isConnected:async()=>({isConnected:true}),requestAccess:async()=>({}),signTransaction:async()=>({})};assert.equal(normalizeFreighterApi({default:api}),api);assert.equal(normalizeFreighterApi({default:{default:api}}),api)});
+t("freighter missing/invalid shape -> null, clean message",()=>{assert.equal(normalizeFreighterApi({}),null);assert.equal(normalizeFreighterApi(null),null);assert.equal(normalizeFreighterApi({default:{}}),null);assert.match(freighterUnavailableMessage(true),/Demo Mode/);assert.match(freighterUnavailableMessage(false),/Install Freighter/)});
+
+t("wallet registry: real wallets + demo, signing flags honest",()=>{
+  assert.deepEqual(WALLETS.map(w=>w.id),["freighter","xbull","albedo","lobstr","hana","rabet","demo"]);
+  assert(WALLETS.find(w=>w.id==="freighter").signing);
+  assert(!WALLETS.find(w=>w.id==="lobstr").signing);
+  assert.match(WALLETS.find(w=>w.id==="freighter").androidStore,/play\.google\.com.*org\.stellar\.freighterwallet/);
+  assert.match(WALLETS.find(w=>w.id==="lobstr").iosStore,/apps\.apple\.com.*1404357892/)});
+t("platform + wallet click behaviour mobile/desktop",()=>{
+  assert.equal(platformOf("Mozilla Android"),"android");assert.equal(platformOf("iPhone"),"ios");assert.equal(platformOf("Windows"),"desktop");
+  const fr=WALLETS[0];
+  assert.equal(walletAction(fr,true,"desktop").type,"connect");
+  assert.equal(walletAction(fr,false,"desktop").type,"install");
+  const a=walletAction(fr,false,"android");assert.equal(a.type,"open-app-or-store");assert.match(a.url,/intent:\/\/.*package=org\.stellar\.freighterwallet/);assert.match(a.fallback,/play\.google\.com/);
+  assert.equal(walletAction(fr,false,"ios").type,"open-store");
+  assert.equal(walletAction(WALLETS.find(w=>w.id==="albedo"),false,"android").type,"connect");
+  assert.equal(walletAction(WALLETS.find(w=>w.id==="demo"),false,"android").type,"demo");
+  assert.match(androidIntentUrl("com.lobstr.client","https://play.google.com/x"),/S\.browser_fallback_url=https%3A%2F%2Fplay\.google\.com%2Fx/)});
+t("wallet detection from page globals",()=>{
+  const d=detectWallets({xBullSDK:{},rabet:{}});
+  assert(d.xbull&&d.rabet&&d.albedo&&d.demo&&!d.freighter&&!d.lobstr);
+  assert(detectWallets({freighterApi:{}}).freighter)});
+t("albedo normalize + signed xdr extraction",()=>{
+  const api={publicKey:async()=>({}),tx:async()=>({})};
+  assert.equal(normalizeAlbedoApi({default:api}),api);assert.equal(normalizeAlbedoApi({}),null);
+  assert.equal(signedXdrFrom("AAA"),"AAA");assert.equal(signedXdrFrom({signed_envelope_xdr:"BBB"}),"BBB");
+  assert.equal(signedXdrFrom({signedTxXdr:"CCC"}),"CCC");assert.equal(signedXdrFrom({}),null)});
+t("hash routing landing vs app/dashboard",()=>{
+  assert.equal(parseRoute("").view,"landing");assert.equal(parseRoute("#how").view,"landing");
+  assert.equal(parseRoute("#proof").anchor,"proof");
+  assert.deepEqual(parseRoute("#app"),{view:"app",page:"app",workspaceId:null});
+  assert.deepEqual(parseRoute("#workspace/ws_123"),{view:"app",page:"app",workspaceId:"ws_123"});
+  assert.equal(routeHash("app","ws_123"),"#workspace/ws_123");
+  assert.equal(routeHash("landing"),"#top")});
+t("v9 site pages routing + registry",()=>{
+  for(const id of["home","features","how-it-works","pricing","security","use-cases","docs","faq","about","roadmap","support","terms","privacy","app"])
+    assert.ok(PAGE_IDS.includes(id),id);
+  assert.equal(PAGES.length,14);
+  assert.deepEqual(parseRoute("#features"),{view:"page",page:"features"});
+  assert.deepEqual(parseRoute("#pricing"),{view:"page",page:"pricing"});
+  assert.deepEqual(parseRoute("#terms"),{view:"page",page:"terms"});
+  assert.equal(parseRoute("#faq").page,"faq");
+  assert.equal(parseRoute("#nope").view,"landing");
+  assert.equal(routeHash("security"),"#security");
+  assert.equal(pageMeta("docs").label,"Docs / Guide")});
+t("dashboard totals aggregate across workspaces",()=>{
+  const now=2000000000;
+  const ws1={members:[{address:"G1"}],tasks:[{amount:"25",fee:"0.25",balanceId:"b",deadlineUnix:now+3600},{amount:"10",closedAs:"claimed",deadlineUnix:now+3600}],appeals:[{status:"open"}]};
+  const ws2={members:[{address:"G2"},{address:"G3"}],tasks:[{amount:"5",deadlineUnix:now+3600}],appeals:[{status:"resolved"}]};
+  const t=dashboardTotals([ws1,ws2],now);
+  assert.equal(t.workspaces,2);assert.equal(t.members,3);assert.equal(t.tasks,3);
+  assert.equal(t.locked,25);assert.equal(t.claimed,10);assert.equal(t.unfunded,5);
+  assert.equal(t.fees,0.25);assert.equal(t.openAppeals,1)});
+t("search/filter workspaces and tasks",()=>{
+  const now=2000000000;
+  const a={name:"Website Redesign",members:[{name:"Ada",address:"GADA"}],tasks:[{title:"Logo design",freelancerName:"Ada",amount:"25",balanceId:"b",deadlineUnix:now+3600}]};
+  const b={name:"Mobile App",archived:true,members:[],tasks:[{title:"Copy",freelancerName:"Bola",amount:"10",deadlineUnix:now+3600}]};
+  assert.equal(filterWorkspaces([a,b],"ada","all",now).length,1);
+  assert.equal(filterWorkspaces([a,b],"","archived",now)[0],b);
+  assert.equal(filterWorkspaces([a,b],"zzz","all",now).length,0);
+  assert.equal(filterTasks(a.tasks,"logo","locked",now).length,1);
+  assert.equal(filterTasks(a.tasks,"logo","claimed",now).length,0);
+  assert.equal(filterTasks(b.tasks,"","draft",now).length,1)});
+
+
+t("v11 activity feed + report export + status",()=>{
+  const now=2000000000;
+  const ws={name:"Website Redesign",createdAt:1000,members:[{name:"Ada",address:"GADA",addedAt:2000}],
+    tasks:[{title:"Logo",freelancerName:"Ada",freelancer:"GADA",payer:"GPAY",amount:"25",fee:"0.25",createdAt:3000,lockTx:"abc",balanceId:"bal",deadlineUnix:now+3600}],
+    appeals:[{status:"open",category:"dispute",createdAt:4000}]};
+  const feed=activityFeed([ws],[{label:"Lock",amount:"25",hash:"abc",at:3500}],20);
+  assert.ok(feed.length>=4);assert.equal(feed[0].at,4000);
+  const csv=workspaceReportCSV(ws,now);assert.ok(csv.includes('"Logo"'));assert.ok(csv.includes('"locked"'));
+  const json=JSON.parse(workspaceReportJSON(ws,now));assert.equal(json.workspace.name,"Website Redesign");assert.equal(json.tasks[0].status,"locked");
+  assert.equal(reportFilename(ws,"csv"),"orbitescrow-website-redesign-report.csv");
+  assert.ok(horizonStatusLabel(true,123).includes("operational"));assert.ok(horizonStatusLabel(false).includes("unreachable"));
+  assert.ok(APP_VERSION.includes("v1.0"))});
+t("v12 tx states + rejection is not an error",()=>{
+  assert.equal(txStateLabel("awaiting"),"Awaiting signature");
+  assert.equal(txStateLabel("pending"),"Pending on Stellar");
+  assert.ok(txStateLabel("confirmed").includes("Confirmed"));
+  assert.ok(isUserRejection(new Error("User rejected the request")));
+  assert.ok(isUserRejection(new Error("cancelled by user")));
+  assert.ok(!isUserRejection(new Error("tx_bad_seq")));
+  assert.equal(txErrorState(new Error("denied")), "rejected");
+  assert.equal(txErrorState(new Error("op_underfunded")), "failed");
+  assert.deepEqual(txStateSteps("pending").map(s=>s.status),["done","active","todo"]);
+  assert.deepEqual(txStateSteps("confirmed").map(s=>s.status),["done","done","done"]);
+  assert.equal(txStateSteps("rejected")[2].status,"error")});
+t("v12 USD equivalents",()=>{
+  assert.ok(FALLBACK_XLM_USD>0);
+  assert.equal(usdEquivalent(100,0.11),11);
+  assert.equal(usdEquivalent("x",0.11),null);
+  assert.equal(formatUsd(36.85),"$36.85");
+  assert.equal(formatUsd(0.0011),"$0.0011");
+  assert.equal(xlmUsdLabel(335,0.11),"≈ $36.85");
+  assert.ok(xlmUsdLabel(335,0.11,true).includes("(est.)"));
+  assert.equal(xlmUsdLabel(10,0),"")});
+t("v12 onboarding progress + non-blocking visibility",()=>{
+  assert.equal(ONBOARDING_STEPS.length,5);
+  let p=onboardingProgress({connected:false,workspaces:[]});
+  assert.equal(p.completed,0);assert.equal(p.next.key,"connect");assert.ok(!p.complete);
+  p=onboardingProgress({connected:true,workspaces:[{members:[{}],tasks:[{balanceId:"b"}]}]});
+  assert.equal(p.completed,4);assert.equal(p.next.key,"claim");
+  p=onboardingProgress({connected:true,workspaces:[{members:[{}],tasks:[{balanceId:"b",closedAs:"claimed"}]}]});
+  assert.ok(p.complete);assert.equal(p.next,null);
+  assert.ok(shouldShowOnboarding({}));
+  assert.ok(!shouldShowOnboarding({dismissed:true}));
+  assert.ok(!shouldShowOnboarding({skipped:true}));
+  assert.ok(!shouldShowOnboarding({complete:true}))});
+t("v13 settlement validation + amounts sum to task",()=>{
+  assert.ok(SETTLEMENT_REMINDER.includes("Try settlement first"));
+  assert.deepEqual(validateSettlementProposal({freelancerPercent:70,note:"70/30"}),{ok:true,freelancerPercent:70,payerPercent:30,note:"70/30"});
+  assert.ok(!validateSettlementProposal({freelancerPercent:101}).ok);
+  assert.ok(!validateSettlementProposal({freelancerPercent:-1}).ok);
+  assert.ok(validateSettlementProposal({freelancerPercent:0}).ok);
+  assert.ok(validateSettlementProposal({freelancerPercent:100}).ok);
+  const a=settlementAmounts("25",70);assert.equal(a.freelancerAmount,17.5);assert.equal(a.payerAmount,7.5);
+  const b=settlementAmounts("10",33.33);assert.equal(Math.round((b.freelancerAmount+b.payerAmount)*1e7)/1e7,10);
+  assert.ok(!settlementAmounts("0",50).ok)});
+t("v13 settlement propose/counter/accept/reject + history",()=>{
+  let r=newSettlement({freelancerPercent:70,note:"work 70% done",proposedBy:G1,proposedByName:"Payer",at:1000});
+  assert.ok(r.ok);let st=r.settlement;
+  assert.equal(st.status,"pending");assert.equal(st.history.length,1);
+  assert.equal(settlementStatusLabel("pending"),"Settlement proposed — waiting on other party");
+  // proposer cannot accept own proposal
+  assert.ok(!canRespondToSettlement(st,G1).ok);
+  assert.ok(!applySettlementAction(st,{action:"accept",by:G1}).ok);
+  assert.ok(canRespondToSettlement(st,G2).ok);
+  // counter by other party
+  r=applySettlementAction(st,{action:"counter",by:G2,byName:"Ada",freelancerPercent:80,note:"80/20 fair",at:2000});
+  assert.ok(r.ok);st=r.settlement;
+  assert.equal(st.status,"pending");assert.equal(st.current.freelancerPercent,80);
+  assert.equal(st.history.length,2);assert.equal(st.history[1].action,"counter-proposed");
+  // now original proposer responds
+  r=applySettlementAction(st,{action:"accept",by:G1,byName:"Payer",at:3000});
+  assert.ok(r.ok);st=r.settlement;assert.equal(st.status,"accepted");assert.equal(st.history.length,3);
+  assert.ok(!applySettlementAction(st,{action:"reject",by:G2}).ok); // closed negotiation
+  // reject path
+  let st2=newSettlement({freelancerPercent:50,proposedBy:G2,at:1000}).settlement;
+  st2=applySettlementAction(st2,{action:"reject",by:G1,at:2000}).settlement;
+  assert.equal(st2.status,"rejected");assert.equal(st2.history[1].action,"rejected")});
+t("v13 settlement execution honesty per state",()=>{
+  const now=2000000000;
+  const acc=p=>({status:"accepted",current:{freelancerPercent:p,payerPercent:100-p},history:[]});
+  assert.match(settlementExecution({amount:"25",balanceId:"b",deadlineUnix:now+3600},acc(70),now),/cannot be split directly/);
+  assert.match(settlementExecution({amount:"25",balanceId:"b",deadlineUnix:now+3600},acc(70),now),/pays the payer's share \(7.5 XLM\)/);
+  assert.match(settlementExecution({amount:"25",deadlineUnix:now+3600},acc(70),now),/reduced to the freelancer's share/);
+  assert.match(settlementExecution({amount:"25",balanceId:"b",closedAs:"claimed",deadlineUnix:now+3600},acc(70),now),/Pay payer share/);
+  assert.match(settlementExecution({amount:"25",balanceId:"b",deadlineUnix:now+3600},acc(100),now),/keeps it/);
+  assert.match(settlementExecution({amount:"25",balanceId:"b",deadlineUnix:now+3600},acc(0),now),/releases the full/);
+  assert.equal(settlementExecution({amount:"25"}, {status:"pending",current:{freelancerPercent:70}},now),"")});
+t("v13 persistent wallet session serialize/parse, never keys",()=>{
+  assert.equal(WALLET_SESSION_KEY,"orbit_wallet_session_v1");
+  assert.deepEqual(RECONNECTABLE_WALLETS,["freighter","xbull","albedo","rabet"]);
+  const sess=serializeWalletSession({mode:"wallet",walletKind:"freighter",address:G1,network:"TESTNET",at:123});
+  assert.deepEqual(sess,{mode:"wallet",walletKind:"freighter",address:G1,network:"TESTNET",at:123});
+  assert.deepEqual(parseWalletSession(JSON.stringify(sess)),sess);
+  assert.deepEqual(serializeWalletSession({mode:"demo",at:5}),{mode:"demo",at:5});
+  assert.equal(serializeWalletSession({mode:"wallet",walletKind:"lobstr",address:G1}),null);
+  assert.equal(serializeWalletSession({mode:"wallet",walletKind:"freighter",address:"nope"}),null);
+  assert.equal(parseWalletSession("not json"),null);
+  assert.equal(parseWalletSession({mode:"wallet",walletKind:"freighter",address:"bad"}),null);
+  // secret-looking fields are stripped, never carried forward
+  const dirty=parseWalletSession({mode:"wallet",walletKind:"albedo",address:G1,network:"TESTNET",secretKey:"SXXX",seed:"words"});
+  assert.ok(!("secretKey" in dirty)&&!("seed" in dirty))});
+t("v13 reconnect plan per wallet",()=>{
+  assert.equal(reconnectPlan(null).action,"none");
+  assert.equal(reconnectPlan({mode:"demo"}).action,"offer-demo-resume");
+  assert.match(reconnectPlan({mode:"demo"}).reason,/never stored/);
+  assert.equal(reconnectPlan({mode:"wallet",walletKind:"freighter",address:G1},{freighter:true}).action,"verify");
+  assert.equal(reconnectPlan({mode:"wallet",walletKind:"freighter",address:G1},{freighter:false}).action,"prompt");
+  assert.equal(reconnectPlan({mode:"wallet",walletKind:"xbull",address:G1},{xbull:true}).action,"verify");
+  assert.equal(reconnectPlan({mode:"wallet",walletKind:"xbull",address:G1},{}).action,"prompt");
+  assert.equal(reconnectPlan({mode:"wallet",walletKind:"albedo",address:G1},{}).action,"restore");
+  assert.equal(reconnectPlan({mode:"wallet",walletKind:"rabet",address:G1},{}).action,"restore")});
+t("v14 backend mode honest local vs backend",()=>{assert.equal(backendModeLabel(false,false).mode,"local");assert.match(backendModeLabel(false,false).label,/Local Mode/);assert.equal(backendModeLabel(true,true).mode,"backend");assert.match(backendModeLabel(true,false).label,/sign in/i)});
+t("v14 username validation + reserved",()=>{assert.equal(validateUsername("@Somto_Dev").username,"somto_dev");assert(!validateUsername("ab").ok);assert(!validateUsername("admin").ok);assert(!validateUsername("bad name!").ok)});
+t("v14 invite target username/email/wallet",()=>{assert.equal(validateInviteTarget("@ada").kind,"username");assert.equal(validateInviteTarget("Ada@Mail.com").email,"ada@mail.com");assert.equal(validateInviteTarget(G2).kind,"wallet");assert(!validateInviteTarget("hello world").ok)});
+t("v14 invite expiry status",()=>{assert.equal(inviteStatus({status:"pending",expiresAt:Date.now()+1000}),"pending");assert.equal(inviteStatus({status:"pending",expiresAt:Date.now()-1000}),"expired");assert.equal(inviteStatus({status:"accepted"}),"accepted")});
+t("v14 login message binds wallet+nonce, moves no funds",()=>{const m=loginMessage(G1,"abc");assert.match(m,new RegExp(G1));assert.match(m,/Nonce: abc/);assert.match(m,/moves no funds/)});
+t("v14 rating + reputation + canRate",()=>{assert(validateRating(5).ok);assert(!validateRating(6).ok);
+  assert.equal(reputationSummary([{stars:5},{stars:4}]).average,4.5);
+  const task={closedAs:"claimed",payer:G1,freelancer:G2,ratings:[]};
+  assert.equal(canRateTask(task,G1).ratedWallet,G2);assert(!canRateTask({closedAs:null,payer:G1,freelancer:G2},G1).ok);
+  task.ratings=[{rater:G1,stars:5}];assert(!canRateTask(task,G1).ok)});
+t("v14 deliverable validation",()=>{assert(validateDeliverable({label:"Figma",url:"https://figma.com/x"}).ok);assert(!validateDeliverable({label:"x",url:"javascript:alert(1)"}).ok);assert(!validateDeliverable({label:"",url:"https://a.b"}).ok)});
+t("v14 templates",()=>{assert.equal(WORKSPACE_TEMPLATES.length,5);assert(templateById("website").tasks.length>=3);assert.equal(templateById("nope").id,"blank")});
+t("v14 deadline reminders + notifications",()=>{const ws=[{name:"P",tasks:[{title:"Logo",amount:"25",balanceId:"b",deadlineUnix:2000,payer:G1,freelancer:G2}],appeals:[{category:"dispute",status:"open"}]}];
+  assert.equal(deadlineReminders(ws,3000)[0].kind,"reclaimable");
+  assert(notificationList(ws,3000).some(n=>n.kind==="appeal"))});
+t("v14 proof data + hash + route",()=>{const ws={id:"ws1",name:"P"};const task={id:"t1",title:"Logo",amount:"25",payer:G1,freelancer:G2,deadlineUnix:2000,balanceId:"bal",lockTx:"abc"};
+  const p=proofData(ws,task,1000);assert.equal(p.balanceId,"bal");assert.equal(proofHash("ws1","t1"),"#proof/ws1/t1");
+  assert.equal(parseRoute("#proof/ws1/t1").view,"proof");assert.equal(parseRoute("#invite/tok123").inviteToken,"tok123")});
 console.log(`\n${n}/${n} tests passed`);
