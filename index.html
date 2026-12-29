@@ -3,13 +3,13 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OrbitEscrow — Project workspaces with on-chain escrow on Stellar</title>
 <meta name="description" content="Create a project workspace, invite your freelancers, agree amount and terms, and lock each task's payment on Stellar before work starts.">
-<link rel="icon" type="image/png" href="favicon.png?v=21"><link rel="shortcut icon" href="favicon.ico?v=21">
+<link rel="icon" type="image/png" href="favicon.png?v=24"><link rel="shortcut icon" href="favicon.ico?v=24">
 <meta property="og:title" content="OrbitEscrow — Every freelancer paid safely"><meta property="og:description" content="Project workspaces with on-chain escrow on Stellar."><meta property="og:image" content="https://somtexy.github.io/orbit-escrow/logo.png"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://somtexy.github.io/orbit-escrow/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=21">
+<link rel="stylesheet" href="styles.css?v=24">
 <style id="logo-size-fix">/* v15 critical: logo can never render at natural 512px, even if styles.css is cached/stale */
 .logo{min-width:0;overflow:hidden}
 .logoimg{width:34px!important;height:34px!important;min-width:34px;max-width:34px!important;max-height:34px!important;object-fit:contain!important;flex:0 0 34px!important;display:block;border-radius:50%}
@@ -36,108 +36,6 @@ code,.hc-meta a,.account span{font-family:"IBM Plex Mono",ui-monospace,Menlo,Con
 @media(hover:hover){.cards4 article:hover,.cards3 article:hover,.rolecard:hover,.stats>div:hover{transform:translateY(-5px)}}
 @media(prefers-reduced-motion:reduce){.hero-copy,.hero-card,.grad{animation:none!important}.reveal-init{opacity:1;transform:none;transition:none}.hc-bar i{transition:none!important}}
 </style>
-
-<style id="v19-connect-critical">/* v19: wallet modal visible even if styles.css fails/cached */
-#walletModal{position:fixed!important;inset:0!important;z-index:9999!important;background:rgba(2,4,10,.82)!important;display:none;place-items:center;padding:16px;overflow:auto}
-#walletModal.orbit-open{display:grid!important}
-#walletModal .modalcard{background:#12172b;color:#eef1ff;border:1px solid rgba(140,150,220,.4);border-radius:20px;padding:24px;max-width:480px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 34px 80px rgba(0,0,0,.65)}
-#walletModal .walletrow{display:flex;align-items:center;gap:13px;width:100%;text-align:left;background:rgba(255,255,255,.04);color:#eef1ff;border:1px solid rgba(140,150,220,.28);border-radius:15px;padding:14px;margin:9px 0;cursor:pointer;text-decoration:none;font:inherit}
-#walletModal .walletrow b{display:block}#walletModal .walletrow small{display:block;opacity:.75;margin-top:2px}
-#walletModal .wicon{width:44px;height:44px;flex:0 0 44px;border-radius:12px;display:grid;place-items:center;font-weight:800;color:#fff}
-#walletModal .wmeta{margin-left:auto;text-align:right;font-size:13px}#walletModal .detected{color:#2ee6a8}#walletModal .notdetected{opacity:.7}
-#walletModal .formnote{opacity:.82;line-height:1.55;font-size:14px}
-</style>
-<script>/* v19 self-contained connect: registered in <head>, capture phase, no app.js/SDK/CSS dependency */
-(function(){
-function $(id){return document.getElementById(id)}
-function insideVarial(){try{return !!((window.stellar&&(window.stellar.provider||window.stellar.platform))||/FreighterMobile|Varial/i.test(navigator.userAgent||""))}catch(e){return false}}
-function platform(){var ua=navigator.userAgent||"";return /Android/i.test(ua)?"android":/iPhone|iPad|iPod/i.test(ua)?"ios":"desktop"}
-function varialHref(){
- var store="https://play.google.com/store/apps/details?id=org.stellar.freighterwallet";
- if(platform()==="android")return "intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=org.stellar.freighterwallet;S.browser_fallback_url="+encodeURIComponent(store)+";end";
- if(platform()==="ios")return "https://apps.apple.com/app/id6743947720";
- return "https://www.varialwallet.com";}
-var FBW=[
- {id:"freighter",name:"Varial (Freighter)",init:"V",color:"#6d4aff",desc:"Stellar wallet app / extension",globals:["freighterApi","freighter","varial","varialWallet"]},
- {id:"albedo",name:"Albedo",init:"A",color:"#0e9f8a",desc:"Web signer — connects right here on phone, no install",globals:[]},
- {id:"xbull",name:"xBull",init:"X",color:"#f5a623",desc:"Stellar wallet extension & web wallet",globals:["xBullSDK","xbull"]},
- {id:"lobstr",name:"LOBSTR",init:"L",color:"#2f7df6",desc:"Stellar mobile wallet & signer extension",globals:["lobstr","lobstrSigner","lobstrWallet"]},
- {id:"hana",name:"Hana",init:"H",color:"#e05299",desc:"Stellar wallet extension & mobile",globals:["hanaWallet","hana"]},
- {id:"rabet",name:"Rabet",init:"R",color:"#8a5cf6",desc:"Stellar browser extension wallet",globals:["rabet"]},
- {id:"demo",name:"Demo Mode",init:"▶",color:"#14b8a6",desc:"Free testnet — no wallet needed",globals:[]}];
-function fbDetected(w){if(w.id==="albedo"||w.id==="demo")return true;if(w.id==="freighter"&&insideVarial())return true;return w.globals.some(function(k){return !!window[k]})}
-function fbOpen(w){
- var p=platform(),store,url;
- if(w.id==="freighter"){url=varialHref()}
- else if(w.id==="lobstr"){store="https://play.google.com/store/apps/details?id=com.lobstr.client";
-   url=p==="android"?"intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.lobstr.client;S.browser_fallback_url="+encodeURIComponent(store)+";end":p==="ios"?"https://apps.apple.com/app/id1404357892":"https://lobstr.co"}
- else url={xbull:"https://xbull.app",hana:"https://hana.network",rabet:"https://rabet.io",albedo:"https://albedo.link"}[w.id];
- var d=$("walletDiag");if(d)d.innerHTML="<b>"+w.name+" not detected in this browser.</b><br>Opening its app/install page. After installing and unlocking, reload OrbitEscrow (or open it inside the wallet app) and tap Connect — detection retries automatically. Albedo and Demo Mode work right now.";
- if(url&&url.indexOf("intent:")===0){location.href=url;setTimeout(function(){if(!document.hidden&&store)window.open(store,"_blank")},1800)}
- else if(url)window.open(url,"_blank","noopener");}
-function fbAddr(res){if(!res)return null;if(typeof res==="string")return res;return res.address||res.publicKey||res.pubkey||null}
-function fbConnected(w,addr){var d=$("walletDiag");if(d)d.innerHTML="<b>✓ "+w.name+" connected:</b> "+addr+"<br>Full app script is still loading in this browser — reload once so OrbitEscrow can sign with this wallet, then tap Connect → "+w.name+"."}
-async function fbConnect(w,btn){
- if(window.__orbitAppReady&&window.__orbitPickWallet){window.__orbitPickWallet(w.id);return}
- var small=btn.querySelector("small");if(small)small.textContent="Connecting "+w.name+"…";
- try{
-  if(w.id==="demo"){var d=$("walletDiag");if(d)d.innerHTML="Full app script did not finish loading in this browser — reloading to retry Demo Mode…";setTimeout(function(){location.reload()},900);return}
-  if(w.id==="albedo"){
-    var mod=await import("https://esm.sh/@albedo-link/intent@0.13.0");var api=mod.default||mod;
-    var res=await api.publicKey({});fbConnected(w,fbAddr(res));return}
-  if(w.id==="xbull"&&window.xBullSDK){
-    if(window.xBullSDK.connect)await window.xBullSDK.connect({canRequestPublicKey:true,canRequestSign:true});
-    fbConnected(w,fbAddr(await window.xBullSDK.getPublicKey()));return}
-  if(w.id==="rabet"&&window.rabet&&window.rabet.connect){fbConnected(w,fbAddr(await window.rabet.connect()));return}
-  var g=w.globals.map(function(k){return window[k]}).filter(Boolean)[0];
-  if(g&&(g.requestAccess||g.connect||g.getPublicKey||g.getAddress)){
-    var r=g.requestAccess?await g.requestAccess():g.connect?await g.connect():g.getPublicKey?await g.getPublicKey():await g.getAddress();
-    var addr=fbAddr(r);if(addr){fbConnected(w,addr);return}}
-  if(w.id==="freighter"&&platform()==="desktop"){
-    var m2=await import("https://esm.sh/@stellar/freighter-api");var api2=m2.default||m2;
-    if(api2.requestAccess){var r2=await api2.requestAccess();var a2=fbAddr(r2);
-      if(a2&&!r2.error){fbConnected(w,a2);return}}}
-  fbOpen(w);
- }catch(e){var d2=$("walletDiag");if(d2)d2.innerHTML="<b>"+w.name+":</b> connection was cancelled or blocked ("+((e&&e.message)||e)+"). Unlock the wallet, allow popups, tap again — or use Albedo / Demo Mode.";if(small)small.textContent=w.desc}}
-function rows(){
- return FBW.map(function(w){var det=fbDetected(w);
-  var badge=w.id==="albedo"?'<span class="detected">● Web — no install</span>':w.id==="demo"?'<span class="detected">● Free testnet</span>':det?'<span class="detected">● Detected'+(w.id==="freighter"&&insideVarial()?" — in-app":"")+'</span>':'<span class="notdetected">○ Not detected</span>';
-  var act=w.id==="demo"?"Start":det?"Connect":(platform()==="desktop"?"Install / open":"Open / get app");
-  return '<button class="walletrow" type="button" data-fb-wallet="'+w.id+'"><span class="wicon" style="background:'+w.color+'">'+w.init+'</span><span><b>'+w.name+'</b><small>'+w.desc+'</small></span><span class="wmeta">'+badge+'<br><span>'+act+' ›</span></span></button>'}).join("")
- +'<button class="walletrow" type="button" id="v19Copy"><span class="wicon" style="background:#334155">⧉</span><span><b>Copy site link</b><small>Paste it inside Varial\'s browser to connect there</small></span><span class="wmeta"><span>Copy ›</span></span></button>';}
-function diag(){
- var lines=FBW.filter(function(w){return w.id!=="demo"}).map(function(w){
-   return (fbDetected(w)?"✓ ":"○ ")+w.name+(w.id==="albedo"?" web signer — no install, works here":fbDetected(w)?" detected in this browser":" not detected here")});
- return "<b>Wallet check</b><br>"+lines.join("<br>")+"<br>"+(insideVarial()
-  ?"You are inside Varial. Tap Varial to approve the WalletConnect connection in the app — or connect Albedo right here."
-  :"A normal phone browser cannot detect installed apps — no website can. Tapping Varial/LOBSTR/Hana starts WalletConnect and opens the app to approve; detection also works inside the wallet app or with a desktop extension.");}
-function openModal(){
- var m=$("walletModal");if(!m)return false;
- var list=$("walletList");
- if(list&&!window.__orbitAppReady){list.innerHTML=rows();wireRows();}
- var d=$("walletDiag");if(d&&!window.__orbitAppReady)d.innerHTML=diag();
- m.classList.remove("hidden");m.classList.add("orbit-open");
- m.style.setProperty("display","grid","important");m.style.setProperty("z-index","9999","important");
- m.setAttribute("aria-hidden","false");return true;}
-function closeModal(){var m=$("walletModal");if(!m)return;m.classList.remove("orbit-open");m.classList.add("hidden");m.style.setProperty("display","none","important");m.setAttribute("aria-hidden","true");}
-function wireRows(){
- document.querySelectorAll("[data-fb-wallet]").forEach(function(b){
-   b.onclick=function(){var w=FBW.filter(function(x){return x.id===b.getAttribute("data-fb-wallet")})[0];if(w)fbConnect(w,b)}});
- var c=$("v19Copy");if(c)c.onclick=function(){var url=location.origin+location.pathname;
-   function done(){var d=$("walletDiag");if(d)d.innerHTML="<b>Copied:</b> "+url+"<br>Open Varial → browser → paste this link."}
-   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done,function(){prompt("Copy this link into Varial's browser:",url)});
-   else prompt("Copy this link into Varial's browser:",url);};}
-window.__orbitConnectClick=function(e){if(e&&e.preventDefault)e.preventDefault();openModal();return false;};
-window.__orbitOpenWalletFallback=openModal;window.__orbitCloseWallet=closeModal;
-document.addEventListener("click",function(e){
- var t=e.target;if(!t||!t.closest)return;
- if(t.closest("[data-connect],#connectBtn")){openModal();return}
- if(t.closest("#walletClose")){closeModal();return}
- if(t.id==="walletModal")closeModal();
-},true);
-document.addEventListener("keydown",function(e){if(e.key==="Escape")closeModal();});
-})();
-</script>
 
 <style id="v20-critical">/* v20: views/modals/toast correct even if styles.css fails or is cached */
 .hidden{display:none!important}
@@ -213,12 +111,12 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeNet()})
 </head><body>
 <div class="bg"></div>
 <header class="nav">
-  <a class="logo" href="#top"><img class="logoimg" src="logo.png?v=21" width="34" height="34" alt="OrbitEscrow logo">Orbit<em>Escrow</em></a>
+  <a class="logo" href="#top"><img class="logoimg" src="logo.png?v=24" width="34" height="34" alt="OrbitEscrow logo">Orbit<em>Escrow</em></a>
   <nav class="navlinks" id="landingNav" aria-label="Main">
     <a href="#features" data-nav="features">Features</a><a href="#how-it-works" data-nav="how-it-works">How It Works</a><a href="#pricing" data-nav="pricing">Pricing</a><a href="#security" data-nav="security">Security</a><a href="#docs" data-nav="docs">Docs</a><a href="#faq" data-nav="faq">FAQ</a>
   </nav>
   <nav class="navlinks hidden" id="appNav" aria-label="App"><a href="#top">← Home</a><a href="#app" data-nav="app">Dashboard</a><a href="#docs" data-nav="docs">Docs</a><a href="#support" data-nav="support">Support</a></nav>
-  <div class="navcta"><button type="button" class="netpill netbtn" data-network-btn aria-haspopup="dialog" aria-label="Network: Stellar Testnet active. Open network selector"><span class="netdot"></span><span class="net-full">Stellar Testnet</span><span class="net-short">Testnet</span><span class="net-chev" aria-hidden="true">▾</span></button><a class="btn ghost small" href="#app" data-launch>Launch App</a><span id="navWallet" class="navwallet"><button type="button" class="btn primary small" data-connect onclick="return window.__orbitConnectClick(event)">Connect Wallet</button></span><button class="menubtn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">☰</button></div>
+  <div class="navcta"><button type="button" class="netpill netbtn" data-network-btn aria-haspopup="dialog" aria-label="Network: Stellar Testnet active. Open network selector"><span class="netdot"></span><span class="net-full">Stellar Testnet</span><span class="net-short">Testnet</span><span class="net-chev" aria-hidden="true">▾</span></button><a class="btn ghost small" href="#app" data-launch>Launch App</a><span id="navWallet" class="navwallet"><button type="button" class="btn primary small" data-connect>Connect Wallet</button></span><button class="menubtn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">☰</button></div>
 </header>
 <div id="mobileMenu" class="mobilemenu hidden" role="navigation" aria-label="All pages">
   <a href="#top" data-nav="home">Home</a><a href="#features" data-nav="features">Features</a><a href="#how-it-works" data-nav="how-it-works">How It Works</a><a href="#pricing" data-nav="pricing">Pricing &amp; Fees</a><a href="#security" data-nav="security">Security &amp; Trust</a><a href="#use-cases" data-nav="use-cases">Use Cases</a><a href="#docs" data-nav="docs">Docs / Guide</a><a href="#faq" data-nav="faq">FAQ</a><a href="#about" data-nav="about">About</a><a href="#roadmap" data-nav="roadmap">Roadmap</a><a href="#support" data-nav="support">Support</a><a href="#terms" data-nav="terms">Terms of Service</a><a href="#privacy" data-nav="privacy">Privacy Policy</a><a href="#app" data-nav="app" class="mm-app">Launch App / Dashboard →</a>
@@ -232,7 +130,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeNet()})
     <h1>One workspace.<br><span class="grad">Every freelancer paid safely.</span></h1>
     <p class="sub">Anyone can create a <b>project workspace</b>, invite freelancers into the space, agree amount and terms together — then lock each task's payment on Stellar <b>before</b> work starts. Freelancers verify the money is real, deliver, and claim in ~5 seconds.</p>
     <div class="hero-btns">
-      <button type="button" class="btn primary big" data-connect onclick="return window.__orbitConnectClick(event)">Connect Wallet</button>
+      <button type="button" class="btn primary big" data-connect>Connect Wallet</button>
       <a class="btn ghost big" href="#app">Try live demo — no wallet</a>
     </div>
     <div class="trustrow"><span>⚡ ~5s settlement</span><span>◈ Sub-cent fees</span><span>👥 Whole team, one space</span><span>🔐 Non-custodial</span></div>
@@ -276,7 +174,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeNet()})
 <section id="app" class="section appwrap">
  <div class="dashlayout">
   <aside class="sidebar" aria-label="Dashboard">
-    <div class="sidebrand"><img class="logoimg" src="logo.png?v=21" width="40" height="40" alt="OrbitEscrow logo"><b>OrbitEscrow</b><small>Stellar Testnet</small></div>
+    <div class="sidebrand"><img class="logoimg" src="logo.png?v=24" width="40" height="40" alt="OrbitEscrow logo"><b>OrbitEscrow</b><small>Stellar Testnet</small></div>
     <nav class="sidenav">
       <a href="#app" data-dash="overview">▦ Overview</a>
       <a href="#app" data-dash="workspaces">🗂 Workspaces</a>
@@ -297,7 +195,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeNet()})
   <div id="overviewCards" class="overview"></div>
 
   <div class="connectbar">
-    <button type="button" class="btn primary" id="connectBtn" onclick="return window.__orbitConnectClick(event)">🔐 Connect Wallet</button>
+    <button type="button" class="btn primary" id="connectBtn">🔐 Connect Wallet</button>
     <button class="btn ghost" id="demoBtn">🧪 Start Demo Mode (free testnet)</button>
     <button class="btn ghost hidden" id="fundBtn">💧 Fund my testnet account</button>
     <button class="btn danger-ghost hidden" id="disconnectBtn">Disconnect</button>
@@ -423,7 +321,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeNet()})
   <article><h3>⚖️ Appeal to Customer Support</h3><p>Parties who cannot agree open an appeal. CS chats with both sides in the workspace thread and records a resolution.</p></article>
   <article><h3>🔎 Verifiable proof</h3><p>Every lock, claim and reclaim is a transaction hash anyone can verify on the Stellar explorer. Import any escrow by its claimable balance ID.</p></article>
  </div>
- <div class="cta-band"><h3>See it working in one minute</h3><p>Demo Mode creates a sample workspace with two freelancers, funded with free testnet XLM.</p><div class="hero-btns"><a class="btn primary big" href="#app">Launch App</a><button type="button" class="btn ghost big" data-connect onclick="return window.__orbitConnectClick(event)">Connect Wallet</button></div></div>
+ <div class="cta-band"><h3>See it working in one minute</h3><p>Demo Mode creates a sample workspace with two freelancers, funded with free testnet XLM.</p><div class="hero-btns"><a class="btn primary big" href="#app">Launch App</a><button type="button" class="btn ghost big" data-connect>Connect Wallet</button></div></div>
 </section>
 
 <section data-page="how-it-works" class="page hidden">
@@ -614,7 +512,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeNet()})
 </main>
 <footer class="sitefooter">
  <div class="footgrid">
-  <div class="footbrand"><a class="logo" href="#top"><img class="logoimg" src="logo.png?v=21" width="34" height="34" alt="OrbitEscrow logo">Orbit<em>Escrow</em></a>
+  <div class="footbrand"><a class="logo" href="#top"><img class="logoimg" src="logo.png?v=24" width="34" height="34" alt="OrbitEscrow logo">Orbit<em>Escrow</em></a>
    <p>Project workspaces with on-chain escrow on Stellar. One space, every freelancer paid safely.</p>
    <p class="footnote">● Stellar Testnet · No real funds · Built for Stellar Hacks: Full Orbit</p></div>
   <nav aria-label="Product"><h4>Product</h4><a href="#features" data-nav="features">Features</a><a href="#how-it-works" data-nav="how-it-works">How It Works</a><a href="#pricing" data-nav="pricing">Pricing &amp; Fees</a><a href="#use-cases" data-nav="use-cases">Use Cases</a><a href="#app" data-nav="app">Dashboard</a></nav>
@@ -637,13 +535,6 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeNet()})
   <div id="txSteps" class="txsteps"></div>
   <p id="txDetail" class="formnote"></p>
   <div class="modalbtns"><button class="btn primary hidden" id="txClose">Done</button></div>
-</div></div>
-<div id="walletModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Connect wallet"><div class="modalcard walletcard">
-  <div class="wallethead"><h3><img class="logoimg small" src="logo.png?v=21" width="32" height="32" alt=""> Connect Wallet</h3><button class="btn ghost small" id="walletClose">✕</button></div>
-  <p class="formnote">Stellar <b>testnet</b> only — no real money. You sign every transaction in your own wallet; OrbitEscrow never sees your keys.</p>
-  <div id="walletList" class="walletlist"></div>
-  <div id="walletDiag" class="walletdiag" aria-live="polite"></div>
-  <p class="formnote">On phone, tapping Varial, LOBSTR or Hana starts WalletConnect and opens the app to approve the connection (switch the wallet to Testnet first). Inside the Varial app we detect it automatically. Albedo is a web signer — no install needed.</p>
 </div></div>
 <div id="networkModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Select network"><div class="modalcard walletcard">
   <div class="wallethead"><h3>Select Network</h3><button class="btn ghost small" id="networkClose">✕</button></div>
@@ -672,6 +563,6 @@ function init(){var els=document.querySelectorAll(".reveal,.cards4 article,.card
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();})();
 </script>
 
-<script src="stellar-sdk.min.js?v=21"></script>
-<script type="module" src="app.js?v=21"></script>
+<script src="stellar-sdk.min.js?v=24"></script>
+<script type="module" src="app.js?v=24"></script>
 </body></html>

@@ -112,3 +112,22 @@ Cache-bust all CSS/JS (`?v=16`), inline critical font/animation CSS, independent
 
 ## v17 — wallet detection for every wallet
 Varial mobile in-app browser detected via its `window.stellar` beacon + `FreighterMobile/` UA marker (beacon carries no signer — mobile connects over WalletConnect v2, `stellar:testnet` / `stellar_signXDR`; WalletConnect Project ID configured in `config.js` in v21, wallet-specific deep links trigger approval in Varial/LOBSTR/Hana from a phone browser). Detection polls 0/500/1500/3000ms for Varial, xBull (`window.xBullSDK`), Rabet (`window.rabet`), Hana (`window.hanaWallet`), LOBSTR signer/WalletConnect, Albedo web signer, plus SEP-60 provider announcements; badges and a plain-English wallet-check panel update live. Desktop Varial tries `@stellar/varial-sdk` then `@stellar/freighter-api`, with `requestAccess` fallback if `isConnected` races/times out.
+
+
+## v24 branded wallet picker
+Same one-logic kit integration, professionally designed picker:
+OrbitEscrow-branded theme, local wallet icons, mobile bottom sheet.
+
+## v23 fresh wallet integration
+One Connect button opens the Stellar Wallets Kit picker (Freighter/Varial,
+Albedo, LOBSTR, Hana, xBull, Rabet, WalletConnect QR/deep-link), Testnet
+fixed, kit bundled locally and lazy-loaded — no CDN, no fallback patching.
+Mobile Chrome connects via Albedo in-page or WalletConnect into the
+Varial/LOBSTR/Hana app; signing uses the same kit call.
+
+## v22 wallet connect (superseded by v23)
+
+One Connect button opens the Stellar Wallets Kit picker (Varial, xBull,
+Albedo, LOBSTR, Hana, Rabet, WalletConnect QR/deep-link), Testnet fixed,
+address pill + disconnect, persisted session — the RainbowKit/AppKit
+pattern adapted to Stellar. Built-in wallet rows remain as CDN fallback.

@@ -1,6 +1,6 @@
 {
   "name": "orbit-escrow",
-  "version": "10.0.0",
+  "version": "24.0.0",
   "description": "Project workspaces with per-task freelancer escrow on Stellar \u2014 non-custodial, 1% proposed platform fee, delete/archive/refund scenarios handled honestly",
   "type": "module",
   "scripts": {
@@ -9,6 +9,7 @@
   },
   "license": "ISC",
   "dependencies": {
-    "@stellar/stellar-sdk": "^17.5.0"
+    "@stellar/stellar-sdk": "^17.5.0",
+    "@creit.tech/stellar-wallets-kit": "2.6.0"
   }
 }

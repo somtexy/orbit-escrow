@@ -398,3 +398,68 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);
 .walletdiag:empty{display:none}
 .walletdiag b{color:var(--text);font-family:var(--font-display)}
 .walletdiag .diagbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
+/* v22 wallet modal: AppKit-style sheet, mobile flawless */
+#walletModal .walletcard{border-radius:24px;padding:22px}
+#walletModal .wallethead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#walletModal .wallethead h3{display:flex;align-items:center;gap:10px;margin:0}
+#walletModal .walletrow{min-height:64px;border-radius:16px;transition:transform .15s ease,border-color .15s ease,background .15s ease}
+#walletModal .walletrow:active{transform:scale(.985)}
+@media(hover:hover){#walletModal .walletrow:hover{transform:translateY(-1px);border-color:rgba(0,212,166,.55)}}
+#walletModal .walletdiag{margin-top:12px;font-size:13.5px;line-height:1.55;opacity:.92}
+@media(max-width:640px){#walletModal{padding:10px;align-items:end}#walletModal .walletcard{border-radius:22px 22px 16px 16px;max-height:94dvh}}
+
+/* OrbitEscrow v24 — branded wallet picker (Stellar Wallets Kit modal).
+   Structural selectors only: the kit's own classes are hashed per build.
+   Theme colours come from wallet.js orbitTheme; this layer owns layout,
+   spacing, the mobile bottom sheet, and row polish. */
+.stellar-wallets-kit{font-family:var(--font-body);z-index:9999}
+.stellar-wallets-kit>div:first-child{background:rgba(3,5,12,.74)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.stellar-wallets-kit>section{background:linear-gradient(170deg,#101a34,#0c1326 62%)!important;border:1px solid rgba(124,140,200,.30);border-radius:26px!important;box-shadow:0 0 0 1px rgba(124,92,255,.20),0 32px 80px rgba(0,0,0,.62)!important;width:min(430px,calc(100vw - 32px))!important;max-height:min(88dvh,760px);overflow:hidden;animation:oe-picker-in .34s cubic-bezier(.22,1,.36,1)}
+@keyframes oe-picker-in{from{opacity:0;transform:translateY(22px) scale(.985)}to{opacity:1;transform:none}}
+.stellar-wallets-kit header{padding:20px 22px 6px!important;align-items:center}
+.stellar-wallets-kit header h1{font-family:var(--font-display);font-size:21px;font-weight:700;letter-spacing:-.02em;color:var(--text);text-align:center;line-height:1.25}
+.stellar-wallets-kit header h1::after{content:"OrbitEscrow · Stellar Testnet";display:block;margin-top:5px;font-family:var(--font-body);font-size:12.5px;font-weight:600;letter-spacing:.04em;color:var(--accent2)}
+.stellar-wallets-kit header button{width:38px;height:38px;border-radius:50%!important;background:rgba(255,255,255,.055)!important;border:1px solid var(--line-soft);color:var(--muted);display:grid;place-items:center;transition:background .15s,color .15s}
+.stellar-wallets-kit header button:hover{background:rgba(124,92,255,.20)!important;color:#fff}
+.stellar-wallets-kit ul{display:flex;flex-direction:column;gap:10px;padding:14px 18px 8px!important;list-style:none}
+.stellar-wallets-kit li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:66px;padding:11px 16px 11px 12px!important;background:rgba(255,255,255,.038)!important;border:1px solid var(--line-soft);border-radius:18px!important;cursor:pointer;transition:transform .15s ease,background .15s ease,border-color .15s ease}
+.stellar-wallets-kit li:hover{background:rgba(124,92,255,.14)!important;border-color:rgba(124,92,255,.55);transform:translateY(-1px)}
+.stellar-wallets-kit li:active{transform:scale(.99)}
+.stellar-wallets-kit li>div{display:flex;align-items:center;gap:14px;min-width:0}
+.stellar-wallets-kit li img{width:44px!important;height:44px!important;border-radius:13px!important;flex:none;object-fit:cover;box-shadow:0 8px 20px rgba(0,0,0,.42);background:#16224a}
+.stellar-wallets-kit li p{font-family:var(--font-display);font-size:16.5px;font-weight:650;letter-spacing:-.01em;color:var(--text);white-space:nowrap}
+.stellar-wallets-kit li small{display:inline-flex;align-items:center;gap:4px;padding:5px 11px;border-radius:999px;background:rgba(0,212,166,.13);border:1px solid rgba(0,212,166,.35);color:var(--accent2)!important;font-size:12px;font-weight:750;white-space:nowrap}
+.stellar-wallets-kit li small svg{width:12px;height:12px}
+.stellar-wallets-kit footer{padding:10px 22px 18px!important}
+.stellar-wallets-kit footer p{font-size:12px;color:var(--muted2);text-align:center}
+.stellar-wallets-kit footer a{color:var(--accent2);font-weight:700;text-decoration:none}
+.stellar-wallets-kit footer a:hover{text-decoration:underline}
+@media(max-width:640px){
+  .stellar-wallets-kit{align-items:flex-end!important}
+  .stellar-wallets-kit>section{width:100vw!important;max-width:100vw!important;border-radius:28px 28px 0 0!important;border-left:0;border-right:0;border-bottom:0;max-height:92dvh;padding-bottom:env(safe-area-inset-bottom);animation:oe-sheet-in .38s cubic-bezier(.22,1,.36,1)}
+  .stellar-wallets-kit>section::before{content:"";display:block;width:46px;height:5px;border-radius:99px;background:rgba(159,176,212,.45);margin:11px auto 0}
+  .stellar-wallets-kit header{padding-top:14px!important}
+  .stellar-wallets-kit li{min-height:68px}
+  @keyframes oe-sheet-in{from{opacity:.4;transform:translateY(56px)}to{opacity:1;transform:none}}
+}
+@media(prefers-reduced-motion:reduce){.stellar-wallets-kit>section{animation:none}.stellar-wallets-kit li{transition:none}}
+/* v24 picker layout fix: sheet must fit the viewport, list scrolls inside */
+.stellar-wallets-kit{padding:0!important;box-sizing:border-box}
+.stellar-wallets-kit>div:first-child{background:rgba(3,5,12,.68)!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.stellar-wallets-kit>section{display:flex;flex-direction:column;box-sizing:border-box}
+.stellar-wallets-kit>section>div:nth-child(2){flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.stellar-wallets-kit header h1::after{white-space:nowrap;font-size:12px}
+@media(max-width:640px){.stellar-wallets-kit>section{width:100%!important;max-width:100%!important;margin:0!important}}
+.stellar-wallets-kit>section{max-height:min(92dvh,780px)!important}
+.stellar-wallets-kit>section>div:nth-child(2){scrollbar-width:thin;scrollbar-color:rgba(124,140,200,.4) transparent}
+.stellar-wallets-kit>section>div:nth-child(2)::-webkit-scrollbar{width:5px}
+.stellar-wallets-kit>section>div:nth-child(2)::-webkit-scrollbar-thumb{background:rgba(124,140,200,.4);border-radius:99px}
+.stellar-wallets-kit>section{max-width:min(430px,calc(100vw - 32px))!important}
+@media(max-width:640px){.stellar-wallets-kit>section{max-width:100%!important}}
+.stellar-wallets-kit>section>div:nth-child(2)::-webkit-scrollbar-track{background:transparent}
+/* v24 picker fit: all 7 wallets visible on a phone without scrolling */
+.stellar-wallets-kit ul{gap:8px;padding-top:10px!important}
+.stellar-wallets-kit li{min-height:60px;padding-top:8px!important;padding-bottom:8px!important}
+.stellar-wallets-kit li img{width:42px!important;height:42px!important}
+@media(max-width:640px){.stellar-wallets-kit li{min-height:60px}}

@@ -684,7 +684,7 @@ export function settlementExecution(task,settlement,nowUnix){
 // only a marker: demo keys are never persisted, so resuming demo creates
 // fresh throwaway accounts (workspaces stay saved locally).
 export const WALLET_SESSION_KEY="orbit_wallet_session_v1";
-export const RECONNECTABLE_WALLETS=["freighter","xbull","albedo","rabet","lobstr","hana","walletconnect"];
+export const RECONNECTABLE_WALLETS=["kit","freighter","xbull","albedo","rabet","lobstr","hana","walletconnect"];
 export function serializeWalletSession({mode,walletKind,address,network,at}={}){
   if(mode==="demo")return{mode:"demo",at:at||Date.now()};
   if(mode!=="wallet"||!RECONNECTABLE_WALLETS.includes(walletKind)||!isStellarAddress(address||""))return null;
@@ -831,4 +831,23 @@ export function notificationList(workspaces=[],nowUnix,limit=20){
     }
   }
   return out.slice(0,limit);
+}
+
+/* ---------- v22: Stellar Wallets Kit (one provider, kit-owned modal) ----------
+   Same pattern as RainbowKit/AppKit on EVM: configure once, one Connect
+   button, kit modal handles wallet list / QR / deep links / install
+   labels, session persists, address pill + disconnect in the header.
+   Hand-rolled per-wallet rows remain only as a CDN-failure fallback. */
+export const WALLET_KIT_WALLETS=["Varial (Freighter)","xBull","Albedo","LOBSTR","Hana","Rabet","WalletConnect"];
+export function kitWalletLabel(walletId){
+  const map={freighter:"Varial (Freighter)",varial:"Varial (Freighter)",xbull:"xBull",albedo:"Albedo",
+    lobstr:"LOBSTR",hana:"Hana",rabet:"Rabet",wallet_connect:"WalletConnect",walletconnect:"WalletConnect"};
+  return map[String(walletId||"").toLowerCase()]||"Stellar wallet";
+}
+export function isKitLoadFailure(e){
+  return !!(e&&typeof e.code==="string"&&e.code.indexOf("KIT_")===0);
+}
+export function normalizeKitAddress(res){
+  const a=typeof res==="string"?res:(res&&res.address);
+  return isStellarAddress(a||"")?a:null;
 }

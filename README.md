@@ -310,3 +310,42 @@ of merely opening the app/store. Inside the Varial in-app browser the same
 flow triggers the approval screen. Existing WalletConnect sessions are
 reused/restored on reload for signing. Desktop extension, Albedo web
 signer, xBull, Rabet and Demo Mode unchanged. Cache-busted `?v=21`.
+
+## v22 Stellar Wallets Kit connect (29 Dec 2026)
+
+Wallet connection rebuilt on the professional pattern (the RainbowKit/AppKit
+model used by EVM sites such as SlothSquad on Base, adapted to Stellar):
+one provider configured once, one **Connect Wallet** button, and the
+**Stellar Wallets Kit** (`@creit.tech/stellar-wallets-kit`, pinned, loaded
+from CDN with a second-CDN fallback, preloaded on idle) owns the picker
+modal — Varial (Freighter), xBull, Albedo, LOBSTR, Hana, Rabet and
+WalletConnect (QR code on desktop, deep link into the wallet app on
+phone, install labels for missing wallets). Network is fixed to Stellar
+Testnet in the kit config; the header shows the shortened address pill
+(`GABC…WXYZ`, tap to copy) with Disconnect beside it; the session
+persists across reloads and restores without a popup; signing and
+message-signing go through the kit's single API. The hand-rolled wallet
+rows from earlier versions remain only as a fallback if the kit CDN
+cannot load in the user's browser (Albedo web signer + Demo Mode still
+work there). Cache-busted `?v=24`.
+
+## v24 branded wallet picker (29 Dec 2026)
+Picker design polish on the v23 fresh wallet logic (logic unchanged):
+OrbitEscrow navy/violet/teal kit theme instead of plain gray, local inline
+SVG wallet icons (no remote icon host, never broken alt text), branded
+"Connect Wallet / OrbitEscrow · Stellar Testnet" header, card rows with
+Install pills, blurred backdrop, and a mobile bottom sheet with grab
+handle + safe-area padding. Desktop picker is a centred 430px card.
+Cache-busted `?v=24`.
+
+## v23 fresh wallet integration (29 Dec 2026)
+Wallet layer rebuilt from scratch, one logic, no patching: `wallet.js`
+configures Stellar Wallets Kit once (Freighter/Varial, Albedo, LOBSTR,
+Hana, xBull, Rabet + WalletConnect with the configured Project ID,
+`stellar:testnet`) and exposes connect/sign/restore/disconnect. The kit is
+bundled locally (`wallet-kit.bundle.js`, pinned
+`@creit.tech/stellar-wallets-kit@2.6.0`, lazy-loaded on first Connect tap)
+— no CDN loading, no fallback wallet list, no per-wallet connect code.
+Mobile Chrome: Albedo connects in-page, WalletConnect opens the
+Varial/LOBSTR/Hana app to approve. Signing lock/claim/reclaim goes through
+the same kit call. Demo Mode remains the separate no-wallet path.

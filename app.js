@@ -1,14 +1,14 @@
-import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,encodeShare,decodeShare,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,normalizeFreighterApi,freighterUnavailableMessage,detectVarialEnvironment,varialDiagnostics,adaptWalletProvider,raceTimeout,VARIAL_DETECT_DELAYS,detectWalletEnvironments,walletDiagnostics,WALLETS,platformOf,walletAction,detectWallets,walletConnectDeepLink,normalizeAlbedoApi,signedXdrFrom,parseRoute,routeHash,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,reconnectPlan,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList}from"./logic.js?v=21";
-import{WALLETCONNECT_PROJECT_ID}from"./config.js?v=21";
-import{backendConfigured,hasSession,requestLoginNonce,verifyWalletSignature,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,myNotifications,postRating,postDeliverable,postAppealMessage}from"./backend.js?v=21";
+import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,encodeShare,decodeShare,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress}from"./logic.js?v=24";
+import{WALLETCONNECT_PROJECT_ID}from"./config.js?v=24";
+import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,signMessage as kitSignMsg,disconnectWallet as kitDisconnect}from"./wallet.js?v=24";
+import{backendConfigured,hasSession,requestLoginNonce,verifyWalletSignature,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,myNotifications,postRating,postDeliverable,postAppealMessage}from"./backend.js?v=24";
 const $=id=>document.getElementById(id);
 const SDK=window.StellarSdk||null, NET=SDK?SDK.Networks.TESTNET:"Test SDF Network ; September 2015";
 const horizon=SDK?new SDK.Horizon.Server("https://horizon-testnet.stellar.org"):null;
 const rpc=SDK&&SDK.rpc?new SDK.rpc.Server("https://soroban-testnet.stellar.org"):null;
 if(!SDK)console.warn("Stellar SDK CDN did not load; wallet modal still opens, transactions need SDK.");
 let mode=null; // 'wallet' | 'demo'
-let walletAddr=null, freighter=null, walletNetwork=null, walletKind=null, albedoApi=null;
-let sep60Provider=null,wcProvider=null,wcSession=null,injectedProvider=null; // v17
+let walletAddr=null, walletName=null; // v23: connected via Stellar Wallets Kit only
 let demoAccounts=[]; // [{name,kp}] memory only; [0]=you, rest demo freelancers
 let reconnecting=false,pendingReconnect=null; // v13 persistent wallet session
 let settlementDraftTaskId=null; // v13 settlement form open for this task
@@ -55,38 +55,10 @@ async function signAndSubmit(tx,signerPub,label){
   try{
   if(mode==="demo"){
     const acct=demoAccounts.find(a=>a.kp.publicKey()===signerPub);
-    if(!acct)throw new Error("Demo Mode can only sign for its demo accounts ("+demoAccounts.map(a=>a.name).join(", ")+"). Connect Freighter to sign as "+shortAddr(signerPub)+".");
+    if(!acct)throw new Error("Demo Mode can only sign for its demo accounts ("+demoAccounts.map(a=>a.name).join(", ")+"). Connect that wallet to sign as "+shortAddr(signerPub)+".");
     tx.sign(acct.kp);showTxProgress(txProgressLabel,"pending","Submitted to Stellar testnet — waiting for confirmation (~5s)…");const r=await horizon.submitTransaction(tx);showTxProgress(txProgressLabel,"confirmed","Confirmed on Stellar testnet ✓",r.hash);return r;
   }
-  if(walletNetwork&&walletNetwork!=="TESTNET")throw new Error("Wallet is on "+walletNetwork+". Switch it to Testnet, reconnect, then sign.");
-  let signed=null;
-  if(walletKind==="albedo"){
-    if(!albedoApi)throw new Error("Albedo not connected. Connect Albedo from the wallet picker.");
-    const res=await albedoApi.tx({xdr:tx.toXDR(),pubkey:signerPub,network:"testnet"});
-    signed=signedXdrFrom(res);
-  }else if(walletKind==="xbull"){
-    const xb=window.xBullSDK;
-    if(!xb||typeof xb.signXDR!=="function")throw new Error("xBull not detected. Install xBull, reload, reconnect.");
-    signed=signedXdrFrom(await xb.signXDR(tx.toXDR(),{network:NET,publicKey:signerPub}));
-  }else if(walletKind==="walletconnect"){
-    if(!wcProvider||!wcSession)throw new Error("WalletConnect session not active. Reconnect your mobile wallet, then sign.");
-    const res=await wcProvider.request({topic:wcSession.topic,chainId:"stellar:testnet",
-      request:{method:"stellar_signXDR",params:{xdr:tx.toXDR()}}});
-    signed=signedXdrFrom(res);
-  }else if((walletKind==="lobstr"||walletKind==="hana")&&injectedProvider){
-    const res=await injectedProvider.signTransaction(tx.toXDR(),{networkPassphrase:NET,address:signerPub});
-    if(res&&res.error)throw new Error(res.error.message||"Wallet signing was rejected.");
-    signed=signedXdrFrom(res);
-  }else if(walletKind==="rabet"){
-    const rb=window.rabet;
-    if(!rb||typeof rb.sign!=="function")throw new Error("Rabet signing not available in this browser. Connect Varial (Freighter), xBull or Albedo to sign.");
-    signed=signedXdrFrom(await rb.sign(tx.toXDR(),NET));
-  }else{
-    if(!freighter||typeof freighter.signTransaction!=="function")throw new Error(freighterUnavailableMessage(isMobileDevice(),detectVarialEnvironment(window,navigator.userAgent||"")));
-    const res=await freighter.signTransaction(tx.toXDR(),{networkPassphrase:NET,address:signerPub});
-    if(res.error)throw new Error(res.error.message||"Wallet signing was rejected.");
-    signed=res.signedTxXdr;
-  }
+  const signed=await kitSignTx(tx.toXDR(),signerPub,NET);
   if(!signed)throw new Error("Wallet did not return a signed transaction.");
   showTxProgress(txProgressLabel,"pending","Signed ✓ Submitted to Stellar testnet — waiting for confirmation (~5s)…");
   const r=await horizon.submitTransaction(SDK.TransactionBuilder.fromXDR(signed,NET));
@@ -97,7 +69,7 @@ async function signAndSubmit(tx,signerPub,label){
 function friendlyError(e){
   const codes=e?.response?.data?.extras?.result_codes;
   if(codes)return"Stellar rejected it: "+JSON.stringify(codes);
-  const m=e?.message||String(e);if(/is not a function|Cannot read propert|undefined is not/i.test(m))return freighterUnavailableMessage(isMobileDevice(),detectVarialEnvironment(window,navigator.userAgent||""));return m;
+  const m=e?.message||String(e);return m;
 }
 function recordTx(label,hash,amount){txs.unshift({label,hash,amount,at:Date.now()});txs=txs.slice(0,30);save();renderTxs()}
 
@@ -156,294 +128,53 @@ function confirmTx(title,rows){
   });
 }
 
-/* ---------- Connect: Freighter / Demo ---------- */
-const isMobileDevice=()=>/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||"");
-async function loadFreighter(){
-  if(freighter)return freighter;
-  // Injected provider first (extension global / SEP-60 announcement / bridge)
-  for(const cand of[window.freighterApi,window.freighter,window.varial,window.varialWallet,sep60Provider,window.stellar]){
-    const api=normalizeFreighterApi(cand)||adaptWalletProvider(cand);
-    if(api){freighter=api;return freighter}}
-  for(const u of["https://cdn.jsdelivr.net/npm/@stellar/varial-sdk/+esm","https://esm.sh/@stellar/varial-sdk",
-                  "https://cdn.jsdelivr.net/npm/@stellar/freighter-api/+esm","https://esm.sh/@stellar/freighter-api"]){
-    try{const api=normalizeFreighterApi(await import(u));if(api){freighter=api;return freighter}}catch(e){}}
-  return null;
-}
-/* v17: poll detection — extensions/WebViews may inject after page load. */
-async function probeWallets(onUpdate){
-  let last=null;
-  for(const delay of VARIAL_DETECT_DELAYS){
-    if(delay)await new Promise(r=>setTimeout(r,delay));
-    try{window.dispatchEvent(new Event("sep0060:requestProvider"))}catch(e){}
-    const envs=detectWalletEnvironments(window,navigator.userAgent||"");
-    let apiConnected=null;
-    const f=await loadFreighter();
-    if(f){try{const c=await raceTimeout(f.isConnected(),2500,null);
-      apiConnected=!!(c&&c.isConnected&&!c.error)}catch(e){apiConnected=false}}
-    last={envs,apiConnected,varial:envs.freighter.varial};
-    if(onUpdate)onUpdate(last);
-    if(apiConnected||envs.freighter.bridge)break;
-  }
-  return last;
-}
-async function connectFreighter(){
-  const f=await loadFreighter();
-  if(!f)return false;
-  // isConnected can race/timeout on mobile WebViews — requestAccess is the
-  // real test, so fall through to it instead of giving up.
-  try{await raceTimeout(f.isConnected(),2500,null)}catch(e){}
-  let access=null;
-  try{access=await f.requestAccess()}catch(e){
-    if(isUserRejection(e))throw e;
-    return false;}
-  if(!access||access.error||!access.address)return false;
-  walletAddr=access.address;walletKind="freighter";
-  try{const net=typeof f.getNetwork==="function"?await raceTimeout(f.getNetwork(),2500,{}):{};walletNetwork=(net&&net.network)||null;if(walletNetwork&&walletNetwork!=="TESTNET")toast("⚠️ Wallet is on "+walletNetwork+". Switch to Testnet before signing.",true)}catch(e){}
-  return true;
-}
-/* WalletConnect v2 — Varial/LOBSTR/Hana MOBILE apps (no in-page signer).
-   v21: Project ID configured in config.js; wallet-specific deep links
-   (freighterwallet://wc?uri=…, lobstr://wallet-connect?uri=…) trigger the
-   approval screen in the app from Chrome/in-app browsers alike. */
-async function initWalletConnect(){
-  if(wcProvider)return wcProvider;
-  if(!WALLETCONNECT_PROJECT_ID)return null;
-  let UniversalProvider=null;
-  for(const u of["https://cdn.jsdelivr.net/npm/@walletconnect/universal-provider/+esm","https://esm.sh/@walletconnect/universal-provider"]){
-    try{const m=await import(u);UniversalProvider=m.UniversalProvider||m.default;if(UniversalProvider)break}catch(e){}}
-  if(!UniversalProvider)throw new Error("WalletConnect could not load. Check connection, or use Albedo / Demo Mode.");
-  wcProvider=await UniversalProvider.init({projectId:WALLETCONNECT_PROJECT_ID,
-    metadata:{name:"OrbitEscrow",description:"Project workspaces with on-chain escrow on Stellar",
-      url:location.origin+location.pathname,icons:[location.origin+location.pathname.replace(/[^/]*$/,"")+"logo.png"]}});
-  return wcProvider;
-}
-async function connectWalletConnect(walletName,walletId){
-  const provider=await initWalletConnect();
-  if(!provider)return false;
-  // Reuse a live WalletConnect session from a previous visit if present.
-  const existing=provider.session;
-  if(existing?.namespaces?.stellar?.accounts?.length){
-    const addr=(existing.namespaces.stellar.accounts[0]||"").split(":").pop();
-    if(isStellarAddress(addr)){wcSession=existing;walletAddr=addr;walletKind="walletconnect";walletNetwork="TESTNET";return true}
-  }
-  provider.on("display_uri",uri=>{
-    const deep=walletConnectDeepLink(walletId,uri);
-    renderWalletDiag(null,"<b>Approve in "+esc(walletName)+"</b><br>Opening "+esc(walletName)+" to approve the connection. If the app does not open, tap the button or copy the link into the wallet's WalletConnect scanner."+
-      '<div class="diagbtns"><a class="btn primary small" href="'+esc(deep)+'">Open '+esc(walletName)+'</a>'+
-      '<button class="btn ghost small" id="wcCopy">Copy connection link</button></div>');
-    const b=$("wcCopy");if(b)b.onclick=()=>copyText(uri,"WalletConnect link copied — paste/scan it in your wallet app.");
-    if(platformOf(navigator.userAgent||"")!=="desktop"){try{location.href=deep}catch(e){}}
-  });
-  wcSession=await provider.connect({optionalNamespaces:{stellar:{
-    chains:["stellar:testnet"],
-    methods:["stellar_signXDR","stellar_signAndSubmitXDR","stellar_signMessage","stellar_signAuthEntry"],
-    events:["accountsChanged","chainChanged"]}}});
-  const accounts=wcSession?.namespaces?.stellar?.accounts||[];
-  const addr=(accounts[0]||"").split(":").pop();
-  if(!isStellarAddress(addr))throw new Error(walletName+" did not return a Stellar account on testnet. Switch the wallet to Testnet and reconnect.");
-  walletAddr=addr;walletKind="walletconnect";walletNetwork="TESTNET";
-  return true;
-}
-function renderWalletDiag(probe,extraHtml){
-  const el=$("walletDiag");if(!el)return;
-  const envs=probe?probe.envs:detectWalletEnvironments(window,navigator.userAgent||"");
-  const lines=walletDiagnostics(envs,probe?probe.apiConnected:null);
-  el.innerHTML="<b>Wallet check</b><br>"+lines.map(esc).join("<br>")+(extraHtml?"<hr>"+extraHtml:"");
-}
-function walletConnectSetupHtml(w){
-  return "<b>"+esc(w.name)+" connection did not complete.</b><br>WalletConnect is configured — make sure "+esc(w.name)+" is installed, unlocked and on <b>Testnet</b>, then tap "+esc(w.name)+" again and approve in the app. "+
-    "Or connect instantly with <b>Albedo</b> (web signer, works on this phone) or <b>Demo Mode</b>."+
-    '<div class="diagbtns"><button class="btn primary small" id="diagAlbedo">Connect Albedo</button>'+
-    '<button class="btn ghost small" id="diagDemo">Demo Mode</button></div>';
-}
-async function loadAlbedo(){
-  if(albedoApi)return albedoApi;
-  for(const u of["https://cdn.jsdelivr.net/npm/@albedo-link/intent/+esm","https://esm.sh/@albedo-link/intent"]){
-    try{const api=normalizeAlbedoApi(await import(u));if(api){albedoApi=api;return api}}catch(e){}}
-  return null;
-}
-async function connectAlbedo(){
-  const a=await loadAlbedo();
-  if(!a)throw new Error("Albedo could not load. Check connection, or use Demo Mode.");
-  const res=await a.publicKey({});
-  if(!res||!res.pubkey)throw new Error("Albedo did not return an account.");
-  walletAddr=res.pubkey;walletKind="albedo";walletNetwork="TESTNET";
-  return true;
-}
-async function connectXBull(){
-  const xb=window.xBullSDK;
-  if(!xb)throw new Error("xBull not detected.");
-  if(typeof xb.connect==="function")await xb.connect({canRequestPublicKey:true,canRequestSign:true});
-  const pk=typeof xb.getPublicKey==="function"?await xb.getPublicKey():null;
-  const addr=typeof pk==="string"?pk:(pk?.publicKey||pk?.address);
-  if(!addr)throw new Error("xBull did not return an account.");
-  walletAddr=addr;walletKind="xbull";walletNetwork=null;
-  return true;
-}
-async function connectInjected(id){
-  const envs=detectWalletEnvironments(window,navigator.userAgent||"");
-  const gname=(envs[id].globals||[])[0];
-  const cand=gname?window[gname]:null;
-  const api=normalizeFreighterApi(cand)||adaptWalletProvider(cand);
-  if(!api)return false;
-  let access=null;try{access=await api.requestAccess()}catch(e){if(isUserRejection(e))throw e;return false}
-  if(!access||access.error||!access.address)return false;
-  injectedProvider=api;walletAddr=access.address;walletKind=id;walletNetwork="TESTNET";
-  return true;
-}
-async function connectRabet(){
-  const rb=window.rabet;
-  if(!rb||typeof rb.connect!=="function")throw new Error("Rabet detected but connect API unavailable — signing via Varial/xBull/Albedo in this MVP.");
-  const res=await rb.connect();
-  const addr=typeof res==="string"?res:(res?.publicKey||res?.address);
-  if(!addr)throw new Error("Rabet did not return an account.");
-  walletAddr=addr;walletKind="rabet";walletNetwork=null;
-  return true;
-}
-/* ---------- v13: persistent wallet session (public info only, never keys) ---------- */
+/* ---------- Connect: Stellar Wallets Kit (v23, one logic) ---------- */
+// One Connect button -> kit picker (Varial/Freighter, Albedo, LOBSTR, Hana,
+// xBull, Rabet, WalletConnect). Demo Mode is the separate button beside it.
+// Session persistence is the kit's own (localStorage); we only remember
+// "wallet" vs "demo" so a demo marker never masquerades as a wallet.
 function saveWalletSession(){
-  try{const sess=serializeWalletSession({mode,walletKind,address:walletAddr,network:walletNetwork});
-    if(sess)localStorage.setItem(WALLET_SESSION_KEY,JSON.stringify(sess));
-    else localStorage.removeItem(WALLET_SESSION_KEY)}catch(e){}
+  try{localStorage.setItem(WALLET_SESSION_KEY,serializeWalletSession(
+    {mode,walletKind:mode==="wallet"?"kit":null,address:walletAddr,network:"TESTNET"}))}catch(e){}
 }
 function clearWalletSession(){try{localStorage.removeItem(WALLET_SESSION_KEY)}catch(e){}pendingReconnect=null}
 async function reconnectWalletSession(){
   let sess=null;try{sess=parseWalletSession(localStorage.getItem(WALLET_SESSION_KEY))}catch(e){}
   if(!sess)return;
-  // Freighter detection needs the API check before planning.
-  const detected=detectWallets(window,navigator.userAgent||"");
-  if(sess.walletKind==="freighter"&&!detected.freighter){
-    const f=await loadFreighter();
-    if(f){try{const c=await f.isConnected();detected.freighter=!!(c&&c.isConnected)}catch(e){}}
-  }
-  const plan=reconnectPlan(sess,detected);
-  if(plan.action==="none")return;
-  if(plan.action==="offer-demo-resume"){pendingReconnect={...sess,plan};render();return}
-  if(plan.action==="prompt"){pendingReconnect={...sess,plan};render();
-    toast("Saved "+sess.walletKind+" session found ("+headerAddr(sess.address)+"), but the wallet is not detected. Open/install it, then tap Reconnect.",true);return}
+  if(sess.mode==="demo"){pendingReconnect={...sess,plan:{action:"offer-demo-resume"}};render();return}
+  if(sess.mode!=="wallet")return;
   reconnecting=true;render();
   try{
-    if(plan.action==="verify"&&sess.walletKind==="freighter"){
-      const ok=await connectFreighter();
-      if(!ok){clearWalletSession();toast("Saved wallet session expired — connect again when ready.");return}
-    }else if(plan.action==="verify"&&sess.walletKind==="xbull"){
-      const xb=window.xBullSDK;
-      let addr=null;
-      try{const pk=typeof xb.getPublicKey==="function"?await xb.getPublicKey():null;addr=typeof pk==="string"?pk:(pk?.publicKey||pk?.address)}catch(e){}
-      if(addr){walletAddr=addr;walletKind="xbull";walletNetwork=null}
-      else{pendingReconnect={...sess,plan:{action:"prompt",reason:"Tap Reconnect to approve xBull again."}};return}
-    }else if(sess.walletKind==="walletconnect"){ // v21: restore live WC session for signing
-      const provider=await initWalletConnect().catch(()=>null);
-      const existing=provider&&provider.session;
-      const addr=existing?.namespaces?.stellar?.accounts?.length?(existing.namespaces.stellar.accounts[0]||"").split(":").pop():null;
-      if(existing&&isStellarAddress(addr)){wcSession=existing;walletAddr=addr;walletKind="walletconnect";walletNetwork="TESTNET"}
-      else{pendingReconnect={...sess,plan:{action:"prompt",reason:"Tap Connect and approve in your mobile wallet again (WalletConnect)."}};return}
-    }else{ // restore (albedo/rabet): public address only, signing prompts wallet
-      walletAddr=sess.address;walletKind=sess.walletKind;walletNetwork=sess.network||"TESTNET";
-      if(sess.walletKind==="albedo")loadAlbedo();
+    const r=await restoreWallet();
+    if(r&&isStellarAddress(r.address)){
+      mode="wallet";walletAddr=r.address;walletName=r.walletName;demoAccounts=[];pendingReconnect=null;
+      toast("Wallet reconnected ✓ "+headerAddr(walletAddr)+" ("+walletName+")");
+    }else{
+      pendingReconnect={...sess,plan:{action:"prompt",reason:"Tap Connect and approve in your wallet again."}};
     }
-    mode="wallet";demoAccounts=[];pendingReconnect=null;saveWalletSession();
-    toast("Wallet reconnected ✓ "+headerAddr(walletAddr)+" ("+walletKind+") — no need to pick again.");
-  }catch(e){pendingReconnect={...sess,plan:{action:"prompt",reason:friendlyError(e)}}}
-  finally{reconnecting=false;render()}
+  }finally{reconnecting=false;render()}
 }
-function finishConnect(){
-  mode="wallet";demoAccounts=[];pendingReconnect=null;saveWalletSession();
-  closeWalletModal();
-  toast("Wallet connected: "+shortAddr(walletAddr));
-  if(parseRoute(location.hash).view!=="app")location.hash=routeHash("app",selectedWsId);
-  render();
-}
-async function onWalletPick(w,btn){
-  if(!w)return;
-  const platform=platformOf(navigator.userAgent||"");
-  // v20: instant feedback — never wait for detection polling before reacting.
-  // Demo/Albedo need no detection at all; others get a short probe race.
-  if(w.id==="demo"){closeWalletModal();if(parseRoute(location.hash).view!=="app")location.hash="#app";startDemo(btn);return}
-  const done=busy(btn,"Connecting "+w.name+"…");
+async function connectWallet(btn){
+  const done=busy(btn,"Opening wallets…");
   try{
-    if(w.id==="albedo"){if(await connectAlbedo())finishConnect();return}
-    const fallbackProbe={envs:detectWalletEnvironments(window,navigator.userAgent||""),apiConnected:null,varial:detectVarialEnvironment(window,navigator.userAgent||"")};
-    const probe=await raceTimeout(probeWallets(p=>{updateWalletBadges(p);renderWalletDiag(p)}),700,fallbackProbe);
-    const envs=probe.envs,detected=detectWallets(window,navigator.userAgent||"");
-    if(probe.apiConnected)detected.freighter=true;
-    const act=walletAction(w,!!detected[w.id],platform,envs[w.id]);
-    if(act.type==="walletconnect"){
-      if(await connectWalletConnect(w.name,w.id)){finishConnect();return}
-      renderWalletDiag(probe,walletConnectSetupHtml(w));
-      const a=$("diagAlbedo"),d=$("diagDemo");
-      if(a)a.onclick=()=>onWalletPick(WALLETS.find(x=>x.id==="albedo"),a);
-      if(d)d.onclick=()=>onWalletPick(WALLETS.find(x=>x.id==="demo"),d);
-      return;
-    }
-    if(act.type==="open-app-or-store"||act.type==="open-store"||act.type==="install"){
-      renderWalletDiag(probe,"<b>"+esc(w.name)+" not detected in this browser.</b><br>"+
-        (platform==="desktop"?"Install the extension, unlock it, reload this page — detection retries automatically.":
-         "Opening the app/store. After installing, open OrbitEscrow inside the wallet app or come back and tap Connect — detection retries automatically."));
-      toast("Opening "+w.name+" — then come back and connect.");
-      if(act.type==="open-app-or-store"){location.href=act.url;setTimeout(()=>{if(!document.hidden)window.open(act.fallback,"_blank","noopener")},1800)}
-      else window.open(act.url,"_blank","noopener");
-      return;
-    }
-    let ok=false;
-    if(w.id==="freighter")ok=await connectFreighter();
-    else if(w.id==="xbull")ok=await connectXBull();
-    else if(w.id==="rabet")ok=await connectRabet();
-    else if(w.id==="lobstr"||w.id==="hana")ok=await connectInjected(w.id);
-    if(ok)finishConnect();
-    else{renderWalletDiag(probe,"<b>Couldn't connect "+esc(w.name)+" yet.</b><br>Unlock the wallet, check it's on <b>Testnet</b>, allow popups for this site, then tap "+esc(w.name)+" again. Albedo and Demo Mode work right now.");
-      toast(freighterUnavailableMessage(isMobileDevice(),probe.varial),true)}
-  }catch(e){toast(friendlyError(e),true)}finally{done()}
+    const r=await kitConnect();
+    if(!isStellarAddress(r.address))throw new Error("Wallet did not return a Stellar address.");
+    mode="wallet";walletAddr=r.address;walletName=r.walletName;demoAccounts=[];pendingReconnect=null;
+    saveWalletSession();
+    toast("Wallet connected: "+shortAddr(walletAddr)+" ("+walletName+")");
+    if(parseRoute(location.hash).view!=="app")location.hash="#app";
+    render();
+  }catch(e){
+    if(!isUserRejection(e))toast("Could not connect: "+friendlyError(e)+" — or start Demo Mode (free testnet).",true);
+  }finally{done()}
 }
-function updateWalletBadges(probe){
-  if(!probe)return;
-  const envs=probe.envs;
-  WALLETS.forEach(w=>{
-    const row=$("walletList")?.querySelector('[data-wallet="'+w.id+'"] .wmeta');if(!row)return;
-    const e=envs[w.id];
-    const detected=w.id==="freighter"?(e.detected||probe.apiConnected):e.detected;
-    const badge=w.id==="albedo"?'<span class="detected">● Web — no install</span>'
-      :w.id==="demo"?'<span class="detected">● Free testnet</span>'
-      :detected?'<span class="detected">● '+(e.insideApp&&!e.globals.length?"Detected — in-app":"Detected")+'</span>'
-      :'<span class="notdetected">○ Not detected</span>';
-    const act=walletAction(w,!!detected,platformOf(navigator.userAgent||""),e);
-    row.innerHTML=badge+'<span class="waction">'+esc(act.label)+' ›</span>';
-  });
-}
-async function openWalletModal(){
- try{
-  $("walletModal").classList.remove("hidden");$("walletModal").classList.add("orbit-open");$("walletModal").style.setProperty("display","grid","important");
-  const platform=platformOf(navigator.userAgent||"");
-  const envs=detectWalletEnvironments(window,navigator.userAgent||"");
-  const detected=detectWallets(window,navigator.userAgent||"");
-  $("walletList").innerHTML=WALLETS.map(w=>{
-    const act=walletAction(w,!!detected[w.id],platform,envs[w.id]);
-    const e=envs[w.id];
-    const badge=w.id==="albedo"?'<span class="detected">● Web — no install</span>'
-      :w.id==="demo"?'<span class="detected">● Free testnet</span>'
-      :detected[w.id]?'<span class="detected">● '+(e.insideApp&&!e.globals.length?"Detected — in-app":"Detected")+'</span>'
-      :'<span class="notdetected">○ Checking…</span>';
-    return`<button class="walletrow" data-wallet="${w.id}">
-      <span class="wicon" style="background:${w.color}">${esc(w.initials)}</span>
-      <span><b>${esc(w.name)}</b><small>${esc(w.desc)}</small></span>
-      <span class="wmeta">${badge}<span class="waction">${esc(act.label)} ›</span></span>
-    </button>`}).join("");
-  $("walletList").querySelectorAll("[data-wallet]").forEach(b=>b.onclick=()=>onWalletPick(WALLETS.find(w=>w.id===b.dataset.wallet),b));
-  $("walletModal").classList.remove("hidden");
-  renderWalletDiag(null);
-  // Live detection: poll 0/500/1500/3000ms, badges + diagnostics update.
-  probeWallets(p=>{updateWalletBadges(p);renderWalletDiag(p)});
- }catch(e){console.error(e);$("walletModal").classList.remove("hidden");
-  if(window.__orbitOpenWalletFallback)window.__orbitOpenWalletFallback();
-  toast("Wallet list opened in fallback mode — "+(e&&e.message?e.message:"script error"),true)}
-}
-function closeWalletModal(){if(window.__orbitCloseWallet)window.__orbitCloseWallet();else $("walletModal").classList.add("hidden")}
-async function connectWallet(btn){openWalletModal()}
-/* v18: wire Connect immediately, before any later init can throw */
-document.querySelectorAll("[data-connect]").forEach(b=>b.onclick=()=>connectWallet(b));
-{const cb=$("connectBtn");if(cb)cb.onclick=e=>connectWallet(e.currentTarget);
- const wc=$("walletClose");if(wc)wc.onclick=closeWalletModal;}
-window.__orbitAppReady=true;window.__orbitPickWallet=id=>{const w=WALLETS.find(x=>x.id===id);if(w)onWalletPick(w,null)};
+document.querySelectorAll("[data-connect]").forEach(b=>{
+  b.onclick=()=>connectWallet(b);
+  b.addEventListener("pointerenter",preloadWallet,{once:true});
+});
+{const cb=$("connectBtn");if(cb)cb.onclick=e=>connectWallet(e.currentTarget);}
+if("requestIdleCallback" in window)requestIdleCallback(preloadWallet,{timeout:4000});
+else setTimeout(preloadWallet,1500);
 /* ---------- Routing: landing / site pages / app dashboard ---------- */
 function applyRoute(){
   const r=parseRoute(location.hash);
@@ -541,7 +272,7 @@ function addTask(ws){
   const freelancer=sel==="custom"?$("tAddr").value.trim():sel;
   const deadlineUnix=Math.floor(new Date($("tDeadline").value).getTime()/1000);
   const payer=myAddr();
-  if(!mode)return toast("Connect Freighter or start Demo Mode first — the payer locks the escrow.",true);
+  if(!mode)return toast("Connect a wallet or start Demo Mode first — the payer locks the escrow.",true);
   const v=validateTask({amount:$("tAmount").value,freelancer,payer,deadlineUnix,nowUnix:nowUnix()});
   if(!v.ok)return toast(v.error,true);
   const task={id:uid("task"),title:$("tTitle").value.trim()||"Freelance task",
@@ -565,7 +296,7 @@ function importEscrow(ws){
 
 /* ---------- Escrow actions (per task) ---------- */
 async function lockTask(ws,task,btn){
-  if(!mode)return toast("Connect Freighter or start Demo Mode to lock funds.",true);
+  if(!mode)return toast("Connect a wallet or start Demo Mode to lock funds.",true);
   if(task.balanceId)return toast("Already locked — double-lock prevented. Balance ID is on the task card.",true);
   const payer=myAddr();
   const v=validateTask({amount:task.amount,freelancer:task.freelancer,payer,deadlineUnix:task.deadlineUnix,nowUnix:nowUnix()});
@@ -597,8 +328,8 @@ async function settle(ws,task,kind,btn){
   const isClaim=kind==="claim";
   const signer=isClaim?task.freelancer:task.payer;
   if(mode==="wallet"&&walletAddr!==signer)
-    return toast(`This ${isClaim?"claim":"reclaim"} must be signed by ${shortAddr(signer)}. Connect that wallet in Freighter.`,true);
-  if(!mode)return toast("Connect Freighter or start Demo Mode first.",true);
+    return toast(`This ${isClaim?"claim":"reclaim"} must be signed by ${shortAddr(signer)}. Connect that wallet.`,true);
+  if(!mode)return toast("Connect a wallet or start Demo Mode first.",true);
   const ok=await confirmTx(isClaim?"Confirm: claim payment":"Confirm: reclaim funds",
     [["Workspace",ws.name],["Task",task.title],["Amount",task.amount+" XLM (testnet)"+usdSuffix(task.amount)],["Signing as",shortAddr(signer)],["Network","Stellar Testnet"]]);
   if(!ok)return;
@@ -625,7 +356,7 @@ async function releaseBack(ws,task,btn){
   // Freelancer claims, then pays the payer back. Two signed steps, never
   // platform custody. If step 2 fails, refundOwed keeps a retry button.
   if(mode==="wallet"&&walletAddr!==task.freelancer)return toast("Release must be signed by the freelancer "+shortAddr(task.freelancer)+". Connect that wallet.",true);
-  if(!mode)return toast("Connect Freighter or start Demo Mode first.",true);
+  if(!mode)return toast("Connect a wallet or start Demo Mode first.",true);
   const ok=await confirmTx("Confirm: release escrow back to payer",[["Workspace",ws.name],["Task",task.title],["Amount returned",task.amount+" XLM (testnet)"+usdSuffix(task.amount)],["From (freelancer)",shortAddr(task.freelancer)],["To (payer)",shortAddr(task.payer)],["How","Step 1 claim escrow · Step 2 payment to payer"]]);
   if(!ok)return;
   const done=busy(btn,"Releasing…");
@@ -767,7 +498,7 @@ async function payPayerShare(ws,task,btn){
   const a=settlementAmounts(task.originalAmount||task.amount,task.settlement.current.freelancerPercent);
   if(!a.ok||a.payerAmount<=0)return toast("No payer share to pay on this settlement.",true);
   if(mode==="wallet"&&walletAddr!==task.freelancer)return toast("Payer share must be paid by the freelancer "+shortAddr(task.freelancer)+". Connect that wallet.",true);
-  if(!mode)return toast("Connect Freighter or start Demo Mode first.",true);
+  if(!mode)return toast("Connect a wallet or start Demo Mode first.",true);
   const ok=await confirmTx("Confirm: pay payer settlement share",[["Workspace",ws.name],["Task",task.title],["Payer share",a.payerAmount+" XLM ("+a.payerPercent+"%)"+usdSuffix(a.payerAmount)],["Freelancer keeps",a.freelancerAmount+" XLM ("+a.freelancerPercent+"%)"],["From (freelancer)",shortAddr(task.freelancer)],["To (payer)",shortAddr(task.payer)],["Network","Stellar Testnet"]]);
   if(!ok)return;
   const done=busy(btn,"Paying payer share…");
@@ -966,7 +697,7 @@ function appealsSection(ws){
 
 /* ---------- Network selector ---------- */
 function renderNetwork(){
-  const ns=networkState(walletNetwork,mode);
+  const ns=networkState("TESTNET",mode);
   document.querySelectorAll("[data-network-btn]").forEach(b=>{
     b.classList.toggle("warn",ns.wrongNetwork);
     b.setAttribute("aria-label",ns.wrongNetwork?`Network warning: wallet on ${ns.walletNetwork}, app on Stellar Testnet. Open network selector`:"Network: Stellar Testnet active. Open network selector");
@@ -981,15 +712,10 @@ function renderNetwork(){
   }
   return ns;
 }
-async function refreshWalletNetwork(){
-  if(mode==="wallet"&&walletKind==="freighter"&&freighter&&typeof freighter.getNetwork==="function"){
-    try{const net=await freighter.getNetwork();if(net&&net.network)walletNetwork=net.network}catch(e){}
-  }
-  renderNetwork();
-}
+async function refreshWalletNetwork(){}
 async function openNetworkModal(){
   await refreshWalletNetwork();
-  const ns=networkState(walletNetwork,mode);
+  const ns=networkState("TESTNET",mode);
   $("networkList").innerHTML=NETWORKS.map(n=>`
     <div class="netrow ${n.active?"active":"disabled"}" ${n.comingSoon?'aria-disabled="true"':""}>
       <span class="netdot ${n.active?"on":"off"}"></span>
@@ -1007,7 +733,8 @@ function closeNetworkModal(){$("networkModal").classList.add("hidden")}
 /* ---------- Connected wallet header (nav + dashboard) ---------- */
 function disconnectWallet(){
   const wasDemo=mode==="demo";
-  mode=null;walletAddr=null;walletKind=null;walletNetwork=null;demoAccounts=[];
+  if(mode==="wallet")kitDisconnect();
+  mode=null;walletAddr=null;walletName=null;demoAccounts=[];
   clearWalletSession(); // v13: disconnect forgets the saved session
   toast(wasDemo?"Exited Demo Mode. Workspaces stay saved in this browser.":"Wallet disconnected. Workspaces stay saved in this browser.");
   render();
@@ -1066,9 +793,9 @@ async function renderAccount(){
         <button class="btn ghost small" id="forgetSessionBtn">Forget saved session</button>`
       :`<b>Saved ${esc(pr.walletKind)} session</b><span>${esc(headerAddr(pr.address))} · Stellar ${esc(pr.network||"TESTNET")}</span>
         <span>${esc(pr.plan?.reason||"Reconnect without picking your wallet again.")}</span>
-        <button class="btn primary small" id="reconnectBtn">🔐 Reconnect ${esc(pr.walletKind)}</button>
+        <button class="btn primary small" id="reconnectBtn">🔐 Reconnect wallet</button>
         <button class="btn ghost small" id="forgetSessionBtn">Forget saved session</button>`;
-    const rb=$("reconnectBtn");if(rb)rb.onclick=async()=>{const w=WALLETS.find(x=>x.id===pr.walletKind);if(w)onWalletPick(w,rb)};
+    const rb=$("reconnectBtn");if(rb)rb.onclick=()=>connectWallet(rb);
     const rd=$("resumeDemoBtn");if(rd)rd.onclick=()=>startDemo(rd);
     const fb=$("forgetSessionBtn");if(fb)fb.onclick=()=>{clearWalletSession();render();toast("Saved session forgotten ✓")};
     $("fundBtn").classList.add("hidden");return;
@@ -1315,7 +1042,7 @@ function renderOnboarding(){
   $("onboardDismiss").onclick=()=>{localStorage.setItem("orbit_onboard_dismissed","1");card.remove();toast("Guide dismissed ✓ You can still use Docs / Guide any time.")};
   $("onboardSkip").onclick=()=>{onboardSkipped=true;sessionStorage.setItem("orbit_onboard_skipped","1");card.remove()};
   const nx=$("onboardNext");
-  if(nx&&p.next?.key==="connect")nx.onclick=e=>{e.preventDefault();location.hash="#app";openWalletModal()};
+  if(nx&&p.next?.key==="connect")nx.onclick=e=>{e.preventDefault();location.hash="#app";connectWallet(nx)};
 }
 
 /* ---------- Proof section ---------- */
@@ -1373,13 +1100,11 @@ if(invite){const data=decodeShare(invite);
     workspaces.unshift(ws);selectedWsId=ws.id;save();
     setTimeout(()=>toast("Invoice opened as a workspace task ✓ Connect wallet or Demo Mode, review, then lock funds."),400);
   }}
-$("walletClose").onclick=closeWalletModal;
 $("networkClose").onclick=closeNetworkModal;
 $("networkModal").addEventListener("click",e=>{if(e.target.id==="networkModal")closeNetworkModal()});
 $("menuBtn").onclick=()=>{const m=$("mobileMenu");const open=m.classList.toggle("hidden")===false;$("menuBtn").setAttribute("aria-expanded",String(open))};
 document.querySelectorAll("#mobileMenu a").forEach(a=>a.addEventListener("click",closeMobileMenu));
-$("walletModal").addEventListener("click",e=>{if(e.target.id==="walletModal")closeWalletModal()});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeWalletModal();closeNetworkModal()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeNetworkModal()});
 
 /* ---------- v9 animations: count-up, scroll reveal, hero progress ---------- */
 const prefersReduced=()=>window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1421,9 +1146,6 @@ setInterval(()=>{const a=document.activeElement;if(a&&["INPUT","TEXTAREA","SELEC
 /* ---------- v12 init ---------- */
 try{$("txClose").onclick=()=>$("txModal").classList.add("hidden")}catch(e){}
 refreshXlmPrice();setInterval(refreshXlmPrice,10*60*1000);
-window.addEventListener("sep0060:announceProvider",e=>{const p=e.detail&&(e.detail.provider||e.detail);if(p)sep60Provider=p});
-try{window.dispatchEvent(new Event("sep0060:requestProvider"))}catch(e){}
-probeWallets(()=>{});
 reconnectWalletSession(); // v13: restore saved wallet session on load
 setTimeout(renderOnboarding,1200);
 
@@ -1489,25 +1211,13 @@ async function acceptInviteToken(token){
 }
 async function walletSignatureLogin(btn){
   const me=myAddr();if(!me)return toast("Connect your wallet first, then sign in.",true);
-  if(mode==="demo")return toast("Demo Mode has no real wallet to sign with. Connect Freighter/xBull/Albedo for signature login.",true);
+  if(mode==="demo")return toast("Demo Mode has no real wallet to sign with. Connect a wallet for signature login.",true);
   if(!backendConfigured())return toast("Local Mode: add Supabase keys in config.js first (BACKEND-SETUP.md). Your wallet connection already works locally.",true);
   const done=busy(btn,"Signing in…");
   try{
     const nonce=await requestLoginNonce(me);
     const message=loginMessage(me,nonce);
-    let signature=null;
-    if(freighter&&typeof freighter.signMessage==="function"){
-      const res=await freighter.signMessage(message,{address:me});
-      if(res.error)throw new Error(res.error.message||"Signing rejected.");
-      signature=res.signedMessage||res.signature;
-    }else if(walletKind==="walletconnect"&&wcProvider&&wcSession){
-      const res=await wcProvider.request({topic:wcSession.topic,chainId:"stellar:testnet",
-        request:{method:"stellar_signMessage",params:{message}}});
-      signature=(res&&(res.signature||res.signedMessage))||res;
-    }else if(window.xBullSDK&&typeof window.xBullSDK.signMessage==="function"){
-      signature=await window.xBullSDK.signMessage(message);
-    }else throw new Error("This wallet does not expose message signing here. Use Varial (Freighter) or xBull to sign in.");
-    if(!signature)throw new Error("Wallet did not return a signature.");
+    const signature=await kitSignMsg(message,me);
     await verifyWalletSignature(me,nonce,signature);
     toast("Signed in with wallet signature ✓ Backend sync unlocked.");
   }catch(e){toast(friendlyError(e),true)}finally{done();render()}

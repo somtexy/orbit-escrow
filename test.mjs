@@ -1,5 +1,6 @@
 import assert from "node:assert";
-import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateMember,validateTask,statusFor,workspaceTotals,countdown,encodeShare,decodeShare,feeBreakdown,PLATFORM_FEE_PERCENT,canDeleteWorkspace,closeApprovalState,requiredApprovers,canEditTask,memberRemovalImpact,refundState,validateAppeal,appealStatusLabel,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,APPEAL_CATEGORIES,RESOLUTION_ACTIONS,normalizeFreighterApi,freighterUnavailableMessage,detectVarialEnvironment,varialDiagnostics,adaptWalletProvider,raceTimeout,VARIAL_DETECT_DELAYS,detectWalletEnvironments,walletDiagnostics,WALLETS,platformOf,walletAction,detectWallets,walletConnectDeepLink,androidIntentUrl,normalizeAlbedoApi,signedXdrFrom,parseRoute,routeHash,PAGES,PAGE_IDS,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,APP_VERSION,TX_STATES,txStateLabel,isUserRejection,txErrorState,txStateSteps,FALLBACK_XLM_USD,usdEquivalent,formatUsd,xlmUsdLabel,ONBOARDING_STEPS,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,reconnectPlan,RECONNECTABLE_WALLETS,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList}from"./logic.js";
+import fs from "node:fs";
+import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateMember,validateTask,statusFor,workspaceTotals,countdown,encodeShare,decodeShare,feeBreakdown,PLATFORM_FEE_PERCENT,canDeleteWorkspace,closeApprovalState,requiredApprovers,canEditTask,memberRemovalImpact,refundState,validateAppeal,appealStatusLabel,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,APPEAL_CATEGORIES,RESOLUTION_ACTIONS,normalizeFreighterApi,freighterUnavailableMessage,detectVarialEnvironment,varialDiagnostics,adaptWalletProvider,raceTimeout,VARIAL_DETECT_DELAYS,detectWalletEnvironments,walletDiagnostics,WALLETS,platformOf,walletAction,detectWallets,walletConnectDeepLink,androidIntentUrl,normalizeAlbedoApi,signedXdrFrom,parseRoute,routeHash,PAGES,PAGE_IDS,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,APP_VERSION,TX_STATES,txStateLabel,isUserRejection,txErrorState,txStateSteps,FALLBACK_XLM_USD,usdEquivalent,formatUsd,xlmUsdLabel,ONBOARDING_STEPS,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,reconnectPlan,RECONNECTABLE_WALLETS,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList,WALLET_KIT_WALLETS,kitWalletLabel,isKitLoadFailure,normalizeKitAddress}from"./logic.js";
 let n=0;const t=(name,fn)=>{fn();n++;console.log("ok -",name)};
 const G1="GBL6QMARNCLQ4TVO5RCMDKN746PHKPCKIKETFB37JSSR4PJ5DIHU5YDE";
 const G2="GDQZKGOX6WW4M75XP5YAFGMLS5ENLWRXVUSBSLVT6PLOHI5W6QLUTIV4";
@@ -366,6 +367,52 @@ t("v21 WalletConnect mobile flow (Varial/LOBSTR/Hana)",()=>{
   assert.equal(walletConnectDeepLink("hana",uri),uri);
   // WalletConnect stellar_signXDR response field is signedXDR (capital).
   assert.equal(signedXdrFrom({signedXDR:"WCXDR"}),"WCXDR");
+});
+
+t("v22/v23 wallets kit session logic",()=>{
+  assert.deepEqual(WALLET_KIT_WALLETS,["Varial (Freighter)","xBull","Albedo","LOBSTR","Hana","Rabet","WalletConnect"]);
+  assert.equal(kitWalletLabel("freighter"),"Varial (Freighter)");
+  assert.equal(kitWalletLabel("wallet_connect"),"WalletConnect");
+  assert.equal(kitWalletLabel("hana"),"Hana");
+  assert(isKitLoadFailure({code:"KIT_LOAD_TIMEOUT"}));
+  assert(isKitLoadFailure({code:"KIT_NO_MODULES"}));
+  assert(!isKitLoadFailure(new Error("User rejected")));
+  assert.equal(normalizeKitAddress({address:G1}),G1);
+  assert.equal(normalizeKitAddress(G2),G2);
+  assert.equal(normalizeKitAddress({address:"nope"}),null);
+  assert.equal(serializeWalletSession({mode:"wallet",walletKind:"kit",address:G1}).walletKind,"kit");
+  assert.equal(parseWalletSession(JSON.stringify({mode:"wallet",walletKind:"kit",address:G1})).walletKind,"kit");
+  assert.equal(reconnectPlan({mode:"wallet",walletKind:"kit",address:G1},{}).action,"restore");
+});
+
+
+t("v24 branded picker: local bundle, one logic, local icons, no fallback",()=>{
+  const wallet=fs.readFileSync(new URL("./wallet.js",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
+  assert(wallet.includes('import("./wallet-kit.bundle.js?v=24")'),"kit bundled locally");
+  assert(!/esm\.sh|jsdelivr|unpkg/.test(wallet),"no CDN guessing in wallet layer");
+  for(const m of["FreighterModule","AlbedoModule","LobstrModule","HanaModule","xBullModule","RabetModule","WalletConnectModule"])
+    assert(wallet.includes("new "+m+"("),m+" registered");
+  assert(wallet.includes("WalletConnectTargetChain.TESTNET"),"WC testnet chain");
+  assert(wallet.includes("Networks.TESTNET"),"kit testnet");
+  assert(wallet.includes("kit.authModal()"),"one picker");
+  assert(!/onWalletPick|probeWallets|connectFreighter|connectAlbedo|connectWalletConnect/.test(app),"no per-wallet patch paths in app");
+  assert(!html.includes("walletModal"),"no fallback wallet modal markup");
+  assert(!html.includes("__orbitConnectClick"),"no inline connect fallback");
+  assert(fs.statSync(new URL("./wallet-kit.bundle.js",import.meta.url)).size>1000000,"bundle present");
+  // v24 picker design
+  const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
+  assert(wallet.includes("orbitTheme")&&wallet.includes("#0c1326")&&wallet.includes("#7c5cff"),"branded orbit theme, not kit gray");
+  assert(!wallet.includes("SwkAppDarkTheme"),"plain gray kit theme gone");
+  assert(wallet.includes("productIcon")&&wallet.includes("data:image/svg+xml"),"local inline SVG wallet icons");
+  assert(!wallet.includes("stellar.creit.tech/wallet-icons"),"no remote wallet icon URLs in wallet layer");
+  for(const m of["FreighterModule","AlbedoModule","LobstrModule","HanaModule","xBullModule","RabetModule","WalletConnectModule"])
+    assert(wallet.includes("withIcon(new "+m+"("),m+" has local icon");
+  assert(css.includes(".stellar-wallets-kit>section"),"picker card styled");
+  assert(css.includes("oe-sheet-in")&&css.includes("align-items:flex-end"),"mobile bottom sheet");
+  assert(css.includes(".stellar-wallets-kit li img"),"picker icon sizing");
+  assert(html.includes("styles.css?v=24")&&html.includes("app.js?v=24"),"v24 cache bust");
 });
 
 console.log(`\n${n}/${n} tests passed`);
