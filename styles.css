@@ -409,7 +409,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);
 #walletModal .walletdiag{margin-top:12px;font-size:13.5px;line-height:1.55;opacity:.92}
 @media(max-width:640px){#walletModal{padding:10px;align-items:end}#walletModal .walletcard{border-radius:22px 22px 16px 16px;max-height:94dvh}}
 
-/* OrbitEscrow v24 — branded wallet picker (Stellar Wallets Kit modal).
+/* OrbitEscrow v25 — branded wallet picker (Stellar Wallets Kit modal).
    Structural selectors only: the kit's own classes are hashed per build.
    Theme colours come from wallet.js orbitTheme; this layer owns layout,
    spacing, the mobile bottom sheet, and row polish. */
@@ -444,7 +444,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);
   @keyframes oe-sheet-in{from{opacity:.4;transform:translateY(56px)}to{opacity:1;transform:none}}
 }
 @media(prefers-reduced-motion:reduce){.stellar-wallets-kit>section{animation:none}.stellar-wallets-kit li{transition:none}}
-/* v24 picker layout fix: sheet must fit the viewport, list scrolls inside */
+/* v25 picker layout fix: sheet must fit the viewport, list scrolls inside */
 .stellar-wallets-kit{padding:0!important;box-sizing:border-box}
 .stellar-wallets-kit>div:first-child{background:rgba(3,5,12,.68)!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .stellar-wallets-kit>section{display:flex;flex-direction:column;box-sizing:border-box}
@@ -458,8 +458,11 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);
 .stellar-wallets-kit>section{max-width:min(430px,calc(100vw - 32px))!important}
 @media(max-width:640px){.stellar-wallets-kit>section{max-width:100%!important}}
 .stellar-wallets-kit>section>div:nth-child(2)::-webkit-scrollbar-track{background:transparent}
-/* v24 picker fit: all 7 wallets visible on a phone without scrolling */
+/* v25 picker fit: all 7 wallets visible on a phone without scrolling */
 .stellar-wallets-kit ul{gap:8px;padding-top:10px!important}
 .stellar-wallets-kit li{min-height:60px;padding-top:8px!important;padding-bottom:8px!important}
 .stellar-wallets-kit li img{width:42px!important;height:42px!important}
 @media(max-width:640px){.stellar-wallets-kit li{min-height:60px}}
+
+/* v25: WalletConnect options/QR modal (AppKit) always above the kit picker */
+appkit-modal,w3m-modal{--apkt-tokens-core-zIndex:2147483000;--w3m-z-index:2147483000;z-index:2147483000!important;position:fixed}

@@ -30,8 +30,8 @@ PayPal/Wise escrow often isn't available.
   mobile, overview cards (locked/claimed/reclaimable/fees/workspaces/
   members/tasks/open appeals), search + filter workspaces/tasks, recent
   transactions, wallet/account card, appeals, local settings/profile.
-- **Connect Wallet** — wallet picker modal: Varial (Freighter), xBull,
-  Albedo, LOBSTR, Hana, Rabet, Demo Mode. Keys never touch the app; every
+- **Connect Wallet** — wallet picker modal with only **Albedo, xBull and
+  WalletConnect** (their real logos), plus Demo Mode. Keys never touch the app; every
   transaction is reviewed in-app, then confirmed/signed in your wallet.
   Testnet funding (Friendbot) built in.
 - **Connected header** — once connected, the top-right Connect button
@@ -83,11 +83,11 @@ claims*. Lock a task with a 1-minute deadline to see payer reclaim
 rejected by Stellar before the deadline and succeed after it. Create
 your own workspace and invite more freelancers to see the team model.
 
-**Wallet Mode:** install Freighter, switch to **Testnet**, *Connect
-Freighter*, fund via the in-app Friendbot button if needed, create a
+**Wallet Mode:** tap *Connect Wallet* and choose Albedo (web signer,
+nothing to install), xBull, or WalletConnect (approve in your wallet
+app), fund via the in-app Friendbot button if needed, create a
 workspace, invite a freelancer by address, agree a task, lock it. The
-freelancer opens the invite link and connects their own Freighter to
-claim.
+freelancer opens the invite link and connects their own wallet to claim.
 
 **Terminal proof:**
 ```bash
@@ -328,6 +328,16 @@ message-signing go through the kit's single API. The hand-rolled wallet
 rows from earlier versions remain only as a fallback if the kit CDN
 cannot load in the user's browser (Albedo web signer + Demo Mode still
 work there). Cache-busted `?v=24`.
+
+## v25 WalletConnect fix + 3-wallet picker (29 Dec 2026)
+Phone-proven bug fixed: tapping WalletConnect did nothing visible (the
+kit awaits relay pairing before opening the AppKit options/QR modal, with
+no spinner/error/timeout in the picker). Now every row tap shows a visible
+"Opening …" banner, the AppKit WalletConnect modal is forced above the
+picker, and if options have not appeared within 15s a visible error with
+Albedo/Demo fallback is shown — never a silent dead tap. Picker trimmed
+to ONLY **Albedo, xBull and WalletConnect** with their real official
+logos embedded locally. Cache-busted `?v=25`.
 
 ## v24 branded wallet picker (29 Dec 2026)
 Picker design polish on the v23 fresh wallet logic (logic unchanged):

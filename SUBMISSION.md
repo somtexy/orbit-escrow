@@ -33,7 +33,7 @@ freelancers into the space by Stellar address or invite link, and agrees
 amount, deadline and terms per task inside it. Each task gets its own
 escrow — locked before work starts, verified on-chain by the freelancer,
 claimed in ~5 seconds after delivery, reclaimable by the payer only if
-the deadline passes. It includes a full professional site — Home, Features, How It Works, Pricing & Fees, Security & Trust, Use Cases, Docs/Guide, FAQ, About, Roadmap, Support, Terms, Privacy — plus a separate Dashboard (sidebar desktop, bottom nav mobile, overview cards, search/filter, #app hash routing), animated landing numbers/scroll reveal respecting prefers-reduced-motion, wallet-connect modal (Varial/Freighter, xBull, Albedo sign; LOBSTR/Hana/Rabet listed, phone tap opens app or Play/App Store)
+the deadline passes. It includes a full professional site — Home, Features, How It Works, Pricing & Fees, Security & Trust, Use Cases, Docs/Guide, FAQ, About, Roadmap, Support, Terms, Privacy — plus a separate Dashboard (sidebar desktop, bottom nav mobile, overview cards, search/filter, #app hash routing), animated landing numbers/scroll reveal respecting prefers-reduced-motion, wallet-connect modal (only Albedo, xBull and WalletConnect, real logos; WalletConnect opens wallet options/QR with visible loading/error states)
 connection (keys never touch the app), workspace/member/task management
 with totals, invite links, import-by-balance-ID, live escrow status with
 countdowns, and transaction history with explorer links. No wallet? Demo
@@ -43,7 +43,7 @@ so anyone can run the full flow in a minute.
 How to test: open the demo → Start Demo Mode → sample workspace → Lock
 25 XLM on Ada's design task → Freelancer claims. Lock with a 1-minute
 deadline to watch payer reclaim get rejected by Stellar before the
-deadline and succeed after it. Or connect Freighter on testnet, create
+deadline and succeed after it. Or connect Albedo/xBull/WalletConnect on testnet, create
 your own workspace, invite a freelancer, and sign real transactions.
 Connected state: header shows your shortened address pill + Disconnect;
 network selector shows Stellar Testnet active (Mainnet coming soon).
@@ -113,6 +113,14 @@ Cache-bust all CSS/JS (`?v=16`), inline critical font/animation CSS, independent
 ## v17 — wallet detection for every wallet
 Varial mobile in-app browser detected via its `window.stellar` beacon + `FreighterMobile/` UA marker (beacon carries no signer — mobile connects over WalletConnect v2, `stellar:testnet` / `stellar_signXDR`; WalletConnect Project ID configured in `config.js` in v21, wallet-specific deep links trigger approval in Varial/LOBSTR/Hana from a phone browser). Detection polls 0/500/1500/3000ms for Varial, xBull (`window.xBullSDK`), Rabet (`window.rabet`), Hana (`window.hanaWallet`), LOBSTR signer/WalletConnect, Albedo web signer, plus SEP-60 provider announcements; badges and a plain-English wallet-check panel update live. Desktop Varial tries `@stellar/varial-sdk` then `@stellar/freighter-api`, with `requestAccess` fallback if `isConnected` races/times out.
 
+
+## v25 WalletConnect fix + 3-wallet picker
+Tapping WalletConnect previously did nothing visible (relay pairing awaited
+before the AppKit options/QR modal opens, no spinner/error/timeout). v25
+shows a visible "Opening WalletConnect…" state, forces the AppKit modal
+above the picker, and shows a visible error with Albedo/Demo fallback if
+options do not appear within 15s. Picker now shows ONLY Albedo, xBull and
+WalletConnect with their real official logos embedded locally.
 
 ## v24 branded wallet picker
 Same one-logic kit integration, professionally designed picker:

@@ -370,7 +370,7 @@ t("v21 WalletConnect mobile flow (Varial/LOBSTR/Hana)",()=>{
 });
 
 t("v22/v23 wallets kit session logic",()=>{
-  assert.deepEqual(WALLET_KIT_WALLETS,["Varial (Freighter)","xBull","Albedo","LOBSTR","Hana","Rabet","WalletConnect"]);
+  assert.deepEqual(WALLET_KIT_WALLETS,["Albedo","xBull","WalletConnect"]);
   assert.equal(kitWalletLabel("freighter"),"Varial (Freighter)");
   assert.equal(kitWalletLabel("wallet_connect"),"WalletConnect");
   assert.equal(kitWalletLabel("hana"),"Hana");
@@ -386,14 +386,16 @@ t("v22/v23 wallets kit session logic",()=>{
 });
 
 
-t("v24 branded picker: local bundle, one logic, local icons, no fallback",()=>{
+t("v25 picker: only Albedo/xBull/WalletConnect, real logos, WC visible feedback",()=>{
   const wallet=fs.readFileSync(new URL("./wallet.js",import.meta.url),"utf8");
   const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
-  assert(wallet.includes('import("./wallet-kit.bundle.js?v=24")'),"kit bundled locally");
+  assert(wallet.includes('import("./wallet-kit.bundle.js?v=25")'),"kit bundled locally");
   assert(!/esm\.sh|jsdelivr|unpkg/.test(wallet),"no CDN guessing in wallet layer");
-  for(const m of["FreighterModule","AlbedoModule","LobstrModule","HanaModule","xBullModule","RabetModule","WalletConnectModule"])
+  for(const m of["AlbedoModule","xBullModule","WalletConnectModule"])
     assert(wallet.includes("new "+m+"("),m+" registered");
+  for(const m of["FreighterModule","LobstrModule","HanaModule","RabetModule"])
+    assert(!wallet.includes(m),m+" removed from picker (v25 spec)");
   assert(wallet.includes("WalletConnectTargetChain.TESTNET"),"WC testnet chain");
   assert(wallet.includes("Networks.TESTNET"),"kit testnet");
   assert(wallet.includes("kit.authModal()"),"one picker");
@@ -401,18 +403,23 @@ t("v24 branded picker: local bundle, one logic, local icons, no fallback",()=>{
   assert(!html.includes("walletModal"),"no fallback wallet modal markup");
   assert(!html.includes("__orbitConnectClick"),"no inline connect fallback");
   assert(fs.statSync(new URL("./wallet-kit.bundle.js",import.meta.url)).size>1000000,"bundle present");
-  // v24 picker design
+  // v25 picker design
   const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
   assert(wallet.includes("orbitTheme")&&wallet.includes("#0c1326")&&wallet.includes("#7c5cff"),"branded orbit theme, not kit gray");
   assert(!wallet.includes("SwkAppDarkTheme"),"plain gray kit theme gone");
-  assert(wallet.includes("productIcon")&&wallet.includes("data:image/svg+xml"),"local inline SVG wallet icons");
+  assert(wallet.includes("productIcon")&&wallet.includes("data:image/png;base64,"),"real official logos embedded locally");
   assert(!wallet.includes("stellar.creit.tech/wallet-icons"),"no remote wallet icon URLs in wallet layer");
-  for(const m of["FreighterModule","AlbedoModule","LobstrModule","HanaModule","xBullModule","RabetModule","WalletConnectModule"])
-    assert(wallet.includes("withIcon(new "+m+"("),m+" has local icon");
+  for(const m of["AlbedoModule","xBullModule","WalletConnectModule"])
+    assert(wallet.includes("withLogo(new "+m+"("),m+" has real logo");
+  // v25 silent-tap fix: visible opening banner, AppKit on top, timeout error
+  assert(wallet.includes("oe-connect-banner")&&wallet.includes("Opening WalletConnect"),"WC tap shows visible opening state");
+  assert(wallet.includes("WC_OPEN_TIMEOUT_MS")&&wallet.includes("WalletConnect didn't open"),"WC timeout shows visible error, never silent");
+  assert(wallet.includes("raiseAppKitModal")&&wallet.includes("2147483000"),"AppKit WC modal forced above picker");
+  assert(css.includes("appkit-modal"),"AppKit z-index CSS rule");
   assert(css.includes(".stellar-wallets-kit>section"),"picker card styled");
   assert(css.includes("oe-sheet-in")&&css.includes("align-items:flex-end"),"mobile bottom sheet");
   assert(css.includes(".stellar-wallets-kit li img"),"picker icon sizing");
-  assert(html.includes("styles.css?v=24")&&html.includes("app.js?v=24"),"v24 cache bust");
+  assert(html.includes("styles.css?v=25")&&html.includes("app.js?v=25"),"v25 cache bust");
 });
 
 console.log(`\n${n}/${n} tests passed`);
