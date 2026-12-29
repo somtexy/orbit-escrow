@@ -289,3 +289,12 @@ Cache-bust all CSS/JS (`?v=16`), inline critical font/animation CSS, independent
 
 ## v17 — wallet detection for every wallet
 Varial mobile in-app browser detected via its `window.stellar` beacon + `FreighterMobile/` UA marker (beacon carries no signer — mobile connects over WalletConnect v2, `stellar:testnet` / `stellar_signXDR`; set the free `WALLETCONNECT_PROJECT_ID` in `config.js` from cloud.reown.com). Detection polls 0/500/1500/3000ms for Varial, xBull (`window.xBullSDK`), Rabet (`window.rabet`), Hana (`window.hanaWallet`), LOBSTR signer/WalletConnect, Albedo web signer, plus SEP-60 provider announcements; badges and a plain-English wallet-check panel update live. Desktop Varial tries `@stellar/varial-sdk` then `@stellar/freighter-api`, with `requestAccess` fallback if `isConnected` races/times out.
+
+## v19 critical connect fix (29 Dec 2026)
+- Connect modal is self-contained inline in index.html head (capture-phase + onclick), opens even if app.js/SDK/CSS fail.
+- Stellar SDK bundled locally as stellar-sdk.min.js (no unpkg dependency).
+- Honest detection: normal phone browsers cannot detect installed apps. Inside Varial it is detected; elsewhere use Open in Varial (Android intent, store fallback), copy site link into Varial browser, or connect Albedo web signer on the page.
+
+## v20 all-buttons + wallet-rows audit (29 Dec 2026)
+Every button/link audited. Inline fallback (no app.js dependency): hash routing for all pages/dashboard/proof, mobile menu, network selector, dashboard section nav, visible toast guards for Demo/Create/Faucet/Export/Status/Profile/Disconnect. App sets `window.__orbitWired` when wired; fallback hands over (no double-toggle).
+Wallet rows (Varial, xBull, Albedo, LOBSTR, Hana, Rabet, Demo): click reacts instantly (no detection-poll wait); detected = connect/sign (extension/injected/Albedo web popup/Demo), not detected = open app / Play/App Store / install page with diagnostics. Fallback rows also connect via injected providers or Albedo even if the app module fails. Mobile Varial/LOBSTR/Hana signing still needs the free WalletConnect Project ID in `config.js`; a normal phone browser cannot detect installed apps.

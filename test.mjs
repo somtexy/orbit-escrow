@@ -342,4 +342,16 @@ t("v17 sep43 adapter + timeout",async()=>{
   assert.equal(await raceTimeout(new Promise(r=>setTimeout(()=>r(1),50)),5,"fallback"),"fallback");
 });
 
+t("v20 every wallet row has a real action on every platform",()=>{
+  for(const w of WALLETS)for(const platform of["desktop","android","ios"])for(const detected of[true,false]){
+    const a=walletAction(w,detected,platform,detectWalletEnvironments({},platform==="android"?"Android":platform==="ios"?"iPhone":"Chrome")[w.id]);
+    assert(a.type&&a.type!=="none",w.id+"/"+platform+"/"+detected);
+    if(["install","open-store","open-app-or-store"].includes(a.type))assert(a.url&&a.url.length>10,w.id+" url");
+    if(detected&&w.id!=="demo")assert.equal(a.type,"connect",w.id+" detected connects");
+  }
+  assert.equal(walletAction(WALLETS.find(w=>w.id==="xbull"),false,"android").url,"https://xbull.app");
+  assert.equal(walletAction(WALLETS.find(w=>w.id==="rabet"),false,"desktop").url,"https://rabet.io");
+  assert.equal(walletAction(WALLETS.find(w=>w.id==="hana"),false,"android").url,"https://hana.network");
+});
+
 console.log(`\n${n}/${n} tests passed`);

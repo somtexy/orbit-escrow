@@ -1,6 +1,6 @@
-import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,encodeShare,decodeShare,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,normalizeFreighterApi,freighterUnavailableMessage,detectVarialEnvironment,varialDiagnostics,adaptWalletProvider,raceTimeout,VARIAL_DETECT_DELAYS,detectWalletEnvironments,walletDiagnostics,WALLETS,platformOf,walletAction,detectWallets,normalizeAlbedoApi,signedXdrFrom,parseRoute,routeHash,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,reconnectPlan,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList}from"./logic.js?v=18";
-import{WALLETCONNECT_PROJECT_ID}from"./config.js?v=18";
-import{backendConfigured,hasSession,requestLoginNonce,verifyWalletSignature,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,myNotifications,postRating,postDeliverable,postAppealMessage}from"./backend.js?v=18";
+import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,encodeShare,decodeShare,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,normalizeFreighterApi,freighterUnavailableMessage,detectVarialEnvironment,varialDiagnostics,adaptWalletProvider,raceTimeout,VARIAL_DETECT_DELAYS,detectWalletEnvironments,walletDiagnostics,WALLETS,platformOf,walletAction,detectWallets,normalizeAlbedoApi,signedXdrFrom,parseRoute,routeHash,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,reconnectPlan,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList}from"./logic.js?v=20";
+import{WALLETCONNECT_PROJECT_ID}from"./config.js?v=20";
+import{backendConfigured,hasSession,requestLoginNonce,verifyWalletSignature,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,myNotifications,postRating,postDeliverable,postAppealMessage}from"./backend.js?v=20";
 const $=id=>document.getElementById(id);
 const SDK=window.StellarSdk||null, NET=SDK?SDK.Networks.TESTNET:"Test SDF Network ; September 2015";
 const horizon=SDK?new SDK.Horizon.Server("https://horizon-testnet.stellar.org"):null;
@@ -334,37 +334,38 @@ function finishConnect(){
   render();
 }
 async function onWalletPick(w,btn){
+  if(!w)return;
   const platform=platformOf(navigator.userAgent||"");
-  const probe=await probeWallets(p=>{updateWalletBadges(p);renderWalletDiag(p)});
-  const envs=probe.envs,detected=detectWallets(window,navigator.userAgent||"");
-  if(probe.apiConnected)detected.freighter=true;
-  const act=walletAction(w,!!detected[w.id],platform,envs[w.id]);
-  if(act.type==="demo"){closeWalletModal();if(parseRoute(location.hash).view!=="app")location.hash="#app";startDemo(btn);return}
-  if(act.type==="walletconnect"||((w.id==="lobstr"||w.id==="hana")&&platform!=="desktop"&&!envs[w.id].bridge)){
-    const done=busy(btn,"Connecting…");
-    try{
+  // v20: instant feedback — never wait for detection polling before reacting.
+  // Demo/Albedo need no detection at all; others get a short probe race.
+  if(w.id==="demo"){closeWalletModal();if(parseRoute(location.hash).view!=="app")location.hash="#app";startDemo(btn);return}
+  const done=busy(btn,"Connecting "+w.name+"…");
+  try{
+    if(w.id==="albedo"){if(await connectAlbedo())finishConnect();return}
+    const fallbackProbe={envs:detectWalletEnvironments(window,navigator.userAgent||""),apiConnected:null,varial:detectVarialEnvironment(window,navigator.userAgent||"")};
+    const probe=await raceTimeout(probeWallets(p=>{updateWalletBadges(p);renderWalletDiag(p)}),700,fallbackProbe);
+    const envs=probe.envs,detected=detectWallets(window,navigator.userAgent||"");
+    if(probe.apiConnected)detected.freighter=true;
+    const act=walletAction(w,!!detected[w.id],platform,envs[w.id]);
+    if(act.type==="walletconnect"||((w.id==="lobstr"||w.id==="hana")&&platform!=="desktop"&&!envs[w.id].bridge)){
       if(await connectWalletConnect(w.name)){finishConnect();return}
       renderWalletDiag(probe,walletConnectSetupHtml(w));
       const a=$("diagAlbedo"),d=$("diagDemo");
       if(a)a.onclick=()=>onWalletPick(WALLETS.find(x=>x.id==="albedo"),a);
       if(d)d.onclick=()=>onWalletPick(WALLETS.find(x=>x.id==="demo"),d);
-    }catch(e){toast(friendlyError(e),true)}finally{done()}
-    return;
-  }
-  if(act.type==="open-app-or-store"||act.type==="open-store"||act.type==="install"){
-    renderWalletDiag(probe,"<b>"+esc(w.name)+" not detected in this browser.</b><br>"+
-      (platform==="desktop"?"Install the extension, unlock it, reload this page — detection retries automatically.":
-       "Opening the app/store. After installing, open OrbitEscrow inside the wallet app or come back and tap Connect — detection retries automatically."));
-    toast("Opening "+w.name+" — then come back and connect.");
-    if(act.type==="open-app-or-store"){location.href=act.url;setTimeout(()=>{if(!document.hidden)window.open(act.fallback,"_blank","noopener")},1800)}
-    else window.open(act.url,"_blank","noopener");
-    return;
-  }
-  const done=busy(btn,"Connecting…");
-  try{
+      return;
+    }
+    if(act.type==="open-app-or-store"||act.type==="open-store"||act.type==="install"){
+      renderWalletDiag(probe,"<b>"+esc(w.name)+" not detected in this browser.</b><br>"+
+        (platform==="desktop"?"Install the extension, unlock it, reload this page — detection retries automatically.":
+         "Opening the app/store. After installing, open OrbitEscrow inside the wallet app or come back and tap Connect — detection retries automatically."));
+      toast("Opening "+w.name+" — then come back and connect.");
+      if(act.type==="open-app-or-store"){location.href=act.url;setTimeout(()=>{if(!document.hidden)window.open(act.fallback,"_blank","noopener")},1800)}
+      else window.open(act.url,"_blank","noopener");
+      return;
+    }
     let ok=false;
     if(w.id==="freighter")ok=await connectFreighter();
-    else if(w.id==="albedo")ok=await connectAlbedo();
     else if(w.id==="xbull")ok=await connectXBull();
     else if(w.id==="rabet")ok=await connectRabet();
     else if(w.id==="lobstr"||w.id==="hana")ok=await connectInjected(w.id);
@@ -390,7 +391,7 @@ function updateWalletBadges(probe){
 }
 async function openWalletModal(){
  try{
-  $("walletModal").classList.remove("hidden");
+  $("walletModal").classList.remove("hidden");$("walletModal").classList.add("orbit-open");$("walletModal").style.setProperty("display","grid","important");
   const platform=platformOf(navigator.userAgent||"");
   const envs=detectWalletEnvironments(window,navigator.userAgent||"");
   const detected=detectWallets(window,navigator.userAgent||"");
@@ -415,13 +416,13 @@ async function openWalletModal(){
   if(window.__orbitOpenWalletFallback)window.__orbitOpenWalletFallback();
   toast("Wallet list opened in fallback mode — "+(e&&e.message?e.message:"script error"),true)}
 }
-function closeWalletModal(){$("walletModal").classList.add("hidden")}
+function closeWalletModal(){if(window.__orbitCloseWallet)window.__orbitCloseWallet();else $("walletModal").classList.add("hidden")}
 async function connectWallet(btn){openWalletModal()}
 /* v18: wire Connect immediately, before any later init can throw */
 document.querySelectorAll("[data-connect]").forEach(b=>b.onclick=()=>connectWallet(b));
 {const cb=$("connectBtn");if(cb)cb.onclick=e=>connectWallet(e.currentTarget);
  const wc=$("walletClose");if(wc)wc.onclick=closeWalletModal;}
-window.__orbitAppReady=true;
+window.__orbitAppReady=true;window.__orbitPickWallet=id=>{const w=WALLETS.find(x=>x.id===id);if(w)onWalletPick(w,null)};
 /* ---------- Routing: landing / site pages / app dashboard ---------- */
 function applyRoute(){
   const r=parseRoute(location.hash);
@@ -1393,6 +1394,7 @@ function initAnimations(){if(window.__orbitAnimV16)return; /* v16 inline engine 
   const hero=document.querySelector(".hero");if(hero)runCounters(hero);
 }
 save();render();applyRoute();initAnimations();
+window.__orbitWired=true; /* v20: inline fallback hands over to the app */
 setInterval(()=>{const a=document.activeElement;if(a&&["INPUT","TEXTAREA","SELECT"].includes(a.tagName))return;if(workspaces.length){renderWsList();renderDetail()}},30000);
 
 /* ---------- v12 init ---------- */
