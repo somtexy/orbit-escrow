@@ -297,4 +297,16 @@ Varial mobile in-app browser detected via its `window.stellar` beacon + `Freight
 
 ## v20 all-buttons + wallet-rows audit (29 Dec 2026)
 Every button/link audited. Inline fallback (no app.js dependency): hash routing for all pages/dashboard/proof, mobile menu, network selector, dashboard section nav, visible toast guards for Demo/Create/Faucet/Export/Status/Profile/Disconnect. App sets `window.__orbitWired` when wired; fallback hands over (no double-toggle).
-Wallet rows (Varial, xBull, Albedo, LOBSTR, Hana, Rabet, Demo): click reacts instantly (no detection-poll wait); detected = connect/sign (extension/injected/Albedo web popup/Demo), not detected = open app / Play/App Store / install page with diagnostics. Fallback rows also connect via injected providers or Albedo even if the app module fails. Mobile Varial/LOBSTR/Hana signing still needs the free WalletConnect Project ID in `config.js`; a normal phone browser cannot detect installed apps.
+Wallet rows (Varial, xBull, Albedo, LOBSTR, Hana, Rabet, Demo): click reacts instantly (no detection-poll wait); detected = connect/sign (extension/injected/Albedo web popup/Demo), not detected = open app / Play/App Store / install page with diagnostics. Fallback rows also connect via injected providers or Albedo even if the app module fails. Mobile Varial/LOBSTR/Hana connect over WalletConnect (Project ID configured in v21); a normal phone browser cannot detect installed apps, so tapping starts WalletConnect and deep-links into the app to approve.
+
+## v21 WalletConnect configured (29 Dec 2026)
+WalletConnect Project ID set in `config.js` (public identifier from
+cloud.reown.com). On a phone, tapping Varial / LOBSTR / Hana now starts a
+real WalletConnect v2 session (`stellar:testnet`, `stellar_signXDR` /
+`stellar_signMessage`) and deep-links into the app to approve —
+`freighterwallet://wc?uri=…` for Varial, `lobstr://wallet-connect?uri=…`
+for LOBSTR, raw `wc:` URI + copy link for Hana/other WC wallets — instead
+of merely opening the app/store. Inside the Varial in-app browser the same
+flow triggers the approval screen. Existing WalletConnect sessions are
+reused/restored on reload for signing. Desktop extension, Albedo web
+signer, xBull, Rabet and Demo Mode unchanged. Cache-busted `?v=21`.

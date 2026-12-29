@@ -350,6 +350,11 @@ export function walletAction(wallet,detected,platform,env){
   if(wallet.id==="freighter"&&env&&env.insideVarial&&!env.bridge)
     return{type:"walletconnect",label:"Connect"};
   if(detected)return{type:"connect",label:"Connect"};
+  // v21: WalletConnect Project ID configured — on a phone, Varial/LOBSTR/Hana
+  // connect for real over WalletConnect (deep link opens the app to approve),
+  // instead of merely opening the app/store with no connection triggered.
+  if(platform!=="desktop"&&["freighter","lobstr","hana"].includes(wallet.id))
+    return{type:"walletconnect",label:"Connect"};
   if(platform==="android"&&wallet.androidPackage)
     return{type:"open-app-or-store",label:"Open / Get app",url:androidIntentUrl(wallet.androidPackage,wallet.androidStore),fallback:wallet.androidStore};
   if(platform==="ios"&&wallet.iosStore)
@@ -423,7 +428,17 @@ export function normalizeAlbedoApi(mod){
 export function signedXdrFrom(res){
   if(!res)return null;
   if(typeof res==="string")return res;
-  return res.signedTxXdr||res.signedXdr||res.signed_envelope_xdr||res.signedEnvelopeXdr||res.xdr||null;
+  // WalletConnect stellar_signXDR returns {signedXDR}; extension returns signedTxXdr.
+  return res.signedXDR||res.signedTxXdr||res.signedXdr||res.signed_envelope_xdr||res.signedEnvelopeXdr||res.xdr||null;
+}
+// v21: wallet-specific WalletConnect deep links (pairing URI embedded).
+// Varial/Freighter registers freighterwallet://wc?uri=…; LOBSTR registers
+// lobstr://wallet-connect?uri=…; Hana/other WC wallets take the raw wc: URI.
+export function walletConnectDeepLink(walletId,uri){
+  if(!uri)return uri;
+  if(walletId==="freighter")return "freighterwallet://wc?uri="+encodeURIComponent(uri);
+  if(walletId==="lobstr")return "lobstr://wallet-connect?uri="+encodeURIComponent(uri);
+  return uri;
 }
 /* ---------- v9 hash routing: full professional site pages + app ---------- */
 export const PAGES=[

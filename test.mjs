@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateMember,validateTask,statusFor,workspaceTotals,countdown,encodeShare,decodeShare,feeBreakdown,PLATFORM_FEE_PERCENT,canDeleteWorkspace,closeApprovalState,requiredApprovers,canEditTask,memberRemovalImpact,refundState,validateAppeal,appealStatusLabel,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,APPEAL_CATEGORIES,RESOLUTION_ACTIONS,normalizeFreighterApi,freighterUnavailableMessage,detectVarialEnvironment,varialDiagnostics,adaptWalletProvider,raceTimeout,VARIAL_DETECT_DELAYS,detectWalletEnvironments,walletDiagnostics,WALLETS,platformOf,walletAction,detectWallets,androidIntentUrl,normalizeAlbedoApi,signedXdrFrom,parseRoute,routeHash,PAGES,PAGE_IDS,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,APP_VERSION,TX_STATES,txStateLabel,isUserRejection,txErrorState,txStateSteps,FALLBACK_XLM_USD,usdEquivalent,formatUsd,xlmUsdLabel,ONBOARDING_STEPS,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,reconnectPlan,RECONNECTABLE_WALLETS,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList}from"./logic.js";
+import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateMember,validateTask,statusFor,workspaceTotals,countdown,encodeShare,decodeShare,feeBreakdown,PLATFORM_FEE_PERCENT,canDeleteWorkspace,closeApprovalState,requiredApprovers,canEditTask,memberRemovalImpact,refundState,validateAppeal,appealStatusLabel,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,APPEAL_CATEGORIES,RESOLUTION_ACTIONS,normalizeFreighterApi,freighterUnavailableMessage,detectVarialEnvironment,varialDiagnostics,adaptWalletProvider,raceTimeout,VARIAL_DETECT_DELAYS,detectWalletEnvironments,walletDiagnostics,WALLETS,platformOf,walletAction,detectWallets,walletConnectDeepLink,androidIntentUrl,normalizeAlbedoApi,signedXdrFrom,parseRoute,routeHash,PAGES,PAGE_IDS,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,APP_VERSION,TX_STATES,txStateLabel,isUserRejection,txErrorState,txStateSteps,FALLBACK_XLM_USD,usdEquivalent,formatUsd,xlmUsdLabel,ONBOARDING_STEPS,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,reconnectPlan,RECONNECTABLE_WALLETS,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList}from"./logic.js";
 let n=0;const t=(name,fn)=>{fn();n++;console.log("ok -",name)};
 const G1="GBL6QMARNCLQ4TVO5RCMDKN746PHKPCKIKETFB37JSSR4PJ5DIHU5YDE";
 const G2="GDQZKGOX6WW4M75XP5YAFGMLS5ENLWRXVUSBSLVT6PLOHI5W6QLUTIV4";
@@ -130,8 +130,9 @@ t("platform + wallet click behaviour mobile/desktop",()=>{
   const fr=WALLETS[0];
   assert.equal(walletAction(fr,true,"desktop").type,"connect");
   assert.equal(walletAction(fr,false,"desktop").type,"install");
-  const a=walletAction(fr,false,"android");assert.equal(a.type,"open-app-or-store");assert.match(a.url,/intent:\/\/.*package=org\.stellar\.freighterwallet/);assert.match(a.fallback,/play\.google\.com/);
-  assert.equal(walletAction(fr,false,"ios").type,"open-store");
+  // v21: WalletConnect configured — mobile Varial connects over WC, not store-open.
+  assert.equal(walletAction(fr,false,"android").type,"walletconnect");
+  assert.equal(walletAction(fr,false,"ios").type,"walletconnect");
   assert.equal(walletAction(WALLETS.find(w=>w.id==="albedo"),false,"android").type,"connect");
   assert.equal(walletAction(WALLETS.find(w=>w.id==="demo"),false,"android").type,"demo");
   assert.match(androidIntentUrl("com.lobstr.client","https://play.google.com/x"),/S\.browser_fallback_url=https%3A%2F%2Fplay\.google\.com%2Fx/)});
@@ -351,7 +352,20 @@ t("v20 every wallet row has a real action on every platform",()=>{
   }
   assert.equal(walletAction(WALLETS.find(w=>w.id==="xbull"),false,"android").url,"https://xbull.app");
   assert.equal(walletAction(WALLETS.find(w=>w.id==="rabet"),false,"desktop").url,"https://rabet.io");
-  assert.equal(walletAction(WALLETS.find(w=>w.id==="hana"),false,"android").url,"https://hana.network");
+  assert.equal(walletAction(WALLETS.find(w=>w.id==="hana"),false,"desktop").url,"https://hana.network");
+});
+
+t("v21 WalletConnect mobile flow (Varial/LOBSTR/Hana)",()=>{
+  for(const id of["freighter","lobstr","hana"])for(const platform of["android","ios"]){
+    const w=WALLETS.find(x=>x.id===id);
+    assert.equal(walletAction(w,false,platform,detectWalletEnvironments({},platform==="android"?"Android":"iPhone")[id]).type,"walletconnect",id+"/"+platform+" triggers WalletConnect");
+  }
+  const uri="wc:abc@2?relay-protocol=irn&symKey=xyz";
+  assert.equal(walletConnectDeepLink("freighter",uri),"freighterwallet://wc?uri="+encodeURIComponent(uri));
+  assert.equal(walletConnectDeepLink("lobstr",uri),"lobstr://wallet-connect?uri="+encodeURIComponent(uri));
+  assert.equal(walletConnectDeepLink("hana",uri),uri);
+  // WalletConnect stellar_signXDR response field is signedXDR (capital).
+  assert.equal(signedXdrFrom({signedXDR:"WCXDR"}),"WCXDR");
 });
 
 console.log(`\n${n}/${n} tests passed`);
