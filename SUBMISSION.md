@@ -104,3 +104,7 @@ reputation ratings, deliverable evidence links, public escrow proof pages,
 workspace templates, deadline reminders. Runs in labelled Local Mode with no
 keys; paste Supabase URL + anon key into `config.js` for Backend Mode
 (BACKEND-SETUP.md). Soroban 2-of-3 arbitration escrow remains the roadmap.
+
+
+## v16 (2026-12-29) — animation/font visibility fix
+Cache-bust all CSS/JS (`?v=16`), inline critical font/animation CSS, independent inline count-up (hero 0→335/485 on load) + scroll-reveal engine, Google Fonts preconnect/preload/display=swap. Reduced-motion respected.

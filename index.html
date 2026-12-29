@@ -3,16 +3,43 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OrbitEscrow — Project workspaces with on-chain escrow on Stellar</title>
 <meta name="description" content="Create a project workspace, invite your freelancers, agree amount and terms, and lock each task's payment on Stellar before work starts.">
-<link rel="icon" type="image/png" href="favicon.png"><link rel="shortcut icon" href="favicon.ico">
+<link rel="icon" type="image/png" href="favicon.png?v=16"><link rel="shortcut icon" href="favicon.ico?v=16">
 <meta property="og:title" content="OrbitEscrow — Every freelancer paid safely"><meta property="og:description" content="Project workspaces with on-chain escrow on Stellar."><meta property="og:image" content="https://somtexy.github.io/orbit-escrow/logo.png"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://somtexy.github.io/orbit-escrow/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=16">
+<style id="logo-size-fix">/* v15 critical: logo can never render at natural 512px, even if styles.css is cached/stale */
+.logo{min-width:0;overflow:hidden}
+.logoimg{width:34px!important;height:34px!important;min-width:34px;max-width:34px!important;max-height:34px!important;object-fit:contain!important;flex:0 0 34px!important;display:block;border-radius:50%}
+.logoimg.small{width:32px!important;height:32px!important;min-width:32px;max-width:32px!important;max-height:32px!important;flex-basis:32px!important}
+.sidebrand .logoimg{width:40px!important;height:40px!important;min-width:40px;max-width:40px!important;max-height:40px!important;flex-basis:40px!important}
+.footbrand .logoimg{width:34px!important;height:34px!important;max-width:34px!important;max-height:34px!important;flex-basis:34px!important}
+.wallethead .logoimg{display:inline-block;vertical-align:middle}
+@media(max-width:640px){.logoimg,.footbrand .logoimg{width:32px!important;height:32px!important;min-width:32px;max-width:32px!important;max-height:32px!important;flex-basis:32px!important}.sidebrand .logoimg{width:36px!important;height:36px!important;min-width:36px;max-width:36px!important;max-height:36px!important;flex-basis:36px!important}}
+</style>
+<style id="v16-critical">/* v16: fonts+animation guaranteed even if styles.css/app.js cached or slow */
+body{font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!important}
+h1,h2,h3,h4,.logo,.hc-amount,.stats b,.btn{font-family:"Space Grotesk","Inter",system-ui,sans-serif!important}
+code,.hc-meta a,.account span{font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace!important}
+@keyframes v16Float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes v16Grad{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes v16In{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.hero-copy{animation:v16In .8s cubic-bezier(.22,1,.36,1) both}
+.hero-card{animation:v16In .8s .15s cubic-bezier(.22,1,.36,1) both,v16Float 6s 1s ease-in-out infinite}
+.grad{background-size:200% 200%!important;animation:v16Grad 6s ease infinite}
+.hc-bar i{transition:width 1.6s cubic-bezier(.22,1,.36,1)!important}
+.reveal-init{opacity:0;transform:translateY(28px) scale(.985);transition:opacity .7s ease,transform .7s cubic-bezier(.22,1,.36,1)}
+.reveal-init.revealed{opacity:1;transform:none}
+.cards4 article,.cards3 article,.rolecard,.stats>div,.proof article{transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
+@media(hover:hover){.cards4 article:hover,.cards3 article:hover,.rolecard:hover,.stats>div:hover{transform:translateY(-5px)}}
+@media(prefers-reduced-motion:reduce){.hero-copy,.hero-card,.grad{animation:none!important}.reveal-init{opacity:1;transform:none;transition:none}.hc-bar i{transition:none!important}}
+</style>
 </head><body>
 <div class="bg"></div>
 <header class="nav">
-  <a class="logo" href="#top"><img class="logoimg" src="logo.png" alt="OrbitEscrow logo">Orbit<em>Escrow</em></a>
+  <a class="logo" href="#top"><img class="logoimg" src="logo.png?v=16" width="34" height="34" alt="OrbitEscrow logo">Orbit<em>Escrow</em></a>
   <nav class="navlinks" id="landingNav" aria-label="Main">
     <a href="#features" data-nav="features">Features</a><a href="#how-it-works" data-nav="how-it-works">How It Works</a><a href="#pricing" data-nav="pricing">Pricing</a><a href="#security" data-nav="security">Security</a><a href="#docs" data-nav="docs">Docs</a><a href="#faq" data-nav="faq">FAQ</a>
   </nav>
@@ -38,14 +65,14 @@
   </div>
   <div class="hero-card" aria-label="Workspace preview">
     <div class="hc-head"><span>🗂 Workspace · Website Redesign</span><span class="badge locked">3 freelancers</span></div>
-    <div class="hc-amount"><span data-count="335">335</span> <small>XLM locked</small> <small class="usdeq" id="heroUsd"></small></div>
-    <div class="hc-sub">of <span data-count="485">485</span> XLM total project budget · <span data-count="2">2</span> of <span data-count="3">3</span> tasks escrowed</div>
+    <div class="hc-amount"><span data-count="335">0</span> <small>XLM locked</small> <small class="usdeq" id="heroUsd"></small></div>
+    <div class="hc-sub">of <span data-count="485">0</span> XLM total project budget · <span data-count="2">2</span> of <span data-count="3">3</span> tasks escrowed</div>
     <div class="hc-flow">
       <div><div class="avatar emp">A</div><b>Ada · Design</b><small>250 XLM · Locked</small></div>
       <div class="hc-arrow">🔒 each task escrowed →</div>
       <div><div class="avatar fre">B</div><b>Bola · Copy</b><small>85 XLM · Locked</small></div>
     </div>
-    <div class="hc-bar"><i data-progress="69" style="width:69%"></i></div>
+    <div class="hc-bar"><i data-progress="69" style="width:0%"></i></div>
     <div class="hc-meta"><span>Chidi · Development</span><b>150 XLM · Agreed</b></div>
     <div class="hc-meta"><span>Verified lock transaction</span><a href="https://stellar.expert/explorer/testnet/tx/e954380fa14546921bcdc27209cce9d39fa1430369bf976fb81ccd37c6f93e4d" target="_blank" rel="noopener">e954380f… ↗ verified</a></div>
   </div>
@@ -75,7 +102,7 @@
 <section id="app" class="section appwrap">
  <div class="dashlayout">
   <aside class="sidebar" aria-label="Dashboard">
-    <div class="sidebrand"><img class="logoimg" src="logo.png" alt="OrbitEscrow logo"><b>OrbitEscrow</b><small>Stellar Testnet</small></div>
+    <div class="sidebrand"><img class="logoimg" src="logo.png?v=16" width="40" height="40" alt="OrbitEscrow logo"><b>OrbitEscrow</b><small>Stellar Testnet</small></div>
     <nav class="sidenav">
       <a href="#app" data-dash="overview">▦ Overview</a>
       <a href="#app" data-dash="workspaces">🗂 Workspaces</a>
@@ -413,7 +440,7 @@
 </main>
 <footer class="sitefooter">
  <div class="footgrid">
-  <div class="footbrand"><a class="logo" href="#top"><img class="logoimg" src="logo.png" alt="OrbitEscrow logo">Orbit<em>Escrow</em></a>
+  <div class="footbrand"><a class="logo" href="#top"><img class="logoimg" src="logo.png?v=16" width="34" height="34" alt="OrbitEscrow logo">Orbit<em>Escrow</em></a>
    <p>Project workspaces with on-chain escrow on Stellar. One space, every freelancer paid safely.</p>
    <p class="footnote">● Stellar Testnet · No real funds · Built for Stellar Hacks: Full Orbit</p></div>
   <nav aria-label="Product"><h4>Product</h4><a href="#features" data-nav="features">Features</a><a href="#how-it-works" data-nav="how-it-works">How It Works</a><a href="#pricing" data-nav="pricing">Pricing &amp; Fees</a><a href="#use-cases" data-nav="use-cases">Use Cases</a><a href="#app" data-nav="app">Dashboard</a></nav>
@@ -438,7 +465,7 @@
   <div class="modalbtns"><button class="btn primary hidden" id="txClose">Done</button></div>
 </div></div>
 <div id="walletModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Connect wallet"><div class="modalcard walletcard">
-  <div class="wallethead"><h3><img class="logoimg small" src="logo.png" alt=""> Connect Wallet</h3><button class="btn ghost small" id="walletClose">✕</button></div>
+  <div class="wallethead"><h3><img class="logoimg small" src="logo.png?v=16" width="32" height="32" alt=""> Connect Wallet</h3><button class="btn ghost small" id="walletClose">✕</button></div>
   <p class="formnote">Stellar <b>testnet</b> only — no real money. You sign every transaction in your own wallet; OrbitEscrow never sees your keys.</p>
   <div id="walletList" class="walletlist"></div>
   <p class="formnote">On phone: tapping Varial/LOBSTR opens the app if installed, otherwise the Play/App Store. Albedo is a web signer — no install needed.</p>
@@ -451,6 +478,24 @@
 </div></div>
 <div id="toast" class="toast hidden"></div>
 
+<script>/* v16 animation engine: independent of app.js module/cache */
+window.__orbitAnimV16=true;
+(function(){var reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function count(el){if(el.dataset.counted)return;el.dataset.counted="1";var t=parseFloat(el.dataset.count),dec=parseInt(el.dataset.decimals||"0",10);if(!isFinite(t))return;
+ if(reduced||t===0){el.textContent=t.toFixed(dec);return}var dur=1700,st=null;
+ function tick(now){if(!st)st=now;var p=Math.min(1,(now-st)/dur),e=1-Math.pow(1-p,3);el.textContent=(t*e).toFixed(dec);if(p<1)requestAnimationFrame(tick);else el.textContent=t.toFixed(dec)}
+ el.textContent=(0).toFixed(dec);requestAnimationFrame(tick)}
+function run(scope){scope.querySelectorAll("[data-count]").forEach(count);scope.querySelectorAll("[data-progress]").forEach(function(b){b.style.width=(reduced?b.dataset.progress:0)+"%";requestAnimationFrame(function(){requestAnimationFrame(function(){b.style.width=b.dataset.progress+"%"})})})}
+function init(){var els=document.querySelectorAll(".reveal,.cards4 article,.cards3 article,.rolecard,.stats>div,.proof article,[data-page] .steps li");
+ els.forEach(function(el,i){el.classList.add("reveal-init");el.style.transitionDelay=((i%4)*70)+"ms"});
+ if(reduced||!("IntersectionObserver" in window)){els.forEach(function(el){el.classList.add("revealed")});run(document);return}
+ var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add("revealed");run(en.target);io.unobserve(en.target)}})},{threshold:.12,rootMargin:"0px 0px -4% 0px"});
+ els.forEach(function(el){io.observe(el)});
+ /* hero counts on load, slight delay so user sees 0 -> 335 / 485 */
+ setTimeout(function(){var h=document.querySelector(".hero");if(h){h.classList.add("revealed");run(h)}},300);
+ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){document.documentElement.classList.add("fonts-loaded")});}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();})();
+</script>
 <script src="https://unpkg.com/@stellar/stellar-sdk@17.5.0/dist/stellar-sdk.min.js"></script>
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=16"></script>
 </body></html>

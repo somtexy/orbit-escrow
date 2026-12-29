@@ -281,3 +281,7 @@ proof page (`#proof/<workspace>/<task>`), workspace templates (website /
 design / writing / dev sprint), deadline reminder banner. Honest modes:
 **Local Mode** (no keys — everything works in-browser, labelled) vs
 **Backend Mode** (keys in config.js — accounts + sync). Setup: BACKEND-SETUP.md.
+
+
+## v16 (2026-12-29) — animation/font visibility fix
+Cache-bust all CSS/JS (`?v=16`), inline critical font/animation CSS, independent inline count-up (hero 0→335/485 on load) + scroll-reveal engine, Google Fonts preconnect/preload/display=swap. Reduced-motion respected.
