@@ -33,8 +33,7 @@ freelancers into the space by Stellar address or invite link, and agrees
 amount, deadline and terms per task inside it. Each task gets its own
 escrow — locked before work starts, verified on-chain by the freelancer,
 claimed in ~5 seconds after delivery, reclaimable by the payer only if
-the deadline passes. It includes a full professional site — Home, Features, How It Works, Pricing & Fees, Security & Trust, Use Cases, Docs/Guide, FAQ, About, Roadmap, Support, Terms, Privacy — plus a separate Dashboard (sidebar desktop, bottom nav mobile, overview cards, search/filter, #app hash routing), animated landing numbers/scroll reveal respecting prefers-reduced-motion, wallet-connect modal (only Albedo, xBull and WalletConnect, real logos; WalletConnect opens wallet options/QR with visible loading/error states)
-connection (keys never touch the app), workspace/member/task management
+the deadline passes. It includes a full professional site — Home, Features, How It Works, Pricing & Fees, Security & Trust, Use Cases, Docs/Guide, FAQ, About, Roadmap, Support, Terms, Privacy — plus a separate Dashboard (sidebar desktop, bottom nav mobile, overview cards, search/filter, #app hash routing), animated landing numbers/scroll reveal respecting prefers-reduced-motion, Connect Wallet picker (Albedo only, real logo, web signer — keys never touch the app), home-page Stellar Testnet faucet (Friendbot API, free test XLM), clearly separated Demo Mode (labelled entry, DEMO banner, Exit Demo, demo data never mixed with wallet workspaces), mobile + laptop responsive, workspace/member/task management
 with totals, invite links, import-by-balance-ID, live escrow status with
 countdowns, and transaction history with explorer links. No wallet? Demo
 Mode creates a sample workspace with two demo freelancers, Friendbot-funded,
@@ -43,12 +42,12 @@ so anyone can run the full flow in a minute.
 How to test: open the demo → Start Demo Mode → sample workspace → Lock
 25 XLM on Ada's design task → Freelancer claims. Lock with a 1-minute
 deadline to watch payer reclaim get rejected by Stellar before the
-deadline and succeed after it. Or connect Albedo/xBull/WalletConnect on testnet, create
+deadline and succeed after it. Or tap Connect Wallet and approve in Albedo on testnet (fund first via the home-page faucet if needed), create
 your own workspace, invite a freelancer, and sign real transactions.
 Connected state: header shows your shortened address pill + Disconnect;
 network selector shows Stellar Testnet active (Mainnet coming soon).
 `node demo.mjs` proves both exits from the terminal; `node test.mjs`
-runs 41/41 logic tests.
+runs 74/74 logic tests.
 
 Verified testnet transactions (28 Dec 2026):
 - Lock 25 XLM: e954380fa14546921bcdc27209cce9d39fa1430369bf976fb81ccd37c6f93e4d

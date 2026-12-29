@@ -1,6 +1,6 @@
-import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,encodeShare,decodeShare,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress}from"./logic.js?v=26";
-import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,signMessage as kitSignMsg,disconnectWallet as kitDisconnect}from"./wallet.js?v=26";
-import{backendConfigured,hasSession,requestLoginNonce,verifyWalletSignature,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,myNotifications,postRating,postDeliverable,postAppealMessage}from"./backend.js?v=26";
+import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,encodeShare,decodeShare,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress}from"./logic.js?v=27";
+import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,signMessage as kitSignMsg,disconnectWallet as kitDisconnect}from"./wallet.js?v=27";
+import{backendConfigured,hasSession,requestLoginNonce,verifyWalletSignature,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,myNotifications,postRating,postDeliverable,postAppealMessage}from"./backend.js?v=27";
 const $=id=>document.getElementById(id);
 const SDK=window.StellarSdk||null, NET=SDK?SDK.Networks.TESTNET:"Test SDF Network ; September 2015";
 const horizon=SDK?new SDK.Horizon.Server("https://horizon-testnet.stellar.org"):null;
@@ -754,7 +754,7 @@ function renderWalletHeader(){
   if(nav){
     nav.innerHTML=st.connected?walletPillHTML(st)+disconnectBtnHTML(st)
       :reconnecting?`<button class="btn primary small" disabled aria-busy="true"><span class="spinner"></span>Reconnecting wallet…</button>`
-      :`<button class="btn primary small" data-connect>Connect Albedo</button>`;
+      :`<button class="btn primary small" data-connect>Connect Wallet</button>`;
     const cb=nav.querySelector("[data-connect]");if(cb)cb.onclick=()=>connectWallet(cb);
   }
   // Dashboard connect bar: Connect button becomes the address pill,
@@ -775,7 +775,7 @@ function renderWalletHeader(){
   // Landing hero / CTA connect buttons reflect state too.
   document.querySelectorAll("[data-connect]").forEach(b=>{
     if(b.closest("#navWallet"))return;
-    b.textContent=st.connected?`✓ ${st.label} — Open Dashboard`:"Connect Albedo";
+    b.textContent=st.connected?`✓ ${st.label} — Open Dashboard`:"Connect Wallet";
     b.onclick=()=>{if(headerState(mode,myAddr()).connected)location.hash="#app";else connectWallet(b)};
   });
   return st;
@@ -803,7 +803,7 @@ async function renderAccount(){
     const fb=$("forgetSessionBtn");if(fb)fb.onclick=()=>{clearWalletSession();render();toast("Saved session forgotten ✓")};
     $("fundBtn").classList.add("hidden");return;
   }
-  if(!mode){el.innerHTML=reconnecting?"<b>Reconnecting wallet…</b><span>Checking your saved session — signing still happens in your wallet.</span>":"<b>Not connected</b><span>Connect Albedo or start Demo Mode</span>";$("modeLabel").textContent="Not connected — connect Albedo or start Demo Mode.";$("fundBtn").classList.add("hidden");return}
+  if(!mode){el.innerHTML=reconnecting?"<b>Reconnecting wallet…</b><span>Checking your saved session — signing still happens in your wallet.</span>":"<b>Not connected</b><span>Connect Wallet or start Demo Mode</span>";$("modeLabel").textContent="Not connected — connect your wallet or start Demo Mode.";$("fundBtn").classList.add("hidden");return}
   if(mode==="wallet"){
     $("modeLabel").textContent="🔐 Wallet Mode ("+(walletName||"Albedo")+") — you sign every transaction in your wallet.";
     el.innerHTML=`<b>Wallet connected</b><div class="sidewallet">${walletPillHTML(st)}${disconnectBtnHTML(st)}</div><button type="button" class="netpill netbtn sidenet" data-network-btn aria-haspopup="dialog"><span class="netdot"></span><span class="net-full">Stellar Testnet</span><span class="net-short">Testnet</span><span class="net-chev" aria-hidden="true">▾</span></button><span>${esc(walletAddr)}</span><span id="bal">Balance: loading…</span>`;
@@ -1356,7 +1356,7 @@ async function homeFaucet(btn){
   const input=$("faucetAddr"),status=$("faucetStatus");
   const addr=(input?.value||"").trim()||myAddr()||"";
   if(input&&addr)input.value=addr;
-  if(!isStellarAddress(addr)){if(status)status.innerHTML="⚠️ Enter a valid Stellar address first — it starts with <b>G</b> and is 56 characters. Connect Albedo to prefill yours.";input?.focus();return}
+  if(!isStellarAddress(addr)){if(status)status.innerHTML="⚠️ Enter a valid Stellar address first — it starts with <b>G</b> and is 56 characters. Connect Wallet to prefill yours.";input?.focus();return}
   const done=busy(btn,"Funding…");
   if(status)status.textContent="Asking Friendbot for free testnet XLM…";
   try{

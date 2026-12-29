@@ -386,12 +386,12 @@ t("v22/v23 wallets kit session logic",()=>{
 });
 
 
-t("v26 Albedo-only picker, mobile sweep, connected-state fix",()=>{
+t("v27 Albedo-only picker, final overlay sweep, connected-state fix",()=>{
   const wallet=fs.readFileSync(new URL("./wallet.js",import.meta.url),"utf8");
   const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
   const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
-  assert(wallet.includes('import("./wallet-kit.bundle.js?v=26")'),"kit bundled locally");
+  assert(wallet.includes('import("./wallet-kit.bundle.js?v=27")'),"kit bundled locally");
   assert(wallet.includes("new AlbedoModule()"),"Albedo registered");
   for(const m of["xBullModule","WalletConnectModule","FreighterModule","LobstrModule","HanaModule","RabetModule"])
     assert(!wallet.includes(m),m+" removed — Albedo only (v26 spec)");
@@ -399,7 +399,7 @@ t("v26 Albedo-only picker, mobile sweep, connected-state fix",()=>{
   assert(wallet.includes("productIcon")&&wallet.includes("data:image/png;base64,"),"real Albedo logo embedded");
   assert(!app.includes("walletKind||"),"connected-state crash fixed (undefined walletKind)");
   assert(app.includes('walletName||"Albedo"'),"mode label uses walletName");
-  assert(html.includes("Connect Albedo")&&!html.includes("Connect Wallet"),"Albedo-only copy");
+  assert(html.includes("Connect Wallet")&&!html.includes("Connect Albedo"),"Connect Wallet label, Albedo-only picker");
   assert(html.includes('id="lifecycle"'),"escrow lifecycle section");
   assert(html.includes("claimable balances)"),"docs claimable-balance mechanics");
   assert(css.includes("v26 mobile responsive sweep"),"mobile sweep present");
@@ -407,7 +407,10 @@ t("v26 Albedo-only picker, mobile sweep, connected-state fix",()=>{
   assert(css.includes("flex-wrap:wrap")&&css.includes(".sidenav a"),"mobile nav wraps, no overflow");
   assert(html.includes("Try Demo — no wallet, test data")&&html.includes("demoBanner"),"demo clearly separated entry+banner");
   assert(app.includes("visibleWorkspaces")&&app.includes("demo:true"),"demo data filtered from main product");
-  assert(html.includes("styles.css?v=26")&&html.includes("app.js?v=26"),"v26 cache bust");
+  assert(html.includes("styles.css?v=27")&&html.includes("app.js?v=27"),"v27 cache bust");
+  assert(css.includes("v27 FINAL mobile overlay sweep"),"v27 overlay sweep present");
+  assert(css.includes("overflow-x:clip"),"page overflow clipped");
+  assert(css.includes("calc(100vw - 20px)"),"picker sheet equal margins");
 });
 
 console.log(`\n${n}/${n} tests passed`);

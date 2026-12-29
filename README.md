@@ -30,10 +30,11 @@ PayPal/Wise escrow often isn't available.
   mobile, overview cards (locked/claimed/reclaimable/fees/workspaces/
   members/tasks/open appeals), search + filter workspaces/tasks, recent
   transactions, wallet/account card, appeals, local settings/profile.
-- **Connect Wallet** — wallet picker modal with only **Albedo, xBull and
-  WalletConnect** (their real logos), plus Demo Mode. Keys never touch the app; every
-  transaction is reviewed in-app, then confirmed/signed in your wallet.
-  Testnet funding (Friendbot) built in.
+- **Connect Wallet** — wallet picker with only **Albedo** (real logo,
+  web signer, nothing to install; phone-proven). Keys never touch the
+  app; every transaction is reviewed in-app, then signed in Albedo.
+  **Home-page Testnet faucet** (Friendbot API) funds a testnet address
+  with free test XLM — testnet only, no real value.
 - **Connected header** — once connected, the top-right Connect button
   becomes your address pill (`GABC…WXYZ`, green dot, tap to copy full
   address) with a **Disconnect** button beside it — in the landing nav,
@@ -83,17 +84,19 @@ claims*. Lock a task with a 1-minute deadline to see payer reclaim
 rejected by Stellar before the deadline and succeed after it. Create
 your own workspace and invite more freelancers to see the team model.
 
-**Wallet Mode:** tap *Connect Wallet* and choose Albedo (web signer,
-nothing to install), xBull, or WalletConnect (approve in your wallet
-app), fund via the in-app Friendbot button if needed, create a
-workspace, invite a freelancer by address, agree a task, lock it. The
-freelancer opens the invite link and connects their own wallet to claim.
+**Wallet Mode:** tap *Connect Wallet* and approve in Albedo (web signer,
+nothing to install), fund via the home-page Testnet faucet if needed,
+create a workspace, invite a freelancer by address, agree a task, lock
+it. The freelancer opens the invite link and connects their own wallet
+to claim. Demo Mode is clearly separated from the main product (labelled
+entry, persistent DEMO banner, Exit Demo, demo data never mixed with
+connected-wallet workspaces).
 
 **Terminal proof:**
 ```bash
 npm install
 node demo.mjs   # proves both exits, prints tx hashes
-node test.mjs   # 41/41 logic tests
+node test.mjs   # 74/74 logic tests
 ```
 
 ## Verified testnet run (28 Dec 2026)
@@ -362,3 +365,19 @@ the same kit call. Demo Mode remains the separate no-wallet path.
 
 ## v26 (29 Dec 2026) — Albedo-only, mobile responsive, deep completeness
 Wallet picker is **Albedo only** (real logo; xBull/WalletConnect removed after phone failures — Albedo connected on phone). Dashboard/mobile sweep: no horizontal overflow at 390/360px, nav wraps, stat cards/forms/buttons fit. Connected-state bug fixed (undefined `walletKind` crashed account render, leaving "Not connected" after connect). Research-informed additions: escrow lifecycle checklist (acceptance criteria → lock → deliver with evidence → review → claim), Docs claimable-balance mechanics (predicates, base reserve, USDC trustline path, milestone/deadline-extension honesty). Demo Mode + verified testnet hashes unchanged.
+
+## v27 FINAL (29 Dec 2026) — complete sweep, one package
+- **Connect Wallet** label everywhere; picker inside is Albedo-only with
+  its real logo. Connected address pill + Disconnect; session restore.
+- **Mobile overlay root cause fixed:** page overflowed to 415px on
+  390/360px phones (nowrap USD estimate + wide header), shifting the
+  fixed wallet sheet off-screen. Header, hero card, toast, onboarding,
+  bottom nav, modals and the wallet sheet now fit with equal margins on
+  every screen; verified no horizontal overflow at 390/360 and laptop
+  1440/1280 across all pages/routes.
+- Demo Mode separated (entry/banner/exit/data isolation), home-page
+  Friendbot faucet, escrow lifecycle + Docs mechanics from v26 kept.
+- Honest limits: time-locked (not approval) escrow; workspace records
+  browser-local (Supabase schema in repo, not connected); CS cannot
+  unilaterally move claimable-balance funds. Roadmap: Soroban approval
+  release + 2-of-3 arbitration, USDC settlement, mainnet.

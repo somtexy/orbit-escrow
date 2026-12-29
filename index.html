@@ -3,13 +3,13 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OrbitEscrow — Project workspaces with on-chain escrow on Stellar</title>
 <meta name="description" content="Create a project workspace, invite your freelancers, agree amount and terms, and lock each task's payment on Stellar before work starts.">
-<link rel="icon" type="image/png" href="favicon.png?v=26"><link rel="shortcut icon" href="favicon.ico?v=26">
+<link rel="icon" type="image/png" href="favicon.png?v=27"><link rel="shortcut icon" href="favicon.ico?v=27">
 <meta property="og:title" content="OrbitEscrow — Every freelancer paid safely"><meta property="og:description" content="Project workspaces with on-chain escrow on Stellar."><meta property="og:image" content="https://somtexy.github.io/orbit-escrow/logo.png"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://somtexy.github.io/orbit-escrow/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=26">
+<link rel="stylesheet" href="styles.css?v=27">
 <style id="logo-size-fix">/* v15 critical: logo can never render at natural 512px, even if styles.css is cached/stale */
 .logo{min-width:0;overflow:hidden}
 .logoimg{width:34px!important;height:34px!important;min-width:34px;max-width:34px!important;max-height:34px!important;object-fit:contain!important;flex:0 0 34px!important;display:block;border-radius:50%}
@@ -111,12 +111,12 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeNet()})
 </head><body>
 <div class="bg"></div>
 <header class="nav">
-  <a class="logo" href="#top"><img class="logoimg" src="logo.png?v=26" width="34" height="34" alt="OrbitEscrow logo">Orbit<em>Escrow</em></a>
+  <a class="logo" href="#top"><img class="logoimg" src="logo.png?v=27" width="34" height="34" alt="OrbitEscrow logo">Orbit<em>Escrow</em></a>
   <nav class="navlinks" id="landingNav" aria-label="Main">
     <a href="#features" data-nav="features">Features</a><a href="#how-it-works" data-nav="how-it-works">How It Works</a><a href="#pricing" data-nav="pricing">Pricing</a><a href="#security" data-nav="security">Security</a><a href="#docs" data-nav="docs">Docs</a><a href="#faq" data-nav="faq">FAQ</a>
   </nav>
   <nav class="navlinks hidden" id="appNav" aria-label="App"><a href="#top">← Home</a><a href="#app" data-nav="app">Dashboard</a><a href="#docs" data-nav="docs">Docs</a><a href="#support" data-nav="support">Support</a></nav>
-  <div class="navcta"><button type="button" class="netpill netbtn" data-network-btn aria-haspopup="dialog" aria-label="Network: Stellar Testnet active. Open network selector"><span class="netdot"></span><span class="net-full">Stellar Testnet</span><span class="net-short">Testnet</span><span class="net-chev" aria-hidden="true">▾</span></button><a class="btn ghost small" href="#app" data-launch>Launch App</a><span id="navWallet" class="navwallet"><button type="button" class="btn primary small" data-connect>Connect Albedo</button></span><button class="menubtn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">☰</button></div>
+  <div class="navcta"><button type="button" class="netpill netbtn" data-network-btn aria-haspopup="dialog" aria-label="Network: Stellar Testnet active. Open network selector"><span class="netdot"></span><span class="net-full">Stellar Testnet</span><span class="net-short">Testnet</span><span class="net-chev" aria-hidden="true">▾</span></button><a class="btn ghost small" href="#app" data-launch>Launch App</a><span id="navWallet" class="navwallet"><button type="button" class="btn primary small" data-connect>Connect Wallet</button></span><button class="menubtn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">☰</button></div>
 </header>
 <div id="mobileMenu" class="mobilemenu hidden" role="navigation" aria-label="All pages">
   <a href="#top" data-nav="home">Home</a><a href="#features" data-nav="features">Features</a><a href="#how-it-works" data-nav="how-it-works">How It Works</a><a href="#pricing" data-nav="pricing">Pricing &amp; Fees</a><a href="#security" data-nav="security">Security &amp; Trust</a><a href="#use-cases" data-nav="use-cases">Use Cases</a><a href="#docs" data-nav="docs">Docs / Guide</a><a href="#faq" data-nav="faq">FAQ</a><a href="#about" data-nav="about">About</a><a href="#roadmap" data-nav="roadmap">Roadmap</a><a href="#support" data-nav="support">Support</a><a href="#terms" data-nav="terms">Terms of Service</a><a href="#privacy" data-nav="privacy">Privacy Policy</a><a href="#app" data-nav="app" class="mm-app">Launch App / Dashboard →</a>
@@ -130,7 +130,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeNet()})
     <h1>One workspace.<br><span class="grad">Every freelancer paid safely.</span></h1>
     <p class="sub">Anyone can create a <b>project workspace</b>, invite freelancers into the space, agree amount and terms together — then lock each task's payment on Stellar <b>before</b> work starts. Freelancers verify the money is real, deliver, and claim in ~5 seconds.</p>
     <div class="hero-btns">
-      <button type="button" class="btn primary big" data-connect>Connect Albedo</button>
+      <button type="button" class="btn primary big" data-connect>Connect Wallet</button>
       <a class="btn ghost big" href="#app">🧪 Try Demo — no wallet, test data</a>
     </div>
     <div class="trustrow"><span>⚡ ~5s settlement</span><span>◈ Sub-cent fees</span><span>👥 Whole team, one space</span><span>🔐 Non-custodial</span></div>
@@ -174,7 +174,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeNet()})
 <section id="app" class="section appwrap">
  <div class="dashlayout">
   <aside class="sidebar" aria-label="Dashboard">
-    <div class="sidebrand"><img class="logoimg" src="logo.png?v=26" width="40" height="40" alt="OrbitEscrow logo"><b>OrbitEscrow</b><small>Stellar Testnet</small></div>
+    <div class="sidebrand"><img class="logoimg" src="logo.png?v=27" width="40" height="40" alt="OrbitEscrow logo"><b>OrbitEscrow</b><small>Stellar Testnet</small></div>
     <nav class="sidenav">
       <a href="#app" data-dash="overview">▦ Overview</a>
       <a href="#app" data-dash="workspaces">🗂 Workspaces</a>
@@ -190,21 +190,21 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeNet()})
   </aside>
   <div class="dashmain">
   <div class="apphead" id="dash-overview">
-    <div><a class="backlink" href="#top">← Back to home</a><h2>Dashboard</h2><p class="lead">Your workspaces, escrows and appeals. <b>Main product:</b> connect Albedo on <b>testnet</b> and sign real transactions. <b>Demo is separate</b> — test data only, clearly labelled, never mixed with your wallet workspaces.</p></div>
+    <div><a class="backlink" href="#top">← Back to home</a><h2>Dashboard</h2><p class="lead">Your workspaces, escrows and appeals. <b>Main product:</b> connect your wallet on <b>testnet</b> and sign real transactions. <b>Demo is separate</b> — test data only, clearly labelled, never mixed with your wallet workspaces.</p></div>
   </div>
   <div id="overviewCards" class="overview"></div>
 
   <div id="demoBanner" class="demobanner hidden" role="status"><b>🧪 DEMO MODE — test data only.</b><span>Throwaway Friendbot-funded accounts. Nothing here is your real workspace or money.</span><button type="button" class="btn ghost small" id="exitDemoBtn">Exit Demo</button></div>
   <div class="connectbar">
-    <button type="button" class="btn primary" id="connectBtn">🔐 Connect Albedo</button>
+    <button type="button" class="btn primary" id="connectBtn">🔐 Connect Wallet</button>
     <button class="btn ghost" id="demoBtn">🧪 Try Demo — no wallet, test data</button>
     <button class="btn ghost hidden" id="fundBtn">💧 Fund my testnet account</button>
     <button class="btn danger-ghost hidden" id="disconnectBtn">Disconnect</button>
     <button type="button" class="netpill netbtn dashnet" data-network-btn aria-haspopup="dialog" aria-label="Network: Stellar Testnet active. Open network selector"><span class="netdot"></span><span class="net-full">Stellar Testnet</span><span class="net-short">Testnet</span><span class="net-chev" aria-hidden="true">▾</span></button>
-    <span id="modeLabel" class="modelabel">Not connected — connect Albedo or start Demo Mode.</span>
+    <span id="modeLabel" class="modelabel">Not connected — connect your wallet or start Demo Mode.</span>
   </div>
   <div id="networkWarning" class="netwarning hidden" role="alert"></div>
-  <p class="hint">No wallet? Tap <b>Connect Albedo</b> — Albedo is a web signer, nothing to install; approve in Albedo and you are connected on testnet. <b>Demo is separate from the main product:</b> it creates a labelled sample workspace with throwaway Friendbot-funded accounts, kept apart from connected-wallet workspaces. Workspace records are saved in this browser; the <b>on-chain escrow (claimable balance ID) is the source of truth</b> — anyone can import it into their own workspace.</p>
+  <p class="hint">No wallet? Tap <b>Connect Wallet</b> — Albedo is a web signer, nothing to install; approve in Albedo and you are connected on testnet. <b>Demo is separate from the main product:</b> it creates a labelled sample workspace with throwaway Friendbot-funded accounts, kept apart from connected-wallet workspaces. Workspace records are saved in this browser; the <b>on-chain escrow (claimable balance ID) is the source of truth</b> — anyone can import it into their own workspace.</p>
 
   <div class="dashsearch" id="dash-workspaces">
     <input id="dashSearch" type="search" placeholder="🔎 Search workspaces, freelancers, tasks…" aria-label="Search workspaces and tasks">
@@ -295,7 +295,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeNet()})
 <section class="section reveal" id="faucet">
   <div class="eyebrow">✦ Stellar Testnet faucet</div>
   <h2>Need test XLM? Fund your testnet wallet free.</h2>
-  <p class="lead">OrbitEscrow runs on <b>Stellar Testnet</b> for this build. Paste your testnet address (or connect Albedo and we prefill it) and Friendbot — Stellar's official testnet faucet — sends free test XLM so you can lock, claim and reclaim escrows. <b>Testnet only: test XLM has no real value.</b> Friendbot rate-limits repeat funding; already-funded accounts may be rejected.</p>
+  <p class="lead">OrbitEscrow runs on <b>Stellar Testnet</b> for this build. Paste your testnet address (or connect your wallet and we prefill it) and Friendbot — Stellar's official testnet faucet — sends free test XLM so you can lock, claim and reclaim escrows. <b>Testnet only: test XLM has no real value.</b> Friendbot rate-limits repeat funding; already-funded accounts may be rejected.</p>
   <div class="panel faucetpanel">
     <label for="faucetAddr">Stellar testnet address (G…)</label>
     <div class="faucetrow">
@@ -347,7 +347,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeNet()})
   <article><h3>⚖️ Appeal to Customer Support</h3><p>Parties who cannot agree open an appeal. CS chats with both sides in the workspace thread and records a resolution.</p></article>
   <article><h3>🔎 Verifiable proof</h3><p>Every lock, claim and reclaim is a transaction hash anyone can verify on the Stellar explorer. Import any escrow by its claimable balance ID.</p></article>
  </div>
- <div class="cta-band"><h3>See it working in one minute</h3><p>Demo Mode creates a sample workspace with two freelancers, funded with free testnet XLM.</p><div class="hero-btns"><a class="btn primary big" href="#app">Launch App</a><button type="button" class="btn ghost big" data-connect>Connect Albedo</button></div></div>
+ <div class="cta-band"><h3>See it working in one minute</h3><p>Demo Mode creates a sample workspace with two freelancers, funded with free testnet XLM.</p><div class="hero-btns"><a class="btn primary big" href="#app">Launch App</a><button type="button" class="btn ghost big" data-connect>Connect Wallet</button></div></div>
 </section>
 
 <section data-page="how-it-works" class="page hidden">
@@ -435,7 +435,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeNet()})
 <section data-page="docs" class="page hidden">
  <div class="eyebrow">✦ Docs / Guide</div><h2>Guide: from wallet to claimed payment</h2>
  <h3 class="pageh">1 · Connect a wallet</h3>
- <p class="body">Tap <b>Connect Albedo</b> and approve in Albedo, the Stellar web signer — nothing to install, works on phone and desktop. This build is fixed to <b>Testnet</b>; use the in-app Friendbot button if you need free testnet XLM. No wallet? <b>Demo Mode</b> needs nothing.</p>
+ <p class="body">Tap <b>Connect Wallet</b> and approve in Albedo, the Stellar web signer — nothing to install, works on phone and desktop. This build is fixed to <b>Testnet</b>; use the in-app Friendbot button if you need free testnet XLM. No wallet? <b>Demo Mode</b> needs nothing.</p>
  <h3 class="pageh">2 · Create a workspace</h3>
  <p class="body">Open the <a href="#app">Dashboard</a>, name the project, add a short description, and create the space. Anyone can create one — there are no fixed roles.</p>
  <h3 class="pageh">3 · Invite freelancers</h3>
@@ -467,7 +467,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeNet()})
  <div class="faq">
   <details><summary>Who can create a workspace?</summary><p>Anyone. There are no fixed employer/freelancer accounts — whoever starts the project creates the space and invites the team in.</p></details>
   <details><summary>How do freelancers join?</summary><p>By Stellar address added to the workspace, or via an invite link carrying the space and task terms. Payment goes to their own wallet.</p></details>
-  <details><summary>Which wallets are supported?</summary><p>Albedo, the Stellar web signer. Nothing to install — tap Connect Albedo, approve, and sign on testnet from phone or desktop.</p></details>
+  <details><summary>Which wallets are supported?</summary><p>Albedo, the Stellar web signer. Nothing to install — tap Connect Wallet, approve, and sign on testnet from phone or desktop.</p></details>
   <details><summary>Is this real money?</summary><p>No — this build runs on Stellar testnet with free Friendbot XLM. The same claimable-balance flow works on mainnet.</p></details>
   <details><summary>Who holds the funds?</summary><p>Nobody. Each task sits in a Stellar claimable balance; network predicates decide who may claim and when. There is no platform or space wallet.</p></details>
   <details><summary>Can a freelancer claim before delivering?</summary><p>In this MVP, yes — it is time-locked, not approval escrow. Use milestone tasks and clear terms. Soroban approval/arbitration release is the roadmap.</p></details>
@@ -546,7 +546,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeNet()})
 </main>
 <footer class="sitefooter">
  <div class="footgrid">
-  <div class="footbrand"><a class="logo" href="#top"><img class="logoimg" src="logo.png?v=26" width="34" height="34" alt="OrbitEscrow logo">Orbit<em>Escrow</em></a>
+  <div class="footbrand"><a class="logo" href="#top"><img class="logoimg" src="logo.png?v=27" width="34" height="34" alt="OrbitEscrow logo">Orbit<em>Escrow</em></a>
    <p>Project workspaces with on-chain escrow on Stellar. One space, every freelancer paid safely.</p>
    <p class="footnote">● Stellar Testnet · No real funds · Built for Stellar Hacks: Full Orbit</p></div>
   <nav aria-label="Product"><h4>Product</h4><a href="#features" data-nav="features">Features</a><a href="#how-it-works" data-nav="how-it-works">How It Works</a><a href="#pricing" data-nav="pricing">Pricing &amp; Fees</a><a href="#use-cases" data-nav="use-cases">Use Cases</a><a href="#app" data-nav="app">Dashboard</a></nav>
@@ -597,6 +597,6 @@ function init(){var els=document.querySelectorAll(".reveal,.cards4 article,.card
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();})();
 </script>
 
-<script src="stellar-sdk.min.js?v=26"></script>
-<script type="module" src="app.js?v=26"></script>
+<script src="stellar-sdk.min.js?v=27"></script>
+<script type="module" src="app.js?v=27"></script>
 </body></html>

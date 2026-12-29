@@ -3,7 +3,7 @@
 // and the UI labels it. Backend Mode when SUPABASE_URL + ANON_KEY are set:
 // profiles/invites/workspaces/appeals/notifications sync via PostgREST,
 // protected by the RLS policies in supabase-schema.sql.
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js?v=26";
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js?v=27";
 
 export const backendConfigured = () =>
   /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(SUPABASE_URL || "") &&
