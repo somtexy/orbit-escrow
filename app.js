@@ -1,7 +1,6 @@
-import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,encodeShare,decodeShare,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress}from"./logic.js?v=25";
-import{WALLETCONNECT_PROJECT_ID}from"./config.js?v=25";
-import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,signMessage as kitSignMsg,disconnectWallet as kitDisconnect}from"./wallet.js?v=25";
-import{backendConfigured,hasSession,requestLoginNonce,verifyWalletSignature,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,myNotifications,postRating,postDeliverable,postAppealMessage}from"./backend.js?v=25";
+import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,encodeShare,decodeShare,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress}from"./logic.js?v=26";
+import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,signMessage as kitSignMsg,disconnectWallet as kitDisconnect}from"./wallet.js?v=26";
+import{backendConfigured,hasSession,requestLoginNonce,verifyWalletSignature,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,myNotifications,postRating,postDeliverable,postAppealMessage}from"./backend.js?v=26";
 const $=id=>document.getElementById(id);
 const SDK=window.StellarSdk||null, NET=SDK?SDK.Networks.TESTNET:"Test SDF Network ; September 2015";
 const horizon=SDK?new SDK.Horizon.Server("https://horizon-testnet.stellar.org"):null;
@@ -26,7 +25,9 @@ const nowUnix=()=>Math.floor(Date.now()/1000);
 function toast(msg,err=false){const t=$("toast");t.textContent=msg;t.className="toast"+(err?" err":"");setTimeout(()=>t.classList.add("hidden"),5600)}
 function busy(btn,label){if(!btn)return()=>{};const old=btn.innerHTML;btn.disabled=true;btn.innerHTML=`<span class="spinner"></span>${label}`;return()=>{btn.disabled=false;btn.innerHTML=old}}
 const myAddr=()=>mode==="wallet"?walletAddr:mode==="demo"?demoAccounts[0]?.kp.publicKey():null;
-const selectedWs=()=>workspaces.find(w=>w.id===selectedWsId)||workspaces[0]||null;
+const isDemoWs=w=>!!w&&(w.demo===true||/\(demo\)/i.test(w.name||""));
+const visibleWorkspaces=()=>workspaces.filter(w=>mode==="demo"?isDemoWs(w):!isDemoWs(w));
+const selectedWs=()=>{const v=visibleWorkspaces();return v.find(w=>w.id===selectedWsId)||v[0]||null};
 async function copyText(text,msg){try{await navigator.clipboard.writeText(text);toast(msg)}catch{prompt(msg,text)}}
 
 /* ---------- Stellar helpers ---------- */
@@ -129,8 +130,8 @@ function confirmTx(title,rows){
 }
 
 /* ---------- Connect: Stellar Wallets Kit (v23, one logic) ---------- */
-// One Connect button -> kit picker (Varial/Freighter, Albedo, LOBSTR, Hana,
-// xBull, Rabet, WalletConnect). Demo Mode is the separate button beside it.
+// One Connect button -> kit picker with ONLY Albedo (v26, phone-proven).
+// Demo Mode is the separate button beside it.
 // Session persistence is the kit's own (localStorage); we only remember
 // "wallet" vs "demo" so a demo marker never masquerades as a wallet.
 function saveWalletSession(){
@@ -155,7 +156,7 @@ async function reconnectWalletSession(){
   }finally{reconnecting=false;render()}
 }
 async function connectWallet(btn){
-  const done=busy(btn,"Opening wallets…");
+  const done=busy(btn,"Opening Albedo…");
   try{
     const r=await kitConnect();
     if(!isStellarAddress(r.address))throw new Error("Wallet did not return a Stellar address.");
@@ -216,7 +217,7 @@ async function startDemo(btn){
     }
     mode="demo";walletAddr=null;pendingReconnect=null;saveWalletSession(); // marker only — demo keys never stored
     // Sample workspace so judges immediately see the multi-freelancer model.
-    const ws={id:uid("ws"),name:"Website Redesign Project (demo)",description:"Sample workspace — two freelancers, agreed terms, lock each task to see escrow work.",createdAt:Date.now(),owner:demoAccounts[0].kp.publicKey(),
+    const ws={id:uid("ws"),demo:true,name:"Website Redesign Project (demo)",description:"Sample workspace — two freelancers, agreed terms, lock each task to see escrow work.",createdAt:Date.now(),owner:demoAccounts[0].kp.publicKey(),
       members:demoAccounts.slice(1).map(a=>({name:a.name,address:a.kp.publicKey(),addedAt:Date.now()})),
       tasks:[
         {id:uid("task"),title:"Logo + landing page design",freelancerName:demoAccounts[1].name,freelancer:demoAccounts[1].kp.publicKey(),payer:demoAccounts[0].kp.publicKey(),amount:"25",deadlineUnix:nowUnix()+3600,description:"Final design files",terms:"Deliver Figma + PNG exports. Claim after delivery.",createdAt:Date.now(),mode:"demo"},
@@ -736,7 +737,7 @@ function disconnectWallet(){
   if(mode==="wallet")kitDisconnect();
   mode=null;walletAddr=null;walletName=null;demoAccounts=[];
   clearWalletSession(); // v13: disconnect forgets the saved session
-  toast(wasDemo?"Exited Demo Mode. Workspaces stay saved in this browser.":"Wallet disconnected. Workspaces stay saved in this browser.");
+  toast(wasDemo?"Exited Demo — back to the main product. Demo test data stays separate.":"Wallet disconnected. Workspaces stay saved in this browser.");
   render();
 }
 function walletPillHTML(st,extra=""){
@@ -753,7 +754,7 @@ function renderWalletHeader(){
   if(nav){
     nav.innerHTML=st.connected?walletPillHTML(st)+disconnectBtnHTML(st)
       :reconnecting?`<button class="btn primary small" disabled aria-busy="true"><span class="spinner"></span>Reconnecting wallet…</button>`
-      :`<button class="btn primary small" data-connect>Connect Wallet</button>`;
+      :`<button class="btn primary small" data-connect>Connect Albedo</button>`;
     const cb=nav.querySelector("[data-connect]");if(cb)cb.onclick=()=>connectWallet(cb);
   }
   // Dashboard connect bar: Connect button becomes the address pill,
@@ -774,7 +775,7 @@ function renderWalletHeader(){
   // Landing hero / CTA connect buttons reflect state too.
   document.querySelectorAll("[data-connect]").forEach(b=>{
     if(b.closest("#navWallet"))return;
-    b.textContent=st.connected?`✓ ${st.label} — Open Dashboard`:"Connect Wallet";
+    b.textContent=st.connected?`✓ ${st.label} — Open Dashboard`:"Connect Albedo";
     b.onclick=()=>{if(headerState(mode,myAddr()).connected)location.hash="#app";else connectWallet(b)};
   });
   return st;
@@ -782,6 +783,8 @@ function renderWalletHeader(){
 
 /* ---------- Render ---------- */
 async function renderAccount(){
+  const fa=$("faucetAddr");if(fa&&mode==="wallet"&&walletAddr&&!fa.value)fa.value=walletAddr;
+  const banner=$("demoBanner");if(banner)banner.classList.toggle("hidden",mode!=="demo");
   const el=$("accountCard");
   const st=renderWalletHeader();
   if(!mode&&pendingReconnect){
@@ -800,9 +803,9 @@ async function renderAccount(){
     const fb=$("forgetSessionBtn");if(fb)fb.onclick=()=>{clearWalletSession();render();toast("Saved session forgotten ✓")};
     $("fundBtn").classList.add("hidden");return;
   }
-  if(!mode){el.innerHTML=reconnecting?"<b>Reconnecting wallet…</b><span>Checking your saved session — signing still happens in your wallet.</span>":"<b>Not connected</b><span>Connect a wallet or start Demo Mode</span>";$("modeLabel").textContent="Not connected — choose wallet or demo.";$("fundBtn").classList.add("hidden");return}
+  if(!mode){el.innerHTML=reconnecting?"<b>Reconnecting wallet…</b><span>Checking your saved session — signing still happens in your wallet.</span>":"<b>Not connected</b><span>Connect Albedo or start Demo Mode</span>";$("modeLabel").textContent="Not connected — connect Albedo or start Demo Mode.";$("fundBtn").classList.add("hidden");return}
   if(mode==="wallet"){
-    $("modeLabel").textContent="🔐 Wallet Mode ("+(walletKind||"wallet")+") — you sign every transaction in your wallet.";
+    $("modeLabel").textContent="🔐 Wallet Mode ("+(walletName||"Albedo")+") — you sign every transaction in your wallet.";
     el.innerHTML=`<b>Wallet connected</b><div class="sidewallet">${walletPillHTML(st)}${disconnectBtnHTML(st)}</div><button type="button" class="netpill netbtn sidenet" data-network-btn aria-haspopup="dialog"><span class="netdot"></span><span class="net-full">Stellar Testnet</span><span class="net-short">Testnet</span><span class="net-chev" aria-hidden="true">▾</span></button><span>${esc(walletAddr)}</span><span id="bal">Balance: loading…</span>`;
     renderNetwork();
     const b=await balanceOf(walletAddr);
@@ -818,7 +821,7 @@ async function renderAccount(){
 function defaultDeadline(mins=60){const d=new Date(Date.now()+mins*60000);d.setSeconds(0,0);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}
 let dashQuery="",dashFilter="all",overviewAnimated=false;
 function renderOverview(){
-  const t=dashboardTotals(workspaces,nowUnix());
+  const t=dashboardTotals(visibleWorkspaces(),nowUnix());
   const cards=[["🔒 Locked now",t.locked,"XLM","locked"],["💸 Claimed",t.claimed,"XLM","claimed"],
    ["↩ Reclaimable",t.reclaimable,"XLM","reclaimable"],["🧾 Fees paid",t.fees,"XLM","fees"],
    ["🗂 Workspaces",t.workspaces,"","workspaces"],["👥 Members",t.members,"","members"],
@@ -829,10 +832,10 @@ function renderOverview(){
 }
 function renderWsList(){
   const el=$("wsList"),now=nowUnix(),sel=selectedWs();
-  if(!workspaces.length){el.innerHTML=`<div class="empty">No workspaces yet.<br>Create your first project space below, or start Demo Mode for a sample workspace.</div>`;return}
+  const allVisible=visibleWorkspaces();if(!allVisible.length){el.innerHTML=`<div class="empty">${mode==="demo"?"No demo workspace yet.":"No workspaces yet.<br>Create your first project space below, or Try Demo (separate test data) to explore."}</div>`;return}
   const wsStatus=["active","archived","appeals"].includes(dashFilter)?dashFilter:"all";
-  const visible=filterWorkspaces(workspaces,dashQuery,wsStatus,now);
-  if(!visible.length){el.innerHTML=`<div class="empty">No workspaces match “${esc(dashQuery)}” / filter.<br>Clear search to see all ${workspaces.length} workspace(s).</div>`;return}
+  const visible=filterWorkspaces(allVisible,dashQuery,wsStatus,now);
+  if(!visible.length){el.innerHTML=`<div class="empty">No workspaces match “${esc(dashQuery)}” / filter.<br>Clear search to see all ${allVisible.length} workspace(s).</div>`;return}
   el.innerHTML=visible.map(ws=>{const t=workspaceTotals(ws,now);return`
     <button class="wscard ${sel&&ws.id===sel.id?"active":""}" data-ws="${ws.id}">
       <b>${ws.archived?"📦":"🗂"} ${esc(ws.name)}${ws.archived?" (archived)":""}</b>
@@ -933,7 +936,7 @@ function renderDetail(){
     <label>Agreed terms</label><textarea id="tTerms" rows="2" placeholder="e.g. Deliver final files, 2 revision rounds, claim after delivery."></textarea>
     <p class="formnote" id="feePreview"></p>
     <button class="btn primary formbtn" id="addTaskBtn">Agree task in workspace</button>
-    <p class="formnote">Agreeing a task records the deal in the space. Locking its escrow (button on the task card) is the on-chain step — you review, then sign ${mode==="wallet"?"in Freighter":"with the demo account"}.</p>
+    <p class="formnote">Agreeing a task records the deal in the space. Locking its escrow (button on the task card) is the on-chain step — you review, then sign ${mode==="wallet"?"in Albedo":"with the demo account"}.</p>
 
     <h3 class="txh">Import an escrow by balance ID</h3>
     <label>Claimable balance ID</label><input id="impId" placeholder="00000000…">
@@ -1053,6 +1056,7 @@ $("proofGrid").innerHTML=PROOF.map(([t,h])=>`<div class="proof"><span>✓ VERIFI
 document.querySelectorAll("[data-connect]").forEach(b=>b.onclick=()=>connectWallet(b));
 $("connectBtn").onclick=e=>connectWallet(e.currentTarget);
 $("demoBtn").onclick=e=>startDemo(e.currentTarget);
+{const x=$("exitDemoBtn");if(x)x.onclick=()=>disconnectWallet();}
 $("fundBtn").onclick=e=>fundWallet(e.currentTarget);
 $("faucetBtn").onclick=e=>fundWallet(e.currentTarget);
 $("exportCsvBtn").onclick=()=>exportReport("csv");
@@ -1346,3 +1350,27 @@ document.addEventListener("change",e=>{
     if(!$("wsDesc").value)$("wsDesc").value=tpl.description;
     toast(tpl.icon+" "+tpl.name+" template: "+tpl.tasks.length+" milestone tasks will be created. Assign freelancers after.");}
 });
+
+/* ---------- v26 home testnet faucet (Friendbot API) ---------- */
+async function homeFaucet(btn){
+  const input=$("faucetAddr"),status=$("faucetStatus");
+  const addr=(input?.value||"").trim()||myAddr()||"";
+  if(input&&addr)input.value=addr;
+  if(!isStellarAddress(addr)){if(status)status.innerHTML="⚠️ Enter a valid Stellar address first — it starts with <b>G</b> and is 56 characters. Connect Albedo to prefill yours.";input?.focus();return}
+  const done=busy(btn,"Funding…");
+  if(status)status.textContent="Asking Friendbot for free testnet XLM…";
+  try{
+    const r=await fetch("https://friendbot.stellar.org/?addr="+encodeURIComponent(addr));
+    let j=null;try{j=await r.json()}catch(e){}
+    if(!r.ok)throw new Error((j&&(j.detail||j.title))||("Friendbot returned "+r.status+" — the account may already be funded or rate-limited. Try again in a minute."));
+    const hash=j&&j.hash;
+    if(status)status.innerHTML="✅ Funded with free testnet XLM. "+(hash?`<a href="${explorerTx(hash)}" target="_blank" rel="noopener">View funding transaction ↗</a> · `:"")+`<a href="https://stellar.expert/explorer/testnet/account/${addr}" target="_blank" rel="noopener">View account on explorer ↗</a>`;
+    toast("Testnet faucet funded your account ✓");
+    if(mode)render();
+  }catch(e){
+    if(status)status.textContent="⚠️ "+friendlyError(e);
+    toast("Faucet: "+friendlyError(e),true);
+  }finally{done()}
+}
+{const b=$("homeFaucetBtn");if(b)b.onclick=e=>homeFaucet(e.currentTarget);
+ const i=$("faucetAddr");if(i)i.addEventListener("keydown",e=>{if(e.key==="Enter")homeFaucet($("homeFaucetBtn"))});}

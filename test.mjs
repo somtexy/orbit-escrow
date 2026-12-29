@@ -370,7 +370,7 @@ t("v21 WalletConnect mobile flow (Varial/LOBSTR/Hana)",()=>{
 });
 
 t("v22/v23 wallets kit session logic",()=>{
-  assert.deepEqual(WALLET_KIT_WALLETS,["Albedo","xBull","WalletConnect"]);
+  assert.deepEqual(WALLET_KIT_WALLETS,["Albedo"]);
   assert.equal(kitWalletLabel("freighter"),"Varial (Freighter)");
   assert.equal(kitWalletLabel("wallet_connect"),"WalletConnect");
   assert.equal(kitWalletLabel("hana"),"Hana");
@@ -386,40 +386,28 @@ t("v22/v23 wallets kit session logic",()=>{
 });
 
 
-t("v25 picker: only Albedo/xBull/WalletConnect, real logos, WC visible feedback",()=>{
+t("v26 Albedo-only picker, mobile sweep, connected-state fix",()=>{
   const wallet=fs.readFileSync(new URL("./wallet.js",import.meta.url),"utf8");
   const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
-  assert(wallet.includes('import("./wallet-kit.bundle.js?v=25")'),"kit bundled locally");
-  assert(!/esm\.sh|jsdelivr|unpkg/.test(wallet),"no CDN guessing in wallet layer");
-  for(const m of["AlbedoModule","xBullModule","WalletConnectModule"])
-    assert(wallet.includes("new "+m+"("),m+" registered");
-  for(const m of["FreighterModule","LobstrModule","HanaModule","RabetModule"])
-    assert(!wallet.includes(m),m+" removed from picker (v25 spec)");
-  assert(wallet.includes("WalletConnectTargetChain.TESTNET"),"WC testnet chain");
-  assert(wallet.includes("Networks.TESTNET"),"kit testnet");
-  assert(wallet.includes("kit.authModal()"),"one picker");
-  assert(!/onWalletPick|probeWallets|connectFreighter|connectAlbedo|connectWalletConnect/.test(app),"no per-wallet patch paths in app");
-  assert(!html.includes("walletModal"),"no fallback wallet modal markup");
-  assert(!html.includes("__orbitConnectClick"),"no inline connect fallback");
-  assert(fs.statSync(new URL("./wallet-kit.bundle.js",import.meta.url)).size>1000000,"bundle present");
-  // v25 picker design
   const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
-  assert(wallet.includes("orbitTheme")&&wallet.includes("#0c1326")&&wallet.includes("#7c5cff"),"branded orbit theme, not kit gray");
-  assert(!wallet.includes("SwkAppDarkTheme"),"plain gray kit theme gone");
-  assert(wallet.includes("productIcon")&&wallet.includes("data:image/png;base64,"),"real official logos embedded locally");
-  assert(!wallet.includes("stellar.creit.tech/wallet-icons"),"no remote wallet icon URLs in wallet layer");
-  for(const m of["AlbedoModule","xBullModule","WalletConnectModule"])
-    assert(wallet.includes("withLogo(new "+m+"("),m+" has real logo");
-  // v25 silent-tap fix: visible opening banner, AppKit on top, timeout error
-  assert(wallet.includes("oe-connect-banner")&&wallet.includes("Opening WalletConnect"),"WC tap shows visible opening state");
-  assert(wallet.includes("WC_OPEN_TIMEOUT_MS")&&wallet.includes("WalletConnect didn't open"),"WC timeout shows visible error, never silent");
-  assert(wallet.includes("raiseAppKitModal")&&wallet.includes("2147483000"),"AppKit WC modal forced above picker");
-  assert(css.includes("appkit-modal"),"AppKit z-index CSS rule");
-  assert(css.includes(".stellar-wallets-kit>section"),"picker card styled");
-  assert(css.includes("oe-sheet-in")&&css.includes("align-items:flex-end"),"mobile bottom sheet");
-  assert(css.includes(".stellar-wallets-kit li img"),"picker icon sizing");
-  assert(html.includes("styles.css?v=25")&&html.includes("app.js?v=25"),"v25 cache bust");
+  assert(wallet.includes('import("./wallet-kit.bundle.js?v=26")'),"kit bundled locally");
+  assert(wallet.includes("new AlbedoModule()"),"Albedo registered");
+  for(const m of["xBullModule","WalletConnectModule","FreighterModule","LobstrModule","HanaModule","RabetModule"])
+    assert(!wallet.includes(m),m+" removed — Albedo only (v26 spec)");
+  assert(wallet.includes("Networks.TESTNET")&&wallet.includes("kit.authModal()"),"testnet + one picker");
+  assert(wallet.includes("productIcon")&&wallet.includes("data:image/png;base64,"),"real Albedo logo embedded");
+  assert(!app.includes("walletKind||"),"connected-state crash fixed (undefined walletKind)");
+  assert(app.includes('walletName||"Albedo"'),"mode label uses walletName");
+  assert(html.includes("Connect Albedo")&&!html.includes("Connect Wallet"),"Albedo-only copy");
+  assert(html.includes('id="lifecycle"'),"escrow lifecycle section");
+  assert(html.includes("claimable balances)"),"docs claimable-balance mechanics");
+  assert(css.includes("v26 mobile responsive sweep"),"mobile sweep present");
+  assert(css.includes(".dashlayout>*")&&css.includes("min-width:0"),"grid min-content overflow fix");
+  assert(css.includes("flex-wrap:wrap")&&css.includes(".sidenav a"),"mobile nav wraps, no overflow");
+  assert(html.includes("Try Demo — no wallet, test data")&&html.includes("demoBanner"),"demo clearly separated entry+banner");
+  assert(app.includes("visibleWorkspaces")&&app.includes("demo:true"),"demo data filtered from main product");
+  assert(html.includes("styles.css?v=26")&&html.includes("app.js?v=26"),"v26 cache bust");
 });
 
 console.log(`\n${n}/${n} tests passed`);

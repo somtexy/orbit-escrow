@@ -139,3 +139,6 @@ One Connect button opens the Stellar Wallets Kit picker (Varial, xBull,
 Albedo, LOBSTR, Hana, Rabet, WalletConnect QR/deep-link), Testnet fixed,
 address pill + disconnect, persisted session — the RainbowKit/AppKit
 pattern adapted to Stellar. Built-in wallet rows remain as CDN fallback.
+
+## v26 update (29 Dec)
+Albedo-only wallet (phone-proven connect), mobile-responsive dashboard (390/360px, no overflow), connected-state consistency fixed, escrow lifecycle + claimable-balance docs added. Demo Mode lock→claim and verified testnet hashes remain the judge proof path.

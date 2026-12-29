@@ -838,7 +838,7 @@ export function notificationList(workspaces=[],nowUnix,limit=20){
    button, kit modal handles wallet list / QR / deep links / install
    labels, session persists, address pill + disconnect in the header.
    Hand-rolled per-wallet rows remain only as a CDN-failure fallback. */
-export const WALLET_KIT_WALLETS=["Albedo","xBull","WalletConnect"];
+export const WALLET_KIT_WALLETS=["Albedo"];
 export function kitWalletLabel(walletId){
   const map={freighter:"Varial (Freighter)",varial:"Varial (Freighter)",xbull:"xBull",albedo:"Albedo",
     lobstr:"LOBSTR",hana:"Hana",rabet:"Rabet",wallet_connect:"WalletConnect",walletconnect:"WalletConnect"};

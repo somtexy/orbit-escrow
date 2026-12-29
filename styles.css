@@ -466,3 +466,102 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);
 
 /* v25: WalletConnect options/QR modal (AppKit) always above the kit picker */
 appkit-modal,w3m-modal{--apkt-tokens-core-zIndex:2147483000;--w3m-z-index:2147483000;z-index:2147483000!important;position:fixed}
+
+/* ---------- v26 mobile responsive sweep (phone-proven overflow fix) ----------
+   Root cause: grid/flex items default min-width:auto, so nowrap sidenav +
+   min-width account card forced the dashboard column wider than the phone. */
+.dashlayout>*,.wsgrid>*,.overview>*,.totals>*,.cards3>*,.cards4>*,.stats>*,.proofgrid>*,.roles2>*,.footgrid>*,.hero>*{min-width:0}
+.sidebar,.dashmain,.panel,.appwrap,.account{max-width:100%}
+.account{min-width:0}
+.sidenav{max-width:100%}
+img,video,canvas,svg{max-width:100%}
+pre,code{overflow-wrap:anywhere}
+@media(max-width:1020px){
+  .dashlayout{grid-template-columns:minmax(0,1fr)}
+  .sidebar{width:100%}
+  .sidenav{display:flex;flex-wrap:wrap;overflow-x:visible}
+  .sidenav a{flex:0 1 auto}
+  .wsgrid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:640px){
+  main{padding:0 14px 96px;width:100%}
+  .section{padding-top:34px}
+  .appwrap{padding:20px 14px;margin-top:22px;border-radius:20px}
+  .nav{padding:10px 12px;gap:8px}
+  .navcta{gap:6px;min-width:0}
+  .navcta .btn{padding:9px 12px;font-size:13.5px;white-space:nowrap}
+  .sidebar{padding:14px 12px;border-radius:18px}
+  .sidenav{gap:6px}
+  .sidenav a{padding:8px 10px;font-size:13px;background:rgba(124,92,255,.08);border-radius:999px}
+  .account{padding:13px 14px}
+  .sidewallet{flex-wrap:wrap}
+  .apphead h2{font-size:30px}
+  .lead{font-size:15.5px}
+  .overview{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .ovcard{padding:13px 12px;border-radius:14px}
+  .ovcard span{font-size:12px;line-height:1.35}
+  .ovcard b{font-size:21px;overflow-wrap:anywhere}
+  .ovcard small{font-size:12.5px}
+  .connectbar{gap:8px}
+  .connectbar .btn{flex:1 1 100%;min-width:0}
+  .connectbar .walletpill.dashpill{flex:1 1 auto;min-width:0}
+  .connectbar .disconnect-btn{flex:0 1 auto}
+  .connectbar .dashnet{flex:0 1 auto}
+  .modelabel{width:100%;font-size:13.5px}
+  .dashsearch{grid-template-columns:minmax(0,1fr)}
+  .panel{padding:16px 14px}
+  .panelhead{flex-wrap:wrap}
+  .panelhead .btn{flex:0 1 auto}
+  input,textarea,select{font-size:16px;max-width:100%}
+  .formbtn{width:100%}
+  .totals{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .totals b{font-size:16px;overflow-wrap:anywhere}
+  .members{grid-template-columns:minmax(0,1fr)}
+  .member{min-width:0}
+  .escrow,.appeal{padding:15px 14px}
+  .escrow .amt{font-size:20px;white-space:normal}
+  .escrow .actions .btn,.appeal .actions .btn{flex:1 1 46%;min-width:0;padding:10px 8px;font-size:13.5px}
+  .kv{flex-wrap:wrap;gap:4px 12px}
+  .kv b{overflow-wrap:anywhere;text-align:right}
+  .tx{flex-wrap:wrap}
+  .tx a{overflow-wrap:anywhere}
+  .ptable{min-width:0;font-size:13px}
+  .ptable th,.ptable td{padding:10px 8px;overflow-wrap:anywhere}
+  .cards3,.cards4,.proofgrid,.roles2{grid-template-columns:minmax(0,1fr)}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .hero-card{padding:20px 16px}
+  .hc-flow{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+  .hc-meta{flex-wrap:wrap}
+  .footgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px}
+  .modal{padding:10px}
+  .modalcard{width:100%;max-width:100%;padding:20px 16px}
+  .modalbtns{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}
+  .onboard{left:12px;right:12px;width:auto;max-width:none}
+  .toast{left:12px;right:12px;max-width:none}
+  .bottomnav{left:8px;right:8px}
+  .bottomnav a{padding:4px 5px;min-width:0}
+  .toolbtns .btn{flex:1 1 100%}
+  .btn{max-width:100%}
+}
+@media(max-width:380px){
+  .overview{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ovcard b{font-size:19px}
+  .navcta .btn{padding:8px 10px;font-size:13px}
+  .logo{font-size:16px}
+}
+
+/* v26 demo separation */
+.demobanner{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:rgba(255,176,32,.12);border:1.5px dashed rgba(255,176,32,.65);color:#ffd98a;border-radius:16px;padding:14px 16px;margin:0 0 14px;font-size:14.5px;line-height:1.5}
+.demobanner b{color:var(--warn);letter-spacing:.02em}
+.demobanner .btn{margin-left:auto}
+@media(max-width:640px){.demobanner .btn{margin-left:0;flex:1 1 100%}}
+
+/* v26 home faucet */
+.faucetpanel{max-width:760px}
+.faucetrow{display:flex;gap:10px;flex-wrap:wrap}
+.faucetrow input{flex:1 1 320px;min-width:0;font-family:var(--font-mono);font-size:14px}
+.faucetrow .btn{flex:0 1 auto}
+@media(max-width:640px){.faucetrow input,.faucetrow .btn{flex:1 1 100%}}
+.account>span{display:block;margin-top:8px}
+#bal{display:block;margin-top:6px}

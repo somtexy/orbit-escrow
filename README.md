@@ -337,7 +337,7 @@ no spinner/error/timeout in the picker). Now every row tap shows a visible
 picker, and if options have not appeared within 15s a visible error with
 Albedo/Demo fallback is shown — never a silent dead tap. Picker trimmed
 to ONLY **Albedo, xBull and WalletConnect** with their real official
-logos embedded locally. Cache-busted `?v=25`.
+logos embedded locally. Cache-busted `?v=26`.
 
 ## v24 branded wallet picker (29 Dec 2026)
 Picker design polish on the v23 fresh wallet logic (logic unchanged):
@@ -359,3 +359,6 @@ bundled locally (`wallet-kit.bundle.js`, pinned
 Mobile Chrome: Albedo connects in-page, WalletConnect opens the
 Varial/LOBSTR/Hana app to approve. Signing lock/claim/reclaim goes through
 the same kit call. Demo Mode remains the separate no-wallet path.
+
+## v26 (29 Dec 2026) — Albedo-only, mobile responsive, deep completeness
+Wallet picker is **Albedo only** (real logo; xBull/WalletConnect removed after phone failures — Albedo connected on phone). Dashboard/mobile sweep: no horizontal overflow at 390/360px, nav wraps, stat cards/forms/buttons fit. Connected-state bug fixed (undefined `walletKind` crashed account render, leaving "Not connected" after connect). Research-informed additions: escrow lifecycle checklist (acceptance criteria → lock → deliver with evidence → review → claim), Docs claimable-balance mechanics (predicates, base reserve, USDC trustline path, milestone/deadline-extension honesty). Demo Mode + verified testnet hashes unchanged.
