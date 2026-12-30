@@ -460,3 +460,7 @@ Profile picture is upload-only: tap **Upload profile picture**, choose from phon
 ## v40 — clean space arrangement
 
 Inside a space everything is arranged cleanly and spacious, not compact: clear space header (name, status, budget, members, your role), large tappable section cards (Overview / Members / Tasks / Deliverables / Chat / Appeals, 2-column grid on mobile), roomy cards and forms with 48px+ touch targets, full-height chat, and Deliverables as its own inside-space section. Cache-bust `?v=40`.
+
+## v41 — dashboard 8 boxes
+
+Dashboard overview redesigned as two clear groups — **Money in escrow** (Locked now, Claimed, Reclaimable, Fees paid, with XLM + USD) and **Workspace activity** (Workspaces, Members, Tasks, Open appeals) — professional SVG icon chips, big readable numbers, honest status microcopy (no fake trends), subtle colour coding, spacious 2-column mobile / 4-column laptop cards that tap through to the relevant section. Fixed raw `screen">` leaks caused by icon HTML inside a `title` attribute; labels in attributes are plain text only, test-enforced. Cache-bust `?v=41`.

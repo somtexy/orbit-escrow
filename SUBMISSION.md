@@ -204,3 +204,7 @@ Upload profile picture from phone/computer. Backend storage bucket `profile-pict
 ## v40 clean space arrangement
 
 Space interior redesigned spacious: header with status/budget/members/role, large section cards instead of cramped pills, Deliverables own section, roomy chat/appeals/tasks/members.
+
+## v41 dashboard 8 boxes
+
+Money row + workspace activity row, icon chips, big numbers, honest microcopy, tap-through cards; `screen">` attribute leak fixed and test-enforced.

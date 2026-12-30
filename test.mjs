@@ -406,7 +406,7 @@ t("v27 Albedo-only picker, final overlay sweep, connected-state fix",()=>{
   assert(css.includes("flex-wrap:wrap")&&css.includes(".sidenav a"),"mobile nav wraps, no overflow");
   assert(html.includes("Try Demo — no wallet, test data")&&html.includes("demoBanner"),"demo clearly separated entry+banner");
   assert(app.includes("visibleWorkspaces")&&app.includes("demo:true"),"demo data filtered from main product");
-  assert(html.includes("styles.css?v=40")&&html.includes("app.js?v=40"),"v37 cache bust");
+  assert(html.includes("styles.css?v=41")&&html.includes("app.js?v=41"),"v37 cache bust");
   assert(css.includes("v27 FINAL mobile overlay sweep"),"v27 overlay sweep present");
   assert(css.includes("overflow-x:clip"),"page overflow clipped");
   assert(css.includes("calc(100vw - 20px)"),"picker sheet equal margins");
@@ -717,7 +717,7 @@ t("v36 professional landing page positioning and structure",()=>{
     assert(!home.toLowerCase().includes(bad.toLowerCase()),"homepage no dashboard/funding form: "+bad);
   for(const pg of ["features","how-it-works","pricing","security","use-cases","docs","faq","support"])
     assert(home.includes('href="#'+pg+'"'),"homepage previews link separate page "+pg);
-  assert(html.includes("styles.css?v=40")&&html.includes("app.js?v=40"),"v37 cache bust");
+  assert(html.includes("styles.css?v=41")&&html.includes("app.js?v=41"),"v37 cache bust");
   assert(css.includes("v36 professional landing page"),"v36 design system present");
 });
 t("v37 wallet invite: profile locate, pending, Agree joins, creator notified",()=>{
@@ -798,7 +798,7 @@ t("v38 profile name/picture, invite popup, slim nav, space chat/appeals",()=>{
   assert(!html.includes('data-dash="chat"')&&!html.includes('data-dash="appeals"'),"no global chat/appeals nav");
   for(const phrase of ["spaceTabsHTML","Inside this space","Everything for this space lives here",'spaceTabsHTML(ws,"Chat")','spaceTabsHTML(ws,"Appeals")'])
     assert(app.includes(phrase),"space tabs: "+phrase);
-  assert(html.includes("styles.css?v=40")&&html.includes("app.js?v=40"),"v40 cache bust");
+  assert(html.includes("styles.css?v=41")&&html.includes("app.js?v=41"),"v40 cache bust");
   assert(css.includes("v38 profile, invite popup, slim nav, space tabs"));
 });
 t("v39 profile picture upload only, backend bucket",()=>{
@@ -824,5 +824,19 @@ t("v40 clean space arrangement, spacious not compact",()=>{
   assert(logic.includes('"deliverables"'),"deliverables route");
   for(const phrase of ["v40 clean space arrangement","min-height:72px","min-height:48px","grid-template-columns:1fr 1fr","chatlog{min-height:46vh"])
     assert(css.includes(phrase),"spacious css: "+phrase);
+});
+t("v41 dashboard 8 boxes redesign, no attribute leaks",()=>{
+  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
+  const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
+  for(const phrase of ["Money in escrow","Workspace activity","Locked now","Claimed","Reclaimable","Fees paid","Workspaces","Members","Tasks","Open appeals","Nothing locked yet","No open disputes","ov-grid","ov-num","ov-note"])
+    assert(app.includes(phrase)||css.includes(phrase),"8 boxes: "+phrase);
+  assert(!app.includes('title="Open ${label} screen"'),"icon HTML must never enter title attribute");
+  assert(!/title="[^"]*\$\{icon\(/.test(app)&&!/aria-label="[^"]*\$\{icon\(/.test(app),"no icon HTML in attributes");
+  assert(!app.includes('screen">'),"no screen leak text");
+  for(const sec of ['sec:"transactions"','sec:"workspaces"','sec:"members"','sec:"tasks"','sec:"appeals"'])
+    assert(app.includes(sec),"card navigates "+sec);
+  assert(css.includes("v41 dashboard 8 boxes")&&css.includes("grid-template-columns:repeat(4,1fr)")&&css.includes("min-height:150px"),"spacious 4col/2col css");
+  assert(html.includes("styles.css?v=41")&&html.includes("app.js?v=41"),"v41 cache bust");
 });
 console.log(`\n${n}/${n} tests passed`);
