@@ -708,3 +708,12 @@ h2 .ic,h3 .ic{color:var(--accent,#7c5cff)}
 .field-error{outline:2px solid var(--danger)!important;outline-offset:1px}
 @media(max-width:760px){.toast{bottom:104px}.modal{padding-bottom:118px}.modalcard{max-height:calc(100dvh - 140px)}}
 .toast{pointer-events:none}
+
+/* v33 blank-vs-template clarity */
+.flowsteps{margin:14px 0}.flowsteps ol{margin:8px 0 8px 20px;padding:0}.flowsteps li{margin:5px 0}
+.template-warning{margin:10px 0;padding:12px 14px;border-radius:13px;line-height:1.55;font-size:14.5px}
+.template-warning.ok{border:1px solid rgba(0,212,166,.5);background:rgba(0,212,166,.10)}
+.template-warning.warn{border:1px solid var(--warn);background:rgba(255,176,32,.12)}
+.template-warning .btn{margin-top:8px}
+.badge.example{background:rgba(255,176,32,.18);color:var(--warn)}
+.empty .btn{margin-top:14px}

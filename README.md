@@ -403,3 +403,7 @@ v31: professional inline SVG icon system across every page/screen (no emoji icon
 
 Fixed silent tap on Sign budget & create workspace: button handler is now bound on every render, every tap shows immediate checking/validation/confirm/signing feedback inline, balance check times out instead of hanging, confirm modal sits above mobile bottom nav.
 
+
+## v33 (30 Dec 2026) — blank workspace, no surprise tasks
+
+Default create = Blank Workspace with zero tasks. User outlines tasks themselves inside the private space and delegates an amount per task. Example templates warn before signing, list the example tasks they will add, label them Example/template + not funded, and offer Delete all example tasks. Create screen explains: create+sign budget, add members, outline tasks, lock each escrow. Tasks empty state explains private tasks, not a public job market.

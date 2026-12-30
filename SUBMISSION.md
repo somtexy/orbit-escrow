@@ -162,3 +162,7 @@ v31: professional inline SVG icon system across every page/screen (no emoji icon
 
 Sign-budget create-workspace button fixed (was unbound): immediate visible feedback for validation, confirmation, Albedo signing, cancel and success.
 
+
+## v33 update (30 Dec)
+
+Blank workspace default (zero auto tasks); example templates warn + label + delete-all; private-task model clarified on Create and Tasks screens.

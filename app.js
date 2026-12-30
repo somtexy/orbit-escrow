@@ -1,6 +1,6 @@
-import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,encodeShare,decodeShare,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress}from"./logic.js?v=32";
-import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,signMessage as kitSignMsg,disconnectWallet as kitDisconnect}from"./wallet.js?v=32";
-import{backendConfigured,hasSession,requestLoginNonce,verifyWalletSignature,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,myNotifications,postRating,postDeliverable,postAppealMessage}from"./backend.js?v=32";
+import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,encodeShare,decodeShare,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress}from"./logic.js?v=33";
+import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,signMessage as kitSignMsg,disconnectWallet as kitDisconnect}from"./wallet.js?v=33";
+import{backendConfigured,hasSession,requestLoginNonce,verifyWalletSignature,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,myNotifications,postRating,postDeliverable,postAppealMessage}from"./backend.js?v=33";
 const $=id=>document.getElementById(id);
 const SDK=window.StellarSdk||null, NET=SDK?SDK.Networks.TESTNET:"Test SDF Network ; September 2015";
 const horizon=SDK?new SDK.Horizon.Server("https://horizon-testnet.stellar.org"):null;
@@ -189,6 +189,22 @@ function createWsStatus(msg,err=false){
   s.textContent=msg;s.className="formstatus"+(err?" err":"");
   s.scrollIntoView({block:"nearest",behavior:"smooth"});
 }
+function updateTemplateWarning(){
+  const sel=$("wsTemplate"),box=$("wsTemplateWarning");if(!sel||!box)return;
+  const tpl=templateById(sel.value||"blank");
+  const ti=$("wsTemplateIcon");if(ti)ti.innerHTML=icon(tpl.icon||"folder","ic ic-lg");
+  if(tpl.id==="blank"){
+    box.className="template-warning ok";
+    box.innerHTML=icon("check")+" <b>Blank workspace:</b> no tasks will be added. After signing, you add your freelancers, then outline your own tasks and delegate an amount to each one.";
+    return;
+  }
+  box.className="template-warning warn";
+  box.innerHTML=icon("alert")+" <b>Warning — example template selected.</b> Signing will also add these <b>example tasks</b> to your new space: <b>"+
+    tpl.tasks.map(t=>esc(t.title)+" ("+esc(t.amount)+" XLM)").join(", ")+
+    "</b>. They are <b>not funded</b> and no freelancer is assigned. You can delete them all in Tasks. If you did not outline these tasks yourself, choose Blank instead. "+
+    '<button type="button" class="btn ghost small" id="chooseBlankBtn">Choose Blank instead</button>';
+  const b=$("chooseBlankBtn");if(b)b.onclick=()=>{sel.value="blank";updateTemplateWarning();toast("Blank Workspace chosen — no tasks will be added.");};
+}
 function bindCreateWorkspaceBtn(){
   const btn=$("createWsBtn");if(!btn||btn.dataset.bound)return;
   btn.dataset.bound="1";
@@ -202,11 +218,18 @@ function bindCreateWorkspaceBtn(){
 function renderCreateWorkspaceForm(isApp){
   const mount=$("createWorkspaceMount");if(!mount)return;
   if(!isApp){mount.innerHTML="";return}
-  if($("createWsBtn")){bindCreateWorkspaceBtn();return} // preserve typed values, always keep handler bound
+  if($("createWsBtn")){bindCreateWorkspaceBtn();updateTemplateWarning();return} // preserve typed values, always keep handler bound
   mount.innerHTML=`
       <h3 class="txh">${icon('plus')} Create workspace / project</h3>
-      <label>Start from a template</label>
-      <div class="template-row"><span class="template-icon" id="wsTemplateIcon" aria-hidden="true">${icon("folder","ic ic-lg")}</span><select id="wsTemplate"><option value="blank">Blank Workspace</option><option value="website">Website Project</option><option value="design">Design Gig</option><option value="writing">Writing / Content</option><option value="dev">Dev Sprint</option></select></div>
+      <div class="note flowsteps"><b>How a private workspace works:</b><ol>
+        <li><b>Create the space + sign the budget</b> here. The workspace is created only after signing confirms.</li>
+        <li><b>Add members / freelancers</b> you already agreed to work with (Members screen).</li>
+        <li><b>Outline your own tasks</b> inside the space and delegate an amount to each task (Tasks screen).</li>
+        <li><b>Lock each task escrow</b> before that freelancer starts work.</li></ol>
+        Tasks are private to this space — this is not a public job market and strangers cannot take your tasks.</div>
+      <label>Tasks: start blank, or use an example template?</label>
+      <div class="template-row"><span class="template-icon" id="wsTemplateIcon" aria-hidden="true">${icon("folder","ic ic-lg")}</span><select id="wsTemplate" aria-describedby="wsTemplateWarning"><option value="blank" selected>Blank Workspace — no tasks added (recommended)</option><option value="website">Example template: Website Project — adds 3 example tasks</option><option value="design">Example template: Design Gig — adds 2 example tasks</option><option value="writing">Example template: Writing / Content — adds 2 example tasks</option><option value="dev">Example template: Dev Sprint — adds 2 example tasks</option></select></div>
+      <div id="wsTemplateWarning" class="template-warning" role="alert" aria-live="polite"></div>
       <label>Project name</label><input id="wsName" placeholder="e.g. Website Redesign for Acme">
       <label>Description (optional)</label><textarea id="wsDesc" rows="2" placeholder="What is this project about?"></textarea>
       <label>Total workspace budget (XLM, testnet)</label><input id="wsBudget" type="number" min="0.0000001" step="any" placeholder="e.g. 500">
@@ -214,7 +237,7 @@ function renderCreateWorkspaceForm(isApp){
       <div id="createWsStatus" class="formstatus hidden" role="alert" aria-live="assertive"></div>
       <button type="button" class="btn primary formbtn" id="createWsBtn">Sign budget &amp; create workspace</button>
       <p class="formnote">Anyone can create a space — then invite freelancers in and agree each task's amount and terms.</p>`;
-  bindCreateWorkspaceBtn();
+  bindCreateWorkspaceBtn();updateTemplateWarning();
 }
 /* ---------- Routing: landing / site pages / app dashboard ---------- */
 let applyingRoute=false;
@@ -266,7 +289,7 @@ async function startDemo(btn){
     }
     mode="demo";walletAddr=null;pendingReconnect=null;saveWalletSession(); // marker only — demo keys never stored
     // Sample workspace so judges immediately see the multi-freelancer model.
-    const ws={id:uid("ws"),demo:true,budget:"100",budgetFunded:true,budgetDemo:true,name:"Website Redesign Project (demo)",description:"Sample workspace — two freelancers, agreed terms, lock each task to see escrow work.",createdAt:Date.now(),owner:demoAccounts[0].kp.publicKey(),
+    const ws={id:uid("ws"),demo:true,budget:"100",budgetFunded:true,budgetDemo:true,name:"Website Redesign Project (demo)",description:"DEMO SAMPLE workspace — sample tasks with test data, not real job posts. Two demo freelancers, agreed terms, lock each task to see escrow work.",createdAt:Date.now(),owner:demoAccounts[0].kp.publicKey(),
       members:demoAccounts.slice(1).map(a=>({name:a.name,address:a.kp.publicKey(),addedAt:Date.now()})),
       tasks:[
         {id:uid("task"),title:"Logo + landing page design",freelancerName:demoAccounts[1].name,freelancer:demoAccounts[1].kp.publicKey(),payer:demoAccounts[0].kp.publicKey(),amount:"25",deadlineUnix:nowUnix()+3600,description:"Final design files",terms:"Deliver Figma + PNG exports. Claim after delivery.",createdAt:Date.now(),mode:"demo"},
@@ -323,20 +346,21 @@ async function createWorkspace(btn){
     if(bal!==null&&bal<Number(bv.budget)+1)return fail(`Insufficient balance: you have ${bal} XLM, need ${bv.budget} XLM budget plus account reserve. Fund via the home-page faucet first. Workspace NOT created.`,"wsBudget");
     if(bal===null)createWsStatus("Could not check balance (network slow) \u2014 opening confirmation anyway. Signing will fail clearly if funds are short.");
     done(); // restore label before modal; re-busy on confirm
-    const ok=await confirmTx("Confirm: fund workspace budget",[["Workspace",v.name],["Budget to lock",bv.budget+" XLM (testnet)"+usdSuffix(bv.budget)],["From your wallet",shortAddr(payer)],["Where it goes","Stellar claimable balance (workspace budget escrow) \u2014 removed from your wallet, never a platform wallet"],["Custody","Non-custodial. You can reclaim the unspent budget; tasks allocate against it and lock separately."],["Network","Stellar Testnet"],["Note","Workspace is created only after this transaction confirms. Cancel = no workspace, no funds moved."]]);
+    const ok=await confirmTx("Confirm: fund workspace budget",[["Workspace",v.name],["Budget to lock",bv.budget+" XLM (testnet)"+usdSuffix(bv.budget)],["From your wallet",shortAddr(payer)],["Where it goes","Stellar claimable balance (workspace budget escrow) \u2014 removed from your wallet, never a platform wallet"],["Custody","Non-custodial. You can reclaim the unspent budget; tasks allocate against it and lock separately."],["Network","Stellar Testnet"],["Tasks",tpl.id==="blank"?"None — Blank Workspace. No tasks are added; you outline your own tasks inside the space and delegate an amount to each.":"EXAMPLE template tasks will be added: "+tpl.tasks.map(t=>t.title+" ("+t.amount+" XLM)").join(", ")+". Not funded, no freelancer assigned, deletable in Tasks."],["Note","Workspace is created only after this transaction confirms. Cancel = no workspace, no funds moved."]]);
     if(!ok)return fail("Cancelled \u2014 workspace NOT created, no funds moved. Tap Sign budget again when ready.");
     const done2=busy(btn,"Signing budget\u2026");
     try{
       createWsStatus(mode==="demo"?"Signing with the demo account\u2026":"Opening Albedo \u2014 approve the budget transaction in the Albedo popup. If no popup appears, allow popups for this site and tap again.");
       const tx=await buildTx(payer,SDK.Operation.createClaimableBalance({asset:SDK.Asset.native(),amount:String(bv.budget),claimants:[new SDK.Claimant(payer,SDK.Claimant.predicateUnconditional())]}));
       const result=await signAndSubmit(tx,payer,"Funding workspace budget");
-      const ws={id:uid("ws"),demo:mode==="demo",budget:bv.budget,budgetBalanceId:balanceIdFrom(result),budgetTx:result.hash,budgetFunded:true,name:v.name,description:$("wsDesc").value.trim()||tpl.description,createdAt:Date.now(),owner:payer,members:[],tasks:tpl.tasks.map(t=>({id:uid("task"),title:t.title,freelancerName:"Assign freelancer",freelancer:"",payer,amount:t.amount,deadlineUnix:nowUnix()+7*86400,description:"",terms:t.terms,createdAt:Date.now(),templateDraft:true}))};
+      const ws={id:uid("ws"),demo:mode==="demo",budget:bv.budget,budgetBalanceId:balanceIdFrom(result),budgetTx:result.hash,budgetFunded:true,name:v.name,description:$("wsDesc").value.trim()||tpl.description,createdAt:Date.now(),owner:payer,members:[],tasks:tpl.tasks.map(t=>({id:uid("task"),title:t.title,freelancerName:"Assign freelancer",freelancer:"",payer,amount:t.amount,deadlineUnix:nowUnix()+7*86400,description:"",terms:t.terms,createdAt:Date.now(),templateDraft:true,example:true,templateName:tpl.name}))};
       workspaces.unshift(ws);selectedWsId=ws.id;save();
       recordTx("Workspace budget funded \u00b7 "+v.name,result.hash,bv.budget);
-      $("wsName").value="";$("wsDesc").value="";if($("wsBudget"))$("wsBudget").value="";
-      createWsStatus(`Workspace created. Budget ${bv.budget} XLM signed and locked on-chain. Now invite freelancers into the space.`);
-      toast(`Workspace created. Budget ${bv.budget} XLM signed and locked on-chain. Now invite freelancers into the space.`);
-      location.hash=routeHash("app",ws.id);
+      $("wsName").value="";$("wsDesc").value="";if($("wsBudget"))$("wsBudget").value="";if($("wsTemplate"))$("wsTemplate").value="blank";updateTemplateWarning();
+      const nextMsg=tpl.id==="blank"?"Blank workspace created with zero tasks. Next: add your freelancers in Members, then outline your own tasks in Tasks.":"Workspace created with "+tpl.tasks.length+" labelled example tasks (not funded). Delete them all in Tasks if you do not want them.";
+      createWsStatus(`Workspace created. Budget ${bv.budget} XLM signed and locked on-chain. `+nextMsg);
+      toast(nextMsg);
+      location.hash=tpl.id==="blank"?"#app/members":"#app/tasks";
     }catch(e){
       return fail(isUserRejection(e)?"Signing cancelled in Albedo \u2014 workspace NOT created, no funds moved. Tap Sign budget to retry.":friendlyError(e)+" \u2014 workspace NOT created. Tap Sign budget to retry.");
     }finally{done2()}
@@ -538,6 +562,13 @@ function deleteDraftTask(ws,task){
   const chk=canEditTask(task);if(!chk.ok)return toast(chk.error,true);
   if(!confirm("Delete agreed task '"+task.title+"'? No funds are locked for it."))return;
   ws.tasks=ws.tasks.filter(x=>x.id!==task.id);save();toast("Task deleted");render();
+}
+function deleteExampleTasks(ws){
+  const examples=ws.tasks.filter(t=>t.templateDraft&&!t.balanceId&&!t.closedAs);
+  if(!examples.length)return toast("No unfunded example tasks to delete.");
+  if(!confirm("Delete all "+examples.length+" example/template task(s)? They are not funded and no money moves. Your own tasks stay."))return;
+  ws.tasks=ws.tasks.filter(t=>!(t.templateDraft&&!t.balanceId&&!t.closedAs));
+  save();toast("Example tasks deleted. This space now has only tasks you outlined yourself.");render();
 }
 function duplicateTask(ws,task){
   const bc=budgetCheck(ws,task.amount);
@@ -956,6 +987,8 @@ function renderWsList(){
 function taskCard(ws,task,now){
   const s=statusFor(task,now);
   return`<div class="escrow"><div class="escrow-top"><div><h4>${esc(task.title)}</h4><div class="amt">${esc(task.amount)} XLM <small class="usdeq">${esc(usd(task.amount))}</small></div></div><span class="badge ${s}">${statusLabel(s)}</span></div>
+    ${task.templateDraft?`<p><span class="badge example">Example / template task</span> <b>Not funded.</b> This came from the ${esc(task.templateName||"example")} template when the space was created — you did not outline it yourself. Delete it, or edit/assign it if you want to keep it.</p>`:""}
+    ${ws.demo?`<p><span class="badge example">Demo sample</span> Sample task with test data — not a real job post.</p>`:""}
     ${task.freelancer?`<p>${icon('user')} Freelancer: ${esc(task.freelancerName)} · ${esc(shortAddr(task.freelancer))} &nbsp;·&nbsp; Payer ${esc(shortAddr(task.payer))}</p>`:`<p>${icon('user')} <b>No freelancer assigned yet.</b> Next step: assign a freelancer in Members, then come back here to lock this task escrow. Payer ${esc(shortAddr(task.payer))}</p><div class="note"><b>How this works:</b> 1) Invite/assign the freelancer (Members screen) ${icon('arrow')} 2) Agree amount + terms ${icon('arrow')} 3) Lock escrow here before work starts ${icon('arrow')} 4) Freelancer delivers, payer confirms, freelancer claims.</div>`}
     <p>Deadline: ${new Date(task.deadlineUnix*1000).toLocaleString()} · <b>${countdown(task.deadlineUnix,now)}</b></p>
     ${task.description?`<p>${esc(task.description)}</p>`:""}
@@ -1052,15 +1085,19 @@ function renderDetail(){
     <p class="formnote">Then send them the workspace invite link — it opens this space and their task terms. Payment always goes to their own address.</p>
 
     `;
+  const exampleCount=ws.tasks.filter(t=>t.templateDraft&&!t.balanceId&&!t.closedAs).length;
   const tasksHTML=`
     <h3 class="txh">${icon('receipt')} Tasks &amp; escrows</h3>
+    <p class="formnote"><b>Private tasks in this space only.</b> These are jobs you outline yourself for freelancers you added — not a public job market. Strangers cannot see or take these tasks. You delegate an amount to each task, assign a freelancer, then lock that task escrow before work starts.</p>
+    ${exampleCount?`<div class="note">${icon('alert')} <b>${exampleCount} example/template task(s) in this space.</b> They were added by the template chosen at creation, are not funded, and have no freelancer assigned. <button class="btn ghost small" id="deleteExamplesBtn">Delete all example tasks</button></div>`:""}
     <div class="escrows">${(()=>{const taskStatus=["draft","locked","reclaimable","claimed"].includes(dashFilter)?dashFilter:"all";
       const visibleTasks=filterTasks(ws.tasks,dashQuery,taskStatus,now);
-      if(!ws.tasks.length)return`<div class="empty">No tasks yet. Agree a task with a freelancer below — amount, deadline, terms — then lock its escrow.</div>`;
+      if(!ws.tasks.length)return`<div class="empty"><b>No tasks yet.</b><br>This blank space has zero tasks — nothing was auto-created. Outline your first private task below: title, freelancer, amount you delegate to it, deadline and terms. Then lock its escrow before work starts.<br><button class="btn primary" id="emptyAddTaskBtn" type="button">${icon('plus')} Add task</button></div>`;
       if(!visibleTasks.length)return`<div class="empty">No tasks match search/filter in this workspace.</div>`;
       return visibleTasks.map(task=>taskCard(ws,task,now)).join("")})()}</div>
 
-    <h3 class="txh">${icon('plus')} Agree a new task</h3>
+    <h3 class="txh" id="addTaskForm">${icon('plus')} Add task — outline it yourself</h3>
+    <p class="formnote">You create each task here and delegate its amount from the workspace budget. Nothing is posted publicly.</p>
     <label>Task title</label><input id="tTitle" placeholder="e.g. Logo + landing page design">
     <label>Freelancer</label>
     <select id="tFreelancer">${memberOpts}<option value="custom">${icon('plus')} New freelancer (enter address below)</option></select>
@@ -1142,6 +1179,8 @@ function renderDetail(){
   $("inviteWsBtn").onclick=()=>copyText(inviteLink(ws,null),"Workspace invite link copied — send it to your freelancers");
   $("addMemberBtn").onclick=()=>addMember(ws);
   $("addTaskBtn").onclick=()=>addTask(ws);
+  const deb=$("deleteExamplesBtn");if(deb)deb.onclick=()=>deleteExampleTasks(ws);
+  const eat=$("emptyAddTaskBtn");if(eat)eat.onclick=()=>{const f=$("addTaskForm");if(f)f.scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>$("tTitle")?.focus(),350)};
   $("impBtn").onclick=()=>importEscrow(ws);
   el.querySelectorAll("[data-delivered]").forEach(b=>b.onclick=()=>markDelivered(ws,ws.tasks.find(x=>x.id===b.dataset.delivered)));
   el.querySelectorAll("[data-confirm-done]").forEach(b=>b.onclick=()=>confirmCompletion(ws,ws.tasks.find(x=>x.id===b.dataset.confirmDone)));
@@ -1481,10 +1520,10 @@ document.addEventListener("click",async e=>{
 });
 document.addEventListener("change",e=>{
   if(e.target.id!=="wsTemplate")return;
-  const tpl=templateById(e.target.value);const ti=$("wsTemplateIcon");if(ti)ti.innerHTML=icon(tpl.icon||"folder","ic ic-lg");
-  if(tpl.id!=="blank"){if(!$("wsName").value)$("wsName").value=tpl.name;
-    if(!$("wsDesc").value)$("wsDesc").value=tpl.description;
-    toast(tpl.name+" template: "+tpl.tasks.length+" milestone tasks will be created. Assign freelancers after.");}
+  updateTemplateWarning();
+  const tpl=templateById(e.target.value);
+  if(tpl.id!=="blank")toast("Example template selected: signing will add "+tpl.tasks.length+" example tasks ("+tpl.tasks.map(t=>t.title).join(", ")+"), not funded. Choose Blank if you want zero tasks.",true);
+  else toast("Blank Workspace: no tasks will be added. You outline your own tasks.");
 });
 
 /* ---------- v26 home testnet faucet (Friendbot API) ---------- */

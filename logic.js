@@ -817,7 +817,7 @@ export const WORKSPACE_TEMPLATES=[
  {id:"dev",icon:"code",name:"Dev Sprint",description:"A week of development split into milestones.",
   tasks:[{title:"Milestone 1 — setup + core",amount:"40",terms:"Repo + working core feature demo."},
          {title:"Milestone 2 — polish + deploy",amount:"40",terms:"Deployed, tested, handover notes."}]},
- {id:"blank",icon:"folder",name:"Blank Workspace",description:"Start empty and agree tasks yourselves.",tasks:[]}];
+ {id:"blank",icon:"folder",name:"Blank Workspace",description:"Blank: no tasks added. You outline your own tasks inside the workspace.",tasks:[]}];
 export function templateById(id){return WORKSPACE_TEMPLATES.find(t=>t.id===id)||WORKSPACE_TEMPLATES[WORKSPACE_TEMPLATES.length-1]}
 // Tasks whose deadline is near (locked) or passed unclaimed — reminder banner.
 export function deadlineReminders(workspaces=[],nowUnix,horizonHours=24){

@@ -391,7 +391,7 @@ t("v27 Albedo-only picker, final overlay sweep, connected-state fix",()=>{
   const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
   const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
-  assert(wallet.includes('import("./wallet-kit.bundle.js?v=32")'),"kit bundled locally");
+  assert(wallet.includes('import("./wallet-kit.bundle.js?v=33")'),"kit bundled locally");
   assert(wallet.includes("new AlbedoModule()"),"Albedo registered");
   for(const m of["xBullModule","WalletConnectModule","FreighterModule","LobstrModule","HanaModule","RabetModule"])
     assert(!wallet.includes(m),m+" removed — Albedo only (v26 spec)");
@@ -410,7 +410,7 @@ t("v27 Albedo-only picker, final overlay sweep, connected-state fix",()=>{
   assert(css.includes("flex-wrap:wrap")&&css.includes(".sidenav a"),"mobile nav wraps, no overflow");
   assert(html.includes("Try Demo — no wallet, test data")&&html.includes("demoBanner"),"demo clearly separated entry+banner");
   assert(app.includes("visibleWorkspaces")&&app.includes("demo:true"),"demo data filtered from main product");
-  assert(html.includes("styles.css?v=32")&&html.includes("app.js?v=32"),"v32 cache bust");
+  assert(html.includes("styles.css?v=33")&&html.includes("app.js?v=33"),"v33 cache bust");
   assert(css.includes("v27 FINAL mobile overlay sweep"),"v27 overlay sweep present");
   assert(css.includes("overflow-x:clip"),"page overflow clipped");
   assert(css.includes("calc(100vw - 20px)"),"picker sheet equal margins");
@@ -531,5 +531,24 @@ t("v32 no raw icon template leaks + assign clarity",()=>{
   assert(app.includes("No freelancer assigned yet")&&app.includes("Assign freelancer first"),"assign next step clear");
   assert(app.includes("Why can't I lock yet?"),"lock explanation button");
   assert(app.includes('demo:mode==="demo"'),"demo-created workspace stays visible in demo");
+});
+
+t("v33 blank default, template warning, private tasks clarity",()=>{
+  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
+  assert.equal(templateById("blank").tasks.length,0,"blank template zero tasks");
+  assert(app.includes('<option value="blank" selected>Blank Workspace — no tasks added (recommended)</option>'),"blank default selected");
+  assert(app.includes("Example template: Website Project — adds 3 example tasks"),"template options labelled example");
+  assert(app.includes("function updateTemplateWarning()")&&app.includes('id="wsTemplateWarning"'),"warning before signing");
+  assert(app.includes("Warning — example template selected")&&app.includes("Choose Blank instead"),"warn + blank escape");
+  assert(app.includes("How a private workspace works")&&app.includes("Outline your own tasks")&&app.includes("Lock each task escrow"),"create flow explained");
+  assert(app.includes("EXAMPLE template tasks will be added")&&app.includes("None — Blank Workspace. No tasks are added"),"confirm modal tasks row");
+  assert(app.includes("example:true,templateName:tpl.name"),"template tasks labelled in data");
+  assert(app.includes("Example / template task")&&app.includes("Delete all example tasks")&&app.includes("function deleteExampleTasks"),"label + delete all");
+  assert(app.includes("Private tasks in this space only")&&app.includes("not a public job market"),"private model on tasks screen");
+  assert(app.includes("No tasks yet.")&&app.includes('id="emptyAddTaskBtn"')&&app.includes("nothing was auto-created"),"empty state + Add task");
+  assert(app.includes("Blank workspace created with zero tasks"),"blank success message");
+  assert(!app.includes('$("wsName").value=tpl.name'),"template no longer auto-fills name");
+  assert(css.includes(".template-warning")&&css.includes(".flowsteps"),"v33 styles");
 });
 console.log(`\n${n}/${n} tests passed`);
