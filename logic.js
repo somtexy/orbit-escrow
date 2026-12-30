@@ -480,7 +480,7 @@ export const PAGES=[
  {id:"app",hash:"#app",label:"Dashboard",title:"Dashboard — OrbitEscrow"}];
 export const PAGE_IDS=PAGES.map(p=>p.id);
 export function pageMeta(id){return PAGES.find(p=>p.id===id)||PAGES[0]}
-export const DASH_SECTIONS=["overview","workspaces","create","workspace","members","tasks","appeals","transactions","notifications","tools","profile"];
+export const DASH_SECTIONS=["overview","workspaces","create","workspace","members","tasks","chat","appeals","transactions","notifications","tools","profile"];
 export function dashHash(section){return "#app/"+(DASH_SECTIONS.includes(section)?section:"overview")}
 export function parseRoute(hash=""){
   const h=String(hash).replace(/^#/,"").replace(/^\//,"");
@@ -829,12 +829,28 @@ export function canRateTask(task,raterWallet){
   if((task.ratings||[]).some(r=>r.rater===raterWallet))return{ok:false,error:"You already rated this task."};
   return{ok:true,ratedWallet:raterWallet===task.payer?task.freelancer:task.payer};
 }
-export function validateDeliverable({label,url,notes,version}={}){
+/* v35 deliverable types: ALL options available. Freelancer chooses
+   the type, each with professional icon, hint and host validation. */
+export const DELIVERABLE_TYPES=[
+ {id:"figma",label:"Figma link",icon:"palette",hint:"Paste the Figma file/design link and set sharing so the payer can open it.",placeholder:"https://www.figma.com/design/…",hosts:["figma.com"]},
+ {id:"drive",label:"Google Drive file / folder",icon:"folder",hint:"Paste the Drive file or folder link and set sharing to anyone with the link, or share with the payer.",placeholder:"https://drive.google.com/file/d/…",hosts:["drive.google.com","docs.google.com"]},
+ {id:"github",label:"GitHub repo",icon:"code",hint:"Paste the repository (or pull request / release) link. Make sure the payer can access it.",placeholder:"https://github.com/owner/repo",hosts:["github.com"]},
+ {id:"preview",label:"Live website preview",icon:"globe",hint:"Paste the deployed preview/staging URL the payer can open and test.",placeholder:"https://your-preview.example.com",hosts:null},
+ {id:"document",label:"Document",icon:"file",hint:"Link to the document (PDF, Doc, sheet, slides) hosted anywhere the payer can open.",placeholder:"https://…/final-document.pdf",hosts:null},
+ {id:"image",label:"Image",icon:"image",hint:"Link to the final image/design export (PNG, JPG, SVG) the payer can view or download.",placeholder:"https://…/final-design.png",hosts:null},
+ {id:"final-file",label:"Final file",icon:"package",hint:"Link to the final delivered file or archive (zip, source files) for download.",placeholder:"https://…/final-files.zip",hosts:null},
+ {id:"other",label:"Other link",icon:"link",hint:"Any other deliverable link the payer can open — video, audio, Notion, Loom, etc.",placeholder:"https://…",hosts:null},
+];
+export function deliverableType(id){return DELIVERABLE_TYPES.find(t=>t.id===id)||DELIVERABLE_TYPES.at(-1)}
+export function validateDeliverable({label,url,notes,version,type}={}){
   const l=String(label||"").trim(),u=String(url||"").trim();
+  const t=deliverableType(String(type||"other").trim()||"other");
   if(!l)return{ok:false,error:"Give the deliverable a label (e.g. Final Figma file)."};
-  let parsed;try{parsed=new URL(u)}catch{return{ok:false,error:"Deliverable link must be a valid URL (Drive, GitHub, Figma or live preview)."}}
+  let parsed;try{parsed=new URL(u)}catch{return{ok:false,error:"Deliverable link must be a valid URL. "+t.hint}};
   if(!["http:","https:"].includes(parsed.protocol))return{ok:false,error:"Deliverable link must start with https://"};
-  return{ok:true,label:l,url:u,notes:String(notes||"").trim().slice(0,1000),version:String(version||"").trim().slice(0,40)};
+  if(t.hosts&&!t.hosts.some(h=>parsed.hostname===h||parsed.hostname.endsWith("."+h)))
+    return{ok:false,error:`That link is not a ${t.label} link (${parsed.hostname}). Paste a ${t.hosts.join(" or ")} link, or choose a different deliverable type.`};
+  return{ok:true,label:l,url:u,type:t.id,typeLabel:t.label,icon:t.icon,notes:String(notes||"").trim().slice(0,1000),version:String(version||"").trim().slice(0,40)};
 }
 /* v34 deliverables through the platform: the person who paid receives
    what they paid for inside the task. MVP stores deliverable links and
@@ -853,7 +869,7 @@ export function deliverableStatus(task){
 export function submitDeliverable(task,input,by,at){
   const v=validateDeliverable(input);if(!v.ok)return v;
   const version=v.version||("v"+((task.deliverables||[]).length+1));
-  const entry={label:v.label,url:v.url,notes:v.notes,version,by:by||null,at:at||Date.now(),status:"submitted"};
+  const entry={label:v.label,url:v.url,type:v.type,typeLabel:v.typeLabel,icon:v.icon,notes:v.notes,version,by:by||null,at:at||Date.now(),status:"submitted"};
   task.deliverables=[...(task.deliverables||[]),entry];
   task.deliverableStatus="submitted";
   task.completion={...(task.completion||{}),deliveredAt:entry.at,evidence:v.url};
@@ -872,6 +888,85 @@ export function acceptDeliverable(task,at){
   task.deliverableStatus="accepted";
   task.completion={...(task.completion||{}),payerConfirmedAt:at||Date.now()};
   return{ok:true,status:deliverableStatus(task)};
+}
+/* v35 workspace mini chat: people in a private space communicate
+   inside OrbitEscrow. Honest MVP: messages are browser-local records
+   in the workspace until backend is connected — no fake realtime
+   across devices. Backend realtime chat is roadmap. Support appeal
+   chat remains separate. */
+export function validateChatMessage(text){
+  const t=String(text||"").trim();
+  if(!t)return{ok:false,error:"Write a message first."};
+  if(t.length>2000)return{ok:false,error:"Message is too long (2000 characters max)."};
+  return{ok:true,text:t};
+}
+export function postChatMessage(ws,{text,by,name,taskId,taskTitle,kind,at}={}){
+  const v=validateChatMessage(text);if(!v.ok)return v;
+  const entry={id:"msg_"+(at||Date.now())+"_"+Math.random().toString(36).slice(2,7),
+    text:v.text,by:by||null,name:String(name||"").trim().slice(0,80)||null,
+    taskId:taskId||null,taskTitle:taskTitle||null,kind:kind||"message",at:at||Date.now()};
+  ws.chat=[...(ws.chat||[]),entry].slice(-500);
+  return{ok:true,entry};
+}
+export function postSystemChat(ws,text,{taskId,taskTitle,at}={}){
+  return postChatMessage(ws,{text,by:null,name:"OrbitEscrow",taskId,taskTitle,kind:"system",at});
+}
+export function chatMessages(ws){return[...(ws?.chat||[])].sort((a,b)=>(a.at||0)-(b.at||0))}
+export function unreadChatCount(ws,viewerAddr,lastReadAt){
+  const since=Number(lastReadAt||0);
+  return chatMessages(ws).filter(m=>(m.at||0)>since&&m.by!==viewerAddr).length;
+}
+export function markChatRead(ws,viewerAddr,at){
+  ws.chatRead={...(ws.chatRead||{}),[viewerAddr||"local"]:at||Date.now()};
+  return ws.chatRead[viewerAddr||"local"];
+}
+
+/* v35 wallet profile model: one profile per Stellar address (unique).
+   Connected wallet is identity; Albedo password/signing proves
+   ownership. No extra password/KYC. Backend profile when configured,
+   local fallback labelled in UI. */
+export function profileInitials(name,address){
+  const n=String(name||"").trim();
+  if(n)return n.split(/\s+/).slice(0,2).map(w=>w[0].toUpperCase()).join("");
+  return String(address||"G?").slice(0,2).toUpperCase();
+}
+export function normalizeProfile(row,address){
+  if(!row&&!address)return null;
+  const wallet=row?.wallet_address||row?.wallet||address;
+  return{wallet,username:row?.username||null,
+    displayName:row?.display_name||row?.displayName||null,
+    avatarUrl:row?.avatar_url||row?.avatarUrl||null,
+    bio:row?.bio||"",role:row?.role||"both",
+    createdAt:row?.created_at?new Date(row.created_at).getTime():(row?.createdAt||null),
+    lastSeenAt:row?.last_seen_at?new Date(row.last_seen_at).getTime():(row?.lastSeenAt||null),
+    reputationAvg:row?.reputation_avg??row?.reputationAvg??0,
+    reputationCount:row?.reputation_count??row?.reputationCount??0};
+}
+export function profileDisplay(profile,address,fallbackName){
+  const name=profile?.displayName||fallbackName||(profile?.username?"@"+profile.username:null)||"Wallet user";
+  return{name,short:address?shortAddr(address):"",avatarUrl:profile?.avatarUrl||null,
+    initials:profileInitials(name==="Wallet user"?null:name,address)};
+}
+export function validateProfileEdit({displayName,avatarUrl,bio,role}={}){
+  const dn=String(displayName||"").trim().slice(0,80);
+  const av=String(avatarUrl||"").trim();
+  if(av){let u;try{u=new URL(av)}catch{return{ok:false,error:"Avatar must be a valid https image link, or leave it empty for initials."}}
+    if(u.protocol!=="https:")return{ok:false,error:"Avatar link must start with https://"};}
+  const r=["owner","freelancer","both","support"].includes(role)?role:"both";
+  return{ok:true,displayName:dn||null,avatarUrl:av||null,bio:String(bio||"").trim().slice(0,500),role:r};
+}
+export function profileSummary(workspaces=[],address){
+  let spaces=0,tasksAssigned=0,deliverables=0,chatMessages=0;
+  for(const ws of workspaces||[]){
+    const member=(ws.members||[]).some(m=>m.address===address)||ws.owner===address;
+    if(member)spaces++;
+    for(const t of ws.tasks||[]){
+      if(t.freelancer===address)tasksAssigned++;
+      deliverables+=(t.deliverables||[]).filter(d=>d.by===address).length;
+    }
+    chatMessages+=(ws.chat||[]).filter(m=>m.by===address).length;
+  }
+  return{spaces,tasksAssigned,deliverables,chatMessages};
 }
 export const WORKSPACE_TEMPLATES=[
  {id:"website",icon:"globe",name:"Website Project",description:"Design + build + copy for a website, paid per milestone.",
@@ -909,7 +1004,7 @@ export function proofData(ws,task,nowUnix){
     payer:task.payer,freelancer:task.freelancer,freelancerName:task.freelancerName||"Freelancer",
     deadlineUnix:task.deadlineUnix,balanceId:task.balanceId||null,
     lockTx:task.lockTx||null,settleTx:task.settleTx||null,fee:task.fee||null,
-    deliverableStatus:deliverableStatus(task),deliverables:(task.deliverables||[]).map(d=>({label:d.label,url:d.url,notes:d.notes||"",version:d.version||"",at:d.at||null})),
+    deliverableStatus:deliverableStatus(task),deliverables:(task.deliverables||[]).map(d=>({label:d.label,url:d.url,type:d.type||"other",typeLabel:d.typeLabel||deliverableType(d.type).label,icon:d.icon||deliverableType(d.type).icon,notes:d.notes||"",version:d.version||"",at:d.at||null})),
     reputation:reputationSummary(task.ratings||[])};
 }
 export function proofHash(wsId,taskId){return"#proof/"+encodeURIComponent(wsId)+"/"+encodeURIComponent(taskId)}

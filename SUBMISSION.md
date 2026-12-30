@@ -172,3 +172,10 @@ Blank workspace default (zero auto tasks); example templates warn + label + dele
 Tasks optional (zero-task workspace fully works; gentle recommendation only), freelancer task visibility with Assigned-to-me filter, and space name shown on every task card/activity/notification.
 
 Deliverables: submitted inside tasks with links/notes/version, payer review/revision/accept in platform, status + space/task name shown; link-based MVP, backend file storage roadmap.
+
+## v35 update (30 Dec)
+Deliverable type options all available (Figma, Google Drive, GitHub, live preview, document, image, final file, other) with icons, hints and validation; multiple deliverables per task. New Dashboard Workspace Chat screen for people in a private space, with deliverable/revision/acceptance system messages and unread badge; browser-local until backend realtime is connected (stated honestly in-app), support appeal chat separate.
+
+Backend: Supabase schema/RLS/realtime/storage + verify-wallet Edge Function + sync client complete in repo; live connection needs project URL/anon key (BACKEND-SETUP.md). Local Mode labelled honestly until connected.
+
+Identity: wallet address is identity; Albedo password/signing is enough, no extra password/KYC burden.

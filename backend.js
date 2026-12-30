@@ -1,9 +1,9 @@
-// OrbitEscrow v14 backend client (Supabase REST/Auth, no SDK dependency).
+// OrbitEscrow v35 backend client (Supabase REST/Auth, no SDK dependency).
 // Local Mode when config.js is empty: everything keeps working in-browser
 // and the UI labels it. Backend Mode when SUPABASE_URL + ANON_KEY are set:
 // profiles/invites/workspaces/appeals/notifications sync via PostgREST,
 // protected by the RLS policies in supabase-schema.sql.
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js?v=29";
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js?v=35";
 
 export const backendConfigured = () =>
   /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(SUPABASE_URL || "") &&
@@ -87,7 +87,7 @@ export const pushWorkspace = (ws, ownerWallet) =>
             updated_at: new Date().toISOString() } })
     .then(rows => rows && rows[0]);
 export const pullWorkspaces = () =>
-  rest("workspaces?select=*,workspace_members(*),tasks(*,escrows(*),deliverables(*))&order=created_at.desc");
+  rest("workspaces?select=*,workspace_members(*),tasks(*,escrows(*),deliverables(*)),chat_messages(*)&order=created_at.desc");
 
 export const createInvite = invite =>
   rest("invites", { method: "POST", prefer: "return=representation", body: invite })
@@ -106,3 +106,161 @@ export const postAppealMessage = m =>
 export const publicEscrowProof = balanceId =>
   rest("escrows?select=*,tasks(title,amount_xlm,status,payer_wallet,freelancer_wallet,deadline_unix)&balance_id=eq."
     + encodeURIComponent(balanceId) + "&limit=1").then(rows => rows && rows[0] || null);
+
+// ---------- v35: workspace chat, full record sync, realtime, storage ----------
+export const postChatMessageBackend = m =>
+  rest("chat_messages?on_conflict=client_id", { method: "POST",
+    prefer: "resolution=merge-duplicates,return=representation", body: m })
+    .then(rows => rows && rows[0]);
+export const pullChatMessages = workspaceBackendId =>
+  rest("chat_messages?select=*&workspace_id=eq." + encodeURIComponent(workspaceBackendId)
+    + "&order=created_at.asc&limit=500");
+export const markChatReadBackend = (workspaceBackendId, wallet) =>
+  rest("chat_reads?on_conflict=workspace_id,wallet_address", { method: "POST",
+    prefer: "resolution=merge-duplicates",
+    body: { workspace_id: workspaceBackendId, wallet_address: wallet,
+            last_read_at: new Date().toISOString() } });
+export const postTransactionRecord = t =>
+  rest("transactions?on_conflict=client_id", { method: "POST",
+    prefer: "resolution=merge-duplicates,return=representation", body: t })
+    .then(rows => rows && rows[0]);
+
+// Realtime chat via Supabase Realtime (Phoenix channel protocol, no SDK).
+// Returns an unsubscribe function. Only call when backendConfigured()
+// and the user has a session — RLS still decides what rows arrive.
+export function subscribeChatMessages(workspaceBackendId, onInsert) {
+  if (!backendConfigured() || !workspaceBackendId) return () => {};
+  const base = SUPABASE_URL.replace(/^https:/, "wss:").replace(/\/$/, "");
+  const url = base + "/realtime/v1/websocket?apikey=" + encodeURIComponent(SUPABASE_ANON_KEY)
+    + "&vsn=1.0.0";
+  let sock, heartbeat, closed = false, ref = 0;
+  const topic = "realtime:public:chat_messages:workspace_id=eq." + workspaceBackendId;
+  try { sock = new WebSocket(url); } catch (e) { return () => {}; }
+  sock.onopen = () => {
+    sock.send(JSON.stringify({ topic, event: "phx_join", ref: String(++ref), payload: {
+      config: { broadcast: { self: false }, presence: { key: "" },
+        postgres_changes: [{ event: "INSERT", schema: "public", table: "chat_messages",
+          filter: "workspace_id=eq." + workspaceBackendId }] },
+      access_token: accessToken || SUPABASE_ANON_KEY } }));
+    heartbeat = setInterval(() => { if (sock.readyState === 1)
+      sock.send(JSON.stringify({ topic: "phoenix", event: "heartbeat",
+        ref: String(++ref), payload: {} })); }, 25000);
+  };
+  sock.onmessage = ev => {
+    try { const m = JSON.parse(ev.data);
+      const rec = m.payload && m.payload.data && m.payload.data.record;
+      if (rec && rec.workspace_id === workspaceBackendId) onInsert(rec);
+    } catch (e) {}
+  };
+  sock.onclose = () => { clearInterval(heartbeat);
+    if (!closed) setTimeout(() => { if (!closed) subscribeChatMessages(workspaceBackendId, onInsert); }, 4000); };
+  return () => { closed = true; clearInterval(heartbeat); try { sock.close(); } catch (e) {} };
+}
+
+// Full workspace record sync: workspace + members + tasks + deliverables
+// + chat. Client ids make every upsert idempotent (safe to re-run).
+export async function syncWorkspaceRecords(ws, ownerWallet) {
+  const row = await pushWorkspace({ ...ws,
+    budget_xlm: ws.budget || null }, ownerWallet);
+  const wid = row && row.id; if (!wid) throw new Error("Workspace sync failed.");
+  // budget fields (separate patch so older schemas still sync the core)
+  try { await rest("workspaces?id=eq." + wid, { method: "PATCH", body: {
+    budget_xlm: ws.budget ? Number(ws.budget) : null,
+    budget_balance_id: ws.budgetBalanceId || null,
+    budget_tx: ws.budgetTx || null, budget_funded: !!ws.budgetBalanceId } }); } catch (e) {}
+  for (const m of ws.members || []) {
+    try { await rest("workspace_members?on_conflict=workspace_id,wallet_address",
+      { method: "POST", prefer: "resolution=merge-duplicates",
+        body: { workspace_id: wid, wallet_address: m.address,
+                display_name: m.name || null, role: "freelancer", status: "active" } }); } catch (e) {}
+  }
+  const taskBackendIds = {};
+  for (const t of ws.tasks || []) {
+    if (!t.freelancer || !t.payer) continue;
+    const rows = await rest("tasks?on_conflict=client_id", { method: "POST",
+      prefer: "resolution=merge-duplicates,return=representation",
+      body: { client_id: t.id, workspace_id: wid, title: t.title,
+        description: t.description || "", terms: t.terms || "",
+        payer_wallet: t.payer, freelancer_wallet: t.freelancer,
+        freelancer_name: t.freelancerName || null,
+        amount_xlm: Number(t.amount), deadline_unix: t.deadlineUnix,
+        status: t.closedAs || (t.balanceId ? "locked" : "draft"),
+        deliverable_status: t.deliverableStatus || null,
+        is_example: !!t.templateDraft, template_name: t.templateName || null } });
+    const tid = rows && rows[0] && rows[0].id; if (!tid) continue;
+    taskBackendIds[t.id] = tid; t.backendId = tid;
+    for (const d of t.deliverables || []) {
+      try { await postDeliverable({ client_id: t.id + ":" + (d.version || "") + ":" + (d.at || ""),
+        task_id: tid, submitted_by: d.by || t.freelancer, label: d.label,
+        url: d.url || null, type: d.type || "other", version: d.version || null,
+        note: d.notes || "", storage_path: d.storagePath || null }); } catch (e) {}
+    }
+  }
+  for (const m of ws.chat || []) {
+    try { await postChatMessageBackend({ client_id: m.id, workspace_id: wid,
+      task_id: m.taskId ? (taskBackendIds[m.taskId] || null) : null,
+      task_title: m.taskTitle || null, sender_wallet: m.by || null,
+      sender_name: m.name || null, kind: m.kind || "message", body: m.text,
+      created_at: m.at ? new Date(m.at).toISOString() : undefined }); } catch (e) {}
+  }
+  return { workspaceBackendId: wid, taskBackendIds };
+}
+
+// Deliverable file storage (private bucket, members-only via RLS).
+// Path: <workspace_id>/<task_id>/<filename>. Returns storage path.
+export async function uploadDeliverableFile(workspaceBackendId, taskBackendId, file) {
+  if (!backendConfigured()) throw new Error("Backend not configured (Local Mode).");
+  const safe = String(file.name || "deliverable").replace(/[^\w.\-]+/g, "_");
+  const path = workspaceBackendId + "/" + (taskBackendId || "task") + "/"
+    + Date.now() + "-" + safe;
+  const r = await fetch(SUPABASE_URL.replace(/\/$/, "")
+    + "/storage/v1/object/deliverables/" + path.split("/").map(encodeURIComponent).join("/"), {
+    method: "POST",
+    headers: { apikey: SUPABASE_ANON_KEY,
+      Authorization: "Bearer " + (accessToken || SUPABASE_ANON_KEY),
+      "Content-Type": file.type || "application/octet-stream" },
+    body: file });
+  if (!r.ok) throw new Error("Upload failed (" + r.status + "). Check the deliverables bucket + policies (BACKEND-SETUP.md).");
+  return path;
+}
+export async function signedDeliverableUrl(storagePath, expiresIn = 3600) {
+  const r = await fetch(SUPABASE_URL.replace(/\/$/, "")
+    + "/storage/v1/object/sign/deliverables/"
+    + storagePath.split("/").map(encodeURIComponent).join("/"), {
+    method: "POST",
+    headers: { apikey: SUPABASE_ANON_KEY,
+      Authorization: "Bearer " + (accessToken || SUPABASE_ANON_KEY),
+      "Content-Type": "application/json" },
+    body: JSON.stringify({ expiresIn }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.signedURL) throw new Error(j.message || "Could not sign download URL.");
+  return SUPABASE_URL.replace(/\/$/, "") + "/storage/v1" + j.signedURL;
+}
+
+// ---------- v35 wallet profiles (one per Stellar address) ----------
+export async function ensureWalletProfile(walletAddress, displayName) {
+  const existing = await findProfileByWallet(walletAddress);
+  if (existing) {
+    if (hasSession()) {
+      try { await rest("profiles?wallet_address=eq." + encodeURIComponent(walletAddress),
+        { method: "PATCH", body: { last_seen_at: new Date().toISOString() } }); } catch (e) {}
+    }
+    return { profile: existing, created: false };
+  }
+  if (!hasSession()) return { profile: null, created: false, needsSignIn: true };
+  const username = "wallet_" + walletAddress.slice(1, 9).toLowerCase();
+  const rows = await rest("profiles?on_conflict=wallet_address", { method: "POST",
+    prefer: "resolution=merge-duplicates,return=representation",
+    body: { username, wallet_address: walletAddress,
+            display_name: displayName || null, role: "both",
+            last_seen_at: new Date().toISOString() } });
+  return { profile: rows && rows[0], created: true };
+}
+export const updateWalletProfile = (walletAddress, fields) =>
+  rest("profiles?wallet_address=eq." + encodeURIComponent(walletAddress),
+    { method: "PATCH", prefer: "return=representation", body: {
+      display_name: fields.displayName, avatar_url: fields.avatarUrl,
+      bio: fields.bio, role: fields.role,
+      last_seen_at: new Date().toISOString(),
+      updated_at: new Date().toISOString() } })
+    .then(rows => rows && rows[0]);

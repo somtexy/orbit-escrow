@@ -9,6 +9,7 @@ import * as StellarSdk from "npm:@stellar/stellar-sdk@12";
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
@@ -45,11 +46,18 @@ Deno.serve(async (req) => {
       `Signing proves you own this wallet. It moves no funds.`;
     // Freighter signs the SEP-53 prefixed message hash; verify both forms.
     const kp = StellarSdk.Keypair.fromPublicKey(wallet_address);
-    const sig = Buffer.from(signature, "base64");
+    // Wallets return the signature as base64 or hex depending on signer
+    // (Albedo via Stellar Wallets Kit); accept both, verify every form:
+    // raw message, SEP-53 prefixed hash, and plain message hash.
+    const sigText = String(signature || "").trim();
+    const sig = /^[0-9a-fA-F]{128}$/.test(sigText)
+      ? Buffer.from(sigText, "hex") : Buffer.from(sigText, "base64");
+    if (sig.length !== 64) return json({ error: "Signature format not recognised." }, 401);
     const sep53 = StellarSdk.hash(Buffer.concat([
       Buffer.from("Stellar Signed Message:\n"), Buffer.from(message),
     ]));
-    const ok = kp.verify(sep53, sig) || kp.verify(Buffer.from(message), sig);
+    const ok = kp.verify(sep53, sig) || kp.verify(Buffer.from(message), sig)
+      || kp.verify(StellarSdk.hash(Buffer.from(message)), sig);
     if (!ok) return json({ error: "Signature does not match this wallet." }, 401);
 
     // Deterministic internal email per wallet (never shown to users).
@@ -69,6 +77,10 @@ Deno.serve(async (req) => {
       }
       if (profile) await admin.from("profiles").update({ auth_user_id: userId })
         .eq("wallet_address", wallet_address);
+      else await admin.from("profiles").insert({
+        auth_user_id: userId, wallet_address,
+        username: "wallet_" + wallet_address.slice(1, 9).toLowerCase(),
+      });
     }
     // Mint a session via magic-link token exchange.
     const { data: link, error: linkErr } = await admin.auth.admin.generateLink({ type: "magiclink", email });

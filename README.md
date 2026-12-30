@@ -413,3 +413,14 @@ Default create = Blank Workspace with zero tasks. User outlines tasks themselves
 Tasks are optional, never compulsory: a workspace, its members and locked budget work with zero tasks. Adding tasks is only a gentle recommendation to delegate different amounts from the locked budget to different jobs. Freelancers added to a space see that space's tasks in Tasks, with All / Assigned to me / Unassigned filters and space switcher chips. Every task card shows "Space: <workspace name>" (plus Assigned to you where relevant), and activity/notifications/deadline messages include the space name, so a freelancer in 2–3 spaces knows which task is from which space.
 
 Deliverables through the platform: freelancer submits link(s) (Drive/GitHub/Figma/live preview) with notes and version inside the task; payer opens/downloads from the task or workspace Deliverables section, requests revision or accepts (acceptance confirms completion). Status: none/submitted/revision requested/accepted, with space + task name on every deliverable. Honest MVP: links/records stored in workspace, files hosted at freelancer link; backend file storage roadmap.
+
+## v35 (30 Dec 2026) — deliverable types + workspace chat
+
+- Deliverable submission: freelancer chooses the type — **Figma link, Google Drive file/folder, GitHub repo, live website preview, document, image, final file, or other link** — each with a professional SVG icon, per-type hint/placeholder and host validation (Figma/Drive/GitHub links must be on those hosts; other types accept any https link). Label, version and notes included; **multiple deliverables per task** allowed. Payer review shows type icon + label, open/download, request revision or accept.
+- **Workspace Chat** is its own Dashboard screen: private mini chat for people in the selected space, sender name/address, timestamps, task/space context, unread badge, and system messages when a deliverable is submitted, revision requested, or accepted. Honest MVP: messages are browser-local workspace records until the backend is connected — not yet realtime across devices; backend realtime chat is roadmap. Support appeal chat remains separate in Appeals.
+
+Backend build (v35): complete Supabase schema (chat, transactions, typed deliverables, storage bucket, realtime, members-only RLS), wallet-signature Edge Function, frontend sync/realtime client with honest Local Mode fallback. Connect via BACKEND-SETUP.md — needs your Supabase project URL + anon key.
+
+Identity: connected wallet address is identity. Albedo password/signing approval inside Albedo is enough — no extra OrbitEscrow password, KYC, or identity form. Backend session uses one wallet signature only.
+
+Wallet profiles: on connect, a profile is created/loaded keyed by Stellar address (backend when configured, local fallback labelled), with display name/avatar/bio/role, spaces/tasks/deliverables/chat identity shown across members, chat and deliverables. No extra password.

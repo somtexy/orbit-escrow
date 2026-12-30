@@ -1,4 +1,7 @@
--- OrbitEscrow v14 — Supabase schema (FIXED, re-exported 2026-12-28)
+-- OrbitEscrow v35 — Supabase schema (backend build, 2026-12-30)
+-- Profiles/wallet identity, workspaces, members, tasks, escrows,
+-- deliverables (typed), workspace chat + realtime, appeals,
+-- notifications, transactions, storage bucket for deliverable files.
 -- IMPORTANT: delete the old query in SQL Editor first, then paste this
 -- ENTIRE file and Run. Do not edit lines while pasting on phone — a stray
 -- semicolon after "invitee_username text," caused the 42601 error.
@@ -322,3 +325,150 @@ drop policy if exists activity_member on public.activity;
 create policy activity_member on public.activity for all to authenticated
   using (workspace_id is null or public.is_member(workspace_id))
   with check (workspace_id is null or public.is_member(workspace_id));
+
+-- =====================================================================
+-- v35 backend completion: budget, typed deliverables, workspace chat,
+-- transactions, realtime, storage. Safe to re-run (IF NOT EXISTS).
+-- =====================================================================
+
+-- workspace signed budget (locked before creation, claimable balance)
+alter table public.workspaces add column if not exists budget_xlm numeric(20,7);
+alter table public.workspaces add column if not exists budget_balance_id text;
+alter table public.workspaces add column if not exists budget_tx text;
+alter table public.workspaces add column if not exists budget_funded boolean not null default false;
+
+-- task completion / deliverable state / template labelling
+alter table public.tasks add column if not exists deliverable_status text
+  check (deliverable_status in ('none','submitted','revision-requested','accepted'));
+alter table public.tasks add column if not exists delivered_at timestamptz;
+alter table public.tasks add column if not exists payer_confirmed_at timestamptz;
+alter table public.tasks add column if not exists is_example boolean not null default false;
+alter table public.tasks add column if not exists template_name text;
+
+-- typed deliverables (v35: all submission options) + storage file
+alter table public.deliverables add column if not exists client_id text unique;
+alter table public.deliverables add column if not exists type text not null default 'other'
+  check (type in ('figma','drive','github','preview','document','image','final-file','other'));
+alter table public.deliverables add column if not exists version text;
+alter table public.deliverables add column if not exists status text not null default 'submitted'
+  check (status in ('submitted','revision-requested','accepted'));
+alter table public.deliverables add column if not exists storage_path text;
+alter table public.deliverables alter column url drop not null;
+
+-- workspace mini chat (private space chat; appeal chat stays separate)
+create table if not exists public.chat_messages (
+  id uuid primary key default gen_random_uuid(),
+  client_id text unique,
+  workspace_id uuid not null references public.workspaces(id) on delete cascade,
+  task_id uuid references public.tasks(id) on delete set null,
+  task_title text,
+  sender_wallet text,                  -- null for system messages
+  sender_name text,
+  kind text not null default 'message' check (kind in ('message','system')),
+  body text not null check (char_length(body) between 1 and 2000),
+  created_at timestamptz not null default now()
+);
+create index if not exists idx_chat_workspace on public.chat_messages(workspace_id, created_at);
+
+create table if not exists public.chat_reads (
+  workspace_id uuid not null references public.workspaces(id) on delete cascade,
+  wallet_address text not null,
+  last_read_at timestamptz not null default now(),
+  primary key (workspace_id, wallet_address)
+);
+
+-- on-chain transaction records (lock/claim/reclaim/budget funding)
+create table if not exists public.transactions (
+  id uuid primary key default gen_random_uuid(),
+  client_id text unique,
+  workspace_id uuid references public.workspaces(id) on delete set null,
+  task_id uuid references public.tasks(id) on delete set null,
+  wallet_address text,
+  kind text not null check (kind in ('budget-funded','budget-reclaimed','lock','claim','reclaim','fee','other')),
+  label text not null,
+  amount_xlm numeric(20,7),
+  tx_hash text not null,
+  network text not null default 'testnet' check (network in ('testnet','mainnet')),
+  created_at timestamptz not null default now()
+);
+create index if not exists idx_transactions_workspace on public.transactions(workspace_id, created_at desc);
+create index if not exists idx_deliverables_task on public.deliverables(task_id, created_at);
+
+alter table public.chat_messages enable row level security;
+alter table public.chat_reads enable row level security;
+alter table public.transactions enable row level security;
+
+-- chat: members only read/write; sender must be the signed-in wallet
+-- (system messages are inserted by the acting member's session).
+drop policy if exists chat_member_read on public.chat_messages;
+create policy chat_member_read on public.chat_messages for select to authenticated
+  using (public.is_member(workspace_id));
+drop policy if exists chat_member_write on public.chat_messages;
+create policy chat_member_write on public.chat_messages for insert to authenticated
+  with check (public.is_member(workspace_id)
+              and (sender_wallet = public.my_wallet() or kind = 'system'));
+drop policy if exists chat_reads_own on public.chat_reads;
+create policy chat_reads_own on public.chat_reads for all to authenticated
+  using (wallet_address = public.my_wallet() and public.is_member(workspace_id))
+  with check (wallet_address = public.my_wallet() and public.is_member(workspace_id));
+
+-- transactions: members read their space records; actor writes own
+drop policy if exists transactions_member on public.transactions;
+create policy transactions_member on public.transactions for select to authenticated
+  using (workspace_id is null or public.is_member(workspace_id));
+drop policy if exists transactions_write on public.transactions;
+create policy transactions_write on public.transactions for insert to authenticated
+  with check (wallet_address = public.my_wallet()
+              and (workspace_id is null or public.is_member(workspace_id)));
+
+-- realtime: publish chat + deliverables + notifications + appeal msgs
+do $$
+declare t text;
+begin
+  foreach t in array array['chat_messages','deliverables','notifications','appeal_messages','tasks']
+  loop
+    begin
+      execute format('alter publication supabase_realtime add table public.%I', t);
+    exception when duplicate_object then null;
+    end;
+  end loop;
+end $$;
+
+-- storage: private bucket for deliverable files.
+-- Path convention: <workspace_id>/<task_id>/<filename>
+insert into storage.buckets (id, name, public)
+values ('deliverables','deliverables',false)
+on conflict (id) do nothing;
+
+create or replace function public.storage_workspace_id(object_name text)
+returns uuid as $$
+begin
+  return (storage.foldername(object_name))[1]::uuid;
+exception when others then
+  return null;
+end $$ language plpgsql stable security definer;
+
+drop policy if exists deliverable_files_read on storage.objects;
+create policy deliverable_files_read on storage.objects for select to authenticated
+  using (bucket_id = 'deliverables'
+         and public.is_member(public.storage_workspace_id(name)));
+drop policy if exists deliverable_files_write on storage.objects;
+create policy deliverable_files_write on storage.objects for insert to authenticated
+  with check (bucket_id = 'deliverables'
+              and public.is_member(public.storage_workspace_id(name)));
+drop policy if exists deliverable_files_update on storage.objects;
+create policy deliverable_files_update on storage.objects for update to authenticated
+  using (bucket_id = 'deliverables'
+         and public.is_member(public.storage_workspace_id(name)));
+drop policy if exists deliverable_files_delete on storage.objects;
+create policy deliverable_files_delete on storage.objects for delete to authenticated
+  using (bucket_id = 'deliverables'
+         and public.is_member(public.storage_workspace_id(name)));
+
+-- v35 wallet profiles: one profile per connected Stellar address.
+-- Connected wallet = identity; Albedo password/signing proves ownership.
+-- No extra OrbitEscrow password or KYC.
+alter table public.profiles add column if not exists role text
+  check (role in ('owner','freelancer','both','support'));
+alter table public.profiles add column if not exists last_seen_at timestamptz;
+create index if not exists idx_profiles_wallet on public.profiles(wallet_address);

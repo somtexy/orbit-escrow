@@ -1,6 +1,6 @@
 import assert from "node:assert";
 import fs from "node:fs";
-import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,workspaceTotals,countdown,encodeShare,decodeShare,feeBreakdown,PLATFORM_FEE_PERCENT,canDeleteWorkspace,closeApprovalState,requiredApprovers,canEditTask,memberRemovalImpact,refundState,validateAppeal,appealStatusLabel,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,APPEAL_CATEGORIES,RESOLUTION_ACTIONS,normalizeFreighterApi,freighterUnavailableMessage,detectVarialEnvironment,varialDiagnostics,adaptWalletProvider,raceTimeout,VARIAL_DETECT_DELAYS,detectWalletEnvironments,walletDiagnostics,WALLETS,platformOf,walletAction,detectWallets,walletConnectDeepLink,androidIntentUrl,normalizeAlbedoApi,signedXdrFrom,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,PAGE_IDS,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,APP_VERSION,TX_STATES,txStateLabel,isUserRejection,txErrorState,txStateSteps,FALLBACK_XLM_USD,usdEquivalent,formatUsd,xlmUsdLabel,ONBOARDING_STEPS,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,reconnectPlan,RECONNECTABLE_WALLETS,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList,taskRecommendation,tasksForViewer,aggregateTasks,groupTasksByWorkspace,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,WALLET_KIT_WALLETS,kitWalletLabel,isKitLoadFailure,normalizeKitAddress}from"./logic.js";
+import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,workspaceTotals,countdown,encodeShare,decodeShare,feeBreakdown,PLATFORM_FEE_PERCENT,canDeleteWorkspace,closeApprovalState,requiredApprovers,canEditTask,memberRemovalImpact,refundState,validateAppeal,appealStatusLabel,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,APPEAL_CATEGORIES,RESOLUTION_ACTIONS,normalizeFreighterApi,freighterUnavailableMessage,detectVarialEnvironment,varialDiagnostics,adaptWalletProvider,raceTimeout,VARIAL_DETECT_DELAYS,detectWalletEnvironments,walletDiagnostics,WALLETS,platformOf,walletAction,detectWallets,walletConnectDeepLink,androidIntentUrl,normalizeAlbedoApi,signedXdrFrom,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,PAGE_IDS,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,APP_VERSION,TX_STATES,txStateLabel,isUserRejection,txErrorState,txStateSteps,FALLBACK_XLM_USD,usdEquivalent,formatUsd,xlmUsdLabel,ONBOARDING_STEPS,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,reconnectPlan,RECONNECTABLE_WALLETS,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary,profileInitials,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList,taskRecommendation,tasksForViewer,aggregateTasks,groupTasksByWorkspace,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,WALLET_KIT_WALLETS,kitWalletLabel,isKitLoadFailure,normalizeKitAddress}from"./logic.js";
 let n=0;const t=(name,fn)=>{fn();n++;console.log("ok -",name)};
 const G1="GBL6QMARNCLQ4TVO5RCMDKN746PHKPCKIKETFB37JSSR4PJ5DIHU5YDE";
 const G2="GDQZKGOX6WW4M75XP5YAFGMLS5ENLWRXVUSBSLVT6PLOHI5W6QLUTIV4";
@@ -391,7 +391,7 @@ t("v27 Albedo-only picker, final overlay sweep, connected-state fix",()=>{
   const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
   const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
-  assert(wallet.includes('import("./wallet-kit.bundle.js?v=34")'),"kit bundled locally");
+  assert(wallet.includes('import("./wallet-kit.bundle.js?v=35")'),"kit bundled locally");
   assert(wallet.includes("new AlbedoModule()"),"Albedo registered");
   for(const m of["xBullModule","WalletConnectModule","FreighterModule","LobstrModule","HanaModule","RabetModule"])
     assert(!wallet.includes(m),m+" removed — Albedo only (v26 spec)");
@@ -410,7 +410,7 @@ t("v27 Albedo-only picker, final overlay sweep, connected-state fix",()=>{
   assert(css.includes("flex-wrap:wrap")&&css.includes(".sidenav a"),"mobile nav wraps, no overflow");
   assert(html.includes("Try Demo — no wallet, test data")&&html.includes("demoBanner"),"demo clearly separated entry+banner");
   assert(app.includes("visibleWorkspaces")&&app.includes("demo:true"),"demo data filtered from main product");
-  assert(html.includes("styles.css?v=34")&&html.includes("app.js?v=34"),"v34 cache bust");
+  assert(html.includes("styles.css?v=35")&&html.includes("app.js?v=35"),"v35 cache bust");
   assert(css.includes("v27 FINAL mobile overlay sweep"),"v27 overlay sweep present");
   assert(css.includes("overflow-x:clip"),"page overflow clipped");
   assert(css.includes("calc(100vw - 20px)"),"picker sheet equal margins");
@@ -598,5 +598,113 @@ t("v34 deliverables through platform: submit, revision, accept",()=>{
   assert(app.includes("Deliverables in ${esc(ws.name)}"),"workspace deliverables section");
   assert(app.includes("do not fake cloud storage")||app.includes("we do not fake cloud storage"),"honest storage note");
   assert(!app.includes('prompt("Deliverable label'),"old prompt-only deliverable gone");
+});
+
+t("v35 deliverable types: all options, validation, multiple per task",()=>{
+  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
+  const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
+  assert.deepEqual(DELIVERABLE_TYPES.map(t=>t.id),["figma","drive","github","preview","document","image","final-file","other"]);
+  for(const t of DELIVERABLE_TYPES){assert(t.label&&t.icon&&t.hint&&t.placeholder,t.id+" complete");
+    assert(html.includes(`id="i-${t.icon}"`),t.id+" icon in sprite "+t.icon)}
+  const cases={figma:"https://www.figma.com/design/abc",drive:"https://drive.google.com/file/d/xyz",github:"https://github.com/somtexy/orbit-escrow",preview:"https://preview.example.com",document:"https://example.com/final.pdf",image:"https://example.com/final.png","final-file":"https://example.com/final.zip",other:"https://www.loom.com/share/abc"};
+  const task={id:"t9",title:"Site",freelancer:G2,payer:G1,amount:"50",deadlineUnix:2000};
+  for(const [type,url] of Object.entries(cases)){
+    const r=submitDeliverable(task,{type,label:type+" deliverable",url},G2,1000);
+    assert(r.ok,type+" submits");assert.equal(r.entry.type,type);assert.equal(r.entry.typeLabel,deliverableType(type).label)}
+  assert.equal(task.deliverables.length,8,"multiple deliverables per task");
+  assert(!validateDeliverable({type:"figma",label:"x",url:"https://example.com/design"}).ok,"figma host validated");
+  assert(!validateDeliverable({type:"github",label:"x",url:"https://gitlab.com/a/b"}).ok,"github host validated");
+  assert(!validateDeliverable({type:"drive",label:"x",url:"https://dropbox.com/file"}).ok,"drive host validated");
+  assert(validateDeliverable({type:"other",label:"x",url:"https://example.com/anything"}).ok,"other accepts any https");
+  assert(app.includes("deltype-grid")&&app.includes("DELIVERABLE_TYPES.map"),"type selector UI");
+  assert(app.includes("delHint-")&&app.includes("data-deltype"),"per-type hint updates");
+  assert(app.includes("typeLabel||dt.label"),"payer review shows type label");
+  assert(css.includes(".deltype-grid")&&css.includes(".deltype:has(input:checked)"),"v35 type styles");
+});
+t("v35 workspace mini chat: send, system messages, unread, honest MVP",()=>{
+  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
+  const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
+  assert(DASH_SECTIONS.includes("chat"),"chat is own dashboard section");
+  assert.equal(parseRoute("#app/chat").section,"chat");
+  assert.equal(parseRoute("#workspace/ws1/chat").section,"chat");
+  const ws={id:"w1",name:"Alpha Space",members:[{name:"Ada",address:G2}],tasks:[{id:"t1",title:"Logo"}]};
+  assert(!postChatMessage(ws,{text:"  ",by:G1}).ok,"empty message rejected");
+  assert(postChatMessage(ws,{text:"Hello Ada, logo brief is ready.",by:G1,name:"Christian",at:1000}).ok);
+  assert(postChatMessage(ws,{text:"Received, starting today.",by:G2,name:"Ada",taskId:"t1",taskTitle:"Logo",at:1100}).ok);
+  assert(postSystemChat(ws,'Deliverable submitted for "Logo" in Alpha Space: Figma link — Final logo v1.',{taskId:"t1",taskTitle:"Logo",at:1200}).ok);
+  const msgs=chatMessages(ws);assert.equal(msgs.length,3);assert.equal(msgs[2].kind,"system");
+  assert.equal(unreadChatCount(ws,G1,0),2,"unread excludes own");
+  markChatRead(ws,G1,1200);assert.equal(unreadChatCount(ws,G1,ws.chatRead[G1]),0);
+  assert(html.includes('data-dash-screen="chat"')&&html.includes('id="wsChat"')&&html.includes('data-dash="chat"'),"chat screen + nav");
+  assert(app.includes("function chatSection")&&app.includes("chatSendBtn")&&app.includes("sysChat(ws,`Deliverable submitted"),"chat UI + deliverable system message");
+  assert(app.includes("Revision requested for")&&app.includes("Deliverable accepted for"),"revision/accept system messages");
+  assert(app.includes("not yet realtime across devices")&&app.includes("Support appeal chat is separate"),"honest MVP + appeal chat separate");
+  assert(app.includes("chatBadgeSide")&&app.includes("unreadChatCount"),"unread indicator");
+  assert(css.includes(".chatlog")&&css.includes(".chatmsg.system")&&css.includes(".chatbadge"),"v35 chat styles");
+});
+
+t("v35 backend build: schema, RLS, realtime, storage, client fallback",()=>{
+  const sql=fs.readFileSync(new URL("./supabase-schema.sql",import.meta.url),"utf8");
+  const backend=fs.readFileSync(new URL("./backend.js",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const edge=fs.readFileSync(new URL("./supabase-functions-verify-wallet.ts",import.meta.url),"utf8");
+  const setup=fs.readFileSync(new URL("./BACKEND-SETUP.md",import.meta.url),"utf8");
+  const config=fs.readFileSync(new URL("./config.js",import.meta.url),"utf8");
+  for(const tbl of ["profiles","workspaces","workspace_members","tasks","escrows","deliverables","chat_messages","chat_reads","appeals","appeal_messages","notifications","transactions","login_nonces"])
+    assert(sql.includes("create table if not exists public."+tbl),tbl+" table");
+  for(const col of ["budget_xlm","budget_balance_id","type text","storage_path","deliverable_status"])
+    assert(sql.includes(col),col+" column");
+  assert(sql.includes("'figma','drive','github','preview','document','image','final-file','other'"),"deliverable type check");
+  for(const pol of ["chat_member_read","chat_member_write","chat_reads_own","transactions_member","deliverable_files_read","deliverable_files_write"])
+    assert(sql.includes("create policy "+pol),pol+" policy");
+  assert(sql.includes("is_member(workspace_id)"),"members-only RLS");
+  assert(sql.includes("supabase_realtime add table"),"realtime publication");
+  assert(sql.includes("insert into storage.buckets")&&sql.includes("'deliverables','deliverables',false"),"private storage bucket");
+  assert(!/service_role/i.test(config.replace(/NEVER[^\n]*/g,""))||config.includes("NEVER"),"no service role in config");
+  assert(config.includes('SUPABASE_URL = ""'),"honest local mode default, no fake keys");
+  for(const fn of ["postChatMessageBackend","pullChatMessages","subscribeChatMessages","syncWorkspaceRecords","uploadDeliverableFile","signedDeliverableUrl","markChatReadBackend"])
+    assert(backend.includes(fn),fn+" client");
+  assert(backend.includes("postgres_changes")&&backend.includes("chat_messages"),"realtime subscription");
+  assert(app.includes("ensureChatRealtime")&&app.includes("syncWorkspaceRecords"),"app backend integration");
+  assert(app.includes("Local Mode")&&app.includes("no fake realtime"),"honest local label");
+  assert(edge.includes("sig.length !== 64")&&edge.includes("login_nonces"),"edge signature verify");
+  for(const step of ["Step 2","Step 3","Step 5","Step 6","Step 7","two wallets","service_role"])
+    assert(setup.includes(step),"setup "+step);
+});
+
+t("v35 wallet identity: Albedo password enough, no extra password/KYC",()=>{
+  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
+  const setup=fs.readFileSync(new URL("./BACKEND-SETUP.md",import.meta.url),"utf8");
+  assert(html.includes("Your wallet is your identity")&&html.includes("no extra password, KYC"),"identity explained on site");
+  assert(app.includes("no OrbitEscrow password field"),"backend panel explains no password field");
+  assert(!/type="password"/.test(html+app),"no password input anywhere in OrbitEscrow UI");
+  assert(setup.includes("no extra password, no KYC"),"setup identity model");
+});
+
+t("v35 wallet profile: create/load/edit, identity across spaces",()=>{
+  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const backend=fs.readFileSync(new URL("./backend.js",import.meta.url),"utf8");
+  const sql=fs.readFileSync(new URL("./supabase-schema.sql",import.meta.url),"utf8");
+  const prof=normalizeProfile({wallet_address:G2,username:"ada_designs",display_name:"Ada Designer",avatar_url:"https://example.com/a.png",bio:"Brand designer",role:"freelancer",created_at:"2026-12-30T00:00:00Z",last_seen_at:"2026-12-30T01:00:00Z"},G2);
+  assert.equal(prof.wallet,G2);assert.equal(prof.displayName,"Ada Designer");assert.equal(prof.role,"freelancer");
+  assert.equal(profileDisplay(prof,G2).name,"Ada Designer");
+  assert.equal(profileInitials("Ada Designer",G2),"AD");
+  assert(validateProfileEdit({displayName:"Ada",avatarUrl:"https://example.com/a.png",bio:"hi",role:"freelancer"}).ok);
+  assert(!validateProfileEdit({avatarUrl:"http://example.com/a.png"}).ok);
+  assert(!validateProfileEdit({avatarUrl:"not-a-url"}).ok);
+  const ws={name:"Alpha",owner:G1,members:[{name:"Ada",address:G2}],
+    tasks:[{id:"t1",freelancer:G2,deliverables:[{by:G2},{by:G1}]}],
+    chat:[{by:G2,text:"hi"},{by:G1,text:"hello"}]};
+  assert.deepEqual(profileSummary([ws],G2),{spaces:1,tasksAssigned:1,deliverables:1,chatMessages:1});
+  assert(sql.includes("wallet_address text unique not null"),"profile keyed unique by wallet");
+  assert(sql.includes("last_seen_at")&&sql.includes("role text"),"profile role/last seen");
+  assert(backend.includes("ensureWalletProfile")&&backend.includes("updateWalletProfile"),"backend profile client");
+  assert(app.includes("ensureProfileOnConnect")&&app.includes("saveProfileFlow"),"connect creates/loads profile, edit saves");
+  assert(app.includes("avatarHTML(m.address")&&app.includes("avatarHTML(m.by"),"members/chat avatar identity");
+  assert(app.includes("submitted by ${esc(profileFor(d.by"),"deliverable submitter identity");
+  assert(app.includes("Your wallet profile")&&app.includes("profDisplayName"),"profile screen edit");
 });
 console.log(`\n${n}/${n} tests passed`);

@@ -1,6 +1,6 @@
-import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,encodeShare,decodeShare,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress,taskRecommendation,tasksForViewer,aggregateTasks,groupTasksByWorkspace}from"./logic.js?v=34";
-import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,signMessage as kitSignMsg,disconnectWallet as kitDisconnect}from"./wallet.js?v=34";
-import{backendConfigured,hasSession,requestLoginNonce,verifyWalletSignature,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,myNotifications,postRating,postDeliverable,postAppealMessage}from"./backend.js?v=34";
+import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,encodeShare,decodeShare,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress,taskRecommendation,tasksForViewer,aggregateTasks,groupTasksByWorkspace,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary}from"./logic.js?v=35";
+import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,signMessage as kitSignMsg,disconnectWallet as kitDisconnect}from"./wallet.js?v=35";
+import{backendConfigured,hasSession,requestLoginNonce,verifyWalletSignature,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,myNotifications,postRating,postDeliverable,postAppealMessage,postChatMessageBackend,pullChatMessages,markChatReadBackend,subscribeChatMessages,syncWorkspaceRecords,ensureWalletProfile,updateWalletProfile,findProfileByWallet}from"./backend.js?v=35";
 const $=id=>document.getElementById(id);
 const SDK=window.StellarSdk||null, NET=SDK?SDK.Networks.TESTNET:"Test SDF Network ; September 2015";
 const horizon=SDK?new SDK.Horizon.Server("https://horizon-testnet.stellar.org"):null;
@@ -26,6 +26,38 @@ const nowUnix=()=>Math.floor(Date.now()/1000);
 function toast(msg,err=false){const t=$("toast");t.textContent=msg;t.className="toast"+(err?" err":"");setTimeout(()=>t.classList.add("hidden"),5600)}
 function busy(btn,label){if(!btn)return()=>{};const old=btn.innerHTML;btn.disabled=true;btn.innerHTML=`<span class="spinner"></span>${label}`;return()=>{btn.disabled=false;btn.innerHTML=old}}
 const myAddr=()=>mode==="wallet"?walletAddr:mode==="demo"?demoAccounts[0]?.kp.publicKey():null;
+const senderName=()=>{if(myProfile?.displayName)return myProfile.displayName;const ws=selectedWs();const me=myAddr();const m=ws?.members?.find(x=>x.address===me);
+  if(m?.name)return m.name; if(mode==="demo")return demoAccounts[0]?.name||"You (demo)";
+  const pn=localStorage.getItem("orbit_profile_name"); return pn||(me?shortAddr(me):"You")};
+let myProfile=null;const profilesByWallet={};
+function loadLocalProfiles(){try{return JSON.parse(localStorage.getItem("orbit_profiles_v35")||"{}")}catch(e){return{}}}
+function saveLocalProfileFor(p){if(!p?.wallet)return;const all=loadLocalProfiles();all[p.wallet]=p;
+  try{localStorage.setItem("orbit_profiles_v35",JSON.stringify(all))}catch(e){}
+  profilesByWallet[p.wallet]=p;if(p.wallet===myAddr())myProfile=p}
+function profileFor(address,fallbackName){
+  const local=profilesByWallet[address]||loadLocalProfiles()[address]||null;
+  const prof=address===myAddr()?(myProfile||local):local;
+  return profileDisplay(prof,address,fallbackName)}
+function avatarHTML(address,fallbackName,cls="fre"){
+  const d=profileFor(address,fallbackName);
+  return d.avatarUrl?`<img class="avatar avatar-img" src="${esc(d.avatarUrl)}" alt="${esc(d.name)} avatar">`
+    :`<div class="avatar ${cls}">${esc(d.initials)}</div>`}
+async function ensureProfileOnConnect(){
+  const me=myAddr();if(!me||mode!=="wallet")return;
+  const local=loadLocalProfiles()[me];
+  myProfile=normalizeProfile(local,me)||{wallet:me,displayName:localStorage.getItem("orbit_profile_name")||null,avatarUrl:null,bio:"",role:"both",createdAt:Date.now(),lastSeenAt:Date.now()};
+  myProfile.lastSeenAt=Date.now();saveLocalProfileFor(myProfile);
+  if(backendConfigured()){
+    try{const r=await ensureWalletProfile(me,myProfile.displayName);
+      if(r.profile){myProfile=normalizeProfile(r.profile,me);saveLocalProfileFor(myProfile);
+        toast(r.created?"Backend profile created for your wallet — this profile belongs to "+shortAddr(me)
+          :"Backend profile loaded for "+shortAddr(me))}
+      else if(r.needsSignIn)toast("Wallet connected. Backend profile will be created when you do Backend sign-in (sign in Albedo, no extra password).");
+    }catch(e){/* local profile already saved; backend retry on sign-in */}
+  }
+  render();
+}
+const sysChat=(ws,text,task)=>{try{postSystemChat(ws,text,{taskId:task?.id,taskTitle:task?.title})}catch(e){}};
 const isDemoWs=w=>!!w&&(w.demo===true||/\(demo\)/i.test(w.name||""));
 const visibleWorkspaces=()=>workspaces.filter(w=>mode==="demo"?isDemoWs(w):!isDemoWs(w));
 const selectedWs=()=>{const v=visibleWorkspaces();return v.find(w=>w.id===selectedWsId)||v[0]||null};
@@ -166,7 +198,7 @@ async function connectWallet(btn){
     const r=await kitConnect();
     if(!isStellarAddress(r.address))throw new Error("Wallet did not return a Stellar address.");
     mode="wallet";walletAddr=r.address;walletName=r.walletName;demoAccounts=[];pendingReconnect=null;
-    saveWalletSession();
+    saveWalletSession();ensureProfileOnConnect();
     toast("Wallet connected: "+shortAddr(walletAddr)+" ("+walletName+") — tap Open Dashboard when ready.");
     render(); // v29: stay on current page; connecting never swaps homepage for dashboard
   }catch(e){
@@ -1001,14 +1033,19 @@ function taskCard(ws,task,now){
     ${task.disputed?`<p>${icon('scale')} Disputed — funds follow the deadline rule; Soroban approval/arbitration is roadmap, no fake resolution.</p>`:""}
     ${task.refundOwed?`<p>${icon('alert')} Escrow claimed, refund payment still owed to payer.</p>`:""}
     ${(()=>{const ds=deliverableStatus(task);return`<div class="note deliverables"><b>${icon('package')} Deliverables — ${esc(ws.name)} · ${esc(task.title)}</b> <span class="badge ${ds.key==="accepted"?"locked":ds.key==="submitted"?"example":"draft"}">${esc(ds.label)}</span>
-      ${(task.deliverables||[]).length?task.deliverables.map(d=>`<p><b>${esc(d.label)}</b> ${esc(d.version||"")} · ${d.at?new Date(d.at).toLocaleString():""}<br><span>${esc(ws.name)} · ${esc(task.title)}</span>${d.notes?`<br>${esc(d.notes)}`:""}<br><a class="btn ghost small" href="${esc(d.url)}" target="_blank" rel="noopener">${icon('external')} Open / download deliverable</a></p>`).join(""):`<p>No deliverable submitted yet. The freelancer submits the work here inside the task — Drive, GitHub, Figma or live-preview link — so the payer receives what they paid for through OrbitEscrow.</p>`}
+      ${(task.deliverables||[]).length?task.deliverables.map(d=>{const dt=deliverableType(d.type);return`<p class="deliverable-entry">${icon(dt.icon)} <b>${esc(d.label)}</b> <span class="badge draft">${icon(dt.icon)} ${esc(d.typeLabel||dt.label)}</span> ${esc(d.version||"")} · ${d.at?new Date(d.at).toLocaleString():""}<br><span>${esc(ws.name)} · ${esc(task.title)} · submitted by ${esc(profileFor(d.by,task.freelancerName).name)} ${d.by?esc(shortAddr(d.by)):""}</span>${d.notes?`<br>${esc(d.notes)}`:""}<br><a class="btn ghost small" href="${esc(d.url)}" target="_blank" rel="noopener">${icon('external')} Open / download deliverable</a></p>`}).join(""):`<p>No deliverable submitted yet. The freelancer submits the work here inside the task — Figma, Google Drive, GitHub, live preview, document, image or final file — so the payer receives what they paid for through OrbitEscrow. Multiple deliverables per task are allowed.</p>`}
       ${task.revisionRequest&&ds.key==="revision-requested"?`<p>${icon('edit')} <b>Revision requested:</b> ${esc(task.revisionRequest.note||"Please revise and resubmit.")}</p>`:""}
       <p class="formnote">Honest storage note: this MVP stores deliverable links and records in the workspace; the files stay hosted at the freelancer's link. Backend file upload/storage is roadmap — we do not fake cloud storage.</p>
       ${deliverableDraftTaskId===task.id?`<div class="deliverable-form">
+        <label>Deliverable type — choose what you are submitting</label>
+        <div class="deltype-grid" role="radiogroup" aria-label="Deliverable type">
+        ${DELIVERABLE_TYPES.map((t,i)=>`<label class="deltype"><input type="radio" name="delType-${task.id}" value="${t.id}" ${i===0?"checked":""} data-deltype="${task.id}"><span>${icon(t.icon)} ${esc(t.label)}</span></label>`).join("")}
+        </div>
+        <p class="formnote" id="delHint-${task.id}">${icon(DELIVERABLE_TYPES[0].icon)} ${esc(DELIVERABLE_TYPES[0].hint)}</p>
         <label>Deliverable label</label><input id="delLabel-${task.id}" placeholder="e.g. Final Figma file">
-        <label>Deliverable link (Drive / GitHub / Figma / live preview)</label><input id="delUrl-${task.id}" placeholder="https://…">
-        <label>Version (optional, e.g. v1)</label><input id="delVersion-${task.id}" placeholder="v1">
-        <label>Notes for the payer</label><textarea id="delNotes-${task.id}" rows="2" placeholder="What is included, how to open/download, anything to check"></textarea>
+        <label>Deliverable link</label><input id="delUrl-${task.id}" placeholder="${esc(DELIVERABLE_TYPES[0].placeholder)}">
+        <label>Version (optional — auto v1, v2…)</label><input id="delVersion-${task.id}" placeholder="auto">
+        <label>Notes for the payer (optional)</label><textarea id="delNotes-${task.id}" rows="2" placeholder="What is included, how to review it…"></textarea>
         <button class="btn primary small" data-submit-deliverable="${task.id}">${icon('package')} Submit deliverable to payer</button>
         <button class="btn ghost small" data-cancel-deliverable="${task.id}">Cancel</button></div>`:""}
     </div>`})()}
@@ -1039,18 +1076,72 @@ function markDelivered(ws,task){deliverableDraftTaskId=task.id;render();
   toast("Submit the deliverable inside the task so the payer receives it through OrbitEscrow.");}
 function confirmCompletion(ws,task){
   const r=acceptDeliverable(task);if(!r.ok)return toast(r.error,true);
-  save();toast("Deliverable accepted in "+ws.name+" — completion confirmed, 2-of-3 agreement recorded. Freelancer can now claim the escrow.");render();
+  sysChat(ws,`Deliverable accepted for "${task.title}" in ${ws.name} — completion confirmed. Freelancer can claim the escrow.`,task);save();toast("Deliverable accepted in "+ws.name+" — completion confirmed, 2-of-3 agreement recorded. Freelancer can now claim the escrow.");render();
 }
 function requestTaskRevision(ws,task){
   const note=prompt("What should the freelancer revise? (sent with the revision request)","");
   if(note===null)return;
   const r=requestRevision(task,note);if(!r.ok)return toast(r.error,true);
-  save();toast("Revision requested for '"+task.title+"' in "+ws.name+". Freelancer resubmits a new deliverable version.");render();
+  sysChat(ws,`Revision requested for "${task.title}" in ${ws.name}${note?": "+note:""}. Freelancer, please resubmit a new deliverable version.`,task);save();toast("Revision requested for '"+task.title+"' in "+ws.name+". Freelancer resubmits a new deliverable version.");render();
+}
+function chatSection(ws){
+  const msgs=chatMessages(ws);const me=myAddr();
+  const memberNames=[...(ws.owner?[ws.owner]:[]),...ws.members.map(m=>m.address)];
+  return`<h3 class="txh">${icon('chat')} Chat — ${esc(ws.name)}</h3>
+  <p class="formnote">Private mini chat for people in <b>${esc(ws.name)}</b> only. Discuss the work, deliverables and revisions here. Deliverable submissions, revision requests and acceptances appear here as system messages. Support appeal chat is separate, in Appeals.</p>
+  ${backendConfigured()&&hasSession()&&ws.backendId
+    ?`<p class="formnote">${icon('check')} <b>Backend Mode:</b> chat syncs through Supabase with realtime updates for members of this space.</p>`
+    :`<p class="formnote">${icon('alert')} <b>Honest MVP — Local Mode:</b> chat messages are saved as browser-local records in this workspace until the Supabase backend is connected and you sign in with your wallet — not yet realtime across devices. Backend build is ready in the repo (BACKEND-SETUP.md); no fake realtime.</p>`}
+  <p class="formnote">In this space: ${ws.members.length?ws.members.map(m=>esc(m.name)+" ("+esc(shortAddr(m.address))+")").join(", "):"no freelancers added yet — invite members so they can chat here."}</p>
+  <div class="chatlog" id="chatLog" aria-live="polite">
+  ${msgs.length?msgs.map(m=>m.kind==="system"
+    ?`<div class="chatmsg system">${icon('spark')}<div><b>OrbitEscrow</b> <span>${m.at?new Date(m.at).toLocaleString():""}</span>${m.taskTitle?`<br><span>${esc(ws.name)} · ${esc(m.taskTitle)}</span>`:""}<p>${esc(m.text)}</p></div></div>`
+    :`<div class="chatmsg ${m.by&&m.by===me?"mine":""}">${avatarHTML(m.by,m.name,m.by&&m.by===me?"emp":"fre")}<div><b>${esc(m.name||shortAddr(m.by||""))}</b> <span>${m.by?esc(shortAddr(m.by)):""} · ${m.at?new Date(m.at).toLocaleString():""}</span>${m.taskTitle?`<br><span>${esc(ws.name)} · ${esc(m.taskTitle)}</span>`:""}<p>${esc(m.text)}</p></div></div>`).join("")
+    :`<div class="empty">No messages yet in ${esc(ws.name)}. Say hello, agree next steps, or discuss a deliverable — people in this space will see it here.</div>`}
+  </div>
+  <label for="chatInput">Message people in ${esc(ws.name)}</label>
+  <textarea id="chatInput" rows="2" maxlength="2000" placeholder="Write a message to this space…"></textarea>
+  <button class="btn primary formbtn" id="chatSendBtn" type="button">${icon('send')} Send message</button>`;
+}
+let chatSubWsId=null,chatUnsub=null;
+function ensureChatRealtime(ws){
+  if(!backendConfigured()||!hasSession()||!ws.backendId)return;
+  if(chatSubWsId===ws.backendId)return;
+  if(chatUnsub)chatUnsub();
+  chatSubWsId=ws.backendId;
+  pullChatMessages(ws.backendId).then(rows=>{let changed=false;
+    for(const r of rows||[]){if(!(ws.chat||[]).some(m=>m.id===r.client_id)){
+      ws.chat=[...(ws.chat||[]),{id:r.client_id||r.id,text:r.body,by:r.sender_wallet,name:r.sender_name,kind:r.kind,taskId:null,taskTitle:r.task_title,at:new Date(r.created_at).getTime()}];changed=true}}
+    if(changed){save();if(location.hash.includes("chat"))renderDetail()}}).catch(()=>{});
+  chatUnsub=subscribeChatMessages(ws.backendId,rec=>{
+    if((ws.chat||[]).some(m=>m.id===rec.client_id))return;
+    ws.chat=[...(ws.chat||[]),{id:rec.client_id||rec.id,text:rec.body,by:rec.sender_wallet,name:rec.sender_name,kind:rec.kind,taskId:null,taskTitle:rec.task_title,at:new Date(rec.created_at).getTime()}];
+    save();if(location.hash.includes("chat"))renderDetail();else updateChatBadges(ws);});
+}
+function bindChat(ws){
+  ensureChatRealtime(ws);
+  const btn=$("chatSendBtn"),input=$("chatInput");if(!btn||!input)return;
+  const send=()=>{const r=postChatMessage(ws,{text:input.value,by:myAddr(),name:senderName()});
+    if(!r.ok)return toast(r.error,true);
+    save();renderDetail();const log=$("chatLog");if(log)log.scrollTop=log.scrollHeight;
+    if(backendConfigured()&&hasSession()&&ws.backendId)
+      postChatMessageBackend({client_id:r.entry.id,workspace_id:ws.backendId,sender_wallet:myAddr(),sender_name:senderName(),kind:"message",body:r.entry.text}).catch(()=>{});
+    const ni=$("chatInput");if(ni)ni.focus();toast("Message sent in "+ws.name)};
+  btn.onclick=send;
+  input.onkeydown=e=>{if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)){e.preventDefault();send()}};
+  const log=$("chatLog");if(log)log.scrollTop=log.scrollHeight;
+  if(location.hash.includes("chat")){markChatRead(ws,myAddr());save();
+    if(backendConfigured()&&hasSession()&&ws.backendId&&myAddr())markChatReadBackend(ws.backendId,myAddr()).catch(()=>{})}
+}
+function updateChatBadges(ws){
+  const me=myAddr();const last=ws?.chatRead?.[me||"local"]||0;
+  const n=ws?unreadChatCount(ws,me,last):0;
+  for(const id of["chatBadgeSide","chatBadgeBottom"]){const b=$(id);if(b){b.textContent=n?String(n):"";b.classList.toggle("hidden",!n)}}
 }
 function renderDetail(){
   const el=$("dashMain"),ws=selectedWs(),now=nowUnix();
   if(!ws){const empty=`<div class="empty">No workspace selected yet.<br><a class="btn primary" href="#app/create">${icon('plus')} Create Workspace</a> <a class="btn ghost" href="#app/overview">Try Demo from Overview</a></div>`;
-    for(const id of["wsDetail","wsMembers","wsTasks","wsAppeals"]){const m=$(id);if(m)m.innerHTML=empty}return}
+    for(const id of["wsDetail","wsMembers","wsTasks","wsAppeals","wsChat"]){const m=$(id);if(m)m.innerHTML=empty}return}
   const t=workspaceTotals(ws,now);
   const memberOpts=ws.members.map(m=>`<option value="${esc(m.address)}">${esc(m.name)} · ${esc(shortAddr(m.address))}</option>`).join("");
   const summaryHTML=`
@@ -1077,7 +1168,7 @@ function renderDetail(){
       <div><b>${t.tasks}</b><span>tasks</span></div>
     </div>
     <h3 class="txh">${icon('package')} Deliverables in ${esc(ws.name)}</h3>
-    ${ws.tasks.some(t=>(t.deliverables||[]).length)?ws.tasks.flatMap(t=>(t.deliverables||[]).map(d=>`<p><b>${esc(d.label)}</b> ${esc(d.version||"")} — ${esc(ws.name)} · ${esc(t.title)} · ${esc(deliverableStatus(t).label)}<br><a href="${esc(d.url)}" target="_blank" rel="noopener">${icon('external')} Open / download</a>${d.notes?" · "+esc(d.notes):""}</p>`)).join(""):`<p class="formnote">No deliverables submitted in this space yet. When a freelancer submits work inside a task, the payer receives it here and on the task card. Links/records are stored in the workspace; files stay hosted at the freelancer's link (backend file storage is roadmap).</p>`}
+    ${ws.tasks.some(t=>(t.deliverables||[]).length)?ws.tasks.flatMap(t=>(t.deliverables||[]).map(d=>{const dt=deliverableType(d.type);return`<p>${icon(dt.icon)} <b>${esc(d.label)}</b> <span class="badge draft">${esc(d.typeLabel||dt.label)}</span> ${esc(d.version||"")} — ${esc(ws.name)} · ${esc(t.title)} · ${esc(deliverableStatus(t).label)}<br><a href="${esc(d.url)}" target="_blank" rel="noopener">${icon('external')} Open / download</a>${d.notes?" · "+esc(d.notes):""}</p>`})).join(""):`<p class="formnote">No deliverables submitted in this space yet. When a freelancer submits work inside a task, the payer receives it here and on the task card. Links/records are stored in the workspace; files stay hosted at the freelancer's link (backend file storage is roadmap).</p>`}
     <h3 class="txh">Close workspace — mutual agreement only</h3>
     ${(()=>{const st=closeApprovalState(ws,nowUnix());return st.proposed?
       `<div class="note">Close proposed by ${esc(shortAddr(ws.closeProposal.proposedBy))}. Approvals: <b>${st.approvals.length}/${st.required.length}</b>${st.missing.length?" · waiting on "+st.missing.map(a=>esc(shortAddr(a))).join(", "):" · all approved"}
@@ -1091,10 +1182,11 @@ function renderDetail(){
     ${ws.csCloseDecision?`<div class="note">${icon('lifebuoy')} <b>CS close decision recorded</b> (${new Date(ws.csCloseDecision.at).toLocaleString()}): ${esc(ws.csCloseDecision.note)} It substitutes for close approvals, but locked escrows still block deletion until settled/released.</div>`:`<p class="formnote">Parties will not agree to close? <button class="btn ghost small" id="appealCloseBtn">${icon('scale')} Appeal to Support</button> CS chats with both parties and can record a close decision.</p>`}
     `;
   const appealsHTML=`${appealsSection(ws)}`;
+  const chatHTML=chatSection(ws);
   const membersHTML=`
     <h3 class="txh">${icon('users')} Members — freelancers in this space</h3>
     <p class="formnote">Freelancers added to <b>${esc(ws.name)}</b> can see this space's tasks in the Tasks section. Tasks assigned to them are marked “Assigned to you” when they connect that wallet, and every task card shows the space name.</p>
-    ${ws.members.length?`<div class="members">${ws.members.map(m=>{const mine=ws.tasks.filter(t=>t.freelancer===m.address);return`<div class="member"><div class="avatar fre">${esc((m.name||"F").trim()[0].toUpperCase())}</div><div><b>${esc(m.name)}</b><br><span>${esc(shortAddr(m.address))}</span><br><span>${mine.length} task(s) assigned in ${esc(ws.name)}${mine.length?": "+mine.map(t=>esc(t.title)).join(", "):""}</span></div><span><a class="btn ghost small" href="#app/tasks">View tasks</a> <button class="btn ghost small" data-remove-member="${esc(m.address)}">Remove</button></span></div>`}).join("")}</div>`
+    ${ws.members.length?`<div class="members">${ws.members.map(m=>{const mine=ws.tasks.filter(t=>t.freelancer===m.address);return`<div class="member">${avatarHTML(m.address,m.name)}<div><b>${esc(profileFor(m.address,m.name).name)}</b><br><span>${esc(shortAddr(m.address))}</span><br><span>${mine.length} task(s) assigned in ${esc(ws.name)}${mine.length?": "+mine.map(t=>esc(t.title)).join(", "):""}</span></div><span><a class="btn ghost small" href="#app/tasks">View tasks</a> <button class="btn ghost small" data-remove-member="${esc(m.address)}">Remove</button></span></div>`}).join("")}</div>`
       :`<div class="empty">No freelancers yet. Invite your first freelancer below.</div>`}
     <label>Freelancer name</label><input id="mName" placeholder="e.g. Ada — Designer">
     <label>Freelancer Stellar address (G…)</label><input id="mAddr" placeholder="G...">
@@ -1148,7 +1240,7 @@ function renderDetail(){
     <label>Claim deadline</label><input id="impDeadline" type="datetime-local" value="${defaultDeadline(60)}">
     <button class="btn ghost formbtn" id="impBtn">Add escrow to this workspace</button>
     <p class="formnote">Workspace records live in this browser (no backend yet). The on-chain claimable balance is the source of truth — import by ID on any device.</p>`;
-  $("wsDetail").innerHTML=summaryHTML;$("wsMembers").innerHTML=membersHTML;$("wsTasks").innerHTML=tasksHTML;$("wsAppeals").innerHTML=appealsHTML;
+  $("wsDetail").innerHTML=summaryHTML;$("wsMembers").innerHTML=membersHTML;$("wsTasks").innerHTML=tasksHTML;$("wsAppeals").innerHTML=appealsHTML;const wc=$("wsChat");if(wc)wc.innerHTML=chatHTML;bindChat(ws);updateChatBadges(ws);
   const feePrev=()=>{const fb=feeBreakdown($("tAmount").value);const bc=budgetCheck(ws,$("tAmount").value);$("feePreview").textContent=!bc.ok?(""+bc.error):fb.ok?`Budget remaining after this task: ${bc.remaining} XLM. Fee preview: agreed ${fb.amount} XLM + ${fb.feePercent}% platform fee ${fb.fee} XLM = payer pays ${fb.total} XLM at lock; freelancer receives full ${fb.freelancerReceives} XLM${usdSuffix(fb.freelancerReceives)}.`:""};
   $("tAmount").oninput=feePrev;feePrev();
   const rb=$("reclaimBudgetBtn");if(rb)rb.onclick=()=>reclaimBudget(ws,rb);
@@ -1217,16 +1309,17 @@ function renderDetail(){
   el.querySelectorAll("[data-request-revision]").forEach(b=>b.onclick=()=>requestTaskRevision(ws,ws.tasks.find(x=>x.id===b.dataset.requestRevision)));
   el.querySelectorAll("[data-deliverable]").forEach(b=>b.onclick=()=>{deliverableDraftTaskId=b.dataset.deliverable;renderDetail();
     setTimeout(()=>$("delLabel-"+b.dataset.deliverable)?.focus(),60)});
+  el.querySelectorAll("[data-deltype]").forEach(r=>r.onchange=()=>{const t=deliverableType(r.value);const hint=$("delHint-"+r.dataset.deltype);if(hint)hint.innerHTML=icon(t.icon)+" "+esc(t.hint);const url=$("delUrl-"+r.dataset.deltype);if(url)url.placeholder=t.placeholder});
   el.querySelectorAll("[data-cancel-deliverable]").forEach(b=>b.onclick=()=>{deliverableDraftTaskId=null;renderDetail()});
   el.querySelectorAll("[data-submit-deliverable]").forEach(b=>b.onclick=()=>{
     const task=ws.tasks.find(x=>x.id===b.dataset.submitDeliverable);if(!task)return;
-    const r=submitDeliverable(task,{label:$("delLabel-"+task.id)?.value,url:$("delUrl-"+task.id)?.value,
+    const r=submitDeliverable(task,{type:el.querySelector(`input[name="delType-${task.id}"]:checked`)?.value||"other",label:$("delLabel-"+task.id)?.value,url:$("delUrl-"+task.id)?.value,
       version:$("delVersion-"+task.id)?.value,notes:$("delNotes-"+task.id)?.value},myAddr());
     if(!r.ok)return toast(r.error,true);
-    deliverableDraftTaskId=null;save();
+    deliverableDraftTaskId=null;sysChat(ws,`Deliverable submitted for "${task.title}" in ${ws.name}: ${r.entry.typeLabel} — ${r.entry.label} ${r.entry.version}. Payer, please review it on the task card.`,task);save();
     toast("Deliverable submitted in "+ws.name+" · "+task.title+" ("+r.entry.version+"). Payer can open/download it here, request revision, or accept.");
     if(backendConfigured()&&hasSession()&&task.backendId)
-      postDeliverable({task_id:task.backendId,submitted_by:myAddr(),label:r.entry.label,url:r.entry.url}).catch(()=>{});
+      postDeliverable({client_id:task.id+":"+(r.entry.version||"")+":"+(r.entry.at||""),task_id:task.backendId,submitted_by:myAddr(),label:r.entry.label,url:r.entry.url,type:r.entry.type,version:r.entry.version,note:r.entry.notes||""}).catch(()=>{});
     render()});
   el.querySelectorAll("[data-lock]").forEach(b=>b.onclick=()=>lockTask(ws,ws.tasks.find(x=>x.id===b.dataset.lock),b));
   el.querySelectorAll("[data-lock-unassigned]").forEach(b=>b.onclick=()=>toast("Assign a freelancer first: open Members, invite them by Stellar address, add them to this task, then Lock escrow here. Escrow locks to the freelancer address, so it cannot lock before assignment.",true));
@@ -1385,12 +1478,25 @@ function renderBackend(){
     <p class="formnote">${esc(st.label)}</p>
     ${reminders.length?`<div class="note">${icon('clock')} <b>Deadline reminders</b><br>${reminders.map(r=>esc(r.message)).join("<br>")}</div>`:""}
     <div class="kv"><span>Wallet</span><b>${me?esc(headerAddr(me)):"Not connected"}</b></div>
+    <p class="formnote">Your connected wallet address is your identity. Albedo may ask for your Albedo password when connecting/signing — that is enough. OrbitEscrow adds no extra password, KYC, or identity form. Backend sign-in below is only a one-time wallet signature in Albedo so the backend knows this session owns that address; there is no OrbitEscrow password field.</p>
     <div class="kv"><span>Username</span><b>${prof?.username?"@"+esc(prof.username):"Not claimed yet"}</b></div>
+    <h3 class="txh">${icon('user')} Your wallet profile</h3>
+    <div class="profilehead">${me?avatarHTML(me,myProfile?.displayName):""}<div><b>${me?esc(profileFor(me).name):"Connect wallet"}</b><br><span>${me?esc(shortAddr(me)):""} ${prof?.username?"· @"+esc(prof.username):""}</span><br><span>${backendConfigured()?(hasSession()?"Saved on backend, keyed by your Stellar address.":"Backend configured — sign in with Albedo to create/load your backend profile."):"Local Mode: profile saved in this browser, labelled local until backend is connected."}</span></div></div>
+    ${me?(()=>{const sum=profileSummary(workspaces,me);return`<div class="kv"><span>Spaces</span><b>${sum.spaces}</b></div><div class="kv"><span>Tasks assigned</span><b>${sum.tasksAssigned}</b></div><div class="kv"><span>Deliverables submitted</span><b>${sum.deliverables}</b></div><div class="kv"><span>Chat messages</span><b>${sum.chatMessages}</b></div>
+    <div class="kv"><span>Profile created</span><b>${myProfile?.createdAt?new Date(myProfile.createdAt).toLocaleDateString():"On connect"}</b></div>
+    <div class="kv"><span>Last seen</span><b>${myProfile?.lastSeenAt?new Date(myProfile.lastSeenAt).toLocaleString():"Now"}</b></div>`})():""}
+    <label>Display name</label><input id="profDisplayName" placeholder="e.g. Christian Somto" value="${esc(myProfile?.displayName||"")}">
+    <label>Avatar image link (optional — initials used if empty)</label><input id="profAvatar" placeholder="https://…/avatar.png" value="${esc(myProfile?.avatarUrl||"")}">
+    <label>Bio (optional)</label><textarea id="profBio" rows="2" placeholder="What do you do?">${esc(myProfile?.bio||"")}</textarea>
+    <label>Role</label><select id="profRole">
+      ${["both","owner","freelancer","support"].map(r=>`<option value="${r}" ${myProfile?.role===r?"selected":""}>${r==="both"?"Both — hire and freelance":r}</option>`).join("")}
+    </select>
+    <button class="btn primary formbtn" data-v14="save-profile">${icon('check')} Save profile</button>
     <label>Claim your @username (invite by name)</label>
     <input id="usernameInput" placeholder="e.g. somto_dev" value="${esc(prof?.username||"")}">
     <div class="toolbtns">
       <button class="btn primary" data-v14="claim-username">Claim username</button>
-      <button class="btn ghost" data-v14="wallet-login">${icon('shield')} Sign in with wallet signature</button>
+      <button class="btn ghost" data-v14="wallet-login">${icon('shield')} Backend sign-in: sign in Albedo (no extra password)</button>
       <button class="btn ghost" data-v14="sync-push">${icon('upload')} Sync workspaces to backend</button>
       <button class="btn ghost" data-v14="sync-pull">${icon('download')} Pull workspaces from backend</button>
     </div>
@@ -1424,7 +1530,7 @@ function renderProof(wsId,taskId){
     ${p.balanceId?`<div class="kv"><span>Balance ID</span><b>${esc(p.balanceId.slice(0,20))}…</b></div>`:""}
     ${p.lockTx?`<p>Lock tx: <a href="${explorerTx(p.lockTx)}" target="_blank" rel="noopener">${esc(p.lockTx.slice(0,20))}… ${icon('external')}</a></p>`:""}
     ${p.settleTx?`<p>Settlement tx: <a href="${explorerTx(p.settleTx)}" target="_blank" rel="noopener">${esc(p.settleTx.slice(0,20))}… ${icon('external')}</a></p>`:""}
-    ${p.deliverables.length?`<p>${icon('package')} ${p.deliverables.map(d=>`<a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.label)} ${icon('external')}</a>`).join(" · ")}</p>`:""}
+    ${p.deliverables.length?`<p>${icon('package')} ${p.deliverables.map(d=>`${icon(d.icon||'link')} <a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.label)} (${esc(d.typeLabel||"Link")}) ${icon('external')}</a>`).join(" · ")}</p>`:""}
     <p>${esc(p.reputation.label)}</p>
     <a class="btn primary" href="#app">Open OrbitEscrow</a>`;
 }
@@ -1442,8 +1548,29 @@ async function walletSignatureLogin(btn){
     const message=loginMessage(me,nonce);
     const signature=await kitSignMsg(message,me);
     await verifyWalletSignature(me,nonce,signature);
-    toast("Signed in with wallet signature Backend sync unlocked.");
+    await ensureProfileOnConnect();toast("Backend sign-in done — Albedo signing proved your wallet. No extra password. Profile + backend sync unlocked.");
   }catch(e){toast(friendlyError(e),true)}finally{done();render()}
+}
+async function saveProfileFlow(btn){
+  const me=myAddr();if(!me)return toast("Connect your wallet first — your wallet address is your profile identity.",true);
+  const v=validateProfileEdit({displayName:$("profDisplayName")?.value,avatarUrl:$("profAvatar")?.value,bio:$("profBio")?.value,role:$("profRole")?.value});
+  if(!v.ok)return toast(v.error,true);
+  myProfile={...(myProfile||{wallet:me,createdAt:Date.now()}),wallet:me,...v,lastSeenAt:Date.now()};
+  saveLocalProfileFor(myProfile);
+  if(v.displayName)localStorage.setItem("orbit_profile_name",v.displayName);
+  if(backendConfigured()&&hasSession()){
+    const done=busy(btn,"Saving profile…");
+    try{await ensureWalletProfile(me,v.displayName);
+      const row=await updateWalletProfile(me,v);
+      if(row){myProfile=normalizeProfile(row,me);saveLocalProfileFor(myProfile)}
+      toast("Profile saved on backend for "+shortAddr(me));
+    }catch(e){toast("Saved locally. Backend save failed: "+friendlyError(e),true)}
+    finally{done();render()}
+  }else{
+    toast(backendConfigured()?"Profile saved locally. Backend sign-in (Albedo) will create/save it on backend."
+      :"Profile saved locally (Local Mode). Connect backend to save it across devices.");
+    render();
+  }
 }
 async function claimUsernameFlow(btn){
   const me=myAddr();if(!me)return toast("Connect a wallet (or Demo Mode) first.",true);
@@ -1489,15 +1616,15 @@ async function inviteByTarget(btn){
 }
 async function syncPush(btn){
   if(!backendConfigured())return toast("Local Mode — nothing to sync to. Add Supabase keys in config.js (BACKEND-SETUP.md).",true);
-  if(!hasSession())return toast("Sign in with wallet signature first, then sync.",true);
+  if(!hasSession())return toast("Backend sign-in first: sign once in Albedo (your Albedo password there is enough, no OrbitEscrow password), then sync.",true);
   const done=busy(btn,"Syncing…");
-  try{for(const ws of workspaces){const row=await pushWorkspace(ws,myAddr());if(row)ws.backendId=row.id}
-    save();toast("Workspaces synced to backend");
+  try{for(const ws of workspaces.filter(w=>!isDemoWs(w))){const r=await syncWorkspaceRecords(ws,myAddr());ws.backendId=r.workspaceBackendId}
+    save();toast("Workspaces, tasks, deliverables and chat synced to backend");
   }catch(e){toast(friendlyError(e),true)}finally{done();render()}
 }
 async function syncPull(btn){
   if(!backendConfigured())return toast("Local Mode — add Supabase keys first (BACKEND-SETUP.md).",true);
-  if(!hasSession())return toast("Sign in with wallet signature first, then pull.",true);
+  if(!hasSession())return toast("Backend sign-in first: sign once in Albedo (no extra password), then pull.",true);
   const done=busy(btn,"Pulling…");
   try{
     const rows=await pullWorkspaces();
@@ -1512,7 +1639,9 @@ async function syncPull(btn){
           amount:String(t.amount_xlm),deadlineUnix:Number(t.deadline_unix),description:t.description||"",
           terms:t.terms||"",balanceId:t.escrows?.[0]?.balance_id||undefined,
           lockTx:t.escrows?.[0]?.lock_tx||undefined,settleTx:t.escrows?.[0]?.settle_tx||undefined,
-          deliverables:(t.deliverables||[]).map(d=>({label:d.label,url:d.url}))}))});
+          deliverableStatus:t.deliverable_status||undefined,deliverables:(t.deliverables||[]).map(d=>({label:d.label,url:d.url,type:d.type||"other",typeLabel:deliverableType(d.type).label,icon:deliverableType(d.type).icon,version:d.version||"",notes:d.note||"",by:d.submitted_by,at:d.created_at?new Date(d.created_at).getTime():null,storagePath:d.storage_path||undefined}))})),
+        budget:r.budget_xlm?String(r.budget_xlm):undefined,budgetBalanceId:r.budget_balance_id||undefined,budgetTx:r.budget_tx||undefined,
+        chat:(r.chat_messages||[]).map(m=>({id:m.client_id||m.id,text:m.body,by:m.sender_wallet,name:m.sender_name,kind:m.kind,taskTitle:m.task_title,at:new Date(m.created_at).getTime()}))});
       added++;
     }
     save();toast(added?added+" workspace(s) pulled from backend":"Already up to date");
@@ -1530,6 +1659,7 @@ document.addEventListener("click",async e=>{
   const v14=e.target.closest("[data-v14]");
   if(v14){const a=v14.dataset.v14;
     if(a==="claim-username")claimUsernameFlow(v14);
+    if(a==="save-profile")saveProfileFlow(v14);
     if(a==="wallet-login")walletSignatureLogin(v14);
     if(a==="invite-target")inviteByTarget(v14);
     if(a==="sync-push")syncPush(v14);
