@@ -447,3 +447,8 @@ sees pending/accepted/declined and can cancel pending. Backend:
 invitee RLS, realtime publication. Local Mode honest: stored by
 wallet address in this browser, appears when that wallet connects
 here; backend connection delivers across phones.
+
+
+## v38 — profile, invite popup, space navigation
+
+Profile screen prominently lets each wallet add display name and profile picture (upload resized in browser or https link, initials fallback), shown in members/chat/invites. Pending workspace invite pops up on connect/site open with Agree/Cancel and × close; × keeps it in Notifications for later. Bottom navigation is slim (Dashboard, Spaces, Alerts, Profile); Chat and Appeals moved inside the selected space with Overview/Members/Tasks/Deliverables/Chat/Appeals tabs.

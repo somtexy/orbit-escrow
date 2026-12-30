@@ -946,7 +946,8 @@ export function profileDisplay(profile,address,fallbackName){
 export function validateProfileEdit({displayName,avatarUrl,bio,role}={}){
   const dn=String(displayName||"").trim().slice(0,80);
   const av=String(avatarUrl||"").trim();
-  if(av){let u;try{u=new URL(av)}catch{return{ok:false,error:"Avatar must be a valid https image link, or leave it empty for initials."}}
+  if(av&&av.startsWith("data:image/")){if(av.length>350000)return{ok:false,error:"Profile picture is too large. Upload a smaller image."}}
+  else if(av){let u;try{u=new URL(av)}catch{return{ok:false,error:"Avatar must be a valid https image link, or leave it empty for initials."}}
     if(u.protocol!=="https:")return{ok:false,error:"Avatar link must start with https://"};}
   const r=["owner","freelancer","both","support"].includes(role)?role:"both";
   return{ok:true,displayName:dn||null,avatarUrl:av||null,bio:String(bio||"").trim().slice(0,500),role:r};

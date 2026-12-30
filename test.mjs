@@ -406,7 +406,7 @@ t("v27 Albedo-only picker, final overlay sweep, connected-state fix",()=>{
   assert(css.includes("flex-wrap:wrap")&&css.includes(".sidenav a"),"mobile nav wraps, no overflow");
   assert(html.includes("Try Demo — no wallet, test data")&&html.includes("demoBanner"),"demo clearly separated entry+banner");
   assert(app.includes("visibleWorkspaces")&&app.includes("demo:true"),"demo data filtered from main product");
-  assert(html.includes("styles.css?v=37")&&html.includes("app.js?v=37"),"v37 cache bust");
+  assert(html.includes("styles.css?v=38")&&html.includes("app.js?v=38"),"v37 cache bust");
   assert(css.includes("v27 FINAL mobile overlay sweep"),"v27 overlay sweep present");
   assert(css.includes("overflow-x:clip"),"page overflow clipped");
   assert(css.includes("calc(100vw - 20px)"),"picker sheet equal margins");
@@ -464,7 +464,7 @@ t("v30 full IA: every section own screen",()=>{
     assert(html.includes('data-page="'+pg+'"'),pg+" separate site page");
   for(const sec of DASH_SECTIONS){
     assert(html.includes('data-dash-screen="'+sec+'"'),sec+" dashboard screen");
-    assert(html.includes('data-dash="'+sec+'"'),sec+" dashboard menu option");
+    assert(["chat","appeals"].includes(sec)?app.includes('spaceTabsHTML(ws,"'+(sec==="chat"?"Chat":"Appeals")+'")'):html.includes('data-dash="'+sec+'"'),sec+" dashboard/space menu option");
     assert.equal(parseRoute("#app/"+sec).section,sec);
     assert.equal(dashHash(sec),"#app/"+sec);
   }
@@ -475,7 +475,7 @@ t("v30 full IA: every section own screen",()=>{
   for(const bad of ["wsBudget","Sign budget","budget","Create workspace / project","dashscreen","wsDetail"])
     assert(!home.toLowerCase().includes(bad.toLowerCase()),"homepage clean of "+bad);
   assert(app.includes('renderCreateWorkspaceForm(isApp&&dashSection==="create")'),"budget form only Create screen");
-  assert(app.includes('$("wsMembers").innerHTML=membersHTML')&&app.includes('$("wsTasks").innerHTML=tasksHTML')&&app.includes('$("wsAppeals").innerHTML=appealsHTML'),"detail split members/tasks/appeals screens");
+  assert(app.includes('spaceTabsHTML(ws,"Members")+membersHTML')&&app.includes('spaceTabsHTML(ws,"Tasks")+tasksHTML')&&app.includes('spaceTabsHTML(ws,"Appeals")+appealsHTML'),"detail split members/tasks/appeals screens");
 });
 
 t("v31 professional SVG icons, no emoji UI, visible disconnect",()=>{
@@ -490,7 +490,7 @@ t("v31 professional SVG icons, no emoji UI, visible disconnect",()=>{
   assert(app.includes('icon("power")')&&app.includes('title="${esc(st.actionLabel)}"'),"disconnect power SVG + tooltip");
   assert(!app.includes("\u23FB"),"missing-glyph disconnect char gone");
   assert(css.includes(".disconnect-btn .disc-icon .ic"),"disconnect icon sized in CSS");
-  assert(html.includes('id="bottomNav"')&&html.split('id="bottomNav"')[1].includes("#i-grid")&&html.split('id="bottomNav"')[1].includes("#i-settings"),"bottom nav SVG icons");
+  assert(html.includes('id="bottomNav"')&&html.split('id="bottomNav"')[1].includes("#i-grid")&&html.split('id="bottomNav"')[1].includes("#i-user"),"bottom nav SVG icons");
   assert(app.includes('id="wsTemplateIcon"')&&!app.includes("<option value=\"blank\">\u{1F5C2}"),"template icon preview, plain options");
 });
 t("v31 homepage faucet prominent + findable",()=>{
@@ -633,11 +633,11 @@ t("v35 workspace mini chat: send, system messages, unread, honest MVP",()=>{
   const msgs=chatMessages(ws);assert.equal(msgs.length,3);assert.equal(msgs[2].kind,"system");
   assert.equal(unreadChatCount(ws,G1,0),2,"unread excludes own");
   markChatRead(ws,G1,1200);assert.equal(unreadChatCount(ws,G1,ws.chatRead[G1]),0);
-  assert(html.includes('data-dash-screen="chat"')&&html.includes('id="wsChat"')&&html.includes('data-dash="chat"'),"chat screen + nav");
+  assert(html.includes('data-dash-screen="chat"')&&html.includes('id="wsChat"')&&app.includes('spaceTabsHTML(ws,"Chat")'),"chat screen inside space");
   assert(app.includes("function chatSection")&&app.includes("chatSendBtn")&&app.includes("sysChat(ws,`Deliverable submitted"),"chat UI + deliverable system message");
   assert(app.includes("Revision requested for")&&app.includes("Deliverable accepted for"),"revision/accept system messages");
   assert(app.includes("not yet realtime across devices")&&app.includes("Support appeal chat is separate"),"honest MVP + appeal chat separate");
-  assert(app.includes("chatBadgeSide")&&app.includes("unreadChatCount"),"unread indicator");
+  assert(app.includes("chatBadgeSpace")&&app.includes("unreadChatCount"),"unread indicator");
   assert(css.includes(".chatlog")&&css.includes(".chatmsg.system")&&css.includes(".chatbadge"),"v35 chat styles");
 });
 
@@ -717,7 +717,7 @@ t("v36 professional landing page positioning and structure",()=>{
     assert(!home.toLowerCase().includes(bad.toLowerCase()),"homepage no dashboard/funding form: "+bad);
   for(const pg of ["features","how-it-works","pricing","security","use-cases","docs","faq","support"])
     assert(home.includes('href="#'+pg+'"'),"homepage previews link separate page "+pg);
-  assert(html.includes("styles.css?v=37")&&html.includes("app.js?v=37"),"v37 cache bust");
+  assert(html.includes("styles.css?v=38")&&html.includes("app.js?v=38"),"v37 cache bust");
   assert(css.includes("v36 professional landing page"),"v36 design system present");
 });
 t("v37 wallet invite: profile locate, pending, Agree joins, creator notified",()=>{
@@ -781,5 +781,24 @@ t("v37 invite links deleted everywhere; backend invites schema/client",()=>{
   assert(sql.includes("invitee_wallet = public.my_wallet()"),"invitee RLS respond own");
   assert(sql.includes("idx_invites_one_pending"),"one pending per wallet/workspace");
   assert(!sql.includes("token text unique not null"),"no invite token required");
+});
+t("v38 profile name/picture, invite popup, slim nav, space chat/appeals",()=>{
+  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
+  const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
+  for(const phrase of ["Your display name","Profile picture — upload","profAvatarFile","profPreview","Picture ready — tap Save profile","initials show instead"])
+    assert(app.includes(phrase),"profile: "+phrase);
+  assert(validateProfileEdit({displayName:"Ada",avatarUrl:"data:image/jpeg;base64,abc",bio:"Designer",role:"freelancer"}).ok,"uploaded picture validates");
+  assert(profileDisplay({displayName:"Ada",avatarUrl:"data:image/jpeg;base64,abc"},G2).avatarUrl.startsWith("data:"),"picture display");
+  for(const phrase of ["invitePopup","invitePopupClose","Closing with × does not lose this invite","Agree — join space","maybeShowInvitePopup","invitePopupSeen","Invite saved in Notifications"])
+    assert(app.includes(phrase)||html.includes(phrase),"popup: "+phrase);
+  const bottom=html.split('id="bottomNav"')[1].split("</nav>")[0];
+  assert(!bottom.includes("Chat")&&!bottom.includes("Appeals")&&!bottom.includes("Tasks"),"bottom nav slim no chat/appeals/tasks");
+  for(const label of ["Dashboard","Spaces","Alerts","Profile"])assert(bottom.includes(label),"bottom "+label);
+  assert(!html.includes('data-dash="chat"')&&!html.includes('data-dash="appeals"'),"no global chat/appeals nav");
+  for(const phrase of ["spaceTabsHTML","Inside this space","Chat and Appeals live inside this space",'spaceTabsHTML(ws,"Chat")','spaceTabsHTML(ws,"Appeals")'])
+    assert(app.includes(phrase),"space tabs: "+phrase);
+  assert(html.includes("styles.css?v=38")&&html.includes("app.js?v=38"),"v38 cache bust");
+  assert(css.includes("v38 profile, invite popup, slim nav, space tabs"));
 });
 console.log(`\n${n}/${n} tests passed`);

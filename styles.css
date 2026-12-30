@@ -864,3 +864,17 @@ footer{margin-top:30px;background:rgba(5,8,18,.45)}
 }
 @media(max-width:380px){.hero36 h1{font-size:40px}.pv-topbar{padding:0 13px}.pv-network{display:none}.pv-main{padding:20px 15px}.trust-strip b{font-size:20px}.section-head h2{font-size:33px}}
 @media(prefers-reduced-motion:reduce){.product-visual{animation:none}.workflow-grid article,.feature-grid36 article,.audience-grid article,.explore-grid a{transition:none}}
+
+/* v38 profile, invite popup, slim nav, space tabs */
+.bottomnav.slim{max-width:520px;margin:0 auto}
+.space-head{margin:4px 0 10px}.space-head h3{margin:4px 0}.space-head p{color:var(--muted);margin:0}
+.space-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px;padding:10px;border:1px solid var(--line);border-radius:16px;background:rgba(124,92,255,.07)}
+.space-tabs .btn{flex:1 1 auto;justify-content:center;min-width:104px}
+.invite-card{position:relative;text-align:center}.invite-x{position:absolute;top:10px;right:12px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--text);font-size:24px;cursor:pointer}
+.invite-icon{width:58px;height:58px;margin:4px auto 10px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent2-deep));color:#fff}.invite-text{font-size:19px;font-weight:750;line-height:1.45}
+.profile-edit{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:start;margin:12px 0}
+.profile-preview{border:1px solid var(--line);border-radius:18px;padding:16px;text-align:center;display:grid;gap:6px;justify-items:center;background:rgba(124,92,255,.07)}
+.profile-preview .avatar{width:82px;height:82px;font-size:28px;margin:0}.profile-preview span{color:var(--muted);font-size:13px}
+@media(max-width:640px){.profile-edit{grid-template-columns:1fr}.space-tabs .btn{min-width:calc(33.333% - 8px);padding-inline:8px}.bottomnav.slim a{padding:5px 12px}}
+.profilehead .avatar{flex:none;width:52px;height:52px}
+@media(max-width:760px){.sidebar .sidenav{display:none}.sidebar{padding:10px 14px}}
