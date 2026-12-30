@@ -1,6 +1,6 @@
-import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,encodeShare,decodeShare,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress,taskRecommendation,tasksForViewer,aggregateTasks,groupTasksByWorkspace,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary}from"./logic.js?v=36";
-import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,signMessage as kitSignMsg,disconnectWallet as kitDisconnect}from"./wallet.js?v=36";
-import{backendConfigured,hasSession,requestLoginNonce,verifyWalletSignature,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,myNotifications,postRating,postDeliverable,postAppealMessage,postChatMessageBackend,pullChatMessages,markChatReadBackend,subscribeChatMessages,syncWorkspaceRecords,ensureWalletProfile,updateWalletProfile,findProfileByWallet}from"./backend.js?v=36";
+import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,memberStatus,acceptedMembers,pendingInvites,declinedInvites,isAcceptedMember,createWalletInvite,respondToInvite,cancelWalletInvite,inviteNotificationsFor,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress,taskRecommendation,tasksForViewer,aggregateTasks,groupTasksByWorkspace,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary}from"./logic.js?v=37";
+import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,signMessage as kitSignMsg,disconnectWallet as kitDisconnect}from"./wallet.js?v=37";
+import{backendConfigured,hasSession,requestLoginNonce,verifyWalletSignature,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,respondInviteBackend,myInvites,postNotification,myNotifications,postRating,postDeliverable,postAppealMessage,postChatMessageBackend,pullChatMessages,markChatReadBackend,subscribeChatMessages,syncWorkspaceRecords,ensureWalletProfile,updateWalletProfile,findProfileByWallet}from"./backend.js?v=37";
 const $=id=>document.getElementById(id);
 const SDK=window.StellarSdk||null, NET=SDK?SDK.Networks.TESTNET:"Test SDF Network ; September 2015";
 const horizon=SDK?new SDK.Horizon.Server("https://horizon-testnet.stellar.org"):null;
@@ -55,6 +55,8 @@ async function ensureProfileOnConnect(){
       else if(r.needsSignIn)toast("Wallet connected. Backend profile will be created when you do Backend sign-in (sign in Albedo, no extra password).");
     }catch(e){/* local profile already saved; backend retry on sign-in */}
   }
+  const pending=inviteNotificationsFor(workspaces,me).filter(n=>n.kind==="workspace-invite");
+  if(pending.length)setTimeout(()=>toast(pending[0].body+" Open Notifications to respond."),600);
   render();
 }
 const sysChat=(ws,text,task)=>{try{postSystemChat(ws,text,{taskId:task?.id,taskTitle:task?.title})}catch(e){}};
@@ -288,7 +290,6 @@ function applyRoute(){
   renderCreateWorkspaceForm(isApp&&dashSection==="create"); // v30: budget form exists ONLY on Create Workspace screen
   const pv=$("proofView");if(pv)pv.classList.toggle("hidden",!isProof);
   if(isProof)renderProof(r.workspaceId,r.taskId);
-  if(r.inviteToken)setTimeout(()=>acceptInviteToken(r.inviteToken),300);
   document.querySelectorAll("[data-page]").forEach(el=>el.classList.toggle("hidden",!(isPage&&el.dataset.page===r.page)));
   $("landingNav").classList.toggle("hidden",isApp);
   $("appNav").classList.toggle("hidden",!isApp);const bn=$("bottomNav");if(bn)bn.classList.toggle("hidden",!isApp);
@@ -322,7 +323,7 @@ async function startDemo(btn){
     mode="demo";walletAddr=null;pendingReconnect=null;saveWalletSession(); // marker only — demo keys never stored
     // Sample workspace so judges immediately see the multi-freelancer model.
     const ws={id:uid("ws"),demo:true,budget:"100",budgetFunded:true,budgetDemo:true,name:"Website Redesign Project (demo)",description:"DEMO SAMPLE workspace — sample tasks with test data, not real job posts. Two demo freelancers, agreed terms, lock each task to see escrow work.",createdAt:Date.now(),owner:demoAccounts[0].kp.publicKey(),
-      members:demoAccounts.slice(1).map(a=>({name:a.name,address:a.kp.publicKey(),addedAt:Date.now()})),
+      members:demoAccounts.slice(1).map(a=>({name:a.name,address:a.kp.publicKey(),addedAt:Date.now(),status:"accepted"})),
       tasks:[
         {id:uid("task"),title:"Logo + landing page design",freelancerName:demoAccounts[1].name,freelancer:demoAccounts[1].kp.publicKey(),payer:demoAccounts[0].kp.publicKey(),amount:"25",deadlineUnix:nowUnix()+3600,description:"Final design files",terms:"Deliver Figma + PNG exports. Claim after delivery.",createdAt:Date.now(),mode:"demo"},
         {id:uid("task"),title:"Website copywriting",freelancerName:demoAccounts[2].name,freelancer:demoAccounts[2].kp.publicKey(),payer:demoAccounts[0].kp.publicKey(),amount:"10",deadlineUnix:nowUnix()+7200,description:"Homepage + about page copy",terms:"Two revision rounds included.",createdAt:Date.now(),mode:"demo"}]};
@@ -415,21 +416,62 @@ async function reclaimBudget(ws,btn){
   }catch(e){toast(isUserRejection(e)?"Cancelled — budget still locked.":friendlyError(e),true)}
   finally{done();render()}
 }
-function inviteLink(ws,task){
-  const data={type:"workspace-invite",workspace:{name:ws.name,description:ws.description||""},inviter:myAddr()||ws.owner||null,
-    members:ws.members,task:task?{title:task.title,freelancerName:task.freelancerName,freelancer:task.freelancer,payer:task.payer,amount:task.amount,deadlineUnix:task.deadlineUnix,description:task.description||"",terms:task.terms||"",balanceId:task.balanceId||null,lockTx:task.lockTx||null}:null};
-  return location.origin+location.pathname+"?invite="+encodeShare(data)+"#app";
+// v37: NO invite links. Invite by wallet address; system locates the
+// wallet profile; invitee gets Agree/Cancel notification; pending until accept.
+async function lookupWalletProfile(address){
+  const local=profilesByWallet[address]||loadLocalProfiles()[address]||null;
+  if(local)return normalizeProfile(local,address)||local;
+  if(backendConfigured()){try{const row=await findProfileByWallet(address);
+    if(row){const prof=normalizeProfile(row,address);if(prof)saveLocalProfileFor(prof);return prof||row}}catch(e){}}
+  return null;
 }
-function addMember(ws){
-  const v=validateMember({name:$("mName").value,address:$("mAddr").value,members:ws.members});
-  if(!v.ok)return toast(v.error,true);
-  ws.members.push({name:v.name,address:v.address,addedAt:Date.now()});save();
-  toast(v.name+" added to workspace Send them the invite link so they can see their tasks.");
-  render();
+async function addMember(ws,btn){
+  const address=$("mAddr").value.trim(),name=$("mName").value.trim();
+  const v=validateInviteTarget(address);if(!v.ok)return toast(v.error,true);
+  const done=busy(btn,"Locating wallet profile…");
+  try{
+    const profile=await lookupWalletProfile(v.wallet);
+    const r=createWalletInvite(ws,{address:v.wallet,name,invitedBy:myAddr(),invitedByName:senderName(),profile});
+    if(!r.ok)return toast(r.error,true);
+    save();
+    if(backendConfigured()&&hasSession()){
+      try{const inv=await createInvite({client_id:r.invite.id,workspace_id:ws.backendId||null,workspace_name:ws.name,
+        invitee_wallet:v.wallet,invitee_name:r.invite.inviteeName,invited_by:myAddr(),invited_by_name:senderName(),status:"pending"});
+        if(inv?.id)r.invite.backendId=inv.id;
+        await postNotification({wallet_address:v.wallet,kind:"workspace-invite",title:"Workspace invite",
+          body:senderName()+" wants to add you to "+ws.name+". Agree or Cancel?"}).catch(()=>{});
+        save();
+      }catch(e){toast("Invite saved locally (pending). Backend invite sync failed: "+friendlyError(e),true)}
+    }
+    toast(r.message);render();
+  }finally{done()}
+}
+async function respondInviteFlow(wsId,address,accept){
+  const ws=workspaces.find(w=>w.id===wsId);if(!ws)return toast("Workspace not found in this browser.",true);
+  const r=respondToInvite(ws,address,accept);if(!r.ok)return toast(r.error,true);
+  if(accept)selectedWsId=ws.id;
+  save();
+  if(backendConfigured()&&hasSession()){
+    try{await respondInviteBackend({clientId:r.invite?.id,backendId:r.invite?.backendId,workspaceBackendId:ws.backendId,
+      inviteeWallet:address,status:r.status});
+      if(r.event?.forWallet)await postNotification({wallet_address:r.event.forWallet,kind:r.event.kind,
+        title:r.event.title,body:r.event.body}).catch(()=>{});
+    }catch(e){}
+  }
+  toast(r.message);render();
+  if(accept)location.hash="#app/members";
+}
+async function cancelInviteFlow(ws,address){
+  const r=cancelWalletInvite(ws,address);if(!r.ok)return toast(r.error,true);
+  save();
+  if(backendConfigured()&&hasSession()){
+    try{await respondInviteBackend({workspaceBackendId:ws.backendId,inviteeWallet:address,status:"cancelled"})}catch(e){}
+  }
+  toast(r.message);render();
 }
 function addTask(ws){
   const sel=$("tFreelancer").value;
-  const member=ws.members.find(m=>m.address===sel);
+  const member=acceptedMembers(ws).find(m=>m.address===sel);
   const freelancer=sel==="custom"?$("tAddr").value.trim():sel;
   const deadlineUnix=Math.floor(new Date($("tDeadline").value).getTime()/1000);
   const payer=myAddr();
@@ -441,9 +483,14 @@ function addTask(ws){
   const task={id:uid("task"),title:$("tTitle").value.trim()||"Freelance task",
     freelancerName:member?member.name:($("tName").value.trim()||"Freelancer"),freelancer,payer,amount:v.amount,deadlineUnix,
     description:$("tDesc").value.trim(),terms:$("tTerms").value.trim(),createdAt:Date.now(),mode};
-  if(!member&&isStellarAddress(freelancer))ws.members.push({name:task.freelancerName,address:freelancer,addedAt:Date.now()});
+  let pendingNote="";
+  if(!member&&isStellarAddress(freelancer)){
+    const inv=createWalletInvite(ws,{address:freelancer,name:task.freelancerName,invitedBy:payer,invitedByName:senderName()});
+    pendingNote=inv.ok?" Invite sent to that wallet — pending until they Agree in Notifications. Lock escrow after they accept."
+      :" Note: "+inv.error;
+  }
   ws.tasks.unshift(task);save();
-  toast("Task agreed in workspace Lock its escrow when ready — freelancer verifies on-chain before starting.");
+  toast("Task agreed in workspace."+(pendingNote||" Lock its escrow when ready — freelancer verifies on-chain before starting."));
   render();
 }
 function importEscrow(ws){
@@ -461,6 +508,9 @@ function importEscrow(ws){
 async function lockTask(ws,task,btn){
   if(!mode)return toast("Connect a wallet or start Demo Mode to lock funds.",true);
   if(task.balanceId)return toast("Already locked — double-lock prevented. Balance ID is on the task card.",true);
+  const taskMember=(ws.members||[]).find(m=>m.address===task.freelancer);
+  if(taskMember&&memberStatus(taskMember)==="pending")return toast("Freelancer invite is still pending — they must Agree to join "+ws.name+" in Notifications before you lock this escrow.",true);
+  if(taskMember&&memberStatus(taskMember)==="declined")return toast("That freelancer declined the invite to "+ws.name+". Invite another wallet address in Members.",true);
   const payer=myAddr();
   const v=validateTask({amount:task.amount,freelancer:task.freelancer,payer,deadlineUnix:task.deadlineUnix,nowUnix:nowUnix()});
   if(!v.ok)return toast(v.error,true);
@@ -1065,7 +1115,6 @@ function taskCard(ws,task,now){
       ${!task.settlement||task.settlement.status==="rejected"?`<button class="btn ghost small" data-settle-open="${task.id}">Propose settlement split</button>`:""}
       <button class="btn ghost small" data-duplicate="${task.id}">${icon('plus')} Milestone copy</button>
       <button class="btn ghost small" data-appeal-task="${task.id}">${appealButtonLabel(ws,task)}</button>
-      <button class="btn ghost small" data-invite-task="${task.id}">${icon('link')} Invite link</button>
       ${task.balanceId?`<button class="btn ghost small" data-copy="${esc(task.balanceId)}">Copy balance ID</button>`:""}
 
       ${task.closedAs==="claimed"?`<button class="btn ghost small" data-rate="${task.id}">Rate freelancer</button>`:""}
@@ -1086,13 +1135,17 @@ function requestTaskRevision(ws,task){
 }
 function chatSection(ws){
   const msgs=chatMessages(ws);const me=myAddr();
-  const memberNames=[...(ws.owner?[ws.owner]:[]),...ws.members.map(m=>m.address)];
+  const accepted=acceptedMembers(ws);
+  const memberNames=[...(ws.owner?[ws.owner]:[]),...accepted.map(m=>m.address)];
+  const mePending=me&&pendingInvites(ws).some(m=>m.address===me);
+  const canChat=!me||isAcceptedMember(ws,me)||mode==="demo";
   return`<h3 class="txh">${icon('chat')} Chat — ${esc(ws.name)}</h3>
   <p class="formnote">Private mini chat for people in <b>${esc(ws.name)}</b> only. Discuss the work, deliverables and revisions here. Deliverable submissions, revision requests and acceptances appear here as system messages. Support appeal chat is separate, in Appeals.</p>
   ${backendConfigured()&&hasSession()&&ws.backendId
     ?`<p class="formnote">${icon('check')} <b>Backend Mode:</b> chat syncs through Supabase with realtime updates for members of this space.</p>`
     :`<p class="formnote">${icon('alert')} <b>Honest MVP — Local Mode:</b> chat messages are saved as browser-local records in this workspace until the Supabase backend is connected and you sign in with your wallet — not yet realtime across devices. Backend build is ready in the repo (BACKEND-SETUP.md); no fake realtime.</p>`}
-  <p class="formnote">In this space: ${ws.members.length?ws.members.map(m=>esc(m.name)+" ("+esc(shortAddr(m.address))+")").join(", "):"no freelancers added yet — invite members so they can chat here."}</p>
+  <p class="formnote">In this space (accepted members only): ${accepted.length?accepted.map(m=>esc(m.name)+" ("+esc(shortAddr(m.address))+")").join(", "):"no accepted freelancers yet — invite by wallet address in Members; they join chat after they Agree."}${pendingInvites(ws).length?"<br>"+icon('clock')+" Pending invites (not in chat yet): "+pendingInvites(ws).map(m=>esc(m.name)+" ("+esc(shortAddr(m.address))+")").join(", "):""}</p>
+  ${mePending?`<div class="note">${icon('bell')} <b>You have a pending invite to ${esc(ws.name)}.</b> Agree or Cancel in <a href="#app/notifications">Notifications</a> — chat opens after you agree.</div>`:""}
   <div class="chatlog" id="chatLog" aria-live="polite">
   ${msgs.length?msgs.map(m=>m.kind==="system"
     ?`<div class="chatmsg system">${icon('spark')}<div><b>OrbitEscrow</b> <span>${m.at?new Date(m.at).toLocaleString():""}</span>${m.taskTitle?`<br><span>${esc(ws.name)} · ${esc(m.taskTitle)}</span>`:""}<p>${esc(m.text)}</p></div></div>`
@@ -1100,8 +1153,8 @@ function chatSection(ws){
     :`<div class="empty">No messages yet in ${esc(ws.name)}. Say hello, agree next steps, or discuss a deliverable — people in this space will see it here.</div>`}
   </div>
   <label for="chatInput">Message people in ${esc(ws.name)}</label>
-  <textarea id="chatInput" rows="2" maxlength="2000" placeholder="Write a message to this space…"></textarea>
-  <button class="btn primary formbtn" id="chatSendBtn" type="button">${icon('send')} Send message</button>`;
+  <textarea id="chatInput" rows="2" maxlength="2000" placeholder="Write a message to this space…" ${canChat?"":"disabled"}></textarea>
+  <button class="btn primary formbtn" id="chatSendBtn" type="button" ${canChat?"":"disabled"}>${icon('send')} Send message</button>`;
 }
 let chatSubWsId=null,chatUnsub=null;
 function ensureChatRealtime(ws){
@@ -1143,9 +1196,9 @@ function renderDetail(){
   if(!ws){const empty=`<div class="empty">No workspace selected yet.<br><a class="btn primary" href="#app/create">${icon('plus')} Create Workspace</a> <a class="btn ghost" href="#app/overview">Try Demo from Overview</a></div>`;
     for(const id of["wsDetail","wsMembers","wsTasks","wsAppeals","wsChat"]){const m=$(id);if(m)m.innerHTML=empty}return}
   const t=workspaceTotals(ws,now);
-  const memberOpts=ws.members.map(m=>`<option value="${esc(m.address)}">${esc(m.name)} · ${esc(shortAddr(m.address))}</option>`).join("");
+  const memberOpts=acceptedMembers(ws).map(m=>`<option value="${esc(m.address)}">${esc(m.name)} · ${esc(shortAddr(m.address))}</option>`).join("");
   const summaryHTML=`
-    <div class="panelhead"><h3>${icon(ws.archived?'package':'folder')} ${esc(ws.name)}${ws.archived?" (archived)":""}</h3><span><button class="btn ghost small" id="inviteWsBtn">${icon('link')} Invite link</button> <button class="btn ghost small" id="archiveWsBtn">${ws.archived?"Unarchive":"Archive"}</button> <button class="btn danger-ghost small" id="deleteWsBtn">Delete workspace</button></span></div>
+    <div class="panelhead"><h3>${icon(ws.archived?'package':'folder')} ${esc(ws.name)}${ws.archived?" (archived)":""}</h3><span><a class="btn ghost small" href="#app/members">${icon('users')} Invite by wallet address</a> <button class="btn ghost small" id="archiveWsBtn">${ws.archived?"Unarchive":"Archive"}</button> <button class="btn danger-ghost small" id="deleteWsBtn">Delete workspace</button></span></div>
     ${ws.description?`<p class="formnote" style="font-size:15px">${esc(ws.description)}</p>`:""}
     <h3 class="txh">${icon('coins')} Workspace budget — non-custodial space vault</h3>
     <p class="formnote">This budget was signed and locked from the creator wallet into a claimable-balance escrow before the workspace was created — <b>no platform/space wallet holds your money</b>. Tasks allocate against the remaining budget and lock their own escrow.</p>
@@ -1185,13 +1238,18 @@ function renderDetail(){
   const chatHTML=chatSection(ws);
   const membersHTML=`
     <h3 class="txh">${icon('users')} Members — freelancers in this space</h3>
-    <p class="formnote">Freelancers added to <b>${esc(ws.name)}</b> can see this space's tasks in the Tasks section. Tasks assigned to them are marked “Assigned to you” when they connect that wallet, and every task card shows the space name.</p>
-    ${ws.members.length?`<div class="members">${ws.members.map(m=>{const mine=ws.tasks.filter(t=>t.freelancer===m.address);return`<div class="member">${avatarHTML(m.address,m.name)}<div><b>${esc(profileFor(m.address,m.name).name)}</b><br><span>${esc(shortAddr(m.address))}</span><br><span>${mine.length} task(s) assigned in ${esc(ws.name)}${mine.length?": "+mine.map(t=>esc(t.title)).join(", "):""}</span></div><span><a class="btn ghost small" href="#app/tasks">View tasks</a> <button class="btn ghost small" data-remove-member="${esc(m.address)}">Remove</button></span></div>`}).join("")}</div>`
-      :`<div class="empty">No freelancers yet. Invite your first freelancer below.</div>`}
-    <label>Freelancer name</label><input id="mName" placeholder="e.g. Ada — Designer">
-    <label>Freelancer Stellar address (G…)</label><input id="mAddr" placeholder="G...">
-    <button class="btn ghost formbtn" id="addMemberBtn">${icon('plus')} Invite freelancer into workspace</button>
-    <p class="formnote">Then send them the workspace invite link — it opens this space and their task terms. Payment always goes to their own address.</p>
+    <p class="formnote">Invite by <b>wallet address only</b> — the address the freelancer used to register/connect. OrbitEscrow locates their wallet profile by that address and sends them a notification: “<b>Your name</b> wants to add you to ${esc(ws.name)}. Agree or Cancel?” They are <b>pending</b> until they agree; only accepted members appear in chat and can be assigned/locked tasks. There is no invite link to send.</p>
+    <h3 class="txh">${icon('check')} Accepted members (${acceptedMembers(ws).length})</h3>
+    ${acceptedMembers(ws).length?`<div class="members">${acceptedMembers(ws).map(m=>{const mine=ws.tasks.filter(t=>t.freelancer===m.address);return`<div class="member">${avatarHTML(m.address,m.name)}<div><b>${esc(profileFor(m.address,m.name).name)}</b> <span class="badge claimed">accepted</span><br><span>${esc(shortAddr(m.address))}</span><br><span>${mine.length} task(s) assigned in ${esc(ws.name)}${mine.length?": "+mine.map(t=>esc(t.title)).join(", "):""}</span></div><span><a class="btn ghost small" href="#app/tasks">View tasks</a> <button class="btn ghost small" data-remove-member="${esc(m.address)}">Remove</button></span></div>`}).join("")}</div>`
+      :`<div class="empty">No accepted freelancers yet. Invite your first freelancer by wallet address below.</div>`}
+    ${pendingInvites(ws).length?`<h3 class="txh">${icon('clock')} Pending invites (${pendingInvites(ws).length}) — waiting for Agree / Cancel</h3>
+    <div class="members">${pendingInvites(ws).map(m=>`<div class="member">${avatarHTML(m.address,m.name)}<div><b>${esc(profileFor(m.address,m.name).name)}</b> <span class="badge draft">pending</span><br><span>${esc(shortAddr(m.address))}</span><br><span>${m.profileFound?"Wallet profile found. ":"No profile yet — profile is created when they connect that wallet. "}Notification sent to that wallet: Agree or Cancel?</span></div><span><button class="btn ghost small" data-cancel-invite="${esc(m.address)}">Cancel invite</button></span></div>`).join("")}</div>`:""}
+    ${declinedInvites(ws).length?`<h3 class="txh">${icon('alert')} Declined invites (${declinedInvites(ws).length})</h3>
+    <div class="members">${declinedInvites(ws).map(m=>`<div class="member">${avatarHTML(m.address,m.name)}<div><b>${esc(m.name)}</b> <span class="badge reclaimable">declined</span><br><span>${esc(shortAddr(m.address))} declined joining ${esc(ws.name)}.</span></div></div>`).join("")}</div>`:""}
+    <label>Freelancer Stellar wallet address (G…) — the address they registered with</label><input id="mAddr" placeholder="G...">
+    <label>Display name (optional — only needed if no wallet profile is found)</label><input id="mName" placeholder="e.g. Ada — Designer">
+    <button class="btn primary formbtn" id="addMemberBtn">${icon('plus')} Invite by wallet address</button>
+    <p class="formnote">${backendConfigured()?"Backend Mode: the invite and notification are saved to the backend for that wallet address.":"<b>Local Mode (honest):</b> the pending invite is stored by wallet address in this browser and appears in Notifications when that wallet connects here. Connect the Supabase backend for invites/notifications across different phones."} Payment always goes to their own address.</p>
 
     `;
   const exampleCount=ws.tasks.filter(t=>t.templateDraft&&!t.balanceId&&!t.closedAs).length;
@@ -1296,8 +1354,8 @@ function renderDetail(){
   el.querySelectorAll("[data-ap-status]").forEach(b=>b.onclick=()=>{const[id,st]=b.dataset.apStatus.split(":");setAppealStatus(ws,(ws.appeals||[]).find(a=>a.id===id),st)});
   el.querySelectorAll("[data-ap-resolve]").forEach(b=>b.onclick=()=>recordResolution(ws,(ws.appeals||[]).find(a=>a.id===b.dataset.apResolve)));
   el.querySelectorAll("[data-ap-export]").forEach(b=>b.onclick=()=>copyText(appealPackText(ws,(ws.appeals||[]).find(a=>a.id===b.dataset.apExport)),"Appeal pack copied — send it to support"+(SUPPORT_CONTACT?" ("+SUPPORT_CONTACT+")":"")+""));
-  $("inviteWsBtn").onclick=()=>copyText(inviteLink(ws,null),"Workspace invite link copied — send it to your freelancers");
-  $("addMemberBtn").onclick=()=>addMember(ws);
+  $("addMemberBtn").onclick=e=>addMember(ws,e.currentTarget);
+  el.querySelectorAll("[data-cancel-invite]").forEach(b=>b.onclick=()=>cancelInviteFlow(ws,b.dataset.cancelInvite));
   $("addTaskBtn").onclick=()=>addTask(ws);
   const deb=$("deleteExamplesBtn");if(deb)deb.onclick=()=>deleteExampleTasks(ws);
   const eat=$("emptyAddTaskBtn");if(eat)eat.onclick=()=>{const f=$("addTaskForm");if(f)f.scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>$("tTitle")?.focus(),350)};
@@ -1325,7 +1383,6 @@ function renderDetail(){
   el.querySelectorAll("[data-lock-unassigned]").forEach(b=>b.onclick=()=>toast("Assign a freelancer first: open Members, invite them by Stellar address, add them to this task, then Lock escrow here. Escrow locks to the freelancer address, so it cannot lock before assignment.",true));
   el.querySelectorAll("[data-claim]").forEach(b=>b.onclick=()=>settle(ws,ws.tasks.find(x=>x.id===b.dataset.claim),"claim",b));
   el.querySelectorAll("[data-reclaim]").forEach(b=>b.onclick=()=>settle(ws,ws.tasks.find(x=>x.id===b.dataset.reclaim),"reclaim",b));
-  el.querySelectorAll("[data-invite-task]").forEach(b=>b.onclick=()=>copyText(inviteLink(ws,ws.tasks.find(x=>x.id===b.dataset.inviteTask)),"Task invite link copied — freelancer opens it to see terms and claim"));
   el.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>copyText(b.dataset.copy,"Balance ID copied"));
 }
 function renderTxs(){
@@ -1398,24 +1455,6 @@ try{$("profileName").value=localStorage.getItem("orbit_profile_name")||""}catch(
 $("saveProfileBtn").onclick=()=>{try{localStorage.setItem("orbit_profile_name",$("profileName").value.trim())}catch(e){}toast("Profile saved locally")};
 $("clearLocalBtn").onclick=()=>{if(!confirm("Clear local workspace records in this browser? On-chain escrows remain importable by balance ID."))return;
   workspaces=[];txs=[];selectedWsId=null;save();render();toast("Local data cleared. On-chain escrows untouched.")};
-// Invite link: recreate the workspace + task locally so the freelancer sees
-// the space and agreed terms; on-chain balance ID travels with the task.
-const invite=new URLSearchParams(location.search).get("invite")||new URLSearchParams(location.search).get("invoice");
-if(invite){const data=decodeShare(invite);
-  if(data&&data.workspace){
-    const ws={id:uid("ws"),name:data.workspace.name||"Invited workspace",description:data.workspace.description||"",createdAt:Date.now(),owner:data.inviter||null,
-      members:Array.isArray(data.members)?data.members:[],tasks:[]};
-    if(data.task)ws.tasks.push({id:uid("task"),title:data.task.title||"Freelance task",freelancerName:data.task.freelancerName||"Freelancer",
-      freelancer:data.task.freelancer,payer:data.task.payer,amount:data.task.amount,deadlineUnix:data.task.deadlineUnix,
-      description:data.task.description||"",terms:data.task.terms||"",balanceId:data.task.balanceId||undefined,lockTx:data.task.lockTx||undefined,createdAt:Date.now()});
-    workspaces.unshift(ws);selectedWsId=ws.id;save();
-    setTimeout(()=>toast("Workspace invite opened Connect your wallet to claim, or Demo Mode to explore."),400);
-  }else if(data&&data.freelancer){ // legacy v2 invoice link
-    const ws={id:uid("ws"),name:"Invoice workspace",description:"Opened from an invoice link.",createdAt:Date.now(),members:[{name:"Freelancer",address:data.freelancer,addedAt:Date.now()}],
-      tasks:[{id:uid("task"),title:data.title||"Freelance invoice",freelancerName:"Freelancer",freelancer:data.freelancer,payer:null,amount:data.amount,deadlineUnix:nowUnix()+3600,description:data.description||"",terms:"",createdAt:Date.now()}]};
-    workspaces.unshift(ws);selectedWsId=ws.id;save();
-    setTimeout(()=>toast("Invoice opened as a workspace task Connect wallet or Demo Mode, review, then lock funds."),400);
-  }}
 $("networkClose").onclick=closeNetworkModal;
 $("networkModal").addEventListener("click",e=>{if(e.target.id==="networkModal")closeNetworkModal()});
 $("menuBtn").onclick=()=>{const m=$("mobileMenu");const open=m.classList.toggle("hidden")===false;$("menuBtn").setAttribute("aria-expanded",String(open))};
@@ -1492,7 +1531,7 @@ function renderBackend(){
       ${["both","owner","freelancer","support"].map(r=>`<option value="${r}" ${myProfile?.role===r?"selected":""}>${r==="both"?"Both — hire and freelance":r}</option>`).join("")}
     </select>
     <button class="btn primary formbtn" data-v14="save-profile">${icon('check')} Save profile</button>
-    <label>Claim your @username (invite by name)</label>
+    <label>Claim your @username (profile name)</label>
     <input id="usernameInput" placeholder="e.g. somto_dev" value="${esc(prof?.username||"")}">
     <div class="toolbtns">
       <button class="btn primary" data-v14="claim-username">Claim username</button>
@@ -1500,17 +1539,17 @@ function renderBackend(){
       <button class="btn ghost" data-v14="sync-push">${icon('upload')} Sync workspaces to backend</button>
       <button class="btn ghost" data-v14="sync-pull">${icon('download')} Pull workspaces from backend</button>
     </div>
-    <h3 class="txh">${icon('mail')} Invite to selected workspace</h3>
-    <label>@username, email, or Stellar address</label>
-    <input id="inviteTarget" placeholder="@ada_designs or ada@mail.com or G...">
-    <button class="btn ghost formbtn" data-v14="invite-target">Create invite</button>
-    <p class="formnote">Username/email invites resolve through the backend profile directory; wallet invites and invite links work in Local Mode too. Invite links expire in 7 days.</p>`;
+    <h3 class="txh">${icon('users')} Invite to a workspace</h3>
+    <p class="formnote">Invites are by <b>wallet address only</b> — no invite link. Open <a href="#app/members">Members</a>, enter the freelancer's Stellar address (the one they registered with), and OrbitEscrow locates their wallet profile and sends them an Agree / Cancel notification. Status stays pending until they accept.</p>`;
 }
 function renderNotifications(){
   const el=$("notificationList");if(!el)return;
-  const list=notificationList(workspaces,nowUnix());
-  el.innerHTML=list.length?list.map(n=>`<div class="tx"><div><b>${icon(n.icon||"bell")} ${esc(n.title)}</b><br><span>${esc(n.body)}</span></div></div>`).join("")
-    :`<div class="empty">No notifications.<br>Deadline, appeal, settlement and rating alerts appear here.</div>`;
+  const list=notificationList(workspaces,nowUnix(),30,myAddr());
+  el.innerHTML=(list.length?list.map(n=>`<div class="tx"><div><b>${icon(n.icon||"bell")} ${esc(n.title)}</b><br><span>${esc(n.body)}</span>${n.kind==="workspace-invite"?`<div class="actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn primary small" data-invite-agree="${esc(n.workspaceId)}|${esc(n.inviteeWallet)}">${icon('check')} Agree — join ${esc(n.workspaceName)}</button><button class="btn ghost small" data-invite-cancel="${esc(n.workspaceId)}|${esc(n.inviteeWallet)}">Cancel</button></div>`:""}</div></div>`).join("")
+    :`<div class="empty">No notifications.<br>Workspace invites (Agree / Cancel), deadline, appeal, settlement and rating alerts appear here.</div>`)
+    +`<p class="formnote">${backendConfigured()?"Backend Mode: invites/notifications sync by wallet address.":"<b>Local Mode (honest):</b> invites are stored by wallet address in this browser and show here when that wallet connects in this browser. Backend connection makes them arrive across different phones."}</p>`;
+  el.querySelectorAll("[data-invite-agree]").forEach(b=>b.onclick=()=>{const[wsId,addr]=b.dataset.inviteAgree.split("|");respondInviteFlow(wsId,addr,true)});
+  el.querySelectorAll("[data-invite-cancel]").forEach(b=>b.onclick=()=>{const[wsId,addr]=b.dataset.inviteCancel.split("|");respondInviteFlow(wsId,addr,false)});
 }
 function renderProof(wsId,taskId){
   const el=$("proofPanel");if(!el)return;
@@ -1533,10 +1572,6 @@ function renderProof(wsId,taskId){
     ${p.deliverables.length?`<p>${icon('package')} ${p.deliverables.map(d=>`${icon(d.icon||'link')} <a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.label)} (${esc(d.typeLabel||"Link")}) ${icon('external')}</a>`).join(" · ")}</p>`:""}
     <p>${esc(p.reputation.label)}</p>
     <a class="btn primary" href="#app">Open OrbitEscrow</a>`;
-}
-async function acceptInviteToken(token){
-  if(!backendConfigured())return toast("Invite link received. Backend not configured yet — ask the inviter for the workspace invite link, or the owner adds Supabase keys (BACKEND-SETUP.md).",true);
-  toast("Invite token "+token.slice(0,8)+"… — sign in with your wallet, then the workspace appears after sync pull.");
 }
 async function walletSignatureLogin(btn){
   const me=myAddr();if(!me)return toast("Connect your wallet first, then sign in.",true);
@@ -1587,31 +1622,7 @@ async function claimUsernameFlow(btn){
     if(existing&&existing.wallet_address!==me)throw new Error("@"+v.username+" is already taken.");
     if(!existing)await claimUsername(v.username,me,localStorage.getItem("orbit_profile_name")||null);
     saveLocalProfile({username:v.username,wallet:me});
-    toast("Username @"+v.username+" claimed People can now invite you by name.");
-  }catch(e){toast(friendlyError(e),true)}finally{done();render()}
-}
-async function inviteByTarget(btn){
-  const ws=selectedWs();if(!ws)return toast("Create or select a workspace first.",true);
-  const v=validateInviteTarget($("inviteTarget").value);
-  if(!v.ok)return toast(v.error,true);
-  if(v.kind==="wallet"){
-    if(ws.members.some(m=>m.address===v.wallet))return toast("Already a member of this workspace.",true);
-    ws.members.push({name:"Invited freelancer",address:v.wallet,addedAt:Date.now(),status:"invited"});
-    save();copyText(inviteLink(ws,null),"Freelancer added + invite link copied — send it to them");render();return;
-  }
-  if(!backendConfigured())return toast("Inviting by "+v.kind+" needs the backend directory. Add Supabase keys (BACKEND-SETUP.md), or invite by wallet address / link now.",true);
-  const done=busy(btn,"Creating invite…");
-  try{
-    let wallet=null;
-    if(v.kind==="username"){
-      const prof=await findProfileByUsername(v.username);
-      if(!prof)throw new Error("No OrbitEscrow user @"+v.username+" yet. Send them the invite link instead.");
-      wallet=prof.wallet_address;
-    }
-    const inv=await createInvite({workspace_id:ws.backendId||null,invitee_username:v.username||null,
-      invitee_email:v.email||null,invitee_wallet:wallet,invited_by:myAddr()});
-    const link=location.origin+location.pathname+"#invite/"+inv.token;
-    copyText(link,"Invite created ("+inviteStatus(inv)+", expires in 7 days) — link copied");
+    toast("Username @"+v.username+" claimed. People invite you by your wallet address; your profile shows who you are.");
   }catch(e){toast(friendlyError(e),true)}finally{done();render()}
 }
 async function syncPush(btn){
@@ -1633,7 +1644,7 @@ async function syncPull(btn){
       if(workspaces.some(w=>w.id===r.client_id||w.backendId===r.id))continue;
       workspaces.push({id:r.client_id||uid("ws"),backendId:r.id,name:r.name,description:r.description||"",
         createdAt:new Date(r.created_at).getTime(),owner:r.owner_wallet,archived:r.archived,
-        members:(r.workspace_members||[]).map(m=>({name:m.display_name||m.username||"Member",address:m.wallet_address})),
+        members:(r.workspace_members||[]).map(m=>({name:m.display_name||m.username||"Member",address:m.wallet_address,status:m.status==="active"?"accepted":m.status==="invited"?"pending":m.status,invitedBy:m.invited_by||null})),
         tasks:(r.tasks||[]).map(t=>({id:t.client_id||uid("task"),backendId:t.id,title:t.title,
           freelancerName:t.freelancer_name||"Freelancer",freelancer:t.freelancer_wallet,payer:t.payer_wallet,
           amount:String(t.amount_xlm),deadlineUnix:Number(t.deadline_unix),description:t.description||"",
@@ -1661,7 +1672,6 @@ document.addEventListener("click",async e=>{
     if(a==="claim-username")claimUsernameFlow(v14);
     if(a==="save-profile")saveProfileFlow(v14);
     if(a==="wallet-login")walletSignatureLogin(v14);
-    if(a==="invite-target")inviteByTarget(v14);
     if(a==="sync-push")syncPush(v14);
     if(a==="sync-pull")syncPull(v14);
     return}

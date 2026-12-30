@@ -1,9 +1,9 @@
-// OrbitEscrow v35 backend client (Supabase REST/Auth, no SDK dependency).
+// OrbitEscrow v37 backend client (Supabase REST/Auth, no SDK dependency).
 // Local Mode when config.js is empty: everything keeps working in-browser
 // and the UI labels it. Backend Mode when SUPABASE_URL + ANON_KEY are set:
 // profiles/invites/workspaces/appeals/notifications sync via PostgREST,
 // protected by the RLS policies in supabase-schema.sql.
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js?v=36";
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js?v=37";
 
 export const backendConfigured = () =>
   /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(SUPABASE_URL || "") &&
@@ -89,8 +89,36 @@ export const pushWorkspace = (ws, ownerWallet) =>
 export const pullWorkspaces = () =>
   rest("workspaces?select=*,workspace_members(*),tasks(*,escrows(*),deliverables(*)),chat_messages(*)&order=created_at.desc");
 
+// v37: wallet-address invites only — no invite links/tokens to send.
+// Creator inserts invite for invitee_wallet; invitee sees it in
+// Notifications (myInvites) and Agrees/Cancels (respondInviteBackend);
+// creator is notified of accepted/declined via notifications table.
 export const createInvite = invite =>
-  rest("invites", { method: "POST", prefer: "return=representation", body: invite })
+  rest("invites?on_conflict=client_id", { method: "POST",
+    prefer: "resolution=merge-duplicates,return=representation", body: invite })
+    .then(rows => rows && rows[0]);
+export const myInvites = wallet =>
+  rest("invites?select=*&invitee_wallet=eq." + encodeURIComponent(wallet)
+    + "&status=eq.pending&order=created_at.desc");
+export async function respondInviteBackend({ clientId, backendId, workspaceBackendId, inviteeWallet, status }) {
+  const patch = { status, responded_at: new Date().toISOString(),
+    accepted_at: status === "accepted" ? new Date().toISOString() : null };
+  let q = null;
+  if (backendId) q = "invites?id=eq." + encodeURIComponent(backendId);
+  else if (clientId) q = "invites?client_id=eq." + encodeURIComponent(clientId);
+  else if (workspaceBackendId && inviteeWallet)
+    q = "invites?workspace_id=eq." + encodeURIComponent(workspaceBackendId)
+      + "&invitee_wallet=eq." + encodeURIComponent(inviteeWallet) + "&status=eq.pending";
+  if (q) await rest(q, { method: "PATCH", body: patch });
+  if (workspaceBackendId && inviteeWallet) {
+    const memberStatus = status === "accepted" ? "active" : status === "pending" ? "invited" : "removed";
+    try { await rest("workspace_members?workspace_id=eq." + encodeURIComponent(workspaceBackendId)
+      + "&wallet_address=eq." + encodeURIComponent(inviteeWallet),
+      { method: "PATCH", body: { status: memberStatus } }); } catch (e) {}
+  }
+}
+export const postNotification = n =>
+  rest("notifications", { method: "POST", prefer: "return=representation", body: n })
     .then(rows => rows && rows[0]);
 export const myNotifications = wallet =>
   rest("notifications?select=*&wallet_address=eq." + encodeURIComponent(wallet) + "&order=created_at.desc&limit=30");
@@ -172,7 +200,16 @@ export async function syncWorkspaceRecords(ws, ownerWallet) {
     try { await rest("workspace_members?on_conflict=workspace_id,wallet_address",
       { method: "POST", prefer: "resolution=merge-duplicates",
         body: { workspace_id: wid, wallet_address: m.address,
-                display_name: m.name || null, role: "freelancer", status: "active" } }); } catch (e) {}
+                display_name: m.name || null, role: "freelancer",
+                status: m.status === "pending" ? "invited" : m.status === "declined" || m.status === "cancelled" ? "removed" : "active",
+                invited_by: m.invitedBy || null } }); } catch (e) {}
+  }
+  for (const inv of ws.invites || []) {
+    try { await createInvite({ client_id: inv.id, workspace_id: wid, workspace_name: ws.name,
+      invitee_wallet: inv.inviteeWallet, invitee_name: inv.inviteeName || null,
+      invited_by: inv.invitedBy || ownerWallet, invited_by_name: inv.invitedByName || null,
+      status: inv.status || "pending",
+      responded_at: inv.respondedAt ? new Date(inv.respondedAt).toISOString() : null }); } catch (e) {}
   }
   const taskBackendIds = {};
   for (const t of ws.tasks || []) {

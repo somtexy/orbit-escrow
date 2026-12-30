@@ -7,7 +7,7 @@ Live demo: **https://somtexy.github.io/orbit-escrow** · Built for
 **Stellar Hacks: Full Orbit**
 
 Anyone can create a **Workspace / Project**, invite freelancers into the
-space (by Stellar address or invite link), and agree amount, deadline and
+space (by wallet address — invitee Agrees or Cancels), and agree amount, deadline and
 terms per task inside it. Multiple freelancers work in one space; each
 task gets its **own escrow**: payment locked into a Stellar claimable
 balance before work starts, freelancer verifies the money is real
@@ -51,14 +51,18 @@ PayPal/Wise escrow often isn't available.
   all Friendbot-funded in-browser, clearly labelled.
 - **Workspaces list** — every project with member/task counts and
   locked/claimed totals; create a workspace in seconds.
-- **Workspace detail** — members/invite (add by address, copy invite
-  link), tasks & escrows list, agree a new task (freelancer, amount,
+- **Workspace detail** — members/invite by wallet address (pending
+  until invitee Agrees), tasks & escrows list, agree a new task (freelancer, amount,
   deadline, description, agreed terms), lock escrow, freelancer claims,
   payer reclaims, live status/countdown, explorer links, workspace totals
   (locked / claimed / agreed-unfunded / members / tasks).
-- **Invite links** — workspace or per-task links encode the space and
-  agreed terms; a freelancer opening one sees the workspace and their
-  task, and can claim with their own wallet once funded.
+- **Wallet-address invites (v37, no invite links)** — creator enters
+  the freelancer's wallet address; the system locates their wallet
+  profile and sends a notification "<creator> wants to add you to
+  <space>. Agree or Cancel?" Status pending until accepted; accepted
+  joins members/chat, declined notifies creator, creator can cancel
+  pending. Local Mode: invite stored by address, appears when that
+  wallet connects in the same browser; backend makes it cross-phone.
 - **Import by claimable balance ID** — workspace records are browser-local
   (`localStorage`, no backend yet); the on-chain escrow is the source of
   truth and can be imported into any workspace on any device.
@@ -87,8 +91,7 @@ your own workspace and invite more freelancers to see the team model.
 **Wallet Mode:** tap *Connect Wallet* and approve in Albedo (web signer,
 nothing to install), fund via the home-page Testnet faucet if needed,
 create a workspace, invite a freelancer by address, agree a task, lock
-it. The freelancer opens the invite link and connects their own wallet
-to claim. Demo Mode is clearly separated from the main product (labelled
+it. The freelancer connects the invited wallet, Agrees in Notifications, then claims after delivery. Demo Mode is clearly separated from the main product (labelled
 entry, persistent DEMO banner, Exit Demo, demo data never mixed with
 connected-wallet workspaces).
 
@@ -127,7 +130,7 @@ All four transactions verified `successful: true` on Horizon testnet
 - Testnet XLM to avoid trustline friction. Production: USDC on Stellar +
   local off-ramp to naira.
 - Static app, no backend: workspace records live in the browser's
-  `localStorage`; invite links carry the space/terms, and the on-chain
+  `localStorage`; wallet-address invites are stored by address, and the on-chain
   claimable balance (import by ID) is the source of truth. Cross-device
   sync/accounts/indexer is roadmap.
 - Wallet picker modal: Varial (Freighter, renamed Oct 2026), xBull and Albedo sign in-app; LOBSTR/Hana listed with official install/store links (signing via Varial/xBull/Albedo/Demo in MVP — not faked). On Android, tapping Varial/LOBSTR opens the installed app via intent, falling back to Google Play; on iOS it opens the App Store (shows Open if installed). Landing page and App/Dashboard are separate views (#app, #workspace/<id> hash routing).
@@ -174,7 +177,7 @@ by balance ID.
 ### Scenario table
 | Scenario | v4 behaviour |
 |---|---|
-| Create workspace / invite / agree task | Implemented (address or invite link, duplicate member rejected) |
+| Create workspace / invite / agree task | Implemented (wallet-address invite, pending → Agree/Cancel, duplicate rejected) |
 | Lock / claim early / reclaim after deadline | Implemented on testnet, verified hashes below |
 | Reclaim before deadline | Rejected by network, plain-English error |
 | Freelancer never claims | Payer reclaims after deadline |
@@ -182,7 +185,7 @@ by balance ID.
 | Archive workspace | Local hide only, escrows untouched |
 | Refund before deadline | Request + freelancer "Release back to payer" (claim + payment, retry if step 2 fails) |
 | Member removed before/after lock | View-only removal, warning; locked escrow stays claimable by their address |
-| Wrong wallet / invite opened by wrong person | Signer check names correct address; invite carries terms, not keys |
+| Wrong wallet / invite to wrong address | Invite is addressed to one wallet; only that wallet can Agree; creator can cancel pending |
 | Insufficient balance | Checked before lock (amount + fee + reserve) |
 | Expired deadline task / claim too late | Rejected with explanation |
 | Amount edit after lock | Blocked; edit draft only, create new task for changes |
@@ -272,13 +275,13 @@ close-blocked, record CS close decision.
 
 ## v14 (2026-12-28) — backend-ready full product
 Supabase backend layer: `supabase-schema.sql` (profiles/@username, workspaces,
-members with roles, tasks, escrows, invites by username/email/wallet with
-expiry, appeals + CS messages, settlement proposals, deliverables, ratings/
+members with roles, tasks, escrows, wallet-address invites
+(pending/accepted/declined/cancelled), appeals + CS messages, settlement proposals, deliverables, ratings/
 reputation, notifications, activity — RLS on every table), `config.js`
 (SUPABASE_URL / ANON_KEY placeholders), `backend.js` REST client, wallet
 signature login (nonce → sign → server verify via
 `supabase-functions-verify-wallet.ts`), workspace sync push/pull, invite
-accept flow (`#invite/<token>`), CS chat sync hooks, notifications panel,
+Agree/Cancel invite notifications, CS chat sync hooks, notifications panel,
 reputation rating after claim, deliverable/evidence links per task, public
 proof page (`#proof/<workspace>/<task>`), workspace templates (website /
 design / writing / dev sprint), deadline reminder banner. Honest modes:
@@ -427,3 +430,20 @@ Wallet profiles: on connect, a profile is created/loaded keyed by Stellar addres
 ## v36 (30 Dec 2026) — professional landing page
 
 Homepage rebuilt as a serious product landing page: clear private-workspace positioning for clients and freelancers who already agreed, product workspace visual, problem/solution, four-step workflow, feature and audience sections, non-custodial security band, 1% pricing teaser, FAQ, professionally placed testnet faucet, separate-page exploration, and final CTA. Separate pages and dashboard remain separate; no funding form or dashboard content on the homepage. Mobile and laptop design-system sweep across pages.
+
+## v37 (30 Dec 2026) — wallet-address invites, invite links removed
+
+Phone-test fix: adding a member no longer says "send them the link"
+with no link provided — the whole invite-link approach is deleted
+(UI, copy, URL handler, token flow). Creator enters the freelancer's
+wallet address (optional display name only if no profile found);
+system locates the wallet profile by address (local profiles, then
+backend `profiles` when configured); invitee receives "<creator>
+wants to add you to <space>. Agree or Cancel?" in Notifications.
+Pending until accepted; accepted joins members/chat and can be
+assigned/locked; declined is recorded and creator notified; creator
+sees pending/accepted/declined and can cancel pending. Backend:
+`invites` status pending/accepted/declined/cancelled + notifications,
+invitee RLS, realtime publication. Local Mode honest: stored by
+wallet address in this browser, appears when that wallet connects
+here; backend connection delivers across phones.

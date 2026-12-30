@@ -99,22 +99,25 @@ create table if not exists public.escrows (
 );
 
 -- ---------- invites ----------
+-- v37: wallet-address invites ONLY. No invite link/token is generated
+-- or sent. Creator enters invitee_wallet (address they registered
+-- with); invitee gets a notification and Agrees or Cancels.
 create table if not exists public.invites (
   id uuid primary key default gen_random_uuid(),
-  token text unique not null default encode(gen_random_bytes(18),'hex'),
-  workspace_id uuid not null references public.workspaces(id) on delete cascade,
+  client_id text unique,
+  workspace_id uuid references public.workspaces(id) on delete cascade,
+  workspace_name text,
   task_id uuid references public.tasks(id) on delete set null,
-  invitee_username text,
-  invitee_email text,
-  invitee_wallet text,
+  invitee_wallet text not null,
+  invitee_name text,
   role text not null default 'freelancer',
-  status text not null default 'pending' check (status in ('pending','accepted','expired','revoked')),
+  status text not null default 'pending'
+    check (status in ('pending','accepted','declined','cancelled')),
   invited_by text not null,
-  expires_at timestamptz not null default now() + interval '7 days',
-  accepted_by text,
+  invited_by_name text,
+  responded_at timestamptz,
   accepted_at timestamptz,
-  created_at timestamptz not null default now(),
-  check (invitee_username is not null or invitee_email is not null or invitee_wallet is not null)
+  created_at timestamptz not null default now()
 );
 
 -- ---------- appeals / CS chat ----------
@@ -207,7 +210,7 @@ create table if not exists public.activity (
 
 create index if not exists idx_members_wallet on public.workspace_members(wallet_address);
 create index if not exists idx_tasks_workspace on public.tasks(workspace_id);
-create index if not exists idx_invites_token on public.invites(token);
+create index if not exists idx_invites_wallet_status on public.invites(invitee_wallet, status);
 create index if not exists idx_notifications_wallet on public.notifications(wallet_address, read_at);
 create index if not exists idx_appeal_messages_appeal on public.appeal_messages(appeal_id, created_at);
 
@@ -287,11 +290,13 @@ create policy escrows_write on public.escrows for all to authenticated
   using (exists (select 1 from public.tasks t where t.id = task_id and public.is_member(t.workspace_id)))
   with check (exists (select 1 from public.tasks t where t.id = task_id and public.is_member(t.workspace_id)));
 
--- invites: creator/member manage; anyone with token reads via Edge Function
--- (token lookup is done server-side so tokens are not enumerable via REST)
+-- invites: creator manages; invitee wallet reads + responds to own invites
 drop policy if exists invites_member on public.invites;
 create policy invites_member on public.invites for all to authenticated
-  using (public.is_member(workspace_id)) with check (public.is_member(workspace_id));
+  using (public.is_member(workspace_id) or invitee_wallet = public.my_wallet()
+         or invited_by = public.my_wallet())
+  with check (public.is_member(workspace_id) or invitee_wallet = public.my_wallet()
+         or invited_by = public.my_wallet());
 
 -- appeals/messages/settlements/deliverables: workspace members + support role
 drop policy if exists appeals_member on public.appeals;
@@ -472,3 +477,31 @@ alter table public.profiles add column if not exists role text
   check (role in ('owner','freelancer','both','support'));
 alter table public.profiles add column if not exists last_seen_at timestamptz;
 create index if not exists idx_profiles_wallet on public.profiles(wallet_address);
+
+-- =====================================================================
+-- v37 wallet-address invites migration (safe re-run on v35/v36 schema)
+-- =====================================================================
+alter table public.invites add column if not exists client_id text;
+alter table public.invites add column if not exists workspace_name text;
+alter table public.invites add column if not exists invitee_name text;
+alter table public.invites add column if not exists invited_by_name text;
+alter table public.invites add column if not exists responded_at timestamptz;
+alter table public.invites alter column workspace_id drop not null;
+-- old token/link columns are no longer used by the app
+alter table public.invites alter column token drop not null;
+alter table public.invites alter column expires_at drop not null;
+create unique index if not exists idx_invites_client_id on public.invites(client_id);
+create index if not exists idx_invites_wallet_status on public.invites(invitee_wallet, status);
+alter table public.invites drop constraint if exists invites_status_check;
+alter table public.invites add constraint invites_status_check
+  check (status in ('pending','accepted','declined','cancelled','expired','revoked'));
+-- one pending invite per wallet per workspace
+create unique index if not exists idx_invites_one_pending
+  on public.invites(workspace_id, invitee_wallet) where status = 'pending';
+-- realtime: invitee notification arrives live when backend connected
+do $$ begin
+  alter publication supabase_realtime add table public.invites;
+exception when duplicate_object then null; end $$;
+do $$ begin
+  alter publication supabase_realtime add table public.notifications;
+exception when duplicate_object then null; end $$;

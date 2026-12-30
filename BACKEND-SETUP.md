@@ -92,18 +92,18 @@ Wallet signature login must be verified server-side.
   membership against it. Chat inserts must come from your own wallet
   (or be system messages from a member session).
 - **Service role never in frontend.** Only the Edge Function uses it.
-- Invite tokens are not enumerable via REST. Before mainnet: audit RLS,
+- Invites are addressed to one wallet; RLS lets only creator/members
+  and that invitee wallet read/respond. Before mainnet: audit RLS,
   add rate limiting, rotate keys if service role was ever shared.
 
 ## What is live vs. what needs your project
-- **Live now (Local Mode, no keys):** everything in v35 — typed
+- **Live now (Local Mode, no keys):** everything in v37 — typed
   deliverables, workspace chat (browser-local), optional tasks, signed
   budget, Albedo escrow, faucet, demo.
 - **Needs your Supabase project (steps above):** cross-device sync,
-  realtime chat, global @username, username/email invites, backend
-  notifications, deliverable file storage, global proof lookup.
-- **Roadmap:** Soroban 2-of-3 arbitration escrow, USDC settlement,
-  mainnet, email sending for invites.
+  realtime chat, wallet-address invite notifications across phones,
+  backend notifications, deliverable file storage, global proof lookup.
+- **Roadmap:** Soroban 2-of-3 arbitration escrow, USDC settlement, mainnet.
 
 ## Identity model (simple, no extra burden)
 Your **connected wallet address is your identity**. Albedo asks for your
@@ -117,3 +117,10 @@ Albedo like any signing, with no OrbitEscrow password field.
 
 ## Wallet profiles
 On wallet connect the site loads the backend profile for that Stellar address; after Backend sign-in (Albedo signature) it creates one if missing, keyed unique by wallet address, and updates last-seen. Display name/avatar/bio/role edited in Profile save to backend; members, chat and deliverables show profile name + short address + avatar/initials.
+
+## v37 invites
+No invite links/tokens. `invites.invitee_wallet` is the address the
+freelancer registered with; status pending/accepted/declined/
+cancelled; a `notifications` row tells that wallet "<creator> wants
+to add you to <space>. Agree or Cancel?" Re-running the schema adds
+the v37 columns/indexes/realtime safely.

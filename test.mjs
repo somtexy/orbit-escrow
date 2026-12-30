@@ -1,6 +1,6 @@
 import assert from "node:assert";
 import fs from "node:fs";
-import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,workspaceTotals,countdown,encodeShare,decodeShare,feeBreakdown,PLATFORM_FEE_PERCENT,canDeleteWorkspace,closeApprovalState,requiredApprovers,canEditTask,memberRemovalImpact,refundState,validateAppeal,appealStatusLabel,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,APPEAL_CATEGORIES,RESOLUTION_ACTIONS,normalizeFreighterApi,freighterUnavailableMessage,detectVarialEnvironment,varialDiagnostics,adaptWalletProvider,raceTimeout,VARIAL_DETECT_DELAYS,detectWalletEnvironments,walletDiagnostics,WALLETS,platformOf,walletAction,detectWallets,walletConnectDeepLink,androidIntentUrl,normalizeAlbedoApi,signedXdrFrom,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,PAGE_IDS,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,APP_VERSION,TX_STATES,txStateLabel,isUserRejection,txErrorState,txStateSteps,FALLBACK_XLM_USD,usdEquivalent,formatUsd,xlmUsdLabel,ONBOARDING_STEPS,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,reconnectPlan,RECONNECTABLE_WALLETS,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary,profileInitials,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList,taskRecommendation,tasksForViewer,aggregateTasks,groupTasksByWorkspace,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,WALLET_KIT_WALLETS,kitWalletLabel,isKitLoadFailure,normalizeKitAddress}from"./logic.js";
+import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,workspaceTotals,countdown,memberStatus,acceptedMembers,pendingInvites,declinedInvites,isAcceptedMember,createWalletInvite,respondToInvite,cancelWalletInvite,inviteNotificationsFor,feeBreakdown,PLATFORM_FEE_PERCENT,canDeleteWorkspace,closeApprovalState,requiredApprovers,canEditTask,memberRemovalImpact,refundState,validateAppeal,appealStatusLabel,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,APPEAL_CATEGORIES,RESOLUTION_ACTIONS,normalizeFreighterApi,freighterUnavailableMessage,detectVarialEnvironment,varialDiagnostics,adaptWalletProvider,raceTimeout,VARIAL_DETECT_DELAYS,detectWalletEnvironments,walletDiagnostics,WALLETS,platformOf,walletAction,detectWallets,walletConnectDeepLink,androidIntentUrl,normalizeAlbedoApi,signedXdrFrom,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,PAGE_IDS,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,APP_VERSION,TX_STATES,txStateLabel,isUserRejection,txErrorState,txStateSteps,FALLBACK_XLM_USD,usdEquivalent,formatUsd,xlmUsdLabel,ONBOARDING_STEPS,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,reconnectPlan,RECONNECTABLE_WALLETS,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary,profileInitials,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList,taskRecommendation,tasksForViewer,aggregateTasks,groupTasksByWorkspace,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,WALLET_KIT_WALLETS,kitWalletLabel,isKitLoadFailure,normalizeKitAddress}from"./logic.js";
 let n=0;const t=(name,fn)=>{fn();n++;console.log("ok -",name)};
 const G1="GBL6QMARNCLQ4TVO5RCMDKN746PHKPCKIKETFB37JSSR4PJ5DIHU5YDE";
 const G2="GDQZKGOX6WW4M75XP5YAFGMLS5ENLWRXVUSBSLVT6PLOHI5W6QLUTIV4";
@@ -33,10 +33,6 @@ t("workspace totals locked/claimed/members",()=>{
   assert.equal(tot.members,2);assert.equal(tot.tasks,3);
   assert.equal(tot.locked,25);assert.equal(tot.claimed,10);assert.equal(tot.agreed,5)});
 t("countdown",()=>{assert.match(countdown(1000+90061,1000),/1d/);assert.equal(countdown(900,1000),"deadline passed")});
-t("invite link roundtrip",()=>{globalThis.btoa=s=>Buffer.from(s,"binary").toString("base64");globalThis.atob=s=>Buffer.from(s,"base64").toString("binary");
-  const o={type:"workspace-invite",workspace:{name:"Logo ₦ project",description:"Brand work"},task:{title:"Logo",amount:"25",freelancer:G2}};
-  assert.deepEqual(decodeShare(encodeShare(o)),o)});
-t("bad invite link decodes to null",()=>assert.equal(decodeShare("!!!not-base64!!!"),null));
 
 t("fee math 1% default, freelancer receives full amount",()=>{const f=feeBreakdown("25");assert.equal(PLATFORM_FEE_PERCENT,1);assert.equal(f.fee,0.25);assert.equal(f.total,25.25);assert.equal(f.freelancerReceives,25)});
 t("fee math rounding + custom percent + invalid",()=>{assert.equal(feeBreakdown("10",2).fee,0.2);assert.equal(feeBreakdown("0.0000001").fee,0);assert(!feeBreakdown("0").ok);assert(!feeBreakdown("10",99).ok)});
@@ -297,8 +293,8 @@ t("v13 reconnect plan per wallet",()=>{
   assert.equal(reconnectPlan({mode:"wallet",walletKind:"rabet",address:G1},{}).action,"restore")});
 t("v14 backend mode honest local vs backend",()=>{assert.equal(backendModeLabel(false,false).mode,"local");assert.match(backendModeLabel(false,false).label,/Local Mode/);assert.equal(backendModeLabel(true,true).mode,"backend");assert.match(backendModeLabel(true,false).label,/sign in/i)});
 t("v14 username validation + reserved",()=>{assert.equal(validateUsername("@Somto_Dev").username,"somto_dev");assert(!validateUsername("ab").ok);assert(!validateUsername("admin").ok);assert(!validateUsername("bad name!").ok)});
-t("v14 invite target username/email/wallet",()=>{assert.equal(validateInviteTarget("@ada").kind,"username");assert.equal(validateInviteTarget("Ada@Mail.com").email,"ada@mail.com");assert.equal(validateInviteTarget(G2).kind,"wallet");assert(!validateInviteTarget("hello world").ok)});
-t("v14 invite expiry status",()=>{assert.equal(inviteStatus({status:"pending",expiresAt:Date.now()+1000}),"pending");assert.equal(inviteStatus({status:"pending",expiresAt:Date.now()-1000}),"expired");assert.equal(inviteStatus({status:"accepted"}),"accepted")});
+t("v37 invite target wallet address only",()=>{assert.equal(validateInviteTarget(G2).kind,"wallet");assert(!validateInviteTarget("@ada").ok);assert(!validateInviteTarget("ada@mail.com").ok);assert(!validateInviteTarget("hello world").ok)});
+t("v37 invite status pending/accepted/declined/cancelled",()=>{for(const st of ["pending","accepted","declined","cancelled"])assert.equal(inviteStatus({status:st}),st)});
 t("v14 login message binds wallet+nonce, moves no funds",()=>{const m=loginMessage(G1,"abc");assert.match(m,new RegExp(G1));assert.match(m,/Nonce: abc/);assert.match(m,/moves no funds/)});
 t("v14 rating + reputation + canRate",()=>{assert(validateRating(5).ok);assert(!validateRating(6).ok);
   assert.equal(reputationSummary([{stars:5},{stars:4}]).average,4.5);
@@ -312,7 +308,7 @@ t("v14 deadline reminders + notifications",()=>{const ws=[{name:"P",tasks:[{titl
   assert(notificationList(ws,3000).some(n=>n.kind==="appeal"))});
 t("v14 proof data + hash + route",()=>{const ws={id:"ws1",name:"P"};const task={id:"t1",title:"Logo",amount:"25",payer:G1,freelancer:G2,deadlineUnix:2000,balanceId:"bal",lockTx:"abc"};
   const p=proofData(ws,task,1000);assert.equal(p.balanceId,"bal");assert.equal(proofHash("ws1","t1"),"#proof/ws1/t1");
-  assert.equal(parseRoute("#proof/ws1/t1").view,"proof");assert.equal(parseRoute("#invite/tok123").inviteToken,"tok123")});
+  assert.equal(parseRoute("#proof/ws1/t1").view,"proof");assert.equal(parseRoute("#invite/tok123").view,"landing")});
 
 t("v17 varial in-app beacon detection",()=>{
   const env=detectVarialEnvironment({stellar:{provider:"freighter",platform:"android",version:"1.27.29"}},"Mozilla FreighterMobile/1.27");
@@ -410,7 +406,7 @@ t("v27 Albedo-only picker, final overlay sweep, connected-state fix",()=>{
   assert(css.includes("flex-wrap:wrap")&&css.includes(".sidenav a"),"mobile nav wraps, no overflow");
   assert(html.includes("Try Demo — no wallet, test data")&&html.includes("demoBanner"),"demo clearly separated entry+banner");
   assert(app.includes("visibleWorkspaces")&&app.includes("demo:true"),"demo data filtered from main product");
-  assert(html.includes("styles.css?v=36")&&html.includes("app.js?v=36"),"v36 cache bust");
+  assert(html.includes("styles.css?v=37")&&html.includes("app.js?v=37"),"v37 cache bust");
   assert(css.includes("v27 FINAL mobile overlay sweep"),"v27 overlay sweep present");
   assert(css.includes("overflow-x:clip"),"page overflow clipped");
   assert(css.includes("calc(100vw - 20px)"),"picker sheet equal margins");
@@ -721,7 +717,69 @@ t("v36 professional landing page positioning and structure",()=>{
     assert(!home.toLowerCase().includes(bad.toLowerCase()),"homepage no dashboard/funding form: "+bad);
   for(const pg of ["features","how-it-works","pricing","security","use-cases","docs","faq","support"])
     assert(home.includes('href="#'+pg+'"'),"homepage previews link separate page "+pg);
-  assert(html.includes("styles.css?v=36")&&html.includes("app.js?v=36"),"v36 cache bust");
+  assert(html.includes("styles.css?v=37")&&html.includes("app.js?v=37"),"v37 cache bust");
   assert(css.includes("v36 professional landing page"),"v36 design system present");
+});
+t("v37 wallet invite: profile locate, pending, Agree joins, creator notified",()=>{
+  const ws={id:"ws1",name:"Alpha Website Space",owner:G1,members:[],tasks:[],invites:[]};
+  const r=createWalletInvite(ws,{address:G2,invitedBy:G1,invitedByName:"Christian Somto",
+    profile:{displayName:"Ada Designer",wallet:G2}});
+  assert(r.ok&&r.profileFound,"profile located by wallet address");
+  assert.equal(r.member.name,"Ada Designer");assert.equal(memberStatus(r.member),"pending");
+  assert.equal(acceptedMembers(ws).length,0,"pending not accepted member yet");
+  assert.equal(pendingInvites(ws).length,1);
+  assert.equal(isAcceptedMember(ws,G2),false,"pending cannot chat as member");
+  const notes=inviteNotificationsFor([ws],G2);
+  assert.equal(notes.length,1);
+  assert.equal(notes[0].body,"Christian Somto wants to add you to Alpha Website Space. Agree or Cancel?");
+  assert.deepEqual(notes[0].actions,["agree","cancel"]);
+  assert.equal(notificationList([ws],1000,20,G2)[0].kind,"workspace-invite");
+  assert(!createWalletInvite(ws,{address:G2,invitedBy:G1}).ok,"duplicate pending rejected");
+  const res=respondToInvite(ws,G2,true);
+  assert(res.ok&&res.status==="accepted");assert.equal(acceptedMembers(ws).length,1);
+  assert.equal(isAcceptedMember(ws,G2),true,"accepted joins members/chat");
+  assert.equal(inviteNotificationsFor([ws],G2).filter(n=>n.kind==="workspace-invite").length,0,"invite notification cleared");
+  const creatorNotes=inviteNotificationsFor([ws],G1);
+  assert(creatorNotes.some(n=>n.kind==="invite-accepted"&&/joined Alpha/.test(n.body)),"creator notified accepted");
+  assert(!createWalletInvite(ws,{address:G2,invitedBy:G1}).ok,"duplicate accepted rejected");
+});
+t("v37 wallet invite: no profile pending, Cancel declines, creator cancels pending",()=>{
+  const ws={id:"ws2",name:"Beta Space",owner:G1,members:[],tasks:[],invites:[]};
+  const r=createWalletInvite(ws,{address:G3,name:"Bola",invitedBy:G1,invitedByName:"Christian Somto"});
+  assert(r.ok&&!r.profileFound&&/profile is created/.test(r.message),"no-profile pending invite");
+  const res=respondToInvite(ws,G3,false);
+  assert(res.ok&&res.status==="declined");assert.equal(declinedInvites(ws).length,1);
+  assert.equal(acceptedMembers(ws).length,0);
+  assert(inviteNotificationsFor([ws],G1).some(n=>n.kind==="invite-declined"),"creator notified declined");
+  const r2=createWalletInvite(ws,{address:G3,name:"Bola",invitedBy:G1,invitedByName:"Christian Somto"});
+  assert(r2.ok,"re-invite after decline allowed");assert.equal(memberStatus(ws.members[0]),"pending");
+  const c=cancelWalletInvite(ws,G3);
+  assert(c.ok&&c.status==="cancelled");assert.equal(ws.members.length,0,"cancelled pending removed");
+  assert.equal(inviteStatus(ws.invites.at(-1)),"cancelled");
+  assert(!createWalletInvite(ws,{address:G1,invitedBy:G1}).ok,"self/owner invite rejected");
+  assert(!createWalletInvite(ws,{address:"not-a-wallet",invitedBy:G1}).ok,"bad address rejected");
+  assert.equal(memberStatus({address:G2}),"accepted","legacy member = accepted");
+});
+t("v37 invite links deleted everywhere; backend invites schema/client",()=>{
+  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
+  const logic=fs.readFileSync(new URL("./logic.js",import.meta.url),"utf8");
+  const backend=fs.readFileSync(new URL("./backend.js",import.meta.url),"utf8");
+  const sql=fs.readFileSync(new URL("./supabase-schema.sql",import.meta.url),"utf8");
+  for(const bad of ["inviteLink","data-invite-task","inviteWsBtn","inviteToken","?invite=","#invite/","send them the link","Send them the invite"])
+    assert(!app.includes(bad)&&!html.includes(bad),"deleted: "+bad);
+  assert(!/Invite link/.test(html),"no Invite link UI copy");
+  for(const phrase of ["Invite by wallet address","Agree or Cancel","pending","Accepted members","Pending invites","Cancel invite","Local Mode (honest)"])
+    assert(app.includes(phrase),"members/notifications: "+phrase);
+  assert(app.includes("lookupWalletProfile")&&app.includes("findProfileByWallet"),"profile locate by address");
+  assert(app.includes("data-invite-agree")&&app.includes("data-invite-cancel"),"notification Agree/Cancel buttons");
+  assert(app.includes("acceptedMembers(ws).map")||app.includes("acceptedMembers(ws)"),"chat/members accepted only");
+  for(const fn of ["createInvite","myInvites","respondInviteBackend","postNotification"])
+    assert(backend.includes(fn),"backend "+fn);
+  assert(sql.includes("invitee_wallet text not null"),"invites wallet required");
+  assert(sql.includes("'pending','accepted','declined','cancelled'"),"invite status check");
+  assert(sql.includes("invitee_wallet = public.my_wallet()"),"invitee RLS respond own");
+  assert(sql.includes("idx_invites_one_pending"),"one pending per wallet/workspace");
+  assert(!sql.includes("token text unique not null"),"no invite token required");
 });
 console.log(`\n${n}/${n} tests passed`);

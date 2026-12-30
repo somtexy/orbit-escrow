@@ -29,7 +29,9 @@ export function validateWorkspace({name}){
 }
 export function validateMember({name,address,members=[]}){
   if(!isStellarAddress(address||""))return{ok:false,error:"Member address must be a valid Stellar public key (starts with G, 56 characters)."};
-  if(members.some(m=>m.address===address.trim()))return{ok:false,error:"That freelancer is already a member of this workspace."};
+  const dup=members.find(m=>m.address===address.trim());
+  if(dup&&memberStatus(dup)==="accepted")return{ok:false,error:"That freelancer is already a member of this workspace."};
+  if(dup&&memberStatus(dup)==="pending")return{ok:false,error:"That wallet already has a pending invite to this workspace — waiting for them to Agree or Cancel."};
   return{ok:true,name:(name||"").trim()||"Freelancer",address:address.trim()};
 }
 // payer = whoever locks this task's escrow (workspace creator, or any member
@@ -77,7 +79,7 @@ export function workspaceTotals(ws,nowUnix){
   const chosen=Number(ws?.budget)||0;
   const budget=chosen>0?r2(chosen):allocated;
   return{
-    members:(ws?.members||[]).length,
+    members:acceptedMembers(ws).length,
     tasks:tasks.length,
     budget,
     budgetSet:chosen>0,
@@ -99,8 +101,6 @@ export function countdown(deadlineUnix,nowUnix){
   if(days)return`${days}d ${h}h left`;if(h)return`${h}h ${m}m left`;if(m)return`${m}m ${s}s left`;return`${s}s left`;
 }
 export function explorerTx(hash){return`https://stellar.expert/explorer/testnet/tx/${hash}`}
-export function encodeShare(obj){return btoa(unescape(encodeURIComponent(JSON.stringify(obj)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
-export function decodeShare(str){try{return JSON.parse(decodeURIComponent(escape(atob(str.replace(/-/g,"+").replace(/_/g,"/")))))}catch{return null}}
 
 // ---- v4: fees, delete/archive, edits, member removal (honest custody model) ----
 // Proposed platform fee. Payer pays amount + fee; freelancer receives the
@@ -494,8 +494,6 @@ export function parseRoute(hash=""){
   if(m){const tab=m[2]==="summary"?"workspace":m[2];return{view:"app",page:"app",section:DASH_SECTIONS.includes(tab)?tab:"workspace",workspaceId:decodeURIComponent(m[1])}}
   const pm=h.match(/^proof\/([^/]+)\/(.+)$/);
   if(pm)return{view:"proof",page:"proof",workspaceId:decodeURIComponent(pm[1]),taskId:decodeURIComponent(pm[2])};
-  const im=h.match(/^invite\/(.+)$/);
-  if(im)return{view:"app",page:"app",section:"workspace",inviteToken:decodeURIComponent(im[1])};
   if(PAGE_IDS.includes(h)&&h!=="home"&&h!=="app")return{view:"page",page:h};
   return{view:"landing",page:"home",anchor:"top"};
 }
@@ -576,7 +574,8 @@ export function activityFeed(workspaces=[],txs=[],limit=20){
   const ev=[];
   for(const ws of workspaces){
     if(ws.createdAt)ev.push({at:ws.createdAt,icon:"folder",label:`Workspace created: ${ws.name}`,detail:ws.archived?"Archived":"Active"});
-    for(const m of ws.members||[])if(m.addedAt)ev.push({at:m.addedAt,icon:"users",label:`${m.name} invited to ${ws.name}`,detail:"Freelancer member"});
+    for(const m of ws.members||[])if(m.addedAt)ev.push({at:m.addedAt,icon:"users",label:`${m.name} ${memberStatus(m)==="pending"?"invited to":memberStatus(m)==="declined"?"declined invite to":"joined"} ${ws.name}`,detail:"Wallet-address invite · "+memberStatus(m)});
+    for(const e of ws.inviteEvents||[])ev.push({at:e.at,icon:"bell",label:e.title,detail:e.body});
     for(const t of ws.tasks||[]){
       if(t.createdAt)ev.push({at:t.createdAt,icon:"receipt",label:`Task agreed: ${t.title}`,detail:`${ws.name} · ${t.amount} XLM · ${t.freelancerName||"Freelancer"}`});
       if(t.lockTx)ev.push({at:t.lockedAt||t.createdAt||0,icon:"lock",label:`Escrow locked: ${t.title}`,detail:`${ws.name} · ${t.amount} XLM`,hash:t.lockTx});
@@ -649,7 +648,7 @@ export function onboardingProgress({connected=false,workspaces=[]}={}){
   const done={
     connect:!!connected,
     workspace:ws.length>0,
-    invite:ws.some(w=>(w.members||[]).length>0),
+    invite:ws.some(w=>acceptedMembers(w).length>0||pendingInvites(w).length>0),
     lock:ws.some(w=>(w.tasks||[]).some(t=>t.balanceId)),
     claim:ws.some(w=>(w.tasks||[]).some(t=>t.closedAs==="claimed"||t.closedAs==="refunded"))};
   const steps=ONBOARDING_STEPS.map(s=>({...s,done:!!done[s.key]}));
@@ -791,22 +790,19 @@ export function validateUsername(u){
   if(["admin","support","orbitescrow","stellar","system"].includes(s))return{ok:false,error:"That username is reserved."};
   return{ok:true,username:s};
 }
-// Invite target: @username, email, or Stellar G… address.
+// v37: invites are by wallet address ONLY. No invite links, no
+// username/email invite targets. The address is the account they
+// registered/connected with; the system locates their wallet profile.
 export function validateInviteTarget(v){
   const s=String(v||"").trim();
-  if(!s)return{ok:false,error:"Enter a @username, email, or Stellar address."};
+  if(!s)return{ok:false,error:"Enter the freelancer's Stellar wallet address (G…)." };
   if(isStellarAddress(s))return{ok:true,kind:"wallet",wallet:s};
-  if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s))return{ok:true,kind:"email",email:s.toLowerCase()};
-  const u=validateUsername(s);
-  if(u.ok)return{ok:true,kind:"username",username:u.username};
-  return{ok:false,error:"That doesn't look like a @username, email, or Stellar G… address."};
+  return{ok:false,error:"Enter a valid Stellar wallet address (starts with G, 56 characters). Invites go to that wallet — there is no invite link."};
 }
-export function inviteStatus(invite,nowMs=Date.now()){
+export function inviteStatus(invite){
   if(!invite)return"missing";
-  if(invite.status==="accepted")return"accepted";
-  if(invite.status==="revoked")return"revoked";
-  const exp=invite.expiresAt||invite.expires_at;
-  if(exp&&new Date(exp).getTime()<nowMs)return"expired";
+  if(["accepted","declined","cancelled","pending"].includes(invite.status))return invite.status;
+  if(invite.status==="revoked")return"cancelled";
   return"pending";
 }
 export function loginMessage(address,nonce){
@@ -1009,8 +1005,9 @@ export function proofData(ws,task,nowUnix){
 }
 export function proofHash(wsId,taskId){return"#proof/"+encodeURIComponent(wsId)+"/"+encodeURIComponent(taskId)}
 // Notifications derived locally (backend notifications table mirrors these).
-export function notificationList(workspaces=[],nowUnix,limit=20){
+export function notificationList(workspaces=[],nowUnix,limit=20,viewerAddress=null){
   const out=[];
+  for(const n of inviteNotificationsFor(workspaces,viewerAddress))out.push(n);
   for(const r of deadlineReminders(workspaces,nowUnix))out.push({kind:"deadline",title:"Deadline",icon:"clock",body:r.message,at:null});
   for(const ws of workspaces||[]){
     for(const a of ws.appeals||[])if(a.status!=="resolved")
@@ -1062,4 +1059,106 @@ export function completionState(task,nowUnix){
   else if(c.deliveredAt)stage="delivered";
   else if(s==="locked"||s==="reclaimable")stage="in-progress";
   return{stage,approvals,agreement:approvals.length+"/3 recorded",twoOfThree:approvals.length>=2};
+}
+
+/* ---------- v37: wallet-address invites (NO invite links) ----------
+   Creator enters the freelancer's wallet address — the address they
+   registered/connected with. The system locates that wallet profile.
+   The invited person gets a notification "<creator> wants to add you
+   to <space>. Agree or Cancel?" Member status is pending until they
+   accept; accepted joins, declined is recorded and the creator is
+   notified; creator can cancel a pending invite. Chat/members reflect
+   accepted members only. Legacy members without a status = accepted. */
+export function memberStatus(m){
+  if(!m)return"missing";
+  if(m.status==="pending"||m.status==="invited")return"pending";
+  if(m.status==="declined")return"declined";
+  if(m.status==="cancelled"||m.status==="revoked"||m.status==="removed")return"cancelled";
+  return"accepted";
+}
+export function acceptedMembers(ws){return(ws?.members||[]).filter(m=>memberStatus(m)==="accepted")}
+export function pendingInvites(ws){return(ws?.members||[]).filter(m=>memberStatus(m)==="pending")}
+export function declinedInvites(ws){return(ws?.members||[]).filter(m=>memberStatus(m)==="declined")}
+export function isAcceptedMember(ws,address){
+  if(!address)return false;
+  if(ws?.owner===address)return true;
+  return acceptedMembers(ws).some(m=>m.address===address);
+}
+export function createWalletInvite(ws,{address,name="",invitedBy=null,invitedByName="",profile=null,at=Date.now(),id=null}={}){
+  if(!ws)return{ok:false,error:"Create or select a workspace first."};
+  const addr=String(address||"").trim();
+  if(!isStellarAddress(addr))return{ok:false,error:"Enter the freelancer's valid Stellar wallet address (starts with G, 56 characters)."};
+  if(ws.owner&&addr===ws.owner)return{ok:false,error:"That is the workspace creator's own wallet — they are already in this space."};
+  if(invitedBy&&addr===invitedBy)return{ok:false,error:"That is your own wallet address. Enter the freelancer's wallet address."};
+  const existing=(ws.members||[]).find(m=>m.address===addr);
+  if(existing&&memberStatus(existing)==="accepted")return{ok:false,error:"That freelancer is already a member of this workspace."};
+  if(existing&&memberStatus(existing)==="pending")return{ok:false,error:"That wallet already has a pending invite to this workspace — waiting for them to Agree or Cancel."};
+  const profileFound=!!profile;
+  const displayName=(profile&&(profile.displayName||profile.display_name||profile.name))||String(name||"").trim()||"Freelancer";
+  const invite={id:id||("inv_"+at+"_"+Math.random().toString(36).slice(2,7)),
+    workspaceId:ws.id,workspaceName:ws.name,inviteeWallet:addr,inviteeName:displayName,
+    profileFound,invitedBy,invitedByName:invitedByName||(invitedBy?shortAddr(invitedBy):"Workspace creator"),
+    status:"pending",createdAt:at,respondedAt:null};
+  ws.invites=[...(ws.invites||[]).filter(i=>!(i.inviteeWallet===addr&&inviteStatus(i)==="pending")),invite];
+  const member={name:displayName,address:addr,addedAt:at,status:"pending",inviteId:invite.id,
+    invitedBy,invitedByName:invite.invitedByName,profileFound};
+  if(existing)Object.assign(existing,member);else ws.members=[...(ws.members||[]),member];
+  return{ok:true,invite,member,profileFound,
+    message:profileFound
+      ?"Profile found for "+displayName+" ("+shortAddr(addr)+"). Invite sent — they will get a notification to Agree or Cancel. Status: pending until they accept."
+      :"No OrbitEscrow profile found for "+shortAddr(addr)+" yet. Pending invite saved to that wallet address — when they connect that wallet, their profile is created and they will see the invite notification to Agree or Cancel."};
+}
+export function respondToInvite(ws,address,accept,at=Date.now()){
+  const addr=String(address||"").trim();
+  const member=(ws?.members||[]).find(m=>m.address===addr);
+  if(!member||memberStatus(member)!=="pending")return{ok:false,error:"No pending invite for that wallet in this workspace."};
+  const status=accept?"accepted":"declined";
+  member.status=status;member.respondedAt=at;if(accept)member.acceptedAt=at;
+  const invite=(ws.invites||[]).find(i=>i.id===member.inviteId)||(ws.invites||[]).find(i=>i.inviteeWallet===addr&&inviteStatus(i)==="pending");
+  if(invite){invite.status=status;invite.respondedAt=at}
+  const creator=member.invitedBy||ws.owner||null;
+  const event={id:"iev_"+at+"_"+Math.random().toString(36).slice(2,7),kind:"invite-"+status,
+    forWallet:creator,workspaceId:ws.id,workspaceName:ws.name,inviteeWallet:addr,at,
+    title:accept?"Invite accepted":"Invite declined",
+    body:accept?member.name+" ("+shortAddr(addr)+") agreed and joined "+ws.name+"."
+               :member.name+" ("+shortAddr(addr)+") cancelled/declined the invite to "+ws.name+"." };
+  ws.inviteEvents=[...(ws.inviteEvents||[]),event];
+  return{ok:true,status,member,invite:invite||null,event,
+    message:accept?"You agreed — you are now a member of "+ws.name+".":"You cancelled the invite to "+ws.name+". The creator has been notified."};
+}
+export function cancelWalletInvite(ws,address,at=Date.now()){
+  const addr=String(address||"").trim();
+  const member=(ws?.members||[]).find(m=>m.address===addr);
+  if(!member||memberStatus(member)!=="pending")return{ok:false,error:"No pending invite for that wallet to cancel."};
+  const invite=(ws.invites||[]).find(i=>i.id===member.inviteId);
+  if(invite){invite.status="cancelled";invite.respondedAt=at}
+  ws.members=(ws.members||[]).filter(m=>m.address!==addr);
+  const event={id:"iev_"+at+"_"+Math.random().toString(36).slice(2,7),kind:"invite-cancelled",
+    forWallet:addr,workspaceId:ws.id,workspaceName:ws.name,inviteeWallet:addr,at,
+    title:"Invite cancelled",body:"The pending invite to "+ws.name+" for "+shortAddr(addr)+" was cancelled by the creator."};
+  ws.inviteEvents=[...(ws.inviteEvents||[]),event];
+  return{ok:true,status:"cancelled",event,message:"Pending invite cancelled for "+shortAddr(addr)+"."};
+}
+// Notifications: pending invites addressed to the viewer (Agree/Cancel),
+// plus accept/decline outcomes addressed to the creator.
+export function inviteNotificationsFor(workspaces=[],viewerAddress=null){
+  const out=[];
+  for(const ws of workspaces||[]){
+    for(const m of pendingInvites(ws)){
+      if(viewerAddress&&m.address!==viewerAddress)continue;
+      const creator=m.invitedByName||(m.invitedBy?shortAddr(m.invitedBy):"Workspace creator");
+      out.push({kind:"workspace-invite",icon:"users",at:m.addedAt||null,
+        workspaceId:ws.id,workspaceName:ws.name,inviteeWallet:m.address,
+        title:"Workspace invite",
+        body:creator+" wants to add you to "+ws.name+". Agree or Cancel?",
+        actions:["agree","cancel"]});
+    }
+    for(const e of ws.inviteEvents||[]){
+      if(e.kind==="invite-cancelled")continue;
+      if(viewerAddress&&e.forWallet&&e.forWallet!==viewerAddress)continue;
+      out.push({kind:e.kind,icon:"bell",at:e.at,workspaceId:ws.id,workspaceName:ws.name,
+        inviteeWallet:e.inviteeWallet,title:e.title,body:e.body});
+    }
+  }
+  return out.sort((a,b)=>(b.at||0)-(a.at||0));
 }

@@ -29,12 +29,12 @@ clients fear paying before delivery, freelancers fear delivering without
 payment — and PayPal/Wise escrow isn't available to everyone. OrbitEscrow
 is a workspace product on Stellar's native claimable balances. There are
 no fixed roles: anyone creates a project workspace, invites multiple
-freelancers into the space by Stellar address or invite link, and agrees
+freelancers into the space by wallet address (invitee Agrees or Cancels), and agrees
 amount, deadline and terms per task inside it. Each task gets its own
 escrow — locked before work starts, verified on-chain by the freelancer,
 claimed in ~5 seconds after delivery, reclaimable by the payer only if
 the deadline passes. It includes a full professional site — Home, Features, How It Works, Pricing & Fees, Security & Trust, Use Cases, Docs/Guide, FAQ, About, Roadmap, Support, Terms, Privacy — plus a separate Dashboard (sidebar desktop, bottom nav mobile, overview cards, search/filter, #app hash routing), animated landing numbers/scroll reveal respecting prefers-reduced-motion, Connect Wallet picker (Albedo only, real logo, web signer — keys never touch the app), home-page Stellar Testnet faucet (Friendbot API, free test XLM), clearly separated Demo Mode (labelled entry, DEMO banner, Exit Demo, demo data never mixed with wallet workspaces), mobile + laptop responsive, workspace/member/task management
-with totals, invite links, import-by-balance-ID, live escrow status with
+with totals, wallet-address invites with Agree/Cancel notifications, import-by-balance-ID, live escrow status with
 countdowns, and transaction history with explorer links. No wallet? Demo
 Mode creates a sample workspace with two demo freelancers, Friendbot-funded,
 so anyone can run the full flow in a minute.
@@ -97,8 +97,9 @@ Soroban arbitration escrow with CS/arbitrator co-signer is the roadmap.
 **v14 backend-ready:** full Supabase schema (profiles/@username, workspaces,
 members/roles, tasks, escrows, invites, appeals/CS chat, settlements,
 deliverables, ratings/reputation, notifications, activity, RLS), wallet
-signature login with server-side verification Edge Function, invite by
-username/email/wallet + expiring invite links, workspace sync, notifications,
+signature login with server-side verification Edge Function, wallet-address
+invites (pending/accepted/declined, Agree/Cancel notification — no invite
+links), workspace sync, notifications,
 reputation ratings, deliverable evidence links, public escrow proof pages,
 workspace templates, deadline reminders. Runs in labelled Local Mode with no
 keys; paste Supabase URL + anon key into `config.js` for Backend Mode
@@ -182,3 +183,11 @@ Identity: wallet address is identity; Albedo password/signing is enough, no extr
 ## v36 update (30 Dec)
 
 Professional landing-page redesign with explicit positioning: private workspace escrow for clients and freelancers who already agreed, signed workspace funding, optional tasks, deliverables through the platform, workspace chat, 2-of-3 dispute path, non-custodial Stellar claimable balances, and honest testnet demo/faucet. Homepage previews link to separate pages; dashboard remains separate.
+
+## v37 update (30 Dec)
+Invite flow corrected after phone test: invite links removed
+completely. Invite by wallet address only; profile located by
+address; invitee Agrees or Cancels from Notifications; pending /
+accepted / declined status visible to creator, pending cancellable;
+chat/members accepted-only. Backend invites + notifications schema
+updated; Local Mode labelled honestly.
