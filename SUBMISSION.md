@@ -228,3 +228,9 @@ from wallet, login_nonces, missing tables, grants, RLS, realtime,
 storage); redeploy verify-wallet after running it. New invites deliver
 through the backend or error for retry — no silent local pending;
 existing local-pending invites auto-sync on connect/sign-in.
+
+## v46 space overflow fix
+
+Space cards shrink safely on narrow phones (minmax(0,1fr) tracks,
+min-width:0 cards, wrapping text); zero horizontal overflow verified
+at 320/360/390/430px and laptop. Cache-bust `?v=46`.

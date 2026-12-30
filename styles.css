@@ -1008,3 +1008,78 @@ button.ovcard:focus-visible{outline:2px solid var(--ov-accent);outline-offset:3p
 .btn .ic{display:block;margin:0;vertical-align:0;flex:none}
 /* text-initial chips keep readable line-height (only svg chips use 0) */
 .avatar,.wp-avatar,.pv-avatar,.wicon,.num,.security-visual div span{line-height:1}
+
+
+/* ---------- v43 invite honesty + Backend Connection wizard ---------- */
+.backend-wizard{margin:18px 0;padding:18px;border:1px solid rgba(45,212,191,.35);border-radius:18px;background:linear-gradient(145deg,rgba(45,212,191,.09),rgba(124,58,237,.08))}
+.backend-wizard-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.backend-wizard-head .txh{margin:0}
+.backend-steps{margin:12px 0 16px;padding-left:22px;line-height:1.55;color:var(--muted,#aab4d4)}
+.backend-steps li{margin:7px 0}
+.backend-status{margin-top:14px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.06);line-height:1.45}
+.backend-status.error{background:rgba(244,63,94,.14);color:#fecdd3}
+.member.invite-local-pending{border-color:rgba(245,158,11,.45)}
+.member.invite-backend-delivered{border-color:rgba(45,212,191,.45)}
+@media(max-width:560px){.backend-wizard{padding:16px}.backend-wizard .toolbtns{display:grid;grid-template-columns:1fr}.backend-wizard .btn{min-height:48px}}
+
+/* ---------- v46 space overflow fix ----------
+   Root cause (Chinonso screenshot 2026-12-30 15:39 WAT): space summary and
+   section cards used plain 1fr grid tracks. A 1fr track cannot shrink below
+   its content's min-content size, so long words ("Deliverables",
+   "budget funded") forced the right column wider than the phone and the
+   whole page shifted/clipped at the right edge. Every track below is
+   minmax(0,1fr), every card min-width:0, and text wraps inside its card. */
+html,body{max-width:100%;overflow-x:clip}
+main,.appwrap,.dashlayout,.dashmain,.panel,.dashscreen,.sidebar{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+.space-head,.space-meta,.space-tabs{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+.space-meta{grid-template-columns:repeat(4,minmax(0,1fr))}
+.space-meta>div{min-width:0;overflow-wrap:break-word}
+.space-meta span,.space-meta b{overflow-wrap:break-word;word-break:normal}
+.space-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.space-tab{min-width:0;max-width:100%;box-sizing:border-box}
+.space-tab>span{min-width:0;flex:1 1 auto}
+.space-tab b,.space-tab small{overflow-wrap:break-word;word-break:normal;hyphens:auto}
+.space-tab b{flex-wrap:wrap}
+/* sweep: dashboard, profile, members, tasks, chat, deliverables, appeals */
+.ov-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ov-grid>*,.overview>*,.totals>*,.members>*,.deliv-list>*,.escrows>*{min-width:0}
+button.ovcard{min-width:0;max-width:100%}
+#wsDetail .totals{grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr))}
+.members{grid-template-columns:repeat(auto-fill,minmax(min(215px,100%),1fr))}
+.profile-edit{grid-template-columns:minmax(0,150px) minmax(0,1fr)}
+.profile-edit>*,.member>*,.deliv-card>*,.chatmsg>*{min-width:0}
+.member,.deliv-card,.escrow,.appeal{max-width:100%;box-sizing:border-box;overflow-wrap:break-word}
+.chatmsg{max-width:100%;overflow-wrap:break-word}
+.chatmsg p{overflow-wrap:break-word}
+.deltype-grid{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+.dashsearch{grid-template-columns:minmax(0,1fr) minmax(0,260px)}
+.wsgrid{grid-template-columns:minmax(0,380px) minmax(0,1fr)}
+.dashlayout{grid-template-columns:minmax(0,238px) minmax(0,1fr)}
+input,select,textarea{max-width:100%;min-width:0;box-sizing:border-box}
+.btn{max-width:100%;overflow-wrap:break-word}
+@media(max-width:1020px){.dashlayout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){
+ .space-meta{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .space-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ov-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .wsgrid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:640px){
+ .dashsearch{grid-template-columns:minmax(0,1fr)}
+ .profile-edit{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:560px){
+ .space-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .space-tab{padding:14px 12px;gap:10px}
+ .space-tab .ic{width:23px;height:23px}
+ .space-tab b{font-size:15px}
+ .space-meta{gap:10px}
+ .space-meta div{padding:12px}
+ .deltype-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:380px){
+ .space-tab{flex-direction:column;align-items:flex-start;padding:13px 12px;gap:7px}
+ .space-tab b{font-size:14px}
+ .space-tab small{font-size:11.5px}
+ .space-meta b{font-size:14.5px}
+}

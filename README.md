@@ -497,3 +497,11 @@ for the connected wallet are pulled into the Agree/Cancel popup.
 Connection test probes `profiles?select=wallet_address` (the REST
 OpenAPI root is service-role-only and 401s valid anon keys). Cache-bust
 `?v=44`.
+
+## v46 — space overflow fix
+
+Inside-space summary and section cards (Overview / Members / Tasks /
+Deliverables / Chat / Appeals) no longer overflow or clip at the right
+edge on phones: every grid track is `minmax(0,1fr)`, cards are
+`min-width:0`, and long words wrap inside their card. Verified at
+320/360/390/430px and laptop with zero horizontal overflow.
