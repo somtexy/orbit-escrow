@@ -1,6 +1,6 @@
 import assert from "node:assert";
 import fs from "node:fs";
-import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,workspaceTotals,countdown,encodeShare,decodeShare,feeBreakdown,PLATFORM_FEE_PERCENT,canDeleteWorkspace,closeApprovalState,requiredApprovers,canEditTask,memberRemovalImpact,refundState,validateAppeal,appealStatusLabel,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,APPEAL_CATEGORIES,RESOLUTION_ACTIONS,normalizeFreighterApi,freighterUnavailableMessage,detectVarialEnvironment,varialDiagnostics,adaptWalletProvider,raceTimeout,VARIAL_DETECT_DELAYS,detectWalletEnvironments,walletDiagnostics,WALLETS,platformOf,walletAction,detectWallets,walletConnectDeepLink,androidIntentUrl,normalizeAlbedoApi,signedXdrFrom,parseRoute,routeHash,PAGES,PAGE_IDS,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,APP_VERSION,TX_STATES,txStateLabel,isUserRejection,txErrorState,txStateSteps,FALLBACK_XLM_USD,usdEquivalent,formatUsd,xlmUsdLabel,ONBOARDING_STEPS,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,reconnectPlan,RECONNECTABLE_WALLETS,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList,WALLET_KIT_WALLETS,kitWalletLabel,isKitLoadFailure,normalizeKitAddress}from"./logic.js";
+import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,workspaceTotals,countdown,encodeShare,decodeShare,feeBreakdown,PLATFORM_FEE_PERCENT,canDeleteWorkspace,closeApprovalState,requiredApprovers,canEditTask,memberRemovalImpact,refundState,validateAppeal,appealStatusLabel,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,APPEAL_CATEGORIES,RESOLUTION_ACTIONS,normalizeFreighterApi,freighterUnavailableMessage,detectVarialEnvironment,varialDiagnostics,adaptWalletProvider,raceTimeout,VARIAL_DETECT_DELAYS,detectWalletEnvironments,walletDiagnostics,WALLETS,platformOf,walletAction,detectWallets,walletConnectDeepLink,androidIntentUrl,normalizeAlbedoApi,signedXdrFrom,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,PAGE_IDS,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,APP_VERSION,TX_STATES,txStateLabel,isUserRejection,txErrorState,txStateSteps,FALLBACK_XLM_USD,usdEquivalent,formatUsd,xlmUsdLabel,ONBOARDING_STEPS,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,reconnectPlan,RECONNECTABLE_WALLETS,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList,WALLET_KIT_WALLETS,kitWalletLabel,isKitLoadFailure,normalizeKitAddress}from"./logic.js";
 let n=0;const t=(name,fn)=>{fn();n++;console.log("ok -",name)};
 const G1="GBL6QMARNCLQ4TVO5RCMDKN746PHKPCKIKETFB37JSSR4PJ5DIHU5YDE";
 const G2="GDQZKGOX6WW4M75XP5YAFGMLS5ENLWRXVUSBSLVT6PLOHI5W6QLUTIV4";
@@ -149,8 +149,8 @@ t("albedo normalize + signed xdr extraction",()=>{
 t("hash routing landing vs app/dashboard",()=>{
   assert.equal(parseRoute("").view,"landing");assert.deepEqual(parseRoute("#how"),{view:"page",page:"how-it-works"});
   assert.deepEqual(parseRoute("#proof"),{view:"page",page:"security"});assert.deepEqual(parseRoute("#scenarios"),{view:"page",page:"security"});
-  assert.deepEqual(parseRoute("#app"),{view:"app",page:"app",workspaceId:null});
-  assert.deepEqual(parseRoute("#workspace/ws_123"),{view:"app",page:"app",workspaceId:"ws_123"});
+  assert.deepEqual(parseRoute("#app"),{view:"app",page:"app",section:"overview",workspaceId:null});
+  assert.deepEqual(parseRoute("#workspace/ws_123"),{view:"app",page:"app",section:"workspace",workspaceId:"ws_123"});
   assert.equal(routeHash("app","ws_123"),"#workspace/ws_123");
   assert.equal(routeHash("landing"),"#top")});
 t("v9 site pages routing + registry",()=>{
@@ -391,7 +391,7 @@ t("v27 Albedo-only picker, final overlay sweep, connected-state fix",()=>{
   const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
   const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
-  assert(wallet.includes('import("./wallet-kit.bundle.js?v=29")'),"kit bundled locally");
+  assert(wallet.includes('import("./wallet-kit.bundle.js?v=30")'),"kit bundled locally");
   assert(wallet.includes("new AlbedoModule()"),"Albedo registered");
   for(const m of["xBullModule","WalletConnectModule","FreighterModule","LobstrModule","HanaModule","RabetModule"])
     assert(!wallet.includes(m),m+" removed — Albedo only (v26 spec)");
@@ -410,7 +410,7 @@ t("v27 Albedo-only picker, final overlay sweep, connected-state fix",()=>{
   assert(css.includes("flex-wrap:wrap")&&css.includes(".sidenav a"),"mobile nav wraps, no overflow");
   assert(html.includes("Try Demo — no wallet, test data")&&html.includes("demoBanner"),"demo clearly separated entry+banner");
   assert(app.includes("visibleWorkspaces")&&app.includes("demo:true"),"demo data filtered from main product");
-  assert(html.includes("styles.css?v=29")&&html.includes("app.js?v=29"),"v29 cache bust");
+  assert(html.includes("styles.css?v=30")&&html.includes("app.js?v=30"),"v30 cache bust");
   assert(css.includes("v27 FINAL mobile overlay sweep"),"v27 overlay sweep present");
   assert(css.includes("overflow-x:clip"),"page overflow clipped");
   assert(css.includes("calc(100vw - 20px)"),"picker sheet equal margins");
@@ -428,7 +428,11 @@ t("v28 chosen workspace budget",()=>{
   const legacy=workspaceTotals({members:[],tasks:[{amount:"5",deadlineUnix:2000}]},1000);
   assert.equal(legacy.budget,5);assert.equal(legacy.remaining,0);assert(!legacy.budgetSet);
   const fs2=fs;const html=fs2.readFileSync(new URL("./index.html",import.meta.url),"utf8");
-  assert(html.includes('id="wsBudget"'),"budget field on create workspace");
+  assert(!html.includes('id="wsBudget"'),"v30: budget field NOT in index markup/homepage");
+  const home30=html.split('id="homeView"')[1].split('id="appView"')[0];
+  assert(!/budget/i.test(home30),"v30: no budget word/amount on homepage");
+  assert(!html.includes("Sign budget &amp; create workspace"),"v30: sign-budget button not in static markup");
+  assert(html.includes('id="createWorkspaceMount"'),"v30: dashboard-only mount present");
   assert(html.includes('id="explore"'),"home highlights link to separate pages");
   const app2=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
   assert(app2.includes("Sign budget")||html.includes("Sign budget"),"signed budget creation label");
@@ -446,5 +450,35 @@ t("v28 completion + 2-of-3 agreement state",()=>{
   assert.equal(completionState(conf,1000).stage,"confirmed");assert(completionState(conf,1000).twoOfThree);
   assert.equal(completionState({...conf,disputed:true},1000).stage,"disputed");
   assert.equal(completionState({...conf,closedAs:"claimed"},1000).stage,"claimed");
+});
+t("v30 budget form dashboard-only, deleted from homepage",()=>{
+  const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const home=html.split('id="homeView"')[1].split('id="appView"')[0];
+  for(const bad of ["wsBudget","Sign budget","total project budget","Create workspace / project","485"])
+    assert(!home.includes(bad),"homepage must not contain: "+bad);
+  assert(app.includes("renderCreateWorkspaceForm(isApp)"),"form rendered only by route");
+  assert(app.includes('if(!isApp){mount.innerHTML="";return}'),"form removed from DOM off dashboard");
+  assert(app.includes('id="wsBudget"')&&app.includes("Sign budget"),"budget form lives in dashboard renderer");
+});
+t("v30 full IA: every section own screen",()=>{
+  const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  for(const pg of ["features","how-it-works","pricing","security","use-cases","docs","faq","about","roadmap","support","terms","privacy"])
+    assert(html.includes('data-page="'+pg+'"'),pg+" separate site page");
+  for(const sec of DASH_SECTIONS){
+    assert(html.includes('data-dash-screen="'+sec+'"'),sec+" dashboard screen");
+    assert(html.includes('data-dash="'+sec+'"'),sec+" dashboard menu option");
+    assert.equal(parseRoute("#app/"+sec).section,sec);
+    assert.equal(dashHash(sec),"#app/"+sec);
+  }
+  assert.equal(parseRoute("#app").section,"overview");
+  assert.equal(parseRoute("#workspace/abc/tasks").section,"tasks");
+  assert.equal(parseRoute("#workspace/abc").section,"workspace");
+  const home=html.split('id="homeView"')[1].split('id="appView"')[0];
+  for(const bad of ["wsBudget","Sign budget","budget","Create workspace / project","dashscreen","wsDetail"])
+    assert(!home.toLowerCase().includes(bad.toLowerCase()),"homepage clean of "+bad);
+  assert(app.includes('renderCreateWorkspaceForm(isApp&&dashSection==="create")'),"budget form only Create screen");
+  assert(app.includes('$("wsMembers").innerHTML=membersHTML')&&app.includes('$("wsTasks").innerHTML=tasksHTML')&&app.includes('$("wsAppeals").innerHTML=appealsHTML'),"detail split members/tasks/appeals screens");
 });
 console.log(`\n${n}/${n} tests passed`);

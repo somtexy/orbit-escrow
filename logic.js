@@ -480,17 +480,21 @@ export const PAGES=[
  {id:"app",hash:"#app",label:"Dashboard",title:"Dashboard — OrbitEscrow"}];
 export const PAGE_IDS=PAGES.map(p=>p.id);
 export function pageMeta(id){return PAGES.find(p=>p.id===id)||PAGES[0]}
+export const DASH_SECTIONS=["overview","workspaces","create","workspace","members","tasks","appeals","transactions","notifications","tools","profile"];
+export function dashHash(section){return "#app/"+(DASH_SECTIONS.includes(section)?section:"overview")}
 export function parseRoute(hash=""){
   const h=String(hash).replace(/^#/,"").replace(/^\//,"");
   if(h===""||h==="top")return{view:"landing",page:"home",anchor:"top"};
   if(h==="how")return{view:"page",page:"how-it-works"};if(h==="proof"||h==="scenarios")return{view:"page",page:"security"};
-  if(h==="app"||h==="app/")return{view:"app",page:"app",workspaceId:null};
-  const m=h.match(/^workspace\/(.+)$/);
-  if(m)return{view:"app",page:"app",workspaceId:decodeURIComponent(m[1])};
+  if(h==="app"||h==="app/")return{view:"app",page:"app",section:"overview",workspaceId:null};
+  const dm=h.match(/^app\/([a-z-]+)$/);
+  if(dm&&DASH_SECTIONS.includes(dm[1]))return{view:"app",page:"app",section:dm[1],workspaceId:null};
+  const m=h.match(/^workspace\/([^/]+)(?:\/([a-z-]+))?$/);
+  if(m){const tab=m[2]==="summary"?"workspace":m[2];return{view:"app",page:"app",section:DASH_SECTIONS.includes(tab)?tab:"workspace",workspaceId:decodeURIComponent(m[1])}}
   const pm=h.match(/^proof\/([^/]+)\/(.+)$/);
   if(pm)return{view:"proof",page:"proof",workspaceId:decodeURIComponent(pm[1]),taskId:decodeURIComponent(pm[2])};
   const im=h.match(/^invite\/(.+)$/);
-  if(im)return{view:"app",page:"app",inviteToken:decodeURIComponent(im[1])};
+  if(im)return{view:"app",page:"app",section:"workspace",inviteToken:decodeURIComponent(im[1])};
   if(PAGE_IDS.includes(h)&&h!=="home"&&h!=="app")return{view:"page",page:h};
   return{view:"landing",page:"home",anchor:"top"};
 }

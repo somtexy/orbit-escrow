@@ -3,13 +3,13 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OrbitEscrow — Project workspaces with on-chain escrow on Stellar</title>
 <meta name="description" content="Create a project workspace, invite your freelancers, agree amount and terms, and lock each task's payment on Stellar before work starts.">
-<link rel="icon" type="image/png" href="favicon.png?v=29"><link rel="shortcut icon" href="favicon.ico?v=29">
+<link rel="icon" type="image/png" href="favicon.png?v=30"><link rel="shortcut icon" href="favicon.ico?v=30">
 <meta property="og:title" content="OrbitEscrow — Every freelancer paid safely"><meta property="og:description" content="Project workspaces with on-chain escrow on Stellar."><meta property="og:image" content="https://somtexy.github.io/orbit-escrow/logo.png"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://somtexy.github.io/orbit-escrow/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=29">
+<link rel="stylesheet" href="styles.css?v=30">
 <style id="logo-size-fix">/* v15 critical: logo can never render at natural 512px, even if styles.css is cached/stale */
 .logo{min-width:0;overflow:hidden}
 .logoimg{width:34px!important;height:34px!important;min-width:34px;max-width:34px!important;max-height:34px!important;object-fit:contain!important;flex:0 0 34px!important;display:block;border-radius:50%}
@@ -57,12 +57,17 @@ window.__orbitToast=toast;
 function show(el,on){if(el)el.classList.toggle("hidden",!on)}
 function route(){
  var h=(location.hash||"").replace(/^#\/?/,"");
- var isApp=h==="app"||h==="app/"||h.indexOf("workspace/")===0||h.indexOf("invite/")===0;
+ var isApp=h==="app"||h.indexOf("app/")===0||h.indexOf("workspace/")===0||h.indexOf("invite/")===0;
+ var dashSec=h.indexOf("app/")===0?h.slice(4):(h.indexOf("workspace/")===0?(h.split("/")[2]||"workspace"):"overview");
+ if(dashSec==="summary")dashSec="workspace";
  var isProof=h.indexOf("proof/")===0;
  var page=PAGES.indexOf(h)>=0?h:null;
  var landing=!isApp&&!isProof&&!page;
  show($("homeView"),landing);
- show($("appView"),isApp);show($("proofView"),isProof);
+ show($("appView"),isApp);show($("proofView"),isProof);if(!isApp||dashSec!=="create"){var cm=$("createWorkspaceMount");if(cm)cm.innerHTML=""}var av=$("appView");if(av){if(isApp)av.removeAttribute("aria-hidden");else av.setAttribute("aria-hidden","true")}
+ document.querySelectorAll("[data-dash-screen]").forEach(function(el){show(el,isApp&&el.getAttribute("data-dash-screen")===dashSec)});
+ document.querySelectorAll("[data-dash]").forEach(function(a){a.classList.toggle("active",isApp&&a.getAttribute("data-dash")===dashSec)});
+ var ft=document.querySelector(".sitefooter");if(ft)show(ft,!isApp&&!isProof);
  document.querySelectorAll("[data-page]").forEach(function(el){show(el,page===el.getAttribute("data-page"))});
  show($("landingNav"),!isApp);show($("appNav"),isApp);show($("bottomNav"),isApp);
  var crumb=$("breadcrumb");if(crumb){show(crumb,!!page);if(page)crumb.innerHTML='<a href="#top">Home</a> <span aria-hidden="true">›</span> <b>'+page.replace(/-/g," ")+"</b>"}
@@ -92,9 +97,7 @@ document.addEventListener("click",function(e){
  if(t.closest("[data-network-btn]")){if(!window.__orbitWired)openNet();return}
  if(t.closest("#networkClose")||t.id==="networkModal"){closeNet();return}
  var dash=t.closest("[data-dash]");
- if(dash&&!window.__orbitWired){var map={overview:"dash-overview",workspaces:"dash-workspaces",tasks:"wsDetail",appeals:"appealSection",transactions:"dash-transactions",settings:"dash-settings"};
-   var el=$(map[dash.getAttribute("data-dash")]||"");if(location.hash!=="#app")location.hash="#app";
-   setTimeout(function(){if(el)el.scrollIntoView({block:"start"});else toast("Open a workspace first — appeals and tasks live inside it.")},80);return}
+ if(dash&&!window.__orbitWired){location.hash="#app/"+dash.getAttribute("data-dash");return}
  if(window.__orbitWired)return;
  var b=t.closest("button");if(!b)return;
  if(b.id==="modalCancel"||b.id==="txClose"){var md=b.closest(".modal");if(md){md.classList.add("hidden");md.classList.remove("orbit-open");md.style.setProperty("display","none","important")}return}
@@ -111,7 +114,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeNet()})
 </head><body>
 <div class="bg"></div>
 <header class="nav">
-  <a class="logo" href="#top"><img class="logoimg" src="logo.png?v=29" width="34" height="34" alt="OrbitEscrow logo">Orbit<em>Escrow</em></a>
+  <a class="logo" href="#top"><img class="logoimg" src="logo.png?v=30" width="34" height="34" alt="OrbitEscrow logo">Orbit<em>Escrow</em></a>
   <nav class="navlinks" id="landingNav" aria-label="Main">
     <a href="#features" data-nav="features">Features</a><a href="#how-it-works" data-nav="how-it-works">How It Works</a><a href="#pricing" data-nav="pricing">Pricing</a><a href="#security" data-nav="security">Security</a><a href="#docs" data-nav="docs">Docs</a><a href="#faq" data-nav="faq">FAQ</a>
   </nav>
@@ -137,15 +140,14 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeNet()})
   </div>
   <div class="hero-card" aria-label="Workspace preview">
     <div class="hc-head"><span>🗂 Workspace · Website Redesign</span><span class="badge locked">3 freelancers</span></div>
-    <div class="hc-amount"><span data-count="335">0</span> <small>XLM locked</small> <small class="usdeq" id="heroUsd"></small></div>
-    <div class="hc-sub">of <span data-count="485">0</span> XLM total project budget · <span data-count="2">2</span> of <span data-count="3">3</span> tasks escrowed</div>
+    <div class="hc-amount">Escrow locked <small>before work starts</small></div>
+    <div class="hc-sub"><span data-count="2">2</span> of <span data-count="3">3</span> tasks escrowed · each freelancer verifies on-chain</div>
     <div class="hc-flow">
-      <div><div class="avatar emp">A</div><b>Ada · Design</b><small>250 XLM · Locked</small></div>
+      <div><div class="avatar emp">A</div><b>Ada · Design</b><small>Locked on-chain</small></div>
       <div class="hc-arrow">🔒 each task escrowed →</div>
-      <div><div class="avatar fre">B</div><b>Bola · Copy</b><small>85 XLM · Locked</small></div>
+      <div><div class="avatar fre">B</div><b>Bola · Copy</b><small>Locked on-chain</small></div>
     </div>
-    <div class="hc-bar"><i data-progress="69" style="width:0%"></i></div>
-    <div class="hc-meta"><span>Chidi · Development</span><b>150 XLM · Agreed</b></div>
+    <div class="hc-meta"><span>Chidi · Development</span><b>Agreed</b></div>
     <div class="hc-meta"><span>Verified lock transaction</span><a href="https://stellar.expert/explorer/testnet/tx/e954380fa14546921bcdc27209cce9d39fa1430369bf976fb81ccd37c6f93e4d" target="_blank" rel="noopener">e954380f… ↗ verified</a></div>
   </div>
 </section>
@@ -168,7 +170,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeNet()})
     <article><h3>🧭 How It Works</h3><p>From agreement to lock, delivery, claim or reclaim — step by step.</p><a class="btn ghost" href="#how-it-works">Open How It Works →</a></article>
     <article><h3>💸 Pricing &amp; Fees</h3><p>Proposed 1% platform fee, shown before signing. No subscription.</p><a class="btn ghost" href="#pricing">Open Pricing →</a></article>
     <article><h3>🔐 Security &amp; Trust</h3><p>Non-custodial by design. Nobody holds your funds — not even us.</p><a class="btn ghost" href="#security">Open Security →</a></article>
-    <article><h3>📖 Docs / Guide</h3><p>Create a workspace, choose its budget, invite freelancers, lock tasks.</p><a class="btn ghost" href="#docs">Open Docs →</a></article>
+    <article><h3>📖 Docs / Guide</h3><p>Open the Dashboard to create a workspace, invite freelancers and lock tasks.</p><a class="btn ghost" href="#docs">Open Docs →</a></article>
     <article><h3>🛟 Support</h3><p>Disagreements go to settlement first, then appeal to Customer Support.</p><a class="btn ghost" href="#support">Open Support →</a></article>
   </div>
 </section>
@@ -193,21 +195,27 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeNet()})
 <section id="app" class="section appwrap">
  <div class="dashlayout">
   <aside class="sidebar" aria-label="Dashboard">
-    <div class="sidebrand"><img class="logoimg" src="logo.png?v=29" width="40" height="40" alt="OrbitEscrow logo"><b>OrbitEscrow</b><small>Stellar Testnet</small></div>
-    <nav class="sidenav">
-      <a href="#app" data-dash="overview">▦ Overview</a>
-      <a href="#app" data-dash="workspaces">🗂 Workspaces</a>
-      <a href="#app" data-dash="tasks">🧾 Tasks &amp; Escrows</a>
-      <a href="#app" data-dash="appeals">⚖️ Appeals</a>
-      <a href="#app" data-dash="transactions">↗ Transactions</a>
-      <a href="#app" data-dash="settings">⚙ Settings</a>
+    <div class="sidebrand"><img class="logoimg" src="logo.png?v=30" width="40" height="40" alt="OrbitEscrow logo"><b>OrbitEscrow</b><small>Stellar Testnet</small></div>
+    <nav class="sidenav" aria-label="Dashboard sections">
+      <a href="#app/overview" data-dash="overview">▦ Overview</a>
+      <a href="#app/workspaces" data-dash="workspaces">🗂 Workspaces</a>
+      <a href="#app/create" data-dash="create">＋ Create Workspace</a>
+      <a href="#app/workspace" data-dash="workspace">🏠 Workspace</a>
+      <a href="#app/members" data-dash="members">👥 Members</a>
+      <a href="#app/tasks" data-dash="tasks">🧾 Tasks &amp; Escrows</a>
+      <a href="#app/appeals" data-dash="appeals">⚖️ Appeals</a>
+      <a href="#app/transactions" data-dash="transactions">↗ Transactions</a>
+      <a href="#app/notifications" data-dash="notifications">🔔 Notifications</a>
+      <a href="#app/tools" data-dash="tools">🛠 Testnet Tools</a>
+      <a href="#app/profile" data-dash="profile">👤 Profile &amp; Settings</a>
       <a href="#docs">📖 Docs / Guide</a>
       <a href="#support">🛟 Support</a>
       <a href="#top">← Back to home</a>
     </nav>
     <div id="accountCard" class="account sideaccount"></div>
   </aside>
-  <div class="dashmain">
+  <div class="dashmain" id="dashMain">
+  <section data-dash-screen="overview" class="dashscreen">
   <div class="apphead" id="dash-overview">
     <div><a class="backlink" href="#top">← Back to home</a><h2>Dashboard</h2><p class="lead">Your workspaces, escrows and appeals. <b>Main product:</b> connect your wallet on <b>testnet</b> and sign real transactions. <b>Demo is separate</b> — test data only, clearly labelled, never mixed with your wallet workspaces.</p></div>
   </div>
@@ -224,6 +232,15 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeNet()})
   </div>
   <div id="networkWarning" class="netwarning hidden" role="alert"></div>
   <p class="hint">No wallet? Tap <b>Connect Wallet</b> — Albedo is a web signer, nothing to install; approve in Albedo and you are connected on testnet. <b>Demo is separate from the main product:</b> it creates a labelled sample workspace with throwaway Friendbot-funded accounts, kept apart from connected-wallet workspaces. Workspace records are saved in this browser; the <b>on-chain escrow (claimable balance ID) is the source of truth</b> — anyone can import it into their own workspace.</p>
+  <div class="quicklinks">
+    <a class="btn primary" href="#app/create">＋ Create Workspace</a>
+    <a class="btn ghost" href="#app/workspaces">🗂 My Workspaces</a>
+    <a class="btn ghost" href="#app/tasks">🧾 Tasks &amp; Escrows</a>
+    <a class="btn ghost" href="#app/appeals">⚖️ Appeals</a>
+  </div>
+  </section>
+  <section data-dash-screen="workspaces" class="dashscreen hidden">
+  <div class="screenhead"><h2>🗂 Workspaces</h2><p class="lead">Your project spaces. Open one, or create a new workspace on its own screen.</p><a class="btn primary" href="#app/create">＋ Create Workspace</a></div>
 
   <div class="dashsearch" id="dash-workspaces">
     <input id="dashSearch" type="search" placeholder="🔎 Search workspaces, freelancers, tasks…" aria-label="Search workspaces and tasks">
@@ -234,23 +251,33 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeNet()})
       <option value="reclaimable">Tasks: reclaimable</option><option value="claimed">Tasks: claimed</option>
     </select>
   </div>
-  <div class="wsgrid">
-    <div class="panel">
+  <div class="panel">
       <div class="panelhead"><h3>🗂 Workspaces</h3><button class="btn ghost small" id="refreshBtn">↻ Refresh</button></div>
       <div id="wsList" class="wslist"></div>
-      <h3 class="txh">＋ Create workspace / project</h3>
-      <label>Start from a template</label>
-      <select id="wsTemplate"><option value="blank">🗂 Blank Workspace</option><option value="website">🌐 Website Project</option><option value="design">🎨 Design Gig</option><option value="writing">✍️ Writing / Content</option><option value="dev">💻 Dev Sprint</option></select>
-      <label>Project name</label><input id="wsName" placeholder="e.g. Website Redesign for Acme">
-      <label>Description (optional)</label><textarea id="wsDesc" rows="2" placeholder="What is this project about?"></textarea>
-      <label>Total workspace budget (XLM, testnet)</label><input id="wsBudget" type="number" min="0.0000001" step="any" placeholder="e.g. 500">
-      <p class="formnote">Choose the budget for this space. Before the workspace is created, you sign a transaction that removes this amount from your wallet into a Stellar claimable-balance budget escrow (non-custodial, never a platform wallet). Cancel signing = workspace is not created. Tasks allocate against the remaining budget.</p>
-      <button class="btn primary formbtn" id="createWsBtn">Sign budget &amp; create workspace</button>
-      <p class="formnote">Anyone can create a space — then invite freelancers in and agree each task's amount and terms.</p>
-    </div>
-    <div class="panel" id="wsDetail"></div>
   </div>
-
+  </section>
+  <section data-dash-screen="create" class="dashscreen hidden">
+  <div class="screenhead"><h2>＋ Create Workspace</h2><p class="lead">Choose the budget for this space and sign it here — this screen only, never the homepage. The workspace is created only after your signed budget transaction confirms.</p></div>
+  <div class="panel"><div id="createWorkspaceMount"></div></div>
+  </section>
+  <section data-dash-screen="workspace" class="dashscreen hidden">
+  <div class="screenhead"><h2>🏠 Workspace</h2><p class="lead">Selected workspace summary, signed budget and mutual-agreement close.</p></div>
+  <div class="panel" id="wsDetail"></div>
+  </section>
+  <section data-dash-screen="members" class="dashscreen hidden">
+  <div class="screenhead"><h2>👥 Members</h2><p class="lead">Freelancers in the selected workspace. Invite people here; payment always goes to their own wallet.</p></div>
+  <div class="panel" id="wsMembers"></div>
+  </section>
+  <section data-dash-screen="tasks" class="dashscreen hidden">
+  <div class="screenhead"><h2>🧾 Tasks &amp; Escrows</h2><p class="lead">Agree tasks, lock escrow, deliver, confirm completion and claim — including the 2-of-3 agreement status on every task.</p></div>
+  <div class="panel" id="wsTasks"></div>
+  </section>
+  <section data-dash-screen="appeals" class="dashscreen hidden">
+  <div class="screenhead"><h2>⚖️ Appeals</h2><p class="lead">Settlement first, then Customer Support appeal and 2-of-3 agreement for the selected workspace.</p></div>
+  <div class="panel" id="wsAppeals"></div>
+  </section>
+  <section data-dash-screen="transactions" class="dashscreen hidden">
+  <div class="screenhead"><h2>↗ Transactions</h2><p class="lead">On-chain locks, claims, reclaims and activity — verifiable on the explorer.</p></div>
   <div class="panel txpanel" id="dash-transactions">
     <div class="panelhead"><h3>Recent transactions</h3><span class="formnote">On-chain, verifiable ↗</span></div>
     <div id="txList" class="txs"></div>
@@ -259,6 +286,9 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeNet()})
     <div class="panelhead"><h3>🔔 Activity &amp; notifications</h3><span class="formnote">Workspaces · tasks · appeals · transactions</span></div>
     <div id="activityList" class="txs"></div>
   </div>
+  </section>
+  <section data-dash-screen="tools" class="dashscreen hidden">
+  <div class="screenhead"><h2>🛠 Testnet Tools</h2><p class="lead">Faucet, workspace report export and network status.</p></div>
   <div class="panel txpanel" id="dash-tools">
     <div class="panelhead"><h3>🛠 Testnet tools</h3><span id="netStatus" class="statuspill">● Checking Stellar Testnet…</span></div>
     <p class="formnote">Faucet funds your connected wallet or demo account with free testnet XLM via Friendbot. Export downloads the selected workspace report.</p>
@@ -268,14 +298,22 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeNet()})
     <button class="btn ghost" id="exportJsonBtn">⬇ Export workspace JSON</button>
     <button class="btn ghost" id="statusBtn">↻ Check network status</button></div>
   </div>
+  </section>
+  <section data-dash-screen="profile" class="dashscreen hidden">
+  <div class="screenhead"><h2>👤 Profile &amp; Settings</h2><p class="lead">Your wallet identity, username, invites, backend mode and local settings.</p></div>
   <div class="panel txpanel" id="dash-backend">
     <div class="panelhead"><h3>👤 Profile, invites &amp; backend</h3><span class="statuspill" id="backendModePill">Checking mode…</span></div>
     <div id="backendPanel"></div>
   </div>
+  </section>
+  <section data-dash-screen="notifications" class="dashscreen hidden">
+  <div class="screenhead"><h2>🔔 Notifications</h2><p class="lead">Deadlines, appeals, settlements and ratings that need your attention.</p></div>
   <div class="panel txpanel" id="dash-notifications">
     <div class="panelhead"><h3>🔔 Notifications</h3><span class="formnote">Deadlines · appeals · settlements · ratings</span></div>
     <div id="notificationList" class="txs"></div>
   </div>
+  </section>
+  <section data-dash-screen="profile" class="dashscreen hidden">
   <div class="panel txpanel" id="dash-settings">
     <h3>⚙ Settings &amp; profile</h3>
     <p class="formnote">Your wallet is your identity. Claim a @username above so freelancers can be invited by name; settings below are saved in this browser (and sync in Backend Mode).</p>
@@ -514,7 +552,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeNet()})
 </main>
 <footer class="sitefooter">
  <div class="footgrid">
-  <div class="footbrand"><a class="logo" href="#top"><img class="logoimg" src="logo.png?v=29" width="34" height="34" alt="OrbitEscrow logo">Orbit<em>Escrow</em></a>
+  <div class="footbrand"><a class="logo" href="#top"><img class="logoimg" src="logo.png?v=30" width="34" height="34" alt="OrbitEscrow logo">Orbit<em>Escrow</em></a>
    <p>Project workspaces with on-chain escrow on Stellar. One space, every freelancer paid safely.</p>
    <p class="footnote">● Stellar Testnet · No real funds · Built for Stellar Hacks: Full Orbit</p></div>
   <nav aria-label="Product"><h4>Product</h4><a href="#features" data-nav="features">Features</a><a href="#how-it-works" data-nav="how-it-works">How It Works</a><a href="#pricing" data-nav="pricing">Pricing &amp; Fees</a><a href="#use-cases" data-nav="use-cases">Use Cases</a><a href="#app" data-nav="app">Dashboard</a></nav>
@@ -526,7 +564,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeNet()})
 </footer>
 
 <nav id="bottomNav" class="bottomnav hidden" aria-label="Dashboard mobile">
-  <a href="#app" data-dash="overview">▦<span>Home</span></a><a href="#app" data-dash="workspaces">🗂<span>Spaces</span></a><a href="#app" data-dash="tasks">🧾<span>Tasks</span></a><a href="#app" data-dash="appeals">⚖️<span>Appeals</span></a><a href="#app" data-dash="settings">⚙<span>Settings</span></a>
+  <a href="#app/overview" data-dash="overview">▦<span>Home</span></a><a href="#app/workspaces" data-dash="workspaces">🗂<span>Spaces</span></a><a href="#app/create" data-dash="create">＋<span>Create</span></a><a href="#app/tasks" data-dash="tasks">🧾<span>Tasks</span></a><a href="#app/appeals" data-dash="appeals">⚖️<span>Appeals</span></a><a href="#app/profile" data-dash="profile">⚙<span>Profile</span></a>
 </nav>
 <div id="modal" class="modal hidden"><div class="modalcard">
   <h3 id="modalTitle">Confirm transaction</h3><div id="modalBody"></div>
@@ -565,6 +603,6 @@ function init(){var els=document.querySelectorAll(".reveal,.cards4 article,.card
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();})();
 </script>
 
-<script src="stellar-sdk.min.js?v=29"></script>
-<script type="module" src="app.js?v=29"></script>
+<script src="stellar-sdk.min.js?v=30"></script>
+<script type="module" src="app.js?v=30"></script>
 </body></html>

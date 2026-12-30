@@ -1,6 +1,6 @@
-import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,encodeShare,decodeShare,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress}from"./logic.js?v=29";
-import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,signMessage as kitSignMsg,disconnectWallet as kitDisconnect}from"./wallet.js?v=29";
-import{backendConfigured,hasSession,requestLoginNonce,verifyWalletSignature,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,myNotifications,postRating,postDeliverable,postAppealMessage}from"./backend.js?v=29";
+import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,encodeShare,decodeShare,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress}from"./logic.js?v=30";
+import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,signMessage as kitSignMsg,disconnectWallet as kitDisconnect}from"./wallet.js?v=30";
+import{backendConfigured,hasSession,requestLoginNonce,verifyWalletSignature,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,myNotifications,postRating,postDeliverable,postAppealMessage}from"./backend.js?v=30";
 const $=id=>document.getElementById(id);
 const SDK=window.StellarSdk||null, NET=SDK?SDK.Networks.TESTNET:"Test SDF Network ; September 2015";
 const horizon=SDK?new SDK.Horizon.Server("https://horizon-testnet.stellar.org"):null;
@@ -93,7 +93,6 @@ async function refreshXlmPrice(){
   renderPriceBits();
 }
 function renderPriceBits(){
-  const hero=$("heroUsd");if(hero)hero.textContent=usd(335)?`(${usd(335)} at 1 XLM ≈ ${formatUsd(xlmUsd.price)}${priceEstimated()?", estimate":", "+xlmUsd.source})`:"";
   const note=$("priceNote");if(note)note.textContent=`1 XLM ≈ ${formatUsd(xlmUsd.price)} USD (${priceEstimated()?"estimate — live price unavailable":xlmUsd.source}) · USD figures are equivalents only; escrows settle in testnet XLM.`;
   renderOverview();renderWsList();
   const ae=document.activeElement;if(!ae||!/INPUT|TEXTAREA|SELECT/.test(ae.tagName))renderDetail();
@@ -163,7 +162,7 @@ async function connectWallet(btn){
     mode="wallet";walletAddr=r.address;walletName=r.walletName;demoAccounts=[];pendingReconnect=null;
     saveWalletSession();
     toast("Wallet connected: "+shortAddr(walletAddr)+" ("+walletName+") — tap Open Dashboard when ready.");
-    render(); // v29: stay on current page; connecting never swaps homepage for stacked dashboard
+    render(); // v29: stay on current page; connecting never swaps homepage for dashboard
   }catch(e){
     if(!isUserRejection(e))toast("Could not connect: "+friendlyError(e)+" — or start Demo Mode (free testnet).",true);
   }finally{done();render()} // re-render after busy() restores button label, so hero shows Open Dashboard
@@ -175,6 +174,26 @@ document.querySelectorAll("[data-connect]").forEach(b=>{
 {const cb=$("connectBtn");if(cb)cb.onclick=e=>connectWallet(e.currentTarget);}
 if("requestIdleCallback" in window)requestIdleCallback(preloadWallet,{timeout:4000});
 else setTimeout(preloadWallet,1500);
+
+/* v30: Create-workspace + budget signing form exists ONLY in Dashboard.
+   It is not in index.html markup and is removed from DOM on every non-app route,
+   so it can never appear on the homepage. */
+function renderCreateWorkspaceForm(isApp){
+  const mount=$("createWorkspaceMount");if(!mount)return;
+  if(!isApp){mount.innerHTML="";return}
+  if($("createWsBtn"))return; // preserve typed values on re-render
+  mount.innerHTML=`
+      <h3 class="txh">＋ Create workspace / project</h3>
+      <label>Start from a template</label>
+      <select id="wsTemplate"><option value="blank">🗂 Blank Workspace</option><option value="website">🌐 Website Project</option><option value="design">🎨 Design Gig</option><option value="writing">✍️ Writing / Content</option><option value="dev">💻 Dev Sprint</option></select>
+      <label>Project name</label><input id="wsName" placeholder="e.g. Website Redesign for Acme">
+      <label>Description (optional)</label><textarea id="wsDesc" rows="2" placeholder="What is this project about?"></textarea>
+      <label>Total workspace budget (XLM, testnet)</label><input id="wsBudget" type="number" min="0.0000001" step="any" placeholder="e.g. 500">
+      <p class="formnote">Choose the budget for this space here in the Dashboard. Before the workspace is created, you sign a transaction that removes this amount from your wallet into a Stellar claimable-balance budget escrow (non-custodial, never a platform wallet). Cancel signing = workspace is not created. Tasks allocate against the remaining budget.</p>
+      <button class="btn primary formbtn" id="createWsBtn">Sign budget &amp; create workspace</button>
+      <p class="formnote">Anyone can create a space — then invite freelancers in and agree each task's amount and terms.</p>`;
+  /* createWsBtn bound in renderCreateWorkspaceForm (Dashboard only) */
+}
 /* ---------- Routing: landing / site pages / app dashboard ---------- */
 let applyingRoute=false;
 function applyRoute(){
@@ -184,6 +203,12 @@ function applyRoute(){
   const isApp=r.view==="app",isPage=r.view==="page",isProof=r.view==="proof";
   $("homeView").classList.toggle("hidden",isApp||isPage||isProof);
   $("appView").classList.toggle("hidden",!isApp);
+  if(isApp)$("appView").removeAttribute("aria-hidden");else $("appView").setAttribute("aria-hidden","true");
+  const dashSection=isApp?(r.section||"overview"):"overview";
+  document.querySelectorAll("[data-dash-screen]").forEach(el=>el.classList.toggle("hidden",!(isApp&&el.dataset.dashScreen===dashSection)));
+  document.querySelectorAll("[data-dash]").forEach(el=>{const on=isApp&&el.dataset.dash===dashSection;el.classList.toggle("active",on);if(on)el.setAttribute("aria-current","page");else el.removeAttribute("aria-current")});
+  const footer=document.querySelector(".sitefooter");if(footer)footer.classList.toggle("hidden",isApp||isProof);
+  renderCreateWorkspaceForm(isApp&&dashSection==="create"); // v30: budget form exists ONLY on Create Workspace screen
   const pv=$("proofView");if(pv)pv.classList.toggle("hidden",!isProof);
   if(isProof)renderProof(r.workspaceId,r.taskId);
   if(r.inviteToken)setTimeout(()=>acceptInviteToken(r.inviteToken),300);
@@ -200,7 +225,7 @@ function applyRoute(){
   const crumb=$("breadcrumb");
   if(crumb){crumb.innerHTML=isPage?`<a href="#top">Home</a> <span aria-hidden="true">›</span> <b>${pageMeta(r.page).label}</b>`:"";crumb.classList.toggle("hidden",!isPage)}
   closeMobileMenu();
-  if(isApp&&r.workspaceId&&workspaces.some(w=>w.id===r.workspaceId)){selectedWsId=r.workspaceId;save();render()}
+  if(isApp&&r.workspaceId&&workspaces.some(w=>w.id===r.workspaceId)&&selectedWsId!==r.workspaceId){selectedWsId=r.workspaceId;save();setTimeout(render,0)}
   if(isApp||isPage)window.scrollTo({top:0});
   else if(r.anchor&&r.anchor!=="top"){const el=document.getElementById(r.anchor);if(el)el.scrollIntoView()}
   else if(r.anchor==="top")window.scrollTo({top:0});
@@ -609,7 +634,7 @@ let appealDraftTaskId=null;
 function appealButtonLabel(ws,task){const a=task?appealForTask(ws,task.id):null;return a?"⚖️ Appeal open ("+appealStatusLabel(a.status)+")":"⚖️ Appeal to Support"}
 function openAppealForm(ws,task){
   appealDraftTaskId=task?task.id:null;render();
-  const el=$("appealSection");if(el)el.scrollIntoView({behavior:"smooth"});
+  location.hash="#app/appeals";
   const sel=$("apTask");if(sel)sel.value=task?task.id:"";
   if(task&&task.disputed)$("apCategory").value="dispute";
   if(task&&task.refundRequested)$("apCategory").value="refund-refused";
@@ -631,7 +656,7 @@ function submitAppeal(ws){
   save();appealDraftTaskId=null;
   toast(mode==="demo"?"Appeal sent to CS ✓ Demo CS will reply in the thread below (labelled demo).":"Appeal recorded ✓ Export the appeal pack and send it to support"+(SUPPORT_CONTACT?" ("+SUPPORT_CONTACT+")":"")+" — CS chats with both parties.");
   render();
-  const el=$("appealSection");if(el)el.scrollIntoView({behavior:"smooth"});
+  location.hash="#app/appeals";
 }
 function sendAppealMessage(ws,appeal){
   const input=$("apMsg-"+appeal.id);const text=input.value.trim();
@@ -867,7 +892,7 @@ function renderOverview(){
    ["↩ Reclaimable",t.reclaimable,"XLM","reclaimable"],["🧾 Fees paid",t.fees,"XLM","fees"],
    ["🗂 Workspaces",t.workspaces,"","workspaces"],["👥 Members",t.members,"","members"],
    ["🧾 Tasks",t.tasks,"","tasks"],["⚖️ Open appeals",t.openAppeals,"","appeals"]];
-  $("overviewCards").innerHTML=cards.map(([label,val,unit])=>`<div class="ovcard"><span>${label}</span><b><span data-ov="${val}">${val}</span>${unit?" <small>"+unit+"</small>":""}</b>${unit?`<small class="usdeq">${esc(usd(val))}</small>`:""}</div>`).join("");
+  $("overviewCards").innerHTML=cards.map(([label,val,unit,sec])=>`<div class="ovcard" data-dash-link="${sec||"overview"}" role="button" tabindex="0" title="Open ${label} screen"><span>${label}</span><b><span data-ov="${val}">${val}</span>${unit?" <small>"+unit+"</small>":""}</b>${unit?`<small class="usdeq">${esc(usd(val))}</small>`:""}</div>`).join("");
   if(!overviewAnimated){overviewAnimated=true;
     $("overviewCards").querySelectorAll("[data-ov]").forEach(el=>{el.dataset.count=el.dataset.ov;countUp(el)})}
 }
@@ -931,11 +956,12 @@ function confirmCompletion(ws,task){
   save();toast("Completion confirmed ✓ 2-of-3 agreement recorded (freelancer delivered + payer confirmed). Freelancer can now claim the escrow.");render();
 }
 function renderDetail(){
-  const el=$("wsDetail"),ws=selectedWs(),now=nowUnix();
-  if(!ws){el.innerHTML=`<h3>Workspace</h3><div class="empty">Create a workspace on the left, or start Demo Mode to see a sample project with two freelancers.</div>`;return}
+  const el=$("dashMain"),ws=selectedWs(),now=nowUnix();
+  if(!ws){const empty=`<div class="empty">No workspace selected yet.<br><a class="btn primary" href="#app/create">＋ Create Workspace</a> <a class="btn ghost" href="#app/overview">Try Demo from Overview</a></div>`;
+    for(const id of["wsDetail","wsMembers","wsTasks","wsAppeals"]){const m=$(id);if(m)m.innerHTML=empty}return}
   const t=workspaceTotals(ws,now);
   const memberOpts=ws.members.map(m=>`<option value="${esc(m.address)}">${esc(m.name)} · ${esc(shortAddr(m.address))}</option>`).join("");
-  el.innerHTML=`
+  const summaryHTML=`
     <div class="panelhead"><h3>${ws.archived?"📦":"🗂"} ${esc(ws.name)}${ws.archived?" (archived)":""}</h3><span><button class="btn ghost small" id="inviteWsBtn">🔗 Invite link</button> <button class="btn ghost small" id="archiveWsBtn">${ws.archived?"Unarchive":"Archive"}</button> <button class="btn danger-ghost small" id="deleteWsBtn">Delete workspace</button></span></div>
     ${ws.description?`<p class="formnote" style="font-size:15px">${esc(ws.description)}</p>`:""}
     <h3 class="txh">💰 Workspace budget — non-custodial space vault</h3>
@@ -969,7 +995,9 @@ function renderDetail(){
       :`<p class="formnote">Nobody — including the workspace creator — can wake up and delete this space alone. Closing requires a proposal plus approval from every member with an agreed or locked task, and locked escrows must settle or be released first.</p>
         <button class="btn ghost formbtn" id="proposeCloseBtn">Propose closing this workspace</button>`})()}
     ${ws.csCloseDecision?`<div class="note">🛟 <b>CS close decision recorded</b> (${new Date(ws.csCloseDecision.at).toLocaleString()}): ${esc(ws.csCloseDecision.note)} It substitutes for close approvals, but locked escrows still block deletion until settled/released.</div>`:`<p class="formnote">Parties will not agree to close? <button class="btn ghost small" id="appealCloseBtn">⚖️ Appeal to Support</button> CS chats with both parties and can record a close decision.</p>`}
-    ${appealsSection(ws)}
+    `;
+  const appealsHTML=`${appealsSection(ws)}`;
+  const membersHTML=`
     <h3 class="txh">👥 Members — freelancers in this space</h3>
     ${ws.members.length?`<div class="members">${ws.members.map(m=>`<div class="member"><div class="avatar fre">${esc((m.name||"F").trim()[0].toUpperCase())}</div><div><b>${esc(m.name)}</b><br><span>${esc(shortAddr(m.address))}</span></div><button class="btn ghost small" data-remove-member="${esc(m.address)}">Remove</button></div>`).join("")}</div>`
       :`<div class="empty">No freelancers yet. Invite your first freelancer below.</div>`}
@@ -978,6 +1006,8 @@ function renderDetail(){
     <button class="btn ghost formbtn" id="addMemberBtn">＋ Invite freelancer into workspace</button>
     <p class="formnote">Then send them the workspace invite link — it opens this space and their task terms. Payment always goes to their own address.</p>
 
+    `;
+  const tasksHTML=`
     <h3 class="txh">🧾 Tasks &amp; escrows</h3>
     <div class="escrows">${(()=>{const taskStatus=["draft","locked","reclaimable","claimed"].includes(dashFilter)?dashFilter:"all";
       const visibleTasks=filterTasks(ws.tasks,dashQuery,taskStatus,now);
@@ -1008,6 +1038,7 @@ function renderDetail(){
     <label>Claim deadline</label><input id="impDeadline" type="datetime-local" value="${defaultDeadline(60)}">
     <button class="btn ghost formbtn" id="impBtn">Add escrow to this workspace</button>
     <p class="formnote">Workspace records live in this browser (no backend yet). The on-chain claimable balance is the source of truth — import by ID on any device.</p>`;
+  $("wsDetail").innerHTML=summaryHTML;$("wsMembers").innerHTML=membersHTML;$("wsTasks").innerHTML=tasksHTML;$("wsAppeals").innerHTML=appealsHTML;
   const feePrev=()=>{const fb=feeBreakdown($("tAmount").value);const bc=budgetCheck(ws,$("tAmount").value);$("feePreview").textContent=!bc.ok?("⚠️ "+bc.error):fb.ok?`Budget remaining after this task: ${bc.remaining} XLM. Fee preview: agreed ${fb.amount} XLM + ${fb.feePercent}% platform fee ${fb.fee} XLM = payer pays ${fb.total} XLM at lock; freelancer receives full ${fb.freelancerReceives} XLM${usdSuffix(fb.freelancerReceives)}.`:""};
   $("tAmount").oninput=feePrev;feePrev();
   const rb=$("reclaimBudgetBtn");if(rb)rb.onclick=()=>reclaimBudget(ws,rb);
@@ -1082,6 +1113,7 @@ function renderTxs(){
 function renderActivity(){const el=$("activityList");if(!el)return;const feed=activityFeed(workspaces,txs,20);
   el.innerHTML=feed.length?feed.map(e=>`<div class="tx"><div><b>${e.icon} ${esc(e.label)}</b><br><span>${esc(e.detail||"")} · ${e.at?new Date(e.at).toLocaleString():""}</span></div>${e.hash?`<a href="${explorerTx(e.hash)}" target="_blank" rel="noopener">tx ↗</a>`:""}</div>`).join("")
   :`<div class="empty">No activity yet.<br>Create a workspace, invite a freelancer, or lock a task.</div>`}
+document.addEventListener("click",e=>{const c=e.target.closest("[data-dash-link]");if(c)location.hash=dashHash(c.dataset.dashLink)});
 function render(){applyRoute();renderAccount();renderOverview();renderWsList();renderDetail();renderTxs();renderActivity();renderBackend();renderNotifications();renderOnboarding()}
 
 /* ---------- v12: guided onboarding — small corner checklist, never blocks ---------- */
@@ -1089,6 +1121,7 @@ let onboardSkipped=sessionStorage.getItem("orbit_onboard_skipped")==="1";
 let onboardMinimised=false;
 function renderOnboarding(){
   let card=$("onboardCard");
+  const _r=parseRoute(location.hash);if(_r.view!=="app"||_r.section!=="overview"){if(card)card.remove();return} // v30: guide only on Dashboard Overview, never homepage/other screens
   const dismissed=localStorage.getItem("orbit_onboard_dismissed")==="1";
   const p=onboardingProgress({connected:!!mode,workspaces});
   if(!shouldShowOnboarding({dismissed,skipped:onboardSkipped,complete:p.complete})){if(card)card.remove();return}
@@ -1110,7 +1143,7 @@ function renderOnboarding(){
   $("onboardDismiss").onclick=()=>{localStorage.setItem("orbit_onboard_dismissed","1");card.remove();toast("Guide dismissed ✓ You can still use Docs / Guide any time.")};
   $("onboardSkip").onclick=()=>{onboardSkipped=true;sessionStorage.setItem("orbit_onboard_skipped","1");card.remove()};
   const nx=$("onboardNext");
-  if(nx&&p.next?.key==="connect")nx.onclick=e=>{e.preventDefault();location.hash="#app";connectWallet(nx)};
+  if(nx&&p.next?.key==="connect")nx.onclick=e=>{e.preventDefault();location.hash="#app/overview";connectWallet(nx)};
 }
 
 
@@ -1134,16 +1167,11 @@ document.addEventListener("click",e=>{
   if(cp){copyText(cp.dataset.copyPass,"Network passphrase copied ✓");return}
   if(e.target.closest("[data-network-btn]"))openNetworkModal();
 });
-$("createWsBtn").onclick=createWorkspace;
+/* createWsBtn bound in renderCreateWorkspaceForm (Dashboard only) */
 $("refreshBtn").onclick=()=>render();
 $("dashSearch").addEventListener("input",e=>{dashQuery=e.target.value;renderWsList();renderDetail()});
 $("dashFilter").addEventListener("change",e=>{dashFilter=e.target.value;renderWsList();renderDetail()});
-document.querySelectorAll("[data-dash]").forEach(a=>a.addEventListener("click",e=>{
-  const target={overview:"dash-overview",workspaces:"dash-workspaces",tasks:"wsDetail",appeals:"appealSection",transactions:"dash-transactions",settings:"dash-settings"}[a.dataset.dash];
-  const el=target&&document.getElementById(target);
-  if(el){e.preventDefault();if(parseRoute(location.hash).view!=="app")location.hash="#app";
-    setTimeout(()=>el.scrollIntoView({behavior:prefersReduced()?"auto":"smooth",block:"start"}),60)}
-}));
+document.querySelectorAll("[data-dash]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();location.hash=dashHash(a.dataset.dash)}));
 try{$("profileName").value=localStorage.getItem("orbit_profile_name")||""}catch(e){}
 $("saveProfileBtn").onclick=()=>{try{localStorage.setItem("orbit_profile_name",$("profileName").value.trim())}catch(e){}toast("Profile saved locally ✓")};
 $("clearLocalBtn").onclick=()=>{if(!confirm("Clear local workspace records in this browser? On-chain escrows remain importable by balance ID."))return;

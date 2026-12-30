@@ -106,7 +106,7 @@ keys; paste Supabase URL + anon key into `config.js` for Backend Mode
 
 
 ## v16 (2026-12-29) — animation/font visibility fix
-Cache-bust all CSS/JS (`?v=16`), inline critical font/animation CSS, independent inline count-up (hero 0→335/485 on load) + scroll-reveal engine, Google Fonts preconnect/preload/display=swap. Reduced-motion respected.
+Cache-bust all CSS/JS (`?v=16`), inline critical font/animation CSS, independent inline count-up (hero counters on load) + scroll-reveal engine, Google Fonts preconnect/preload/display=swap. Reduced-motion respected.
 
 
 ## v17 — wallet detection for every wallet
@@ -148,3 +148,9 @@ Separate page for every menu option (home = hero, highlights, faucet, Demo entry
 ## v29 update (29 Dec)
 
 Wallet connect stays on the current clean page (no auto-jump to stacked dashboard); old stacked homepage sections deleted from markup entirely, separate pages intact.
+
+## v30 update (30 Dec)
+
+Homepage contains no workspace-budget amount or create-workspace form. Budget choice and signed funding live only in the Dashboard create-workspace screen; homepage is hero, stats, Explore separate pages and faucet only.
+
+Section map: Home (hero/stats/Explore/faucet only); 12 separate site pages (Features→Privacy); Dashboard screens Overview/Workspaces/Create Workspace/Workspace/Members/Tasks/Appeals/Transactions/Notifications/Tools/Profile, each its own route (`#app/<section>`). Budget signing only on Create Workspace screen.

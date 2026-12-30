@@ -23,7 +23,7 @@ PayPal/Wise escrow often isn't available.
   How It Works, Pricing & Fees, Security & Trust, Use Cases, Docs/Guide,
   FAQ, About/Mission, Roadmap, Support, Terms, Privacy, plus Dashboard.
   Professional nav + mobile menu, footer, breadcrumbs, active states.
-  Animated landing numbers (count-up 335/485 XLM, ~5s, fees), scroll
+  Animated landing numbers (count-up stats, ~5s, fees), scroll
   reveal, floating hero card with animated progress bar, gradient/orbit
   motion — all respecting `prefers-reduced-motion`, light on mobile.
 - **Professional dashboard** — sidebar on desktop, top/bottom nav on
@@ -287,7 +287,7 @@ design / writing / dev sprint), deadline reminder banner. Honest modes:
 
 
 ## v16 (2026-12-29) — animation/font visibility fix
-Cache-bust all CSS/JS (`?v=16`), inline critical font/animation CSS, independent inline count-up (hero 0→335/485 on load) + scroll-reveal engine, Google Fonts preconnect/preload/display=swap. Reduced-motion respected.
+Cache-bust all CSS/JS (`?v=16`), inline critical font/animation CSS, independent inline count-up (hero counters on load) + scroll-reveal engine, Google Fonts preconnect/preload/display=swap. Reduced-motion respected.
 
 
 ## v17 — wallet detection for every wallet
@@ -388,3 +388,10 @@ Every menu option opens its own page/screen (Features, How It Works, Pricing, Se
 ## v29 (29 Dec 2026) — old stacked homepage deleted
 
 Connecting a wallet no longer auto-jumps to the long dashboard: you stay on the page you were on, header shows your address, and Open Dashboard / Launch App opens the dashboard as its own screen. The old stacked homepage sections (legacy How/Lifecycle/Scenarios/Proof blocks) were deleted from the markup completely — not hidden — and their content lives only on the separate How It Works / Security / FAQ pages. Homepage markup is hero, stats, Explore cards and faucet only.
+
+## v30 (30 Dec 2026) — budget form off the homepage
+
+The workspace budget amount, create-workspace form and “Sign budget & create workspace” button are not on the homepage at all. They were deleted from `index.html` markup (including the hero-card “total project budget” amount) and are built by `app.js` only inside the Dashboard (`#app`) screen, reached via Open Dashboard / Launch App after connecting or starting Demo. Leaving the Dashboard removes the form from the DOM. Homepage is hero + stats + Explore separate pages + faucet only.
+
+### Section map (v30)
+Home `#top` (hero/stats/Explore/faucet only) · Features `#features` · How It Works `#how-it-works` · Pricing `#pricing` · Security `#security` · Use Cases `#use-cases` · Docs `#docs` · FAQ `#faq` · About `#about` · Roadmap `#roadmap` · Support `#support` · Terms `#terms` · Privacy `#privacy` · Dashboard Overview `#app/overview` · Workspaces `#app/workspaces` · Create Workspace (budget + sign) `#app/create` · Workspace summary/budget `#app/workspace` · Members `#app/members` · Tasks & Escrows (completion/2-of-3) `#app/tasks` · Appeals `#app/appeals` · Transactions `#app/transactions` · Notifications `#app/notifications` · Testnet Tools `#app/tools` · Profile & Settings `#app/profile` · Demo = labelled mode inside Dashboard screens, separated from wallet data. Every menu/dashboard option opens its own screen; dashboard is no longer one long stack.
