@@ -878,3 +878,7 @@ footer{margin-top:30px;background:rgba(5,8,18,.45)}
 @media(max-width:640px){.profile-edit{grid-template-columns:1fr}.space-tabs .btn{min-width:calc(33.333% - 8px);padding-inline:8px}.bottomnav.slim a{padding:5px 12px}}
 .profilehead .avatar{flex:none;width:52px;height:52px}
 @media(max-width:760px){.sidebar .sidenav{display:none}.sidebar{padding:10px 14px}}
+
+/* v39 profile picture upload only */
+.upload-avatar-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;width:100%;margin:4px 0 8px}
+.visually-hidden-file{position:absolute!important;width:1px;height:1px;opacity:0;overflow:hidden}

@@ -1,6 +1,6 @@
-import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,memberStatus,acceptedMembers,pendingInvites,declinedInvites,isAcceptedMember,createWalletInvite,respondToInvite,cancelWalletInvite,inviteNotificationsFor,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress,taskRecommendation,tasksForViewer,aggregateTasks,groupTasksByWorkspace,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary}from"./logic.js?v=38";
-import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,signMessage as kitSignMsg,disconnectWallet as kitDisconnect}from"./wallet.js?v=38";
-import{backendConfigured,hasSession,requestLoginNonce,verifyWalletSignature,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,respondInviteBackend,myInvites,postNotification,myNotifications,postRating,postDeliverable,postAppealMessage,postChatMessageBackend,pullChatMessages,markChatReadBackend,subscribeChatMessages,syncWorkspaceRecords,ensureWalletProfile,updateWalletProfile,findProfileByWallet}from"./backend.js?v=38";
+import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,memberStatus,acceptedMembers,pendingInvites,declinedInvites,isAcceptedMember,createWalletInvite,respondToInvite,cancelWalletInvite,inviteNotificationsFor,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress,taskRecommendation,tasksForViewer,aggregateTasks,groupTasksByWorkspace,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary}from"./logic.js?v=39";
+import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,signMessage as kitSignMsg,disconnectWallet as kitDisconnect}from"./wallet.js?v=39";
+import{backendConfigured,hasSession,requestLoginNonce,verifyWalletSignature,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,respondInviteBackend,myInvites,postNotification,myNotifications,postRating,postDeliverable,postAppealMessage,postChatMessageBackend,pullChatMessages,markChatReadBackend,subscribeChatMessages,syncWorkspaceRecords,ensureWalletProfile,updateWalletProfile,findProfileByWallet,uploadProfilePicture}from"./backend.js?v=39";
 const $=id=>document.getElementById(id);
 const SDK=window.StellarSdk||null, NET=SDK?SDK.Networks.TESTNET:"Test SDF Network ; September 2015";
 const horizon=SDK?new SDK.Horizon.Server("https://horizon-testnet.stellar.org"):null;
@@ -29,7 +29,7 @@ const myAddr=()=>mode==="wallet"?walletAddr:mode==="demo"?demoAccounts[0]?.kp.pu
 const senderName=()=>{if(myProfile?.displayName)return myProfile.displayName;const ws=selectedWs();const me=myAddr();const m=ws?.members?.find(x=>x.address===me);
   if(m?.name)return m.name; if(mode==="demo")return demoAccounts[0]?.name||"You (demo)";
   const pn=localStorage.getItem("orbit_profile_name"); return pn||(me?shortAddr(me):"You")};
-let myProfile=null;let pendingAvatarData=null;const profilesByWallet={};
+let myProfile=null;let pendingAvatarData=null;let pendingAvatarBlob=null;const profilesByWallet={};
 function loadLocalProfiles(){try{return JSON.parse(localStorage.getItem("orbit_profiles_v35")||"{}")}catch(e){return{}}}
 function saveLocalProfileFor(p){if(!p?.wallet)return;const all=loadLocalProfiles();all[p.wallet]=p;
   try{localStorage.setItem("orbit_profiles_v35",JSON.stringify(all))}catch(e){}
@@ -1546,9 +1546,10 @@ function renderBackend(){
     <div class="kv"><span>Last seen</span><b>${myProfile?.lastSeenAt?new Date(myProfile.lastSeenAt).toLocaleString():"Now"}</b></div>`})():""}
     <div class="profile-edit"><div class="profile-preview" id="profPreview">${me?avatarHTML(me,myProfile?.displayName):""}<b>${me?esc(profileFor(me).name):"Your name"}</b><span>${me?esc(shortAddr(me)):"Connect wallet"}</span></div>
     <div><label>Your display name</label><input id="profDisplayName" placeholder="e.g. Christian Somto" value="${esc(myProfile?.displayName||"")}">
-    <label>Profile picture — upload from your phone/computer</label><input id="profAvatarFile" type="file" accept="image/*">
-    <label>…or profile picture link (https)</label><input id="profAvatar" placeholder="https://…/avatar.png" value="${esc(myProfile?.avatarUrl&&!String(myProfile.avatarUrl).startsWith("data:")?myProfile.avatarUrl:"")}">
-    <p class="formnote">Yes — add your name and picture here. They show in Members, Chat, invites and “profile found” when someone invites your wallet address. Uploaded picture is resized and saved ${backendConfigured()?"to your backend profile when signed in":"in this browser (Local Mode) until backend is connected"}. No picture? Your initials show instead.</p></div></div>
+    <label>Profile picture</label>
+    <label class="btn primary upload-avatar-btn" for="profAvatarFile">${icon('upload')} Upload profile picture</label>
+    <input id="profAvatarFile" class="visually-hidden-file" type="file" accept="image/*">
+    <p class="formnote">Just upload a picture from your phone or computer. OrbitEscrow crops/resizes it to a square, then saves it ${backendConfigured()?"to backend profile-picture storage when you are signed in":"in this browser (Local Mode) until backend is connected"}. It shows in Members, Chat, invites and “profile found”. No picture? Your initials show instead.</p></div></div>
     <label>Bio (optional)</label><textarea id="profBio" rows="2" placeholder="What do you do?">${esc(myProfile?.bio||"")}</textarea>
     <label>Role</label><select id="profRole">
       ${["both","owner","freelancer","support"].map(r=>`<option value="${r}" ${myProfile?.role===r?"selected":""}>${r==="both"?"Both — hire and freelance":r}</option>`).join("")}
@@ -1570,7 +1571,7 @@ function renderBackend(){
     const img=new Image();const url=URL.createObjectURL(f);
     img.onload=()=>{const c=document.createElement("canvas");const s=Math.min(256,img.width,img.height);c.width=s;c.height=s;
       const side=Math.min(img.width,img.height);c.getContext("2d").drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,s,s);
-      const data=c.toDataURL("image/jpeg",0.82);URL.revokeObjectURL(url);
+      const data=c.toDataURL("image/jpeg",0.82);URL.revokeObjectURL(url);c.toBlob(b=>{pendingAvatarBlob=b},"image/jpeg",0.82);
       pendingAvatarData=data;if(myProfile){myProfile={...myProfile,avatarUrl:data};saveLocalProfileFor(myProfile)}
       const prev=$("profPreview");if(prev)prev.innerHTML=`<img class="avatar avatar-img" src="${data}" alt="Profile picture preview"><b>${esc($("profDisplayName")?.value||profileFor(myAddr()).name)}</b><span>Picture ready — tap Save profile</span>`;
       toast("Profile picture ready. Tap Save profile to save it.")};
@@ -1622,7 +1623,7 @@ async function walletSignatureLogin(btn){
 }
 async function saveProfileFlow(btn){
   const me=myAddr();if(!me)return toast("Connect your wallet first — your wallet address is your profile identity.",true);
-  const avatarInput=$("profAvatar")?.value?.trim();const v=validateProfileEdit({displayName:$("profDisplayName")?.value,avatarUrl:avatarInput||pendingAvatarData||(String(myProfile?.avatarUrl||"").startsWith("data:")?myProfile.avatarUrl:""),bio:$("profBio")?.value,role:$("profRole")?.value});
+  const v=validateProfileEdit({displayName:$("profDisplayName")?.value,avatarUrl:pendingAvatarData||myProfile?.avatarUrl||"",bio:$("profBio")?.value,role:$("profRole")?.value});
   if(!v.ok)return toast(v.error,true);
   myProfile={...(myProfile||{wallet:me,createdAt:Date.now()}),wallet:me,...v,lastSeenAt:Date.now()};
   saveLocalProfileFor(myProfile);
@@ -1630,6 +1631,7 @@ async function saveProfileFlow(btn){
   if(backendConfigured()&&hasSession()){
     const done=busy(btn,"Saving profile…");
     try{await ensureWalletProfile(me,v.displayName);
+      if(pendingAvatarBlob){v.avatarUrl=await uploadProfilePicture(me,pendingAvatarBlob);pendingAvatarBlob=null;pendingAvatarData=null}
       const row=await updateWalletProfile(me,v);
       if(row){myProfile=normalizeProfile(row,me);saveLocalProfileFor(myProfile)}
       toast("Profile saved on backend for "+shortAddr(me));

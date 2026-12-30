@@ -406,7 +406,7 @@ t("v27 Albedo-only picker, final overlay sweep, connected-state fix",()=>{
   assert(css.includes("flex-wrap:wrap")&&css.includes(".sidenav a"),"mobile nav wraps, no overflow");
   assert(html.includes("Try Demo — no wallet, test data")&&html.includes("demoBanner"),"demo clearly separated entry+banner");
   assert(app.includes("visibleWorkspaces")&&app.includes("demo:true"),"demo data filtered from main product");
-  assert(html.includes("styles.css?v=38")&&html.includes("app.js?v=38"),"v37 cache bust");
+  assert(html.includes("styles.css?v=39")&&html.includes("app.js?v=39"),"v37 cache bust");
   assert(css.includes("v27 FINAL mobile overlay sweep"),"v27 overlay sweep present");
   assert(css.includes("overflow-x:clip"),"page overflow clipped");
   assert(css.includes("calc(100vw - 20px)"),"picker sheet equal margins");
@@ -717,7 +717,7 @@ t("v36 professional landing page positioning and structure",()=>{
     assert(!home.toLowerCase().includes(bad.toLowerCase()),"homepage no dashboard/funding form: "+bad);
   for(const pg of ["features","how-it-works","pricing","security","use-cases","docs","faq","support"])
     assert(home.includes('href="#'+pg+'"'),"homepage previews link separate page "+pg);
-  assert(html.includes("styles.css?v=38")&&html.includes("app.js?v=38"),"v37 cache bust");
+  assert(html.includes("styles.css?v=39")&&html.includes("app.js?v=39"),"v37 cache bust");
   assert(css.includes("v36 professional landing page"),"v36 design system present");
 });
 t("v37 wallet invite: profile locate, pending, Agree joins, creator notified",()=>{
@@ -786,7 +786,7 @@ t("v38 profile name/picture, invite popup, slim nav, space chat/appeals",()=>{
   const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
   const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
-  for(const phrase of ["Your display name","Profile picture — upload","profAvatarFile","profPreview","Picture ready — tap Save profile","initials show instead"])
+  for(const phrase of ["Your display name","Upload profile picture","profAvatarFile","profPreview","Picture ready — tap Save profile","initials show instead"])
     assert(app.includes(phrase),"profile: "+phrase);
   assert(validateProfileEdit({displayName:"Ada",avatarUrl:"data:image/jpeg;base64,abc",bio:"Designer",role:"freelancer"}).ok,"uploaded picture validates");
   assert(profileDisplay({displayName:"Ada",avatarUrl:"data:image/jpeg;base64,abc"},G2).avatarUrl.startsWith("data:"),"picture display");
@@ -798,7 +798,19 @@ t("v38 profile name/picture, invite popup, slim nav, space chat/appeals",()=>{
   assert(!html.includes('data-dash="chat"')&&!html.includes('data-dash="appeals"'),"no global chat/appeals nav");
   for(const phrase of ["spaceTabsHTML","Inside this space","Chat and Appeals live inside this space",'spaceTabsHTML(ws,"Chat")','spaceTabsHTML(ws,"Appeals")'])
     assert(app.includes(phrase),"space tabs: "+phrase);
-  assert(html.includes("styles.css?v=38")&&html.includes("app.js?v=38"),"v38 cache bust");
+  assert(html.includes("styles.css?v=39")&&html.includes("app.js?v=39"),"v39 cache bust");
   assert(css.includes("v38 profile, invite popup, slim nav, space tabs"));
+});
+t("v39 profile picture upload only, backend bucket",()=>{
+  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const backend=fs.readFileSync(new URL("./backend.js",import.meta.url),"utf8");
+  const sql=fs.readFileSync(new URL("./supabase-schema.sql",import.meta.url),"utf8");
+  for(const phrase of ["Upload profile picture","profAvatarFile","upload-avatar-btn","pendingAvatarBlob","uploadProfilePicture","crops/resizes"])
+    assert(app.includes(phrase),"upload UI: "+phrase);
+  for(const bad of ['id="profAvatar"',"profile picture link","picture link (https)","avatar.png"])
+    assert(!app.includes(bad),"link field deleted: "+bad);
+  assert(backend.includes("uploadProfilePicture")&&backend.includes("profile-pictures"),"backend upload");
+  assert(sql.includes("'profile-pictures'")&&sql.includes("profile_pictures_write")&&sql.includes("owns_profile_picture_folder"),"bucket policies");
+  assert(app.includes("avatarHTML(m.address")||app.includes("avatarHTML("),"picture displays members/chat/invites");
 });
 console.log(`\n${n}/${n} tests passed`);

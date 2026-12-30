@@ -196,3 +196,7 @@ updated; Local Mode labelled honestly.
 ## v38 — profile, invite popup, space navigation
 
 Profile screen prominently lets each wallet add display name and profile picture (upload resized in browser or https link, initials fallback), shown in members/chat/invites. Pending workspace invite pops up on connect/site open with Agree/Cancel and × close; × keeps it in Notifications for later. Bottom navigation is slim (Dashboard, Spaces, Alerts, Profile); Chat and Appeals moved inside the selected space with Overview/Members/Tasks/Deliverables/Chat/Appeals tabs.
+
+## v39 profile picture upload only
+
+Upload profile picture from phone/computer. Backend storage bucket `profile-pictures` with owner-only write policies; Local Mode resized browser save labelled.

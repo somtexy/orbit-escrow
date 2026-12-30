@@ -1,9 +1,9 @@
-// OrbitEscrow v37 backend client (Supabase REST/Auth, no SDK dependency).
+// OrbitEscrow v39 backend client (Supabase REST/Auth, no SDK dependency).
 // Local Mode when config.js is empty: everything keeps working in-browser
 // and the UI labels it. Backend Mode when SUPABASE_URL + ANON_KEY are set:
 // profiles/invites/workspaces/appeals/notifications sync via PostgREST,
 // protected by the RLS policies in supabase-schema.sql.
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js?v=38";
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js?v=39";
 
 export const backendConfigured = () =>
   /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(SUPABASE_URL || "") &&
@@ -301,3 +301,26 @@ export const updateWalletProfile = (walletAddress, fields) =>
       last_seen_at: new Date().toISOString(),
       updated_at: new Date().toISOString() } })
     .then(rows => rows && rows[0]);
+
+// ---------- v39 profile picture upload (upload only, no image link) ----------
+// Bucket: profile-pictures (public read so avatars show in members/chat/
+// invites; authenticated owner-only write by wallet-address folder).
+// Path convention: <wallet_address>/avatar.jpg  (upsert replaces old picture)
+export async function uploadProfilePicture(walletAddress, blob) {
+  if (!backendConfigured()) throw new Error("Backend not configured (Local Mode).");
+  if (!hasSession()) throw new Error("Backend sign-in required before picture upload.");
+  if (!blob) throw new Error("Choose a profile picture to upload first.");
+  const path = encodeURIComponent(walletAddress) + "/avatar.jpg";
+  const r = await fetch(SUPABASE_URL.replace(/\/$/, "")
+    + "/storage/v1/object/profile-pictures/" + path, {
+    method: "POST",
+    headers: { apikey: SUPABASE_ANON_KEY,
+      Authorization: "Bearer " + accessToken,
+      "Content-Type": blob.type || "image/jpeg",
+      "x-upsert": "true" },
+    body: blob });
+  if (!r.ok) throw new Error("Profile picture upload failed (" + r.status + "). Check the profile-pictures bucket + policies (BACKEND-SETUP.md).");
+  return SUPABASE_URL.replace(/\/$/, "")
+    + "/storage/v1/object/public/profile-pictures/" + path
+    + "?v=" + Date.now();
+}

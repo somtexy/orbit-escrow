@@ -452,3 +452,7 @@ here; backend connection delivers across phones.
 ## v38 — profile, invite popup, space navigation
 
 Profile screen prominently lets each wallet add display name and profile picture (upload resized in browser or https link, initials fallback), shown in members/chat/invites. Pending workspace invite pops up on connect/site open with Agree/Cancel and × close; × keeps it in Notifications for later. Bottom navigation is slim (Dashboard, Spaces, Alerts, Profile); Chat and Appeals moved inside the selected space with Overview/Members/Tasks/Deliverables/Chat/Appeals tabs.
+
+## v39 — profile picture upload only
+
+Profile picture is upload-only: tap **Upload profile picture**, choose from phone/computer, OrbitEscrow crops/resizes square and saves it. Backend Mode uploads to Supabase Storage bucket `profile-pictures` (public read for Members/Chat/invites, owner-only write by wallet folder) and saves the public URL to the wallet profile. Local Mode saves the resized picture in the browser, labelled honestly. Cache-bust `?v=39`.

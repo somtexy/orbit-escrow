@@ -124,3 +124,7 @@ freelancer registered with; status pending/accepted/declined/
 cancelled; a `notifications` row tells that wallet "<creator> wants
 to add you to <space>. Agree or Cancel?" Re-running the schema adds
 the v37 columns/indexes/realtime safely.
+
+## v39 profile pictures bucket
+
+The one-paste `supabase-schema.sql` now also creates public Storage bucket `profile-pictures` (2 MB, jpeg/png/webp) with owner-only insert/update/delete policies (folder = wallet address linked to the signed-in profile) and public read so avatars display in Members, Chat and invites. Verify in Supabase → Storage that `profile-pictures` exists after running SQL. Users just tap **Upload profile picture**.

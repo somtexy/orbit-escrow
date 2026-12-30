@@ -505,3 +505,42 @@ exception when duplicate_object then null; end $$;
 do $$ begin
   alter publication supabase_realtime add table public.notifications;
 exception when duplicate_object then null; end $$;
+
+-- =====================================================================
+-- v39 profile picture upload storage (upload only, no image link field)
+-- Public bucket: avatars must display in Members/Chat/invites.
+-- Write/update/delete: authenticated owner only, folder = wallet address
+-- of the profile linked to auth.uid(). Path: <wallet_address>/avatar.jpg
+-- =====================================================================
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('profile-pictures','profile-pictures',true,2097152,array['image/jpeg','image/png','image/webp'])
+on conflict (id) do update set public = true,
+  file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
+
+create or replace function public.owns_profile_picture_folder(object_name text)
+returns boolean as $$
+  select exists (
+    select 1 from public.profiles p
+    where p.auth_user_id = auth.uid()
+      and p.wallet_address = (storage.foldername(object_name))[1]
+  );
+$$ language sql stable security definer;
+
+drop policy if exists profile_pictures_read on storage.objects;
+create policy profile_pictures_read on storage.objects for select
+  using (bucket_id = 'profile-pictures');
+drop policy if exists profile_pictures_write on storage.objects;
+create policy profile_pictures_write on storage.objects for insert to authenticated
+  with check (bucket_id = 'profile-pictures'
+              and public.owns_profile_picture_folder(name));
+drop policy if exists profile_pictures_update on storage.objects;
+create policy profile_pictures_update on storage.objects for update to authenticated
+  using (bucket_id = 'profile-pictures'
+         and public.owns_profile_picture_folder(name))
+  with check (bucket_id = 'profile-pictures'
+              and public.owns_profile_picture_folder(name));
+drop policy if exists profile_pictures_delete on storage.objects;
+create policy profile_pictures_delete on storage.objects for delete to authenticated
+  using (bucket_id = 'profile-pictures'
+         and public.owns_profile_picture_folder(name));
