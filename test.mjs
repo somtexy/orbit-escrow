@@ -920,4 +920,17 @@ t("v44 live backend default, migration alignment, no silent local pending",()=>{
   assert.equal(d.key,"backend-error");assert.match(d.label,/retry/);
   assert(html.includes("styles.css?v=44")&&html.includes("app.js?v=44"),"v44 cache bust");
 });
+
+t("v45 migration matches live wallet-text schema, no text=uuid",()=>{
+  const mig=fs.readFileSync(new URL("./supabase-migration-v44.sql",import.meta.url),"utf8");
+  for(const phrase of ["LIVE-SCHEMA ADAPTED","idx_login_nonces_wallet_uq","unique index if not exists idx_login_nonces_wallet_uq",
+    "invitee_wallet = coalesce(invitee_wallet, to_wallet)","sync_invite_wallet","sync_profile_wallet",
+    "workspace_id text not null, wallet_address text not null","create table if not exists public.escrow_messages",
+    "create table if not exists public.notifications","create table if not exists public.workspace_members",
+    "is_member(ws text)","drop function if exists public.is_member(uuid)",
+    "public.login_nonces\n  to service_role","grant select on public.profiles"])
+    assert(mig.includes(phrase),"v45 migration: "+phrase);
+  for(const bad of ["workspace_id uuid","task_id uuid","appeal_id uuid","is_member(ws uuid)","returns uuid","id uuid primary key"])
+    assert(!mig.includes(bad),"v45 migration must not contain: "+bad);
+});
 console.log(`\n${n}/${n} tests passed`);

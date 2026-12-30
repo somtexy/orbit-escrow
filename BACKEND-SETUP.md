@@ -64,16 +64,23 @@ Wallet signature login must be verified server-side.
    SEP-53 or raw), creates/links the auth user + profile, and returns
    a session token.
 
-## Step 2b — v44 alignment migration (live project, run once)
-The live project was created with a simplified schema (profiles keyed
-by `wallet`; only profiles/workspaces/invites/chat_messages; no
-anon/authenticated grants; no `login_nonces`), while the app and
-verify-wallet use `profiles.id/auth_user_id/wallet_address` +
-`login_nonces` + the full table set. Fix: SQL Editor → New query →
-paste **all** of `supabase-migration-v44.sql` → Run. Safe to re-run.
-It backfills `wallet_address` from `wallet` (trigger keeps both in
-sync), creates missing tables, grants, RLS, realtime, buckets.
-Then redeploy `verify-wallet` (Step 5) from the v44 source.
+## Step 2b — v44 alignment migration (live-schema adapted, v45 repo sync)
+The live project uses a **wallet-text schema**: profiles keyed by
+`wallet` (+ `wallet_address`, sync trigger), text ids everywhere,
+invites addressed by legacy `to_wallet` (backfilled to
+`invitee_wallet`), `workspace_members.workspace_id` text,
+`notifications`, `escrow_messages`, `login_nonces` with unique
+`wallet_address`. `supabase-migration-v44.sql` in the repo now
+matches that live schema exactly — re-running it cannot fail with
+text = uuid. Fix/refresh: SQL Editor → New query → paste **all** of
+`supabase-migration-v44.sql` → Run. Safe to re-run.
+**One re-run is required** for the explicit grants: probed live
+2026-12-30, anon SELECT on profiles returned 42501 and a
+valid-format verify-wallet nonce returned 500 "permission denied
+for table login_nonces" (invalid wallet correctly 400). The adapted
+migration grants anon SELECT on profiles and service_role ALL on
+login_nonces + app tables. After the re-run, nonce + connection
+test should pass; then Backend sign-in on the phone.
 
 ## Step 6 — Connect in the in-app wizard (override only)
 v44 already defaults to the live project in `config.js`; the wizard is
