@@ -239,3 +239,5 @@ at 320/360/390/430px and laptop. Cache-bust `?v=48`.
 v47: owner Admin Dashboard (owner-only, RLS protected) for platform-wide users/spaces/escrows/appeals/transactions/settings/audit. Run supabase-migration-v47-admin.sql in Supabase.
 
 Platform fees v47: 1% total = 0.5% on locking funds (payer pays amount+lock fee) + 0.5% on releasing/claiming (freelancer net amount-release fee), shown before signing. 500 XLM example: 2.5+2.5=5 total, payer 502.5, freelancer net 497.5. Admin settings control lock/release %, fee wallet, min/max, enable/disable and fee revenue.
+
+v49: stablecoin-first — USDT0 (mainnet issuer pinned), USDC (Circle, testnet available), XLM last. Lock dollars first, 1% fee in same asset, trustline/issuer checks, testnet USDT0 honestly blocked (no official test issuer).

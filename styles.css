@@ -1106,3 +1106,6 @@ input,select,textarea{max-width:100%;min-width:0;box-sizing:border-box}
 .badge.danger{background:rgba(244,63,94,.18);color:#fda4af}
 @media(max-width:900px){.admin-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.admin-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:640px){.admin-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-tools{grid-template-columns:minmax(0,1fr)}.admin-row{align-items:flex-start;flex-direction:column}.admin-row-actions,.admin-row-actions .btn{width:100%}}
+
+/* v49 issuer strings wrap */
+.formnote{overflow-wrap:anywhere;word-break:break-word}

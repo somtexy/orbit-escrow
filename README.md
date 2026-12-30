@@ -514,3 +514,11 @@ Platform fees v47: 1% total = 0.5% on locking funds (payer pays amount+lock fee)
 
 ## v48 full-platform audit
 See AUDIT-v48.md. Added budget allocation check, invite expiry/renew, leave space, cancel draft, milestone split, receipts, support tickets, data export/deletion request, recovery guidance, trust summary, offline warnings, privacy honesty fix. Run supabase-migration-v48-audit.sql after v47 migration.
+
+## v49 stablecoin-first assets
+Asset order: **USDT0 first, USDC second, XLM last**. Lock dollars first; fees charged in same asset (500 USDT0/USDC: 2.5 lock + 2.5 release = 5 total).
+- USDT0 mainnet classic asset `USDT0:GATISXX6BZ6NC7IKQBY37CJD4SOZL3CYZJWXEDG6JVIY4WBS6KXJHN6Q`, SAC `CBSJZEIO5C7KC2SF3MKSNXXJSW5G3VTNBX4ATMKUI3B2MR4JKM4R26YF`. Source: https://developers.stellar.org/docs/tokens/usdt0-layerzero — mainnet only, no official testnet issuer; testnet signing blocked, never faked.
+- USDC mainnet `USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN` (Circle). Source: https://developers.circle.com/stablecoins/usdc-contract-addresses
+- USDC testnet issuer `GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5`, Circle faucet https://faucet.circle.com (Stellar Testnet). Source: https://developers.stellar.org/docs/build/agentic-payments/x402/quickstart-guide
+- Warning: verify **issuer, not code only** — anyone can issue same-code fake USDT0/USDC. Trustline + balance checked for payer, freelancer, fee wallet before lock; claim fee in same asset.
+- Run `supabase-migration-v49-assets.sql` for asset columns / admin fee revenue by asset.
