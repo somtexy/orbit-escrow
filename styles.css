@@ -1150,3 +1150,12 @@ input,select,textarea{max-width:100%;min-width:0;box-sizing:border-box}
 .create-mode-copy{padding-right:30px}
 .asset-choice-copy{padding-right:86px}
 @media(max-width:640px){.asset-choice-copy{padding-right:78px}}
+
+/* v51 profile cleanup */
+.profile-sync-card{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:18px;margin:14px 0;border:1px solid var(--line,#e5e7eb);border-radius:18px;background:var(--surface,#fff)}
+.profile-sync-card h3{margin:0 0 6px}.profile-sync-card .badge{white-space:nowrap;margin-top:4px}
+@media(max-width:560px){.profile-sync-card{flex-direction:column;gap:10px;padding:16px}}
+
+/* v51 clean toast — small, not a blocking box */
+.toast{bottom:18px;padding:11px 16px;border-radius:12px;font-size:14px;line-height:1.4;max-width:min(92vw,420px);font-weight:600}
+@media(max-width:760px){.toast{left:14px;right:14px;bottom:96px;transform:none;max-width:none}}

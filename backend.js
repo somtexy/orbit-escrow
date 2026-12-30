@@ -1,7 +1,7 @@
 // OrbitEscrow v44 backend client (Supabase REST/Auth, no SDK dependency).
 // v44: Backend Mode by default — config.js ships the live orbitescrow
 // Supabase URL + anon public key for every phone. The in-app Backend
-// Connection wizard (Profile/Settings) can override it in one browser.
+// Owner Admin System connection setup can override it in one browser. Normal users never see setup fields.
 // NEVER save a service_role / secret key in the browser.
 import { SUPABASE_URL as DEFAULT_SUPABASE_URL, SUPABASE_ANON_KEY as DEFAULT_SUPABASE_ANON_KEY } from "./config.js?v=49";
 

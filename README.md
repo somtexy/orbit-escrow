@@ -521,3 +521,7 @@ Assets: **USDC or XLM only**. Creator locks whichever they hold; app shows both 
 - USDC testnet issuer `GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5`, Circle faucet https://faucet.circle.com (Stellar Testnet). Source: https://developers.stellar.org/docs/build/agentic-payments/x402/quickstart-guide
 - Warning: verify **issuer, not code only** — anyone can issue same-code fake USDC. Trustline + balance checked for payer, freelancer, fee wallet before lock; claim fee in same asset.
 - Run `supabase-migration-v49-assets.sql` for asset columns / admin fee revenue by asset.
+
+
+## v51 profile cleanup
+Normal users see Account sync and Sign in securely only. Backend connection setup and health are owner-only in Admin System. Invite while signed out opens Sign in securely first modal and retries automatically after sign-in.

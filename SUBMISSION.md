@@ -241,3 +241,7 @@ v47: owner Admin Dashboard (owner-only, RLS protected) for platform-wide users/s
 Platform fees v47: 1% total = 0.5% on locking funds (payer pays amount+lock fee) + 0.5% on releasing/claiming (freelancer net amount-release fee), shown before signing. 500 XLM example: 2.5+2.5=5 total, payer 502.5, freelancer net 497.5. Admin settings control lock/release %, fee wallet, min/max, enable/disable and fee revenue.
 
 v50: USDC/XLM only — creator locks whichever they hold (balances/trustline shown, held asset recommended), USDC faucet flow (Friendbot XLM → USDC trustline → Circle faucet Stellar Testnet), two-option space creation with task allocation.
+
+
+## v51 profile cleanup
+Normal users see Account sync and Sign in securely only. Backend connection setup and health are owner-only in Admin System. Invite while signed out opens Sign in securely first modal and retries automatically after sign-in.

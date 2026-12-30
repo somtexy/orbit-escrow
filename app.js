@@ -1,7 +1,7 @@
-import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,memberStatus,acceptedMembers,pendingInvites,declinedInvites,isAcceptedMember,createWalletInvite,respondToInvite,cancelWalletInvite,inviteNotificationsFor,inviteDeliveryStatus,markInviteBackendDelivered,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,SPACE_CREATION_MODES,spaceCreationMode,allocationSummary,validateSpaceTasks,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress,taskRecommendation,tasksForViewer,aggregateTasks,groupTasksByWorkspace,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary,isOwnerWallet,adminAccessState,adminMetricsFromLocal,adminFilterRows,platformFeeBreakdown,normalizeFeeSettings,DEFAULT_FEE_SETTINGS,inviteExpiresAt,isInviteExpired,renewInvite,canLeaveWorkspace,leaveWorkspace,canCancelTask,cancelDraftTask,splitMilestones,revisionState,budgetAllocation,receiptText,createSupportTicket,deadlineLabel,trustSummary,deletionRequestText,ASSET_ORDER,normalizeAsset,assetOf,feeRevenueByAsset,trustlineState,recommendedAsset}from"./logic.js?v=50";
-import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,signMessage as kitSignMsg,disconnectWallet as kitDisconnect}from"./wallet.js?v=50";
-import{OWNER_WALLETS,PLATFORM_FEE_WALLET,ASSETS,DEFAULT_ASSET,USDC_TESTNET_ISSUER,CIRCLE_FAUCET_URL}from"./config.js?v=50";
-import{backendConfigured,getBackendConfig,validateBackendConfig,saveBackendConfig,clearBackendConfig,testBackendConnection,hasSession,requestLoginNonce,verifyWalletSignature,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,respondInviteBackend,myInvites,postNotification,myNotifications,postRating,postDeliverable,postAppealMessage,postChatMessageBackend,pullChatMessages,markChatReadBackend,subscribeChatMessages,syncWorkspaceRecords,ensureWalletProfile,updateWalletProfile,findProfileByWallet,uploadProfilePicture,adminCheck,adminFetchAll,adminUpdateRow,adminUpdateByWallet,adminAudit,adminSaveSetting,fetchPlatformSettings,recordPlatformFee}from"./backend.js?v=50";
+import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,memberStatus,acceptedMembers,pendingInvites,declinedInvites,isAcceptedMember,createWalletInvite,respondToInvite,cancelWalletInvite,inviteNotificationsFor,inviteDeliveryStatus,markInviteBackendDelivered,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,SPACE_CREATION_MODES,spaceCreationMode,allocationSummary,validateSpaceTasks,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress,taskRecommendation,tasksForViewer,aggregateTasks,groupTasksByWorkspace,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary,isOwnerWallet,adminAccessState,adminMetricsFromLocal,adminFilterRows,platformFeeBreakdown,normalizeFeeSettings,DEFAULT_FEE_SETTINGS,inviteExpiresAt,isInviteExpired,renewInvite,canLeaveWorkspace,leaveWorkspace,canCancelTask,cancelDraftTask,splitMilestones,revisionState,budgetAllocation,receiptText,createSupportTicket,deadlineLabel,trustSummary,deletionRequestText,ASSET_ORDER,normalizeAsset,assetOf,feeRevenueByAsset,trustlineState,recommendedAsset}from"./logic.js?v=51";
+import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,signMessage as kitSignMsg,disconnectWallet as kitDisconnect}from"./wallet.js?v=51";
+import{OWNER_WALLETS,PLATFORM_FEE_WALLET,ASSETS,DEFAULT_ASSET,USDC_TESTNET_ISSUER,CIRCLE_FAUCET_URL}from"./config.js?v=51";
+import{backendConfigured,getBackendConfig,validateBackendConfig,saveBackendConfig,clearBackendConfig,testBackendConnection,hasSession,requestLoginNonce,verifyWalletSignature,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,respondInviteBackend,myInvites,postNotification,myNotifications,postRating,postDeliverable,postAppealMessage,postChatMessageBackend,pullChatMessages,markChatReadBackend,subscribeChatMessages,syncWorkspaceRecords,ensureWalletProfile,updateWalletProfile,findProfileByWallet,uploadProfilePicture,adminCheck,adminFetchAll,adminUpdateRow,adminUpdateByWallet,adminAudit,adminSaveSetting,fetchPlatformSettings,recordPlatformFee}from"./backend.js?v=51";
 const $=id=>document.getElementById(id);
 const SDK=window.StellarSdk||null, NET=SDK?SDK.Networks.TESTNET:"Test SDF Network ; September 2015";
 const horizon=SDK?new SDK.Horizon.Server("https://horizon-testnet.stellar.org"):null;
@@ -33,6 +33,28 @@ const icon=(n,cls="ic")=>`<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="t
 const uid=p=>p+"_"+Date.now()+"_"+Math.random().toString(36).slice(2,7);
 const nowUnix=()=>Math.floor(Date.now()/1000);
 function toast(msg,err=false){const t=$("toast");t.textContent=msg;t.className="toast"+(err?" err":"");setTimeout(()=>t.classList.add("hidden"),5600)}
+let pendingInviteRetry=null;
+function showSignInFirstModal(ws,address,name){
+  pendingInviteRetry={wsId:ws.id,address,name};
+  try{localStorage.setItem("orbit_pending_invite_retry",JSON.stringify(pendingInviteRetry))}catch(e){}
+  $("modalTitle").textContent="Sign in securely first";
+  $("modalBody").innerHTML=`<p class="lead">Sign in to send this invite across phones.</p><p class="formnote">Verify your wallet once in Albedo — no extra OrbitEscrow password. After sign-in, we will retry this invite to <b>${esc(shortAddr(address))}</b> automatically.</p>`;
+  const modal=$("modal");modal.classList.remove("hidden");modal.classList.add("orbit-open");modal.style.setProperty("display","grid","important");
+  const confirm=$("modalConfirm"),cancel=$("modalCancel");
+  confirm.textContent="Sign in securely";cancel.textContent="Not now";
+  const finish=()=>{modal.classList.add("hidden");modal.classList.remove("orbit-open");modal.style.removeProperty("display");confirm.textContent="Confirm & sign";cancel.textContent="Cancel"};
+  confirm.onclick=async()=>{finish();await walletSignatureLogin(confirm)};
+  cancel.onclick=finish;
+}
+async function retryPendingInvite(){
+  let p=pendingInviteRetry;
+  if(!p){try{p=JSON.parse(localStorage.getItem("orbit_pending_invite_retry")||"null")}catch(e){}}
+  if(!p||!hasSession())return;
+  pendingInviteRetry=null;try{localStorage.removeItem("orbit_pending_invite_retry")}catch(e){}
+  const ws=workspaces.find(w=>w.id===p.wsId);if(!ws)return;
+  selectedWsId=ws.id;location.hash="#app/members";render();
+  setTimeout(()=>{if($("mAddr"))$("mAddr").value=p.address;if($("mName"))$("mName").value=p.name||"";toast("Signed in — retrying your invite now.");addMember(ws,$("addMemberBtn"))},400);
+}
 function busy(btn,label){if(!btn)return()=>{};const old=btn.innerHTML;btn.disabled=true;btn.innerHTML=`<span class="spinner"></span>${label}`;return()=>{btn.disabled=false;btn.innerHTML=old}}
 const myAddr=()=>mode==="wallet"?walletAddr:mode==="demo"?demoAccounts[0]?.kp.publicKey():null;
 const senderName=()=>{if(myProfile?.displayName)return myProfile.displayName;const ws=selectedWs();const me=myAddr();const m=ws?.members?.find(x=>x.address===me);
@@ -59,9 +81,9 @@ async function ensureProfileOnConnect(){
   if(backendConfigured()){
     try{const r=await ensureWalletProfile(me,myProfile.displayName);
       if(r.profile){myProfile=normalizeProfile(r.profile,me);saveLocalProfileFor(myProfile);
-        toast(r.created?"Backend profile created for your wallet — this profile belongs to "+shortAddr(me)
-          :"Backend profile loaded for "+shortAddr(me))}
-      else if(r.needsSignIn)toast("Wallet connected. Backend profile will be created when you do Backend sign-in (sign in Albedo, no extra password).");
+        toast(r.created?"Profile created for your wallet — this profile belongs to "+shortAddr(me)
+          :"Profile loaded for "+shortAddr(me))}
+      else if(r.needsSignIn)toast("Wallet connected. Your synced profile will be created when you sign in securely (sign in Albedo, no extra password).");
     }catch(e){/* local profile already saved; backend retry on sign-in */}
   }
   render();
@@ -227,14 +249,32 @@ async function reconnectWalletSession(){
     }
   }finally{reconnecting=false;render()}
 }
+async function secureSignIn(me){
+  const nonce=await requestLoginNonce(me);
+  const signature=await kitSignMsg(loginMessage(me,nonce),me);
+  await verifyWalletSignature(me,nonce,signature);
+}
 async function connectWallet(btn){
   const done=busy(btn,"Opening Albedo…");
   try{
     const r=await kitConnect();
     if(!isStellarAddress(r.address))throw new Error("Wallet did not return a Stellar address.");
     mode="wallet";walletAddr=r.address;walletName=r.walletName;demoAccounts=[];pendingReconnect=null;
-    saveWalletSession();ensureProfileOnConnect();
-    toast("Wallet connected: "+shortAddr(walletAddr)+" ("+walletName+") — tap Open Dashboard when ready.");
+    saveWalletSession();
+    if(backendConfigured()&&!hasSession()){
+      try{
+        toast("Wallet connected. One more Albedo approval to sign in securely — this syncs your invites and spaces.");
+        await secureSignIn(walletAddr);
+        await ensureProfileOnConnect();
+        toast("Connected and signed in securely: "+shortAddr(walletAddr)+" — invites and spaces now sync.");
+      }catch(e){
+        await ensureProfileOnConnect();
+        toast("Wallet connected (view-only). Sign in securely to sync and send invites across phones.",true);
+      }
+    }else{
+      await ensureProfileOnConnect();
+      toast(hasSession()?"Connected and signed in securely: "+shortAddr(walletAddr):"Wallet connected: "+shortAddr(walletAddr));
+    }
     render(); // v29: stay on current page; connecting never swaps homepage for dashboard
   }catch(e){
     if(!isUserRejection(e))toast("Could not connect: "+friendlyError(e)+" — or start Demo Mode (free testnet).",true);
@@ -311,7 +351,7 @@ function updateAssetWarning(){
   const box=$("wsAssetBalanceWarn");if(!box)return;
   const asset=$("wsAsset")?.value||DEFAULT_ASSET;
   const budget=Number($("wsBudget")?.value)||0;
-  if(!createAssetStates){box.textContent=myAddr()?"Checking your USDC and XLM balances…":"Connect Wallet to see your USDC and XLM balances, then lock the asset you hold.";box.className="asset-balance-note";return}
+  if(!createAssetStates){box.textContent=myAddr()?"Checking your USDC and XLM balances…":"Connect & sign in securely to see your USDC and XLM balances, then lock the asset you hold.";box.className="asset-balance-note";return}
   const st=createAssetStates[asset]||{has:false,balance:0};
   const need=budget+(asset==="XLM"&&budget?1:0);
   if(asset==="USDC"&&!st.has){box.innerHTML=icon("alert")+" <b>No USDC trustline yet.</b> Add the USDC trustline below, then use the Circle faucet (Stellar Testnet) or choose XLM.";box.className="asset-balance-note warn";return}
@@ -339,7 +379,7 @@ async function refreshCreateAssetBalances(){
 }
 async function addUsdcTrustline(btn){
   const addr=myAddr();
-  if(!addr)return toast("Connect Wallet first, then add the USDC trustline.",true);
+  if(!addr)return toast("Connect & sign in securely first, then add the USDC trustline.",true);
   if(mode==="demo")return toast("Demo Mode uses testnet XLM. Connect a real testnet wallet to add a USDC trustline.",true);
   const bs=await accountBalances(addr);
   if(bs&&trustlineState(bs,"USDC",USDC_TESTNET_ISSUER).has){toast("USDC trustline already ready for issuer "+USDC_TESTNET_ISSUER);refreshCreateAssetBalances();return}
@@ -396,7 +436,7 @@ function renderCreateWorkspaceForm(isApp){
           <span class="asset-recommended hidden" data-asset-recommended="${a.code}">Recommended</span>
         </button>`).join("")}
       </div>
-      <p class="formnote" id="wsAssetRecommend">${icon("spark")} Connect Wallet and we will recommend USDC or XLM from the balance you actually hold.</p>
+      <p class="formnote" id="wsAssetRecommend">${icon("spark")} Connect & sign in securely and we will recommend USDC or XLM from the balance you actually hold.</p>
       <p class="formnote" id="wsAssetWarn"></p>
       <div id="wsAssetBalanceWarn" class="asset-balance-note" aria-live="polite"></div>
       <div class="usdc-faucet-panel">
@@ -516,9 +556,9 @@ async function createWorkspace(btn){
     if(!v.ok)return fail("Project name missing: "+v.error+" Type a project name, then tap Sign budget again.","wsName");
     const asset=normalizeAsset($("wsAsset")?.value||DEFAULT_ASSET);const bv=validateBudget($("wsBudget")?.value,{required:true});
     if(!bv.ok)return fail("Budget missing: "+bv.error+" Enter the budget amount in "+asset+", then tap Sign budget again.","wsBudget");
-    if(!mode)return fail("Wallet not connected: tap Connect Wallet and approve in Albedo first (or start Demo Mode) \u2014 the budget must be signed from your wallet before the workspace is created.");
+    if(!mode)return fail("Wallet not connected: tap Connect & sign in securely and approve in Albedo first (or start Demo Mode) \u2014 the budget must be signed from your wallet before the workspace is created.");
     const payer=myAddr();
-    if(!payer)return fail("Wallet address not ready: disconnect, tap Connect Wallet again, approve in Albedo, then retry.");
+    if(!payer)return fail("Wallet address not ready: disconnect, tap Connect & sign in securely again, approve in Albedo, then retry.");
     if(!sdkAsset(asset))return fail(assetWarn(asset)+(mode==="demo"?" Demo Mode uses testnet XLM — choose XLM for demo.":""),"wsAsset");
     if(!SDK)return fail("Stellar tools did not load: check your connection, reload the page once, then tap Sign budget again.");
     const modeChoice=spaceCreationMode(createMode);
@@ -551,7 +591,7 @@ async function createWorkspace(btn){
 }
 async function reclaimBudget(ws,btn){
   if(!ws.budgetBalanceId)return toast("No funded budget escrow on this workspace.",true);
-  if(!mode)return toast("Connect Wallet first.",true);
+  if(!mode)return toast("Connect & sign in securely first.",true);
   const signer=myAddr();
   if(mode==="wallet"&&walletAddr!==ws.owner)return toast("Only the workspace creator "+shortAddr(ws.owner)+" can reclaim the budget. Connect that wallet.",true);
   const ok=await confirmTx("Confirm: reclaim workspace budget",[["Workspace",ws.name],["Budget",ws.budget+" XLM (testnet)"],["To",shortAddr(signer)],["Note","This claims the budget escrow back to your wallet. Locked task escrows are separate and unchanged."]]);
@@ -580,11 +620,11 @@ function rollbackInvite(ws,address,inviteId){
   ws.invites=(ws.invites||[]).filter(i=>i.id!==inviteId);
 }
 async function deliverInviteToBackend(ws,invite,address){
-  // v44: live backend is default. Sync the workspace first so the invite
+  // v44: account sync is default. Sync the workspace first so the invite
   // carries a real workspace_id, then save invite + notification.
-  // Throws on failure — caller must show error/retry, never local pending.
-  if(!backendConfigured())throw new Error("Backend not configured.");
-  if(!hasSession())throw new Error("Backend sign-in required: sign once in Albedo (no extra password), then retry the invite.");
+  // Throws on failure — caller must show error/retry, never waiting for sign-in.
+  if(!backendConfigured())throw new Error("Sign-in is unavailable right now.");
+  if(!hasSession())throw new Error("Sign in securely first: verify your wallet once in Albedo, then retry the invite.");
   const synced=await syncWorkspaceRecords(ws,myAddr());
   if(synced?.workspaceBackendId)ws.backendId=synced.workspaceBackendId;
   const inv=await createInvite({client_id:invite.id,workspace_id:ws.backendId||null,workspace_name:ws.name,
@@ -621,8 +661,8 @@ async function pullBackendInvitesForMe(){
   return added;
 }
 async function autoBackendSync(reason){
-  // v44: existing local-pending invites sync automatically on wallet
-  // connect / Backend sign-in — no manual Sync tap, no more local pending.
+  // v44: existing waiting-signin invites sync automatically on wallet
+  // connect / Sign in securely — no manual Sync tap, no more waiting for sign-in.
   if(autoSyncRunning||!backendConfigured()||!hasSession()||mode!=="wallet")return;
   autoSyncRunning=true;
   try{
@@ -639,18 +679,17 @@ async function autoBackendSync(reason){
     }
     const pulled=await pullBackendInvitesForMe().catch(()=>0);
     save();render();maybeShowInvitePopup();
-    if(delivered)toast(delivered+" invite(s) delivered through the live backend — pending Agree. No more local pending.");
-    else if(pulled)toast("Backend invite received — Agree or Cancel in the popup / Notifications.");
+    if(delivered)toast(delivered+" invite(s) sent — pending Agree.");
+    else if(pulled)toast("Invite received — Agree or Cancel in the popup / Notifications.");
   }catch(e){
-    toast("Backend sync failed — invites were NOT delivered. "+friendlyError(e)+" Tap Sync workspaces to backend to retry.",true);
+    toast("Invite sending failed — invites were NOT sent. "+friendlyError(e)+" Tap Sync my spaces to retry.",true);
   }finally{autoSyncRunning=false}
 }
 async function addMember(ws,btn){
   const address=$("mAddr").value.trim(),name=$("mName").value.trim();
   const v=validateInviteTarget(address);if(!v.ok)return toast(v.error,true);
-  if(backendConfigured()&&!hasSession())
-    return toast("Backend is live. Backend sign-in first: Profile → Backend sign-in (sign once in Albedo, no extra password), then retry this invite. It will deliver across phones — no local pending.",true);
-  const done=busy(btn,backendConfigured()?"Delivering invite through backend…":"Locating wallet profile…");
+  if(backendConfigured()&&!hasSession())return showSignInFirstModal(ws,v.wallet,name);
+  const done=busy(btn,backendConfigured()?"Sending invite…":"Locating wallet profile…");
   try{
     const profile=await lookupWalletProfile(v.wallet);
     const r=createWalletInvite(ws,{address:v.wallet,name,invitedBy:myAddr(),invitedByName:senderName(),profile});
@@ -659,10 +698,10 @@ async function addMember(ws,btn){
     if(backendConfigured()){
       try{
         await deliverInviteToBackend(ws,r.invite,v.wallet);
-        toast("Backend delivered — pending Agree. Invite delivered through the live backend to "+shortAddr(v.wallet)+". Waiting for them to Agree or Cancel.");
+        toast("Invite sent — pending Agree. Invite sent to "+shortAddr(v.wallet)+". Waiting for them to Agree or Cancel.");
       }catch(e){
         rollbackInvite(ws,v.wallet,r.invite.id);save();
-        toast("Invite NOT delivered — backend save failed: "+friendlyError(e)+" Fix that, then tap Add member again to retry. Nothing was left as silent local pending.",true);
+        toast("Invite NOT sent: "+friendlyError(e)+" Fix that, then tap Add member again to retry. Please tap Add member again to retry.",true);
       }
     }else{
       toast(r.message);
@@ -712,11 +751,11 @@ function addTask(ws){
     const inv=createWalletInvite(ws,{address:freelancer,name:task.freelancerName,invitedBy:payer,invitedByName:senderName()});
     if(inv.ok&&backendConfigured()){
       inv.member.deliveryStatus="backend-error";inv.invite.deliveryStatus="backend-error";
-      pendingNote=" Invite delivery through the live backend is being attempted — lock escrow after they accept.";
+      pendingNote=" Invite is being sent — lock escrow after they accept.";
       deliverInviteToBackend(ws,inv.invite,freelancer)
-        .then(()=>{toast("Backend delivered — pending Agree for "+shortAddr(freelancer));render()})
-        .catch(e=>{toast("Invite NOT delivered — backend save failed: "+friendlyError(e)+" Backend sign-in, then Retry delivery in Members.",true);render()});
-    }else pendingNote=inv.ok?" Local pending — not delivered yet: invite saved in this browser only until backend is connected and synced, or that wallet connects here and Agrees. Lock escrow after they accept."
+        .then(()=>{toast("Invite sent — pending Agree for "+shortAddr(freelancer));render()})
+        .catch(e=>{toast("Invite NOT sent: "+friendlyError(e)+" Sign in securely, then tap Retry delivery in Members.",true);render()});
+    }else pendingNote=inv.ok?" Waiting for sign-in — invite not sent yet: invite saved in this browser only until backend is connected and synced, or that wallet connects here and Agrees. Lock escrow after they accept."
       :" Note: "+inv.error;
   }
   ws.tasks.unshift(task);save();
@@ -1214,7 +1253,7 @@ function renderWalletHeader(){
   if(nav){
     nav.innerHTML=st.connected?walletPillHTML(st)+disconnectBtnHTML(st)
       :reconnecting?`<button class="btn primary small" disabled aria-busy="true"><span class="spinner"></span>Reconnecting wallet…</button>`
-      :`<button class="btn primary small" data-connect>Connect Wallet</button>`;
+      :`<button class="btn primary small" data-connect>Connect & sign in securely</button>`;
     const cb=nav.querySelector("[data-connect]");if(cb)cb.onclick=()=>connectWallet(cb);
   }
   // Dashboard connect bar: Connect button becomes the address pill,
@@ -1224,7 +1263,7 @@ function renderWalletHeader(){
     if(st.connected){
       connectBtn.outerHTML=walletPillHTML(st,"dashpill").replace('class="walletpill','id="connectBtn" class="walletpill');
     }else if(connectBtn.classList.contains("walletpill")){
-      connectBtn.outerHTML=`<button class="btn primary" id="connectBtn">${icon('shield')} Connect Wallet</button>`;
+      connectBtn.outerHTML=`<button class="btn primary" id="connectBtn">${icon('shield')} Connect & sign in securely</button>`;
       $("connectBtn").onclick=e=>connectWallet(e.currentTarget);
     }
   }
@@ -1235,7 +1274,7 @@ function renderWalletHeader(){
   // Landing hero / CTA connect buttons reflect state too.
   document.querySelectorAll("[data-connect]").forEach(b=>{
     if(b.closest("#navWallet"))return;
-    b.innerHTML=st.connected?icon("check")+` ${esc(st.label)} — Open Dashboard`:icon("wallet")+" Connect Wallet";
+    b.innerHTML=st.connected?icon("check")+` ${esc(st.label)} — Open Dashboard`:icon("wallet")+" Connect & sign in securely";
     b.onclick=()=>{if(headerState(mode,myAddr()).connected)location.hash="#app";else connectWallet(b)};
   });
   return st;
@@ -1263,7 +1302,7 @@ async function renderAccount(){
     const fb=$("forgetSessionBtn");if(fb)fb.onclick=()=>{clearWalletSession();render();toast("Saved session forgotten")};
     $("fundBtn").classList.add("hidden");return;
   }
-  if(!mode){el.innerHTML=reconnecting?"<b>Reconnecting wallet…</b><span>Checking your saved session — signing still happens in your wallet.</span>":"<b>Not connected</b><span>Connect Wallet or start Demo Mode</span>";$("modeLabel").textContent="Not connected — connect your wallet or start Demo Mode.";$("fundBtn").classList.add("hidden");return}
+  if(!mode){el.innerHTML=reconnecting?"<b>Reconnecting wallet…</b><span>Checking your saved session — signing still happens in your wallet.</span>":"<b>Not connected</b><span>Connect & sign in securely or start Demo Mode</span>";$("modeLabel").textContent="Not connected — connect your wallet or start Demo Mode.";$("fundBtn").classList.add("hidden");return}
   if(mode==="wallet"){
     $("modeLabel").textContent="Wallet Mode ("+(walletName||"Albedo")+") — you sign every transaction in your wallet.";
     el.innerHTML=`<b>Wallet connected</b><div class="sidewallet">${walletPillHTML(st)}${disconnectBtnHTML(st)}</div><button type="button" class="netpill netbtn sidenet" data-network-btn aria-haspopup="dialog"><span class="netdot"></span><span class="net-full">Stellar Testnet</span><span class="net-short">Testnet</span><span class="net-chev" aria-hidden="true">${icon('chevron')}</span></button><span>${esc(walletAddr)}</span><span id="bal">Balance: loading…</span>`;
@@ -1336,7 +1375,7 @@ function taskCard(ws,task,now){
     ${(()=>{const ds=deliverableStatus(task);return`<div class="note deliverables"><b>${icon('package')} Deliverables — ${esc(ws.name)} · ${esc(task.title)}</b> <span class="badge ${ds.key==="accepted"?"locked":ds.key==="submitted"?"example":"draft"}">${esc(ds.label)}</span>
       ${(task.deliverables||[]).length?task.deliverables.map(d=>{const dt=deliverableType(d.type);return`<p class="deliverable-entry">${icon(dt.icon)} <b>${esc(d.label)}</b> <span class="badge draft">${icon(dt.icon)} ${esc(d.typeLabel||dt.label)}</span> ${esc(d.version||"")} · ${d.at?new Date(d.at).toLocaleString():""}<br><span>${esc(ws.name)} · ${esc(task.title)} · submitted by ${esc(profileFor(d.by,task.freelancerName).name)} ${d.by?esc(shortAddr(d.by)):""}</span>${d.notes?`<br>${esc(d.notes)}`:""}<br><a class="btn ghost small" href="${esc(d.url)}" target="_blank" rel="noopener">${icon('external')} Open / download deliverable</a></p>`}).join(""):`<p>No deliverable submitted yet. The freelancer submits the work here inside the task — Figma, Google Drive, GitHub, live preview, document, image or final file — so the payer receives what they paid for through OrbitEscrow. Multiple deliverables per task are allowed.</p>`}
       ${task.revisionRequest&&ds.key==="revision-requested"?`<p>${icon('edit')} <b>Revision requested:</b> ${esc(task.revisionRequest.note||"Please revise and resubmit.")}</p>`:""}
-      <p class="formnote">Honest storage note: this MVP stores deliverable links and records in the workspace; the files stay hosted at the freelancer's link. Backend file upload/storage is roadmap — we do not fake cloud storage.</p>
+      <p class="formnote">Honest storage note: this MVP stores deliverable links and records in the workspace; the files stay hosted at the freelancer's link. File upload/storage is roadmap — we do not fake cloud storage.</p>
       ${deliverableDraftTaskId===task.id?`<div class="deliverable-form">
         <label>Deliverable type — choose what you are submitting</label>
         <div class="deltype-grid" role="radiogroup" aria-label="Deliverable type">
@@ -1393,8 +1432,8 @@ function chatSection(ws){
   return`<h3 class="txh">${icon('chat')} Chat — ${esc(ws.name)}</h3>
   <p class="formnote">Private mini chat for people in <b>${esc(ws.name)}</b> only. Discuss the work, deliverables and revisions here. Deliverable submissions, revision requests and acceptances appear here as system messages. Support appeal chat is separate, in Appeals.</p>
   ${backendConfigured()&&hasSession()&&ws.backendId
-    ?`<p class="formnote">${icon('check')} <b>Backend Mode:</b> chat syncs through Supabase with realtime updates for members of this space.</p>`
-    :`<p class="formnote">${icon('alert')} <b>Honest MVP — Local Mode:</b> chat messages are saved as browser-local records in this workspace until the Supabase backend is connected and you sign in with your wallet — not yet realtime across devices. Backend build is ready in the repo (BACKEND-SETUP.md); no fake realtime.</p>`}
+    ?`<p class="formnote">${icon('check')} <b>Synced account:</b> chat syncs with realtime updates for members of this space.</p>`
+    :`<p class="formnote">${icon('alert')} <b>Honest MVP — Waiting for sign-in:</b> chat messages are saved on this device until you sign in securely — then they sync across devices. No fake realtime.</p>`}
   <p class="formnote">In this space (accepted members only): ${accepted.length?accepted.map(m=>esc(m.name)+" ("+esc(shortAddr(m.address))+")").join(", "):"no accepted freelancers yet — invite by wallet address in Members; they join chat after they Agree."}${pendingInvites(ws).length?"<br>"+icon('clock')+" Pending invites (not in chat yet): "+pendingInvites(ws).map(m=>esc(m.name)+" ("+esc(shortAddr(m.address))+")").join(", "):""}</p>
   ${mePending?`<div class="note">${icon('bell')} <b>You have a pending invite to ${esc(ws.name)}.</b> Agree or Cancel in <a href="#app/notifications">Notifications</a> — chat opens after you agree.</div>`:""}
   <div class="chatlog" id="chatLog" aria-live="polite">
@@ -1505,23 +1544,23 @@ function renderDetail(){
     <h3 class="txh">${icon('package')} Deliverables in ${esc(ws.name)}</h3>
     <p class="formnote">Work freelancers submitted <b>through the platform</b> for tasks in this space. Open or download each item, then accept it or request revision on its task card — acceptance confirms completion.</p>
     ${ws.tasks.some(t=>(t.deliverables||[]).length)?`<div class="deliv-list">${ws.tasks.flatMap(t=>(t.deliverables||[]).map(dv=>{const dt=deliverableType(dv.type);return`<article class="deliv-card"><div class="deliv-ic">${icon(dt.icon)}</div><div><b>${esc(dv.label)}</b> <span class="badge draft">${esc(dv.typeLabel||dt.label)}</span> ${esc(dv.version||"")}<br><span>${esc(ws.name)} · ${esc(t.title)} · ${esc(deliverableStatus(t).label)}</span>${dv.notes?`<br><span>${esc(dv.notes)}</span>`:""}<br><a class="btn ghost small" href="${esc(dv.url)}" target="_blank" rel="noopener">${icon('external')} Open / download</a> <a class="btn ghost small" href="#app/tasks">Review on task card</a></div></article>`})).join("")}</div>`:`<div class="empty"><b>No deliverables submitted in ${esc(ws.name)} yet.</b><br>When a freelancer submits work inside a task, the payer receives it here and on the task card.</div>`}
-    <p class="formnote">Links/records are stored in the workspace; files stay hosted at the freelancer's link until backend file storage is connected.</p>`;
+    <p class="formnote">Links/records are stored in the workspace; files stay hosted at the freelancer's link until file upload storage is available.</p>`;
   const appealsHTML=`${appealsSection(ws)}`;
   const chatHTML=chatSection(ws);
   const membersHTML=`
     <h3 class="txh">${icon('users')} Members — freelancers in this space</h3>
-    <p class="formnote">Invite by <b>wallet address only</b> — the address the freelancer used to register/connect. ${backendConfigured()?(hasSession()?"Live backend connected and signed in: OrbitEscrow delivers an Agree / Cancel invite through the backend to that wallet, on any phone.":"<b>Live backend connected:</b> Backend sign-in (Albedo) first, then invites deliver through the backend across phones. New invites are never silently left local pending."):"<b>Local Mode:</b> the invite is saved in this browser only and is <b>not delivered</b> to another phone."} They are <b>pending</b> until they agree; only accepted members appear in chat and can be assigned/locked tasks. There is no invite link to send.</p>
+    <p class="formnote">Invite by <b>wallet address only</b> — the address the freelancer used to register/connect. ${backendConfigured()?(hasSession()?"You are signed in: OrbitEscrow sends an Agree / Cancel invite to that wallet, on any phone.":"<b>Sign in to send invites across phones.</b> Tap Invite and we will guide you."):"<b>Waiting for sign-in:</b> the invite is saved in this browser only and is <b>not delivered</b> to another phone."} They are <b>pending</b> until they agree; only accepted members appear in chat and can be assigned/locked tasks. There is no invite link to send.</p>
     <h3 class="txh">${icon('check')} Accepted members (${acceptedMembers(ws).length})</h3>
     ${acceptedMembers(ws).length?`<div class="members">${acceptedMembers(ws).map(m=>{const mine=ws.tasks.filter(t=>t.freelancer===m.address);return`<div class="member">${avatarHTML(m.address,m.name)}<div><b>${esc(profileFor(m.address,m.name).name)}</b> <span class="badge claimed">accepted</span><br><span>${esc(shortAddr(m.address))}</span><br><span>${mine.length} task(s) assigned in ${esc(ws.name)}${mine.length?": "+mine.map(t=>esc(t.title)).join(", "):""}</span></div><span><a class="btn ghost small" href="#app/tasks">View tasks</a> <button class="btn ghost small" data-remove-member="${esc(m.address)}">Remove</button></span></div>`}).join("")}</div>`
       :`<div class="empty">No accepted freelancers yet. Invite your first freelancer by wallet address below.</div>`}
-    ${pendingInvites(ws).length?`<h3 class="txh">${icon('clock')} Pending invites (${pendingInvites(ws).length}) — ${pendingInvites(ws).some(m=>inviteDeliveryStatus(m).key==="backend-delivered")?"waiting for Agree / Cancel":"local only, not delivered yet"}</h3>
-    <div class="members">${pendingInvites(ws).map(m=>{const inv=(ws.invites||[]).find(i=>i.id===m.inviteId)||(ws.invites||[]).find(i=>i.inviteeWallet===m.address&&inviteStatus(i)==="pending");const delivery=inviteDeliveryStatus(m,inv);return`<div class="member invite-${delivery.key}">${avatarHTML(m.address,m.name)}<div><b>${esc(profileFor(m.address,m.name).name)}</b> <span class="badge ${delivery.key==="backend-delivered"?"claimed":"draft"}">${esc(delivery.badge)}</span><br><span>${esc(shortAddr(m.address))}</span><br><span>${m.profileFound?"Wallet profile found. ":"No profile yet — profile is created when they connect that wallet. "}<b>${esc(delivery.label)}.</b> ${esc(delivery.detail)}</span></div><span>${delivery.key!=="backend-delivered"?`<button class="btn ghost small" data-retry-invite="${esc(m.address)}">Retry delivery</button>`:""}<button class="btn ghost small" data-cancel-invite="${esc(m.address)}">Cancel invite</button></span></div>`}).join("")}</div>`:""}
+    ${pendingInvites(ws).length?`<h3 class="txh">${icon('clock')} Pending invites (${pendingInvites(ws).length}) — ${pendingInvites(ws).some(m=>inviteDeliveryStatus(m).key==="sent")?"waiting for Agree / Cancel":"waiting for sign-in, not sent yet"}</h3>
+    <div class="members">${pendingInvites(ws).map(m=>{const inv=(ws.invites||[]).find(i=>i.id===m.inviteId)||(ws.invites||[]).find(i=>i.inviteeWallet===m.address&&inviteStatus(i)==="pending");const delivery=inviteDeliveryStatus(m,inv);return`<div class="member invite-${delivery.key}">${avatarHTML(m.address,m.name)}<div><b>${esc(profileFor(m.address,m.name).name)}</b> <span class="badge ${delivery.key==="sent"?"claimed":"draft"}">${esc(delivery.badge)}</span><br><span>${esc(shortAddr(m.address))}</span><br><span>${m.profileFound?"Wallet profile found. ":"No profile yet — profile is created when they connect that wallet. "}<b>${esc(delivery.label)}.</b> ${esc(delivery.detail)}</span></div><span>${delivery.key!=="sent"?`<button class="btn ghost small" data-retry-invite="${esc(m.address)}">Retry delivery</button>`:""}<button class="btn ghost small" data-cancel-invite="${esc(m.address)}">Cancel invite</button></span></div>`}).join("")}</div>`:""}
     ${declinedInvites(ws).length?`<h3 class="txh">${icon('alert')} Declined invites (${declinedInvites(ws).length})</h3>
     <div class="members">${declinedInvites(ws).map(m=>`<div class="member">${avatarHTML(m.address,m.name)}<div><b>${esc(m.name)}</b> <span class="badge reclaimable">declined</span><br><span>${esc(shortAddr(m.address))} declined joining ${esc(ws.name)}.</span></div></div>`).join("")}</div>`:""}
     <label>Freelancer Stellar wallet address (G…) — the address they registered with</label><input id="mAddr" placeholder="G...">
     <label>Display name (optional — only needed if no wallet profile is found)</label><input id="mName" placeholder="e.g. Ada — Designer">
     <button class="btn primary formbtn" id="addMemberBtn">${icon('plus')} Invite by wallet address</button>
-    <p class="formnote">${backendConfigured()?(hasSession()?"<b>Live backend:</b> new invites deliver through the backend; if the backend save fails you get an error and retry — never silent local pending. Existing local-pending invites sync automatically on connect/sign-in.":"<b>Live backend, not signed in:</b> Backend sign-in first, then invite. Existing local-pending invites sync automatically after sign-in."):"<b>Local Mode (honest):</b> invite saved in this browser only. Creator status is pending, not delivered."} Payment always goes to their own address.</p>
+    <p class="formnote">${backendConfigured()?(hasSession()?"Invites are sent to the freelancer's wallet. If sending fails, you will see an error and can retry.":"<b>Sign in to send invite across phones.</b> Tap Invite and we will guide you."):"<b>Waiting for sign-in:</b> invite saved in this browser only. Creator status is pending, not delivered."} Payment always goes to their own address.</p>
 
     `;
   const exampleCount=ws.tasks.filter(t=>t.templateDraft&&!t.balanceId&&!t.closedAs).length;
@@ -1569,7 +1608,7 @@ function renderDetail(){
     <label>Freelancer address</label><input id="impFreelancer" placeholder="G...">
     <label>Claim deadline</label><input id="impDeadline" type="datetime-local" value="${defaultDeadline(60)}">
     <button class="btn ghost formbtn" id="impBtn">Add escrow to this workspace</button>
-    <p class="formnote">Workspace records live in this browser (no backend yet). The on-chain claimable balance is the source of truth — import by ID on any device.</p>`;
+    <p class="formnote">Workspace records are saved on this device until you sign in to sync. The on-chain claimable balance is the source of truth — import by ID on any device.</p>`;
   $("wsDetail").innerHTML=spaceTabsHTML(ws,"Overview")+summaryHTML;$("wsMembers").innerHTML=spaceTabsHTML(ws,"Members")+membersHTML;$("wsTasks").innerHTML=spaceTabsHTML(ws,"Tasks")+tasksHTML;const wd=$("wsDeliverables");if(wd)wd.innerHTML=spaceTabsHTML(ws,"Deliverables")+deliverablesHTML;$("wsAppeals").innerHTML=spaceTabsHTML(ws,"Appeals")+appealsHTML;const wc=$("wsChat");if(wc)wc.innerHTML=spaceTabsHTML(ws,"Chat")+chatHTML;bindChat(ws);updateChatBadges(ws);
   const feePrev=()=>{const fb=platformFeeBreakdown($("tAmount").value,{...feeSettings,asset:assetOf(ws)});const bc=budgetCheck(ws,$("tAmount").value);$("feePreview").textContent=!bc.ok?(""+bc.error):fb.ok?`Budget remaining after this task: ${bc.remaining} ${assetOf(ws)}. Fee preview: agreed ${fb.amount} ${assetOf(ws)} + ${fb.lockFeePercent}% lock fee ${fb.lockFee} ${assetOf(ws)} = payer pays ${fb.payerPaysAtLock} ${assetOf(ws)} at lock; at claim ${fb.releaseFeePercent}% release fee ${fb.releaseFee} ${assetOf(ws)}, freelancer net ${fb.freelancerReceives} ${assetOf(ws)}. Total platform fee ${fb.totalFee} ${assetOf(ws)}.`:""};
   $("tAmount").oninput=feePrev;feePrev();
@@ -1628,7 +1667,7 @@ function renderDetail(){
   el.querySelectorAll("[data-ap-export]").forEach(b=>b.onclick=()=>copyText(appealPackText(ws,(ws.appeals||[]).find(a=>a.id===b.dataset.apExport)),"Appeal pack copied — send it to support"+(SUPPORT_CONTACT?" ("+SUPPORT_CONTACT+")":"")+""));
   $("addMemberBtn").onclick=e=>addMember(ws,e.currentTarget);
   el.querySelectorAll("[data-cancel-invite]").forEach(b=>b.onclick=()=>cancelInviteFlow(ws,b.dataset.cancelInvite));
-  document.querySelectorAll("[data-retry-invite]").forEach(b=>b.onclick=async()=>{const addr=b.dataset.retryInvite;const inv=(ws.invites||[]).find(i=>i.inviteeWallet===addr&&inviteStatus(i)==="pending");if(!inv)return toast("No pending invite to retry.",true);const done=busy(b,"Retrying…");try{await deliverInviteToBackend(ws,inv,addr);toast("Backend delivered — pending Agree for "+shortAddr(addr))}catch(e){toast("Invite NOT delivered — backend save failed: "+friendlyError(e)+" Retry again after Backend sign-in.",true)}finally{done();render()}});
+  document.querySelectorAll("[data-retry-invite]").forEach(b=>b.onclick=async()=>{const addr=b.dataset.retryInvite;const inv=(ws.invites||[]).find(i=>i.inviteeWallet===addr&&inviteStatus(i)==="pending");if(!inv)return toast("No pending invite to retry.",true);const done=busy(b,"Retrying…");try{await deliverInviteToBackend(ws,inv,addr);toast("Invite sent — pending Agree for "+shortAddr(addr))}catch(e){toast("Invite NOT sent: "+friendlyError(e)+" Retry again after Sign in securely.",true)}finally{done();render()}});
   $("addTaskBtn").onclick=()=>addTask(ws);
   const deb=$("deleteExamplesBtn");if(deb)deb.onclick=()=>deleteExampleTasks(ws);
   const eat=$("emptyAddTaskBtn");if(eat)eat.onclick=()=>{const f=$("addTaskForm");if(f)f.scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>$("tTitle")?.focus(),350)};
@@ -1783,41 +1822,21 @@ function saveLocalProfile(p){try{localStorage.setItem("orbit_profile_v14",JSON.s
 function renderBackend(){
   const el=$("backendPanel");if(!el)return;
   const st=backendModeLabel(backendConfigured(),hasSession());
-  const pill=$("backendModePill");if(pill)pill.textContent=st.mode==="backend"?"● Backend Mode":"● Local Mode";
-  const prof=localProfile(),me=myAddr(),backendCfg=getBackendConfig(),backendReady=backendConfigured();
+  const pill=$("backendModePill");if(pill)pill.textContent=st.mode==="backend"?"● Synced account":"● Waiting for sign-in";
+  const prof=localProfile(),me=myAddr(),backendReady=backendConfigured();
   const reminders=deadlineReminders(workspaces,nowUnix());
   el.innerHTML=`
-    <p class="formnote">${esc(st.label)}</p>
-    <section class="backend-wizard" aria-labelledby="backendWizardTitle">
-      <div class="backend-wizard-head"><h3 class="txh" id="backendWizardTitle">${icon('shield')} Backend Connection wizard</h3>
-      <span class="badge ${backendReady?"claimed":"draft"}">${backendReady?"Backend connected":"Local Mode"}</span></div>
-      <p class="formnote">${backendReady
-        ?"Backend connected in this browser"+(backendCfg.source==="wizard"?" from the wizard":" from config.js")+". Live backend for every phone. Next: Backend sign-in with Albedo — existing local-pending invites then sync automatically, no more local pending."
-        :"Backend is not connected yet, so invites, profiles and chat stay in this browser only. Connect Supabase here to deliver invites across different phones."}</p>
-      <ol class="backend-steps">
-        <li>Create a Supabase project and run <b>supabase-schema.sql</b>. Clear steps: <a href="BACKEND-SETUP.md" target="_blank" rel="noopener">BACKEND-SETUP.md ${icon('external')}</a></li>
-        <li>In Supabase, open <b>Project Settings → API</b> and copy the Project URL + <b>anon public</b> key.</li>
-        <li>Paste them below, tap <b>Test connection</b>, then <b>Save backend connection</b>.</li>
-        <li>Tap <b>Backend sign-in</b> below. Existing local-pending invites sync automatically.</li>
-      </ol>
-      <label>Supabase Project URL</label>
-      <input id="backendUrlInput" inputmode="url" autocomplete="off" placeholder="https://your-project.supabase.co" value="${esc(backendCfg.url||"")}">
-      <label>Supabase anon public key</label>
-      <input id="backendAnonInput" type="text" autocomplete="off" spellcheck="false" placeholder="${backendCfg.anonKey?"Saved anon public key — paste to replace":"Paste anon public key"}">
-      <p class="formnote"><b>Never paste the service_role / secret key.</b> OrbitEscrow rejects it. The anon public key is protected by Row Level Security. Saved config stays in this browser${backendCfg.anonKey?" — leave the key box blank to keep the saved key":""}.</p>
-      <div class="toolbtns">
-        <button class="btn ghost" data-v14="backend-test">${icon('check')} Test connection</button>
-        <button class="btn primary" data-v14="backend-save">${icon('upload')} Save backend connection</button>
-        ${backendCfg.source==="wizard"?`<button class="btn ghost" data-v14="backend-clear">Disconnect backend</button>`:""}
-      </div>
-      <div id="backendWizardStatus" class="backend-status" role="status" aria-live="polite">${backendReady?"Status: Backend connected"+(hasSession()?" and signed in.":" — Backend sign-in still needed before sync."):"Status: Local Mode — backend not connected."}</div>
+    <section class="profile-sync-card" aria-label="Account sync status">
+      <div><h3 class="txh">${icon('shield')} Account sync</h3>
+      <p class="formnote">${backendReady?(hasSession()?"Signed in securely — your profile, invites and spaces sync across your phones.":"Wallet connected, sign in to sync. Connecting Albedo normally signs you in securely in the same flow."):"Sync is unavailable right now. Your wallet and local records still work."}</p></div>
+      <span class="badge ${hasSession()?"claimed":"draft"}">${hasSession()?"Signed in securely":me?"Wallet connected, sign in to sync":"Not connected"}</span>
     </section>
     ${reminders.length?`<div class="note">${icon('clock')} <b>Deadline reminders</b><br>${reminders.map(r=>esc(r.message)).join("<br>")}</div>`:""}
     <div class="kv"><span>Wallet</span><b>${me?esc(headerAddr(me)):"Not connected"}</b></div>
-    <p class="formnote">Your connected wallet address is your identity. Albedo may ask for your Albedo password when connecting/signing — that is enough. OrbitEscrow adds no extra password, KYC, or identity form. Backend sign-in below is only a one-time wallet signature in Albedo so the backend knows this session owns that address; there is no OrbitEscrow password field.</p>
+    <p class="formnote">Your connected wallet address is your identity. Albedo may ask for your Albedo password when connecting/signing — that is enough. OrbitEscrow adds no extra password, KYC, or identity form. Sign in securely below is only a one-time wallet signature in Albedo so OrbitEscrow knows this session owns that address; there is no OrbitEscrow password field.</p>
     <div class="kv"><span>Username</span><b>${prof?.username?"@"+esc(prof.username):"Not claimed yet"}</b></div>
     <h3 class="txh">${icon('user')} Your wallet profile</h3>
-    <div class="profilehead">${me?avatarHTML(me,myProfile?.displayName):""}<div><b>${me?esc(profileFor(me).name):"Connect wallet"}</b><br><span>${me?esc(shortAddr(me)):""} ${prof?.username?"· @"+esc(prof.username):""}</span><br><span>${backendConfigured()?(hasSession()?"Saved on backend, keyed by your Stellar address.":"Backend configured — sign in with Albedo to create/load your backend profile."):"Local Mode: profile saved in this browser, labelled local until backend is connected."}</span></div></div>
+    <div class="profilehead">${me?avatarHTML(me,myProfile?.displayName):""}<div><b>${me?esc(profileFor(me).name):"Connect wallet"}</b><br><span>${me?esc(shortAddr(me)):""} ${prof?.username?"· @"+esc(prof.username):""}</span><br><span>${backendConfigured()?(hasSession()?"Saved on backend, keyed by your Stellar address.":"Sign in with Albedo to create/load your synced profile."):"Profile saved in this browser until you sign in to sync."}</span></div></div>
     ${me?(()=>{const sum=profileSummary(workspaces,me);return`<div class="kv"><span>Spaces</span><b>${sum.spaces}</b></div><div class="kv"><span>Tasks assigned</span><b>${sum.tasksAssigned}</b></div><div class="kv"><span>Deliverables submitted</span><b>${sum.deliverables}</b></div><div class="kv"><span>Chat messages</span><b>${sum.chatMessages}</b></div>
     <div class="kv"><span>Profile created</span><b>${myProfile?.createdAt?new Date(myProfile.createdAt).toLocaleDateString():"On connect"}</b></div>
     <div class="kv"><span>Last seen</span><b>${myProfile?.lastSeenAt?new Date(myProfile.lastSeenAt).toLocaleString():"Now"}</b></div>`})():""}
@@ -1826,7 +1845,7 @@ function renderBackend(){
     <label>Profile picture</label>
     <label class="btn primary upload-avatar-btn" for="profAvatarFile">${icon('upload')} Upload profile picture</label>
     <input id="profAvatarFile" class="visually-hidden-file" type="file" accept="image/*">
-    <p class="formnote">Just upload a picture from your phone or computer. OrbitEscrow crops/resizes it to a square, then saves it ${backendConfigured()?"to backend profile-picture storage when you are signed in":"in this browser (Local Mode) until backend is connected"}. It shows in Members, Chat, invites and “profile found”. No picture? Your initials show instead.</p></div></div>
+    <p class="formnote">Just upload a picture from your phone or computer. OrbitEscrow crops/resizes it to a square, then saves it ${backendConfigured()?"when you are signed in":"in this browser until you sign in to sync"}. It shows in Members, Chat, invites and “profile found”. No picture? Your initials show instead.</p></div></div>
     <label>Bio (optional)</label><textarea id="profBio" rows="2" placeholder="What do you do?">${esc(myProfile?.bio||"")}</textarea>
     <label>Role</label><select id="profRole">
       ${["both","owner","freelancer","support"].map(r=>`<option value="${r}" ${myProfile?.role===r?"selected":""}>${r==="both"?"Both — hire and freelance":r}</option>`).join("")}
@@ -1836,12 +1855,12 @@ function renderBackend(){
     <input id="usernameInput" placeholder="e.g. somto_dev" value="${esc(prof?.username||"")}">
     <div class="toolbtns">
       <button class="btn primary" data-v14="claim-username">Claim username</button>
-      <button class="btn ghost" data-v14="wallet-login">${icon('shield')} Backend sign-in: sign in Albedo (no extra password)</button>
-      <button class="btn ghost" data-v14="sync-push">${icon('upload')} Sync workspaces to backend</button>
-      <button class="btn ghost" data-v14="sync-pull">${icon('download')} Pull workspaces from backend</button>
+      <button class="btn ghost" data-v14="wallet-login">${icon('shield')} Sign in securely</button>
+      <button class="btn ghost" data-v14="sync-push">${icon('upload')} Sync my spaces</button>
+      <button class="btn ghost" data-v14="sync-pull">${icon('download')} Load my synced spaces</button>
     </div>
     <h3 class="txh">${icon('users')} Invite to a workspace</h3>
-    <p class="formnote">Invites are by <b>wallet address only</b> — no invite link. Open <a href="#app/members">Members</a>, enter the freelancer's Stellar address (the one they registered with). Live backend is connected by default: after Backend sign-in it becomes backend-delivered pending Agree, on any phone. Backend save failure shows an error to retry — never silent local pending.</p>`;
+    <p class="formnote">Invites are by <b>wallet address only</b> — no invite link. Open <a href="#app/members">Members</a>, enter the freelancer's Stellar address (the one they registered with). After you sign in securely, the invite is sent pending Agree on any phone. If delivery fails, you will see an error to retry.</p>`;
   const pf=$("profAvatarFile");
   if(pf)pf.onchange=()=>{const f=pf.files?.[0];if(!f)return;
     if(!f.type.startsWith("image/"))return toast("Choose an image file for your profile picture.",true);
@@ -1911,7 +1930,7 @@ function adminRowMeta(tab,r){
   return bits.join(" · ");
 }
 async function adminAction(action,table,id,fields,label){
-  if(!hasSession()||adminState.backendAdmin!==true)return toast("Backend admin session required. Run admin migration, Backend sign-in as owner, then refresh Admin data.",true);
+  if(!hasSession()||adminState.backendAdmin!==true)return toast("Backend admin session required. Run admin migration, Sign in securely as owner, then refresh Admin data.",true);
   try{
     if(table==="profiles")await adminUpdateByWallet(table,id,fields);else await adminUpdateRow(table,id,fields);
     await adminAudit(myAddr(),action,table,id,fields).catch(()=>{});
@@ -1922,7 +1941,7 @@ function renderAdmin(){
   const el=$("adminPanel");if(!el)return;updateAdminNav();ensureAdminChecked();
   const access=adminAccessState({wallet:myAddr(),owners:OWNER_WALLETS,backendSession:hasSession(),backendAdmin:adminState.backendAdmin});
   if(access.reason==="denied"||access.reason==="connect"){
-    el.innerHTML=`<div class="panel admin-denied"><div class="admin-ic">${icon('shield')}</div><h3>${access.reason==="denied"?"Access denied — owner only":"Owner Admin"}</h3><p class="lead">${esc(access.label)}</p><p class="formnote">Admin nav is hidden for non-owner wallets. Security is not the hidden button: backend Row Level Security (<b>public.admin_users</b> + <b>public.is_admin()</b>) decides who can read or change platform data. Service-role keys are never in the browser.</p><a class="btn primary" href="#app/profile">${icon('wallet')} Connect / Backend sign-in</a></div>`;return;
+    el.innerHTML=`<div class="panel admin-denied"><div class="admin-ic">${icon('shield')}</div><h3>${access.reason==="denied"?"Access denied — owner only":"Owner Admin"}</h3><p class="lead">${esc(access.label)}</p><p class="formnote">Admin nav is hidden for non-owner wallets. Security is not the hidden button: backend Row Level Security (<b>public.admin_users</b> + <b>public.is_admin()</b>) decides who can read or change platform data. Service-role keys are never in the browser.</p><a class="btn primary" href="#app/profile">${icon('wallet')} Connect / Sign in securely</a></div>`;return;
   }
   const t=adminTables(),m=adminMetrics(t),live=!!adminState.data;
   const tabs=ADMIN_TABS.map(([id,ic,label])=>`<button type="button" class="admin-tab ${adminState.tab===id?"active":""}" data-admin-tab="${id}"><span class="admin-tab-ic">${icon(ic)}</span><span>${label}</span></button>`).join("");
@@ -1930,16 +1949,32 @@ function renderAdmin(){
   if(adminState.tab==="overview"){
     const cards=[["users","Users / profiles",m.users,"users"],["folder","Spaces",m.spaces,"spaces"],["users","Members pending",m.membersPending,"users"],["check","Members accepted",m.membersAccepted,"spaces"],["receipt","Tasks",m.tasks,"tasks"],["lock","Escrows locked",m.locked+" XLM","tasks"],["coins","Claimed",m.claimed+" XLM","tasks"],["undo","Reclaimable",m.reclaimable+" XLM","tasks"],["banknote","Fee revenue",m.fees+" XLM","settings"],["package","Deliverables",m.deliverables,"deliverables"],["scale","Appeals open",m.appealsOpen,"appeals"],["chat","Chat messages",m.chatMessages,"system"]];
     body=`<div class="admin-grid">${cards.map(([ic,label,val,tab])=>`<button type="button" class="admin-card" data-admin-tab="${tab}"><span class="admin-ic">${icon(ic)}</span><span class="admin-card-label">${label}</span><b>${esc(val)}</b></button>`).join("")}</div>
-    <div class="panel"><h3>${icon('shield')} Control centre</h3><p class="formnote">${live?"Live backend data loaded under admin RLS.":"Local preview from this browser until you load backend data. No fake platform numbers."} ${esc(access.label)}</p><div class="toolbtns"><button class="btn primary" id="adminLoadBtn">${icon('refresh')} Load live platform data</button><a class="btn ghost" href="#app/profile">${icon('wallet')} Backend sign-in</a></div></div>`;
+    <div class="panel"><h3>${icon('shield')} Control centre</h3><p class="formnote">${live?"Account sync data loaded under admin RLS.":"Local preview from this browser until you load backend data. No fake platform numbers."} ${esc(access.label)}</p><div class="toolbtns"><button class="btn primary" id="adminLoadBtn">${icon('refresh')} Load live platform data</button><a class="btn ghost" href="#app/profile">${icon('wallet')} Sign in securely</a></div></div>`;
   }else if(adminState.tab==="system"){
     const errs=Object.entries(adminState.errors||{});
     body=`<div class="panel"><h3>${icon('wrench')} Backend health</h3>
       <div class="kv"><span>Backend</span><b>${backendConfigured()?"Configured":"Not configured"}</b></div>
-      <div class="kv"><span>Session</span><b>${hasSession()?"Signed in":"Backend sign-in needed"}</b></div>
+      <div class="kv"><span>Session</span><b>${hasSession()?"Signed in":"Sign in securely needed"}</b></div>
       <div class="kv"><span>Admin role</span><b>${adminState.backendAdmin===true?"Admin confirmed by backend":adminState.backendAdmin===false?"Not in admin_users yet":"Not checked yet"}</b></div>
       <div class="kv"><span>Data source</span><b>${live?"Live Supabase (admin RLS)":"Local preview"}</b></div>
       ${errs.length?`<div class="note">${icon('alert')} <b>Table errors</b><br>${errs.map(([k,v])=>esc(k)+": "+esc(v)).join("<br>")}</div>`:`<p class="formnote">No table errors reported${live?"":" yet — load live data to check"}.</p>`}
       <div class="toolbtns"><button class="btn primary" id="adminLoadBtn">${icon('refresh')} Refresh backend health</button></div>
+      <section class="backend-wizard" aria-labelledby="backendWizardTitle">
+      <div class="backend-wizard-head"><h3 class="txh" id="backendWizardTitle">${icon('shield')} Backend Connection wizard (owner only)</h3>
+      <span class="badge ${backendConfigured()?"claimed":"draft"}">${backendConfigured()?"Backend connected":"Not connected"}</span></div>
+      <p class="formnote">Owner setup only. Normal users never see this. Create a Supabase project, run the schema/migrations in <a href="BACKEND-SETUP.md" target="_blank" rel="noopener">BACKEND-SETUP.md ${icon('external')}</a>, then paste Project URL + anon public key, test, and save.</p>
+      <label>Supabase Project URL</label>
+      <input id="backendUrlInput" inputmode="url" autocomplete="off" placeholder="https://your-project.supabase.co" value="${esc(getBackendConfig().url||"")}">
+      <label>Supabase anon public key</label>
+      <input id="backendAnonInput" type="text" autocomplete="off" spellcheck="false" placeholder="${getBackendConfig().anonKey?"Saved anon public key — paste to replace":"Paste anon public key"}">
+      <p class="formnote"><b>Never paste the service_role / secret key.</b> OrbitEscrow rejects it. The anon public key is protected by Row Level Security.</p>
+      <div class="toolbtns">
+        <button class="btn ghost" data-v14="backend-test">${icon('check')} Test connection</button>
+        <button class="btn primary" data-v14="backend-save">${icon('upload')} Save backend connection</button>
+        ${getBackendConfig().source==="wizard"?`<button class="btn ghost" data-v14="backend-clear">Disconnect backend override</button>`:""}
+      </div>
+      <div id="backendWizardStatus" class="backend-status" role="status" aria-live="polite">${backendConfigured()?"Status: Backend connected.":"Status: Backend not connected."}</div>
+      </section>
       <h3 class="txh">${icon('clipboard')} Admin audit log</h3>${adminList("system",t.admin_audit_log||[])}</div>`;
   }else if(adminState.tab==="settings"){
     const settings=Object.fromEntries((t.platform_settings||[]).map(s=>[s.key,s.value]));
@@ -1966,7 +2001,7 @@ function renderAdmin(){
       <button class="btn ghost" id="adminLoadBtn">${icon('refresh')} Refresh</button></div>
       ${adminList(adminState.tab,adminFilterRows(rows,adminState.query,adminState.status))}</div>`;
   }
-  el.innerHTML=`<div class="admin-head"><span class="badge ${live?"claimed":"draft"}">${live?"Live backend":"Local preview"}</span><span class="formnote">${esc(access.label)}</span></div>
+  el.innerHTML=`<div class="admin-head"><span class="badge ${live?"claimed":"draft"}">${live?"Account sync":"Local preview"}</span><span class="formnote">${esc(access.label)}</span></div>
     <nav class="admin-tabs" aria-label="Admin sections">${tabs}</nav>${body}`;
   el.querySelectorAll("[data-admin-tab]").forEach(b=>b.onclick=()=>{adminState.tab=b.dataset.adminTab;adminState.query="";adminState.status="all";renderAdmin()});
   const load=$("adminLoadBtn");if(load)load.onclick=()=>loadAdminData(load);
@@ -2011,7 +2046,7 @@ function renderNotifications(){
   const list=notificationList(workspaces,nowUnix(),30,myAddr());
   el.innerHTML=(list.length?list.map(n=>`<div class="tx"><div><b>${icon(n.icon||"bell")} ${esc(n.title)}</b><br><span>${esc(n.body)}</span>${n.kind==="workspace-invite"?`<div class="actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn primary small" data-invite-agree="${esc(n.workspaceId)}|${esc(n.inviteeWallet)}">${icon('check')} Agree — join ${esc(n.workspaceName)}</button><button class="btn ghost small" data-invite-cancel="${esc(n.workspaceId)}|${esc(n.inviteeWallet)}">Cancel</button></div>`:""}</div></div>`).join("")
     :`<div class="empty">No notifications.<br>Workspace invites (Agree / Cancel), deadline, appeal, settlement and rating alerts appear here.</div>`)
-    +`<p class="formnote">${backendConfigured()?"Backend Mode: invites/notifications sync by wallet address.":"<b>Local Mode (honest):</b> invites are stored by wallet address in this browser and show here when that wallet connects in this browser. Backend connection makes them arrive across different phones."}</p>`;
+    +`<p class="formnote">${backendConfigured()?"Synced account: invites/notifications sync by wallet address.":"<b>Waiting for sign-in:</b> sign in securely so invites arrive across different phones."}</p>`;
   el.querySelectorAll("[data-invite-agree]").forEach(b=>b.onclick=()=>{const[wsId,addr]=b.dataset.inviteAgree.split("|");respondInviteFlow(wsId,addr,true)});
   el.querySelectorAll("[data-invite-cancel]").forEach(b=>b.onclick=()=>{const[wsId,addr]=b.dataset.inviteCancel.split("|");respondInviteFlow(wsId,addr,false)});
 }
@@ -2020,7 +2055,7 @@ function renderProof(wsId,taskId){
   const ws=workspaces.find(w=>w.id===wsId),task=ws?.tasks.find(t=>t.id===taskId);
   const p=proofData(ws,task,nowUnix());
   document.title="Escrow proof — OrbitEscrow";
-  if(!p){el.innerHTML=`<h3>${icon('globe')} Public escrow proof</h3><div class="empty">This proof link's workspace is not in this browser${backendConfigured()?" — backend proof lookup by balance ID is available to signed-in users":" (Local Mode: proof data travels with the workspace; connect the backend for global proof pages)"}.<br><a href="#app">Open OrbitEscrow ${icon('arrow')}</a></div>`;return}
+  if(!p){el.innerHTML=`<h3>${icon('globe')} Public escrow proof</h3><div class="empty">This proof link's workspace is not in this browser${backendConfigured()?" — proof lookup by balance ID is available to signed-in users":" (proof data travels with the workspace; connect the backend for global proof pages)"}.<br><a href="#app">Open OrbitEscrow ${icon('arrow')}</a></div>`;return}
   el.innerHTML=`<h3>${icon('globe')} Public escrow proof</h3>
     <p class="formnote">Verifiable on Stellar testnet — no account needed to check the transactions.</p>
     <div class="kv"><span>Workspace</span><b>${esc(p.workspace)}</b></div>
@@ -2062,7 +2097,7 @@ async function backendSaveFlow(btn){
   const done=busy(btn,"Testing + saving…");setBackendWizardStatus("Testing before saving…");
   try{const r=await testBackendConnection(v.url,v.anonKey);
     saveBackendConfig(v.url,v.anonKey,{tested:true});
-    toast(r.schemaReady?"Backend connected and saved in this browser. Now Backend sign-in — invites then deliver automatically.":r.message,!r.schemaReady);
+    toast(r.schemaReady?"Backend connected and saved in this browser. Now Sign in securely — invites then deliver automatically.":r.message,!r.schemaReady);
     render();
   }catch(e){setBackendWizardStatus(friendlyError(e),true);toast(friendlyError(e),true)}
   finally{done()}
@@ -2073,15 +2108,12 @@ function backendClearFlow(){
 async function walletSignatureLogin(btn){
   const me=myAddr();if(!me)return toast("Connect your wallet first, then sign in.",true);
   if(mode==="demo")return toast("Demo Mode has no real wallet to sign with. Connect a wallet for signature login.",true);
-  if(!backendConfigured())return toast("Local Mode: connect the backend in the Backend Connection wizard above first. Your wallet connection already works locally.",true);
+  if(!backendConfigured())return toast("Sync is unavailable right now. Your wallet connection still works; please try again shortly or contact Support.",true);
   const done=busy(btn,"Signing in…");
   try{
-    const nonce=await requestLoginNonce(me);
-    const message=loginMessage(me,nonce);
-    const signature=await kitSignMsg(message,me);
-    await verifyWalletSignature(me,nonce,signature);
-    await ensureProfileOnConnect();toast("Backend sign-in done — Albedo signing proved your wallet. No extra password. Profile + backend sync unlocked.");
-  }catch(e){toast(friendlyError(e),true)}finally{done();render()}
+    await secureSignIn(me);
+    await ensureProfileOnConnect();toast("Signed in securely — Albedo proved your wallet. No extra password. Your profile and spaces now sync.");
+  }catch(e){toast(friendlyError(e),true)}finally{done();render();retryPendingInvite()}
 }
 async function saveProfileFlow(btn){
   const me=myAddr();if(!me)return toast("Connect your wallet first — your wallet address is your profile identity.",true);
@@ -2096,12 +2128,12 @@ async function saveProfileFlow(btn){
       if(pendingAvatarBlob){v.avatarUrl=await uploadProfilePicture(me,pendingAvatarBlob);pendingAvatarBlob=null;pendingAvatarData=null}
       const row=await updateWalletProfile(me,v);
       if(row){myProfile=normalizeProfile(row,me);saveLocalProfileFor(myProfile)}
-      toast("Profile saved on backend for "+shortAddr(me));
-    }catch(e){toast("Saved locally. Backend save failed: "+friendlyError(e),true)}
+      toast("Profile saved for "+shortAddr(me));
+    }catch(e){toast("Saved on this device. Sync failed: "+friendlyError(e),true)}
     finally{done();render()}
   }else{
-    toast(backendConfigured()?"Profile saved locally. Backend sign-in (Albedo) will create/save it on backend."
-      :"Profile saved locally (Local Mode). Connect backend to save it across devices.");
+    toast(backendConfigured()?"Profile saved on this device. Sign in securely to sync it."
+      :"Profile saved in this browser. Sign in to sync it across devices.");
     render();
   }
 }
@@ -2111,7 +2143,7 @@ async function claimUsernameFlow(btn){
   if(!v.ok)return toast(v.error,true);
   if(!backendConfigured()){
     saveLocalProfile({username:v.username,wallet:me,local:true});
-    toast("Username @"+v.username+" saved locally. It becomes global once the backend is connected.");
+    toast("Username @"+v.username+" saved locally. Sign in to sync it across devices.");
     render();return;
   }
   const done=busy(btn,"Claiming…");
@@ -2124,8 +2156,8 @@ async function claimUsernameFlow(btn){
   }catch(e){toast(friendlyError(e),true)}finally{done();render()}
 }
 async function syncPush(btn){
-  if(!backendConfigured())return toast("Local Mode — nothing to sync to. Connect the backend in the wizard above first.",true);
-  if(!hasSession())return toast("Backend sign-in first: sign once in Albedo (your Albedo password there is enough, no OrbitEscrow password), then sync.",true);
+  if(!backendConfigured())return toast("Sync is unavailable right now. Please try again shortly or contact Support.",true);
+  if(!hasSession())return toast("Sign in securely first: verify your wallet once in Albedo, then sync.",true);
   const done=busy(btn,"Syncing…");
   try{for(const ws of workspaces.filter(w=>!isDemoWs(w))){
       const localPending=pendingInvites(ws).filter(m=>inviteDeliveryStatus(m).key==="local-pending");
@@ -2134,12 +2166,12 @@ async function syncPush(btn){
         await postNotification({wallet_address:m.address,sender_wallet:myAddr(),kind:"workspace-invite",title:"Workspace invite",
           body:senderName()+" wants to add you to "+ws.name+". Agree or Cancel?"}).catch(()=>{});}
     }
-    save();toast("Workspaces synced. Invites are backend-delivered — pending Agree. No more local pending.");
+    save();toast("Workspaces synced. Invites are sent — pending Agree. No more waiting for sign-in.");
   }catch(e){toast(friendlyError(e),true)}finally{done();render()}
 }
 async function syncPull(btn){
-  if(!backendConfigured())return toast("Local Mode — connect the backend in the wizard above first.",true);
-  if(!hasSession())return toast("Backend sign-in first: sign once in Albedo (no extra password), then pull.",true);
+  if(!backendConfigured())return toast("Sync is unavailable right now. Please try again shortly or contact Support.",true);
+  if(!hasSession())return toast("Sign in securely first: verify your wallet once in Albedo, then load.",true);
   const done=busy(btn,"Pulling…");
   try{
     const rows=await pullWorkspaces();
@@ -2159,9 +2191,9 @@ async function syncPull(btn){
         chat:(r.chat_messages||[]).map(m=>({id:m.client_id||m.id,text:m.body,by:m.sender_wallet,name:m.sender_name,kind:m.kind,taskTitle:m.task_title,at:new Date(m.created_at).getTime()}))});
       added++;
     }
-    save();toast(added?added+" workspace(s) pulled from backend":"Already up to date");
+    save();toast(added?added+" synced space(s) loaded":"Already up to date");
     if(myAddr()){try{const notes=await myNotifications(myAddr());
-      if(notes?.length)toast(notes.length+" backend notification(s) — latest: "+notes[0].title)}catch(e){}}
+      if(notes?.length)toast(notes.length+" notification(s) — latest: "+notes[0].title)}catch(e){}}
   }catch(e){toast(friendlyError(e),true)}finally{done();render()}
 }
 // CS chat sync hook: appeal messages mirror to backend when configured.
@@ -2205,7 +2237,7 @@ async function homeFaucet(btn){
   const input=$("faucetAddr"),status=$("faucetStatus");
   const addr=(input?.value||"").trim()||myAddr()||"";
   if(input&&addr)input.value=addr;
-  if(!isStellarAddress(addr)){if(status)status.innerHTML="Enter a valid Stellar address first — it starts with <b>G</b> and is 56 characters. Connect Wallet to prefill yours.";input?.focus();return}
+  if(!isStellarAddress(addr)){if(status)status.innerHTML="Enter a valid Stellar address first — it starts with <b>G</b> and is 56 characters. Connect & sign in securely to prefill yours.";input?.focus();return}
   const done=busy(btn,"Funding…");
   if(status)status.textContent="Asking Friendbot for free testnet XLM…";
   try{
@@ -2227,7 +2259,7 @@ async function homeFaucet(btn){
 /* ---------- v48 audit UI: receipts, tickets, leave, budget, offline ---------- */
 const __inflight=new Set();
 function guardOnce(key,fn){if(__inflight.has(key)){toast("Already processing — please wait, duplicate prevented.",true);return}__inflight.add(key);Promise.resolve().then(fn).finally(()=>__inflight.delete(key))}
-window.addEventListener("offline",()=>toast("You are offline. Signing and backend sync need connection; your local records are safe.",true));
+window.addEventListener("offline",()=>toast("You are offline. Signing and sync need connection; your records on this device are safe.",true));
 window.addEventListener("online",()=>toast("Back online."));
 function downloadText(name,text){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/plain"}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 function renderV48(){
@@ -2245,8 +2277,8 @@ function renderV48(){
     <button class="btn primary formbtn" id="v48TicketBtn">Create support ticket</button>
     <div id="v48Tickets" class="txs"></div>
     <div class="toolbtns"><button class="btn ghost" id="v48ExportBtn">${icon('download')} Export my data (JSON)</button>
-    <button class="btn ghost" id="v48DeleteReqBtn">Backend deletion request</button></div>
-    <p class="formnote"><b>Lost device?</b> Reconnect the same Albedo wallet, Backend sign-in, import escrow by balance ID. OrbitEscrow cannot recover keys/Albedo password. Never share recovery phrase.</p>`;
+    <button class="btn ghost" id="v48DeleteReqBtn">Account deletion request</button></div>
+    <p class="formnote"><b>Lost device?</b> Reconnect the same Albedo wallet, sign in securely, import escrow by balance ID. OrbitEscrow cannot recover keys/Albedo password. Never share recovery phrase.</p>`;
     settings.parentNode.insertBefore(d,settings.nextSibling);
     const renderTickets=()=>{const list=JSON.parse(localStorage.getItem("orbit_tickets_v48")||"[]");document.getElementById("v48Tickets").innerHTML=list.length?list.map(t=>`<div class="tx"><div><b>${esc(t.subject)}</b><br><span>${esc(t.id)} · ${esc(t.status)} · ${new Date(t.createdAt).toLocaleString()}</span></div></div>`).join(""):`<div class="empty">No support tickets yet.</div>`};
     renderTickets();

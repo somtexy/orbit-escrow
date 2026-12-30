@@ -18,7 +18,7 @@ export function networkState(walletNetwork,mode){
 export function headerState(mode,address){
   if(mode==="wallet"&&address)return{connected:true,label:headerAddr(address),fullAddress:address,actionLabel:"Disconnect",demo:false};
   if(mode==="demo"&&address)return{connected:true,label:"Demo · "+headerAddr(address),fullAddress:address,actionLabel:"Exit Demo",demo:true};
-  return{connected:false,label:"Connect Wallet",fullAddress:null,actionLabel:null,demo:false};
+  return{connected:false,label:"Connect & sign in securely",fullAddress:null,actionLabel:null,demo:false};
 }
 export function isStellarAddress(a){return typeof a==="string"&&/^G[A-Z2-7]{55}$/.test(a.trim())}
 export function validateAmount(v){const n=Number(v);if(!Number.isFinite(n)||n<=0)return{ok:false,error:"Enter an amount greater than 0 XLM."};if(n>100000)return{ok:false,error:"Amount is too large for this testnet demo."};if(String(v).split(".")[1]?.length>7)return{ok:false,error:"Stellar supports up to 7 decimal places."};return{ok:true,value:String(n)}}
@@ -801,10 +801,10 @@ export function reconnectPlan(session,detected={}){
    deliverables, templates, reminders, public proof, notifications) ---------- */
 // Honest mode label: backend only when Supabase config is present.
 export function backendModeLabel(configured,hasSession){
-  if(!configured)return{mode:"local",label:"Local Mode — records stay in this browser only. Connect the backend below for invites, profiles and chat across phones."};
+  if(!configured)return{mode:"local",label:"Sign in securely to sync your profile, invites and spaces across phones."};
   return hasSession
-    ?{mode:"backend",label:"Backend Mode Signed in — workspaces sync to Supabase."}
-    :{mode:"backend",label:"Backend Mode — sign in with your wallet signature to sync."};
+    ?{mode:"backend",label:"Signed in — your spaces sync across your phones."}
+    :{mode:"backend",label:"Sign in securely to sync your profile, invites and spaces across phones."};
 }
 export function validateUsername(u){
   const s=String(u||"").trim().toLowerCase().replace(/^@/,"");
@@ -828,7 +828,7 @@ export function inviteStatus(invite){
   return"pending";
 }
 // v43 invite delivery honesty: a pending invite is only "delivered"
-// after it is actually saved to the connected backend. In Local Mode
+// after it is actually saved to the connected backend. In Waiting for sign-in
 // it exists in the creator's browser only — the other phone cannot see
 // it, even if the same wallet connects there.
 export function inviteDeliveryStatus(memberOrInvite,inviteRecord=null){
@@ -840,12 +840,12 @@ export function inviteDeliveryStatus(memberOrInvite,inviteRecord=null){
   if(status==="cancelled"||status==="revoked"||status==="removed")return{key:"cancelled",label:"Cancelled",badge:"cancelled",
     detail:"This invite was cancelled."};
   const delivery=memberOrInvite?.deliveryStatus||inviteRecord?.deliveryStatus||"local";
-  if(delivery==="backend-delivered")return{key:"backend-delivered",label:"Backend delivered — pending Agree",badge:"backend delivered · pending",
-    detail:"Delivered through the connected backend to that wallet. Waiting for them to Agree or Cancel."};
-  if(delivery==="backend-error")return{key:"backend-error",label:"Backend delivery failed — retry",badge:"delivery failed · retry",
-    detail:"The live backend did not save this invite, so it was NOT delivered. Backend sign-in (Albedo), then tap Retry delivery. It is not silently local pending."};
-  return{key:"local-pending",label:"Local pending — not delivered yet",badge:"local pending · not delivered",
-    detail:"Invite saved in this browser only. It will appear when that wallet connects in this browser, or on any phone after backend is connected and synced."};
+  if(delivery==="backend-delivered")return{key:"backend-delivered",label:"Invite sent — pending Agree",badge:"invite sent · pending",
+    detail:"Sent to that wallet. Waiting for them to Agree or Cancel."};
+  if(delivery==="backend-error")return{key:"backend-error",label:"Invite not sent — retry",badge:"delivery failed · retry",
+    detail:"This invite was NOT sent. Sign in securely, then tap Retry delivery."};
+  return{key:"local-pending",label:"Waiting for sign-in — invite not sent yet",badge:"waiting for sign-in · not delivered",
+    detail:"Sign in securely to send this invite across phones."};
 }
 export function markInviteBackendDelivered(ws,address,at=Date.now()){
   const member=(ws?.members||[]).find(m=>m.address===address);
@@ -1164,7 +1164,7 @@ export function createWalletInvite(ws,{address,name="",invitedBy=null,invitedByN
     message:(profileFound
       ?"Profile found for "+displayName+" ("+shortAddr(addr)+"). "
       :"No OrbitEscrow profile found for "+shortAddr(addr)+" yet — profile is created when they connect that wallet. ")
-      +"Local pending — not delivered yet. Invite saved in this browser only. It will appear when that wallet connects in this browser, or on any phone after backend is connected and synced."};
+      +"Waiting for sign-in — invite not sent yet. Sign in securely to send this invite across phones."};
 }
 export function respondToInvite(ws,address,accept,at=Date.now()){
   const addr=String(address||"").trim();
@@ -1229,9 +1229,9 @@ export function isOwnerWallet(addr, owners=[]){
 export function adminAccessState({wallet=null,owners=[],backendSession=false,backendAdmin=null}={}){
   if(!wallet)return{allowed:false,reason:"connect",label:"Connect the owner wallet to open Admin."};
   if(!isOwnerWallet(wallet,owners)&&backendAdmin!==true)return{allowed:false,reason:"denied",label:"Access denied — Admin is owner-only."};
-  if(!backendSession)return{allowed:false,reason:"backend-signin",label:"Owner wallet recognised. Backend sign-in with Albedo to load live platform data."};
+  if(!backendSession)return{allowed:false,reason:"backend-signin",label:"Owner wallet recognised. Sign in securely with Albedo to load live platform data."};
   if(backendAdmin===false)return{allowed:false,reason:"not-admin-row",label:"Backend session is not an admin yet. Run supabase-migration-v47-admin.sql / add this wallet to public.admin_users."};
-  return{allowed:true,reason:"admin",label:"Owner Admin — live backend data, RLS protected."};
+  return{allowed:true,reason:"admin",label:"Owner Admin — account sync data, RLS protected."};
 }
 export function adminMetricsFromLocal(workspaces=[]){
   const tasks=workspaces.flatMap(w=>w.tasks||[]);
@@ -1275,9 +1275,9 @@ export function validateSupportTicket({subject,message}={}){if(!String(subject||
 export function createSupportTicket(input,at=Date.now()){const v=validateSupportTicket(input);if(!v.ok)return v;return{ok:true,ticket:{id:"ticket_"+at,subject:String(input.subject).trim().slice(0,120),message:String(input.message).trim().slice(0,2000),wallet:input.wallet||null,status:"open",createdAt:at}}}
 export function deadlineLabel(unix){if(!unix)return"—";const d=new Date(unix*1000);return d.toLocaleString()+" local · "+d.toISOString().replace("T"," ").slice(0,16)+" UTC"}
 export function trustSummary(workspaces,address){let completed=0,locked=0,disputes=0;for(const ws of workspaces||[])for(const t of ws.tasks||[]){if(t.freelancer!==address&&t.payer!==address)continue;if(t.closedAs==="claimed")completed++;if(t.balanceId&&!t.closedAs)locked++;if(t.disputed)disputes++}return{completed,locked,disputes,label:completed?completed+" completed escrow task(s)":"New wallet — no completed escrow yet. Start with a small task."}}
-export function deletionRequestText(wallet){return "OrbitEscrow data deletion request\nWallet: "+(wallet||"—")+"\nPlease delete my backend profile, chat and workspace records. I understand Stellar on-chain transactions are public and cannot be deleted, and locked escrows follow network rules."}
+export function deletionRequestText(wallet){return "OrbitEscrow data deletion request\nWallet: "+(wallet||"—")+"\nPlease delete my synced profile, chat and workspace records. I understand Stellar on-chain transactions are public and cannot be deleted, and locked escrows follow network rules."}
 
-/* ---------- v50 USDC/XLM only ---------- */
+/* ---------- v51 profile cleanup · v50 USDC/XLM only ---------- */
 export const ASSET_ORDER=["USDC","XLM"];
 export function normalizeAsset(c,fallback="USDC"){const x=String(c||"").toUpperCase();return ASSET_ORDER.includes(x)?x:fallback}
 export function assetOf(ws,task){return normalizeAsset(task?.asset||ws?.asset,"XLM")}

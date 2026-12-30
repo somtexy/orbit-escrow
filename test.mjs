@@ -14,7 +14,7 @@ t("headerState demo pill + exit demo",()=>{const st=headerState("demo",G1);asser
 t("networks: testnet active, mainnet coming soon disabled honest",()=>{assert.equal(NETWORKS.length,2);assert(NETWORKS[0].active);assert.equal(NETWORKS[0].passphrase,"Test SDF Network ; September 2015");assert(!NETWORKS[1].active);assert(NETWORKS[1].comingSoon);assert.equal(NETWORKS[1].passphrase,"Public Global Stellar Network ; September 2015")});
 t("networkState wrong network warning + switch instructions",()=>{const ns=networkState("PUBLIC","wallet");assert(ns.wrongNetwork);assert.match(ns.warning,/Testnet/);assert.match(ns.instructions,/switch to Testnet/i);assert.equal(ns.active.id,"testnet")});
 t("networkState ok on testnet/demo/unknown",()=>{assert(!networkState("TESTNET","wallet").wrongNetwork);assert(!networkState(null,"wallet").wrongNetwork);assert(!networkState("PUBLIC","demo").wrongNetwork);assert(!networkState(null,null).wrongNetwork)});
-t("headerState disconnected shows Connect Wallet",()=>{for(const st of [headerState(null,null),headerState("wallet",null),headerState("demo",null)]){assert(!st.connected);assert.equal(st.label,"Connect Wallet");assert.equal(st.actionLabel,null)}});
+t("headerState disconnected shows Connect & sign in securely",()=>{for(const st of [headerState(null,null),headerState("wallet",null),headerState("demo",null)]){assert(!st.connected);assert.equal(st.label,"Connect & sign in securely");assert.equal(st.actionLabel,null)}});
 t("workspace needs a name",()=>{assert(validateWorkspace({name:"Website Redesign"}).ok);assert(!validateWorkspace({name:"  "}).ok)});
 t("member invite validation",()=>{assert(validateMember({name:"Ada",address:G2,members:[]}).ok);assert(!validateMember({name:"Ada",address:"nope",members:[]}).ok)});
 t("duplicate member rejected",()=>assert(!validateMember({name:"Ada again",address:G2,members:[{name:"Ada",address:G2}]}).ok));
@@ -292,7 +292,7 @@ t("v13 reconnect plan per wallet",()=>{
   assert.equal(reconnectPlan({mode:"wallet",walletKind:"xbull",address:G1},{}).action,"prompt");
   assert.equal(reconnectPlan({mode:"wallet",walletKind:"albedo",address:G1},{}).action,"restore");
   assert.equal(reconnectPlan({mode:"wallet",walletKind:"rabet",address:G1},{}).action,"restore")});
-t("v14 backend mode honest local vs backend",()=>{assert.equal(backendModeLabel(false,false).mode,"local");assert.match(backendModeLabel(false,false).label,/Local Mode/);assert.equal(backendModeLabel(true,true).mode,"backend");assert.match(backendModeLabel(true,false).label,/sign in/i)});
+t("v14 backend mode honest local vs backend",()=>{assert.equal(backendModeLabel(false,false).mode,"local");assert.match(backendModeLabel(false,false).label,/Sign in securely/);assert.equal(backendModeLabel(true,true).mode,"backend");assert.match(backendModeLabel(true,false).label,/sign in/i)});
 t("v14 username validation + reserved",()=>{assert.equal(validateUsername("@Somto_Dev").username,"somto_dev");assert(!validateUsername("ab").ok);assert(!validateUsername("admin").ok);assert(!validateUsername("bad name!").ok)});
 t("v37 invite target wallet address only",()=>{assert.equal(validateInviteTarget(G2).kind,"wallet");assert(!validateInviteTarget("@ada").ok);assert(!validateInviteTarget("ada@mail.com").ok);assert(!validateInviteTarget("hello world").ok)});
 t("v37 invite status pending/accepted/declined/cancelled",()=>{for(const st of ["pending","accepted","declined","cancelled"])assert.equal(inviteStatus({status:st}),st)});
@@ -396,7 +396,7 @@ t("v27 Albedo-only picker, final overlay sweep, connected-state fix",()=>{
   assert(wallet.includes("productIcon")&&wallet.includes("data:image/png;base64,"),"real Albedo logo embedded");
   assert(!app.includes("walletKind||"),"connected-state crash fixed (undefined walletKind)");
   assert(app.includes('walletName||"Albedo"'),"mode label uses walletName");
-  assert(html.includes("Connect Wallet")&&!html.includes("Connect Albedo"),"Connect Wallet label, Albedo-only picker");
+  assert(html.includes("Connect &amp; sign in securely")&&!html.includes("Connect Albedo"),"Connect and sign in securely label, Albedo-only picker");
   for(const legacy of['id="lifecycle"','id="how"','id="scenarios"','id="proof"','landingView','Every scenario, handled honestly','How OrbitEscrow works','Agree it. Lock it'])
     assert(!html.includes(legacy),"old stacked homepage deleted, not hidden: "+legacy);
   assert(html.includes('id="homeView"')&&html.includes('id="explore"')&&html.includes('id="faucet"'),"clean homepage hero/stats/explore/faucet");
@@ -407,7 +407,7 @@ t("v27 Albedo-only picker, final overlay sweep, connected-state fix",()=>{
   assert(css.includes("flex-wrap:wrap")&&css.includes(".sidenav a"),"mobile nav wraps, no overflow");
   assert(html.includes("Try Demo — no wallet, test data")&&html.includes("demoBanner"),"demo clearly separated entry+banner");
   assert(app.includes("visibleWorkspaces")&&app.includes("demo:true"),"demo data filtered from main product");
-  assert(html.includes("styles.css?v=50")&&html.includes("app.js?v=50"),"v37 cache bust");
+  assert(html.includes("styles.css?v=51")&&html.includes("app.js?v=51"),"v37 cache bust");
   assert(css.includes("v27 FINAL mobile overlay sweep"),"v27 overlay sweep present");
   assert(css.includes("overflow-x:clip"),"page overflow clipped");
   assert(css.includes("calc(100vw - 20px)"),"picker sheet equal margins");
@@ -632,7 +632,7 @@ t("v35 workspace mini chat: send, system messages, unread, honest MVP",()=>{
   assert(html.includes('data-dash-screen="chat"')&&html.includes('id="wsChat"')&&app.includes('spaceTabsHTML(ws,"Chat")'),"chat screen inside space");
   assert(app.includes("function chatSection")&&app.includes("chatSendBtn")&&app.includes("sysChat(ws,`Deliverable submitted"),"chat UI + deliverable system message");
   assert(app.includes("Revision requested for")&&app.includes("Deliverable accepted for"),"revision/accept system messages");
-  assert(app.includes("not yet realtime across devices")&&app.includes("Support appeal chat is separate"),"honest MVP + appeal chat separate");
+  assert(app.includes("sync across devices")&&app.includes("Support appeal chat is separate"),"honest MVP + appeal chat separate");
   assert(app.includes("chatBadgeSpace")&&app.includes("unreadChatCount"),"unread indicator");
   assert(css.includes(".chatlog")&&css.includes(".chatmsg.system")&&css.includes(".chatbadge"),"v35 chat styles");
 });
@@ -660,7 +660,7 @@ t("v35 backend build: schema, RLS, realtime, storage, client fallback",()=>{
     assert(backend.includes(fn),fn+" client");
   assert(backend.includes("postgres_changes")&&backend.includes("chat_messages"),"realtime subscription");
   assert(app.includes("ensureChatRealtime")&&app.includes("syncWorkspaceRecords"),"app backend integration");
-  assert(app.includes("Local Mode")&&app.includes("no fake realtime"),"honest local label");
+  assert(app.includes("Waiting for sign-in")&&app.includes("No fake realtime"),"honest local label");
   assert(edge.includes("sig.length !== 64")&&edge.includes("login_nonces"),"edge signature verify");
   for(const step of ["Step 2","Step 3","Step 5","Step 6","Step 7","two wallets","service_role"])
     assert(setup.includes(step),"setup "+step);
@@ -713,7 +713,7 @@ t("v36 professional landing page positioning and structure",()=>{
     assert(!home.toLowerCase().includes(bad.toLowerCase()),"homepage no dashboard/funding form: "+bad);
   for(const pg of ["features","how-it-works","pricing","security","use-cases","docs","faq","support"])
     assert(home.includes('href="#'+pg+'"'),"homepage previews link separate page "+pg);
-  assert(html.includes("styles.css?v=50")&&html.includes("app.js?v=50"),"v37 cache bust");
+  assert(html.includes("styles.css?v=51")&&html.includes("app.js?v=51"),"v37 cache bust");
   assert(css.includes("v36 professional landing page"),"v36 design system present");
 });
 t("v37 wallet invite: profile locate, pending, Agree joins, creator notified",()=>{
@@ -765,7 +765,7 @@ t("v37 invite links deleted everywhere; backend invites schema/client",()=>{
   for(const bad of ["inviteLink","data-invite-task","inviteWsBtn","inviteToken","?invite=","#invite/","send them the link","Send them the invite"])
     assert(!app.includes(bad)&&!html.includes(bad),"deleted: "+bad);
   assert(!/Invite link/.test(html),"no Invite link UI copy");
-  for(const phrase of ["Invite by wallet address","Agree or Cancel","pending","Accepted members","Pending invites","Cancel invite","Local Mode (honest)"])
+  for(const phrase of ["Invite by wallet address","Agree or Cancel","pending","Accepted members","Pending invites","Cancel invite","Sign in to send invite across phones"])
     assert(app.includes(phrase),"members/notifications: "+phrase);
   assert(app.includes("lookupWalletProfile")&&app.includes("findProfileByWallet"),"profile locate by address");
   assert(app.includes("data-invite-agree")&&app.includes("data-invite-cancel"),"notification Agree/Cancel buttons");
@@ -794,7 +794,7 @@ t("v38 profile name/picture, invite popup, slim nav, space chat/appeals",()=>{
   assert(!html.includes('data-dash="chat"')&&!html.includes('data-dash="appeals"'),"no global chat/appeals nav");
   for(const phrase of ["spaceTabsHTML","Inside this space","Everything for this space lives here",'spaceTabsHTML(ws,"Chat")','spaceTabsHTML(ws,"Appeals")'])
     assert(app.includes(phrase),"space tabs: "+phrase);
-  assert(html.includes("styles.css?v=50")&&html.includes("app.js?v=50"),"v40 cache bust");
+  assert(html.includes("styles.css?v=51")&&html.includes("app.js?v=51"),"v40 cache bust");
   assert(css.includes("v38 profile, invite popup, slim nav, space tabs"));
 });
 t("v39 profile picture upload only, backend bucket",()=>{
@@ -833,7 +833,7 @@ t("v41 dashboard 8 boxes redesign, no attribute leaks",()=>{
   for(const sec of ['sec:"transactions"','sec:"workspaces"','sec:"members"','sec:"tasks"','sec:"appeals"'])
     assert(app.includes(sec),"card navigates "+sec);
   assert(css.includes("v41 dashboard 8 boxes")&&css.includes("grid-template-columns:repeat(4,1fr)")&&css.includes("min-height:150px"),"spacious 4col/2col css");
-  assert(html.includes("styles.css?v=50")&&html.includes("app.js?v=50"),"v42 cache bust");
+  assert(html.includes("styles.css?v=51")&&html.includes("app.js?v=51"),"v42 cache bust");
 });
 t("v42 icon placement centred in every square",()=>{
   const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
@@ -844,16 +844,16 @@ t("v42 icon placement centred in every square",()=>{
     assert(css.includes(phrase),"centring rule: "+phrase);
   assert(app.includes('viewBox="0 0 24 24"'),"icon() emits viewBox");
   assert(!/<svg class="ic[^"]*"(?![^>]*viewBox)/.test(html),"every static ic svg has viewBox");
-  assert(html.includes("styles.css?v=50")&&html.includes("app.js?v=50"),"v42 cache bust");
+  assert(html.includes("styles.css?v=51")&&html.includes("app.js?v=51"),"v42 cache bust");
 });
 t("v43 invite honesty + backend wizard",()=>{
   const ws={id:"ws43",name:"Alpha Website Space",owner:G1,members:[],invites:[],tasks:[]};
   const r=createWalletInvite(ws,{address:G2,name:"Chinonso",invitedBy:G1,invitedByName:"Christian Somto"});
-  assert(r.ok);assert.match(r.message,/Local pending — not delivered yet/);
-  assert.match(r.message,/saved in this browser only/);
+  assert(r.ok);assert.match(r.message,/Waiting for sign-in — invite not sent yet/);
+  assert.match(r.message,/Sign in securely to send this invite across phones/);
   assert(!/Notification sent|Invite sent/.test(r.message),"no misleading sent claim");
   let delivery=inviteDeliveryStatus(r.member,r.invite);
-  assert.equal(delivery.key,"local-pending");assert.match(delivery.detail,/any phone after backend is connected/);
+  assert.equal(delivery.key,"local-pending");assert.match(delivery.detail,/across phones/);
   markInviteBackendDelivered(ws,G2,123);
   delivery=inviteDeliveryStatus(r.member,r.invite);
   assert.equal(delivery.key,"backend-delivered");assert.match(delivery.label,/pending Agree/);
@@ -867,14 +867,14 @@ t("v43 invite honesty + backend wizard",()=>{
   const backend=fs.readFileSync(new URL("./backend.js",import.meta.url),"utf8");
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
   const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
-  for(const phrase of ["Backend Connection wizard","Supabase Project URL","Supabase anon public key","Test connection","Save backend connection","Backend connected","Local Mode","Never paste the service_role","BACKEND-SETUP.md","backendUrlInput","backendAnonInput","backendWizardStatus"])
+  for(const phrase of ["Backend Connection wizard","Supabase Project URL","Supabase anon public key","Test connection","Save backend connection","Backend connected","Never paste the service_role","BACKEND-SETUP.md","backendUrlInput","backendAnonInput","backendWizardStatus"])
     assert(app.includes(phrase),"wizard: "+phrase);
-  for(const bad of ["Notification sent to that wallet","Invite sent to that wallet","Invite sent —"])
+  for(const bad of ["Notification sent to that wallet","Invite sent to that wallet"])
     assert(!app.includes(bad),"misleading invite copy deleted: "+bad);
-  assert(app.includes("Local pending — not delivered yet")&&app.includes("Backend delivered — pending Agree"),"delivery labels in app");
+  assert(app.includes("Invite sent — pending Agree"),"delivery labels in app");
   assert(backend.includes("orbit_backend_config_v43")&&backend.includes("testBackendConnection"),"wizard config saved local");
   assert(css.includes("v43 invite honesty"),"v43 css");
-  assert(html.includes("styles.css?v=50")&&html.includes("app.js?v=50"),"v43 cache bust");
+  assert(html.includes("styles.css?v=51")&&html.includes("app.js?v=51"),"v43 cache bust");
   const jwt=role=>"x."+Buffer.from(JSON.stringify({role})).toString("base64url")+".y";
   assert(validateBackendConfig("https://orbit-test.supabase.co",jwt("anon")).ok,"anon key accepted");
   assert(!validateBackendConfig("https://orbit-test.supabase.co",jwt("service_role")).ok,"service role JWT rejected");
@@ -907,13 +907,13 @@ t("v44 live backend default, migration alignment, no silent local pending",()=>{
   for(const phrase of ["create table if not exists public.login_nonces","add column if not exists auth_user_id","add column if not exists wallet_address","sync_profile_wallet","grant select on public.profiles","notifications_insert","sender_wallet = public.my_wallet()","members_update","notify pgrst"])
     assert(mig.includes(phrase),"migration: "+phrase);
   assert(edge.includes('from "node:buffer"')&&edge.includes("supabase-migration-v44.sql"),"function aligned + migration hint");
-  for(const phrase of ["deliverInviteToBackend","rollbackInvite","autoBackendSync","pullBackendInvitesForMe","never silently left local pending","Invite NOT delivered","Retry delivery","No more local pending"])
+  for(const phrase of ["deliverInviteToBackend","rollbackInvite","autoBackendSync","pullBackendInvitesForMe","showSignInFirstModal","Invite NOT sent","Retry delivery","Sign in securely first"])
     assert(app.includes(phrase),"app: "+phrase);
   assert(!app.includes('finalMessage="Local pending'),"backend failure never falls back to local pending");
   assert(backend.includes("profiles?select=wallet_address")&&backend.includes("service_role-only"),"connection probe fixed");
   const d=inviteDeliveryStatus({status:"pending",deliveryStatus:"backend-error"});
   assert.equal(d.key,"backend-error");assert.match(d.label,/retry/);
-  assert(html.includes("styles.css?v=50")&&html.includes("app.js?v=50"),"v44 cache bust");
+  assert(html.includes("styles.css?v=51")&&html.includes("app.js?v=51"),"v44 cache bust");
 });
 
 t("v45 migration matches live wallet-text schema, no text=uuid",()=>{
@@ -944,7 +944,7 @@ t("v46 space overflow fix: shrink-safe grids, no right-edge clipping",()=>{
     assert(css.includes(phrase),"v46 css: "+phrase);
   // the v46 block must come after the old plain-1fr space rules so it wins
   assert(css.lastIndexOf(".space-tabs{grid-template-columns:repeat(2,minmax(0,1fr))")>css.indexOf(".space-tabs{grid-template-columns:1fr 1fr}"),"v46 rules override old plain 1fr tracks");
-  assert(html.includes("styles.css?v=50")&&html.includes("app.js?v=50"),"v46 cache bust");
+  assert(html.includes("styles.css?v=51")&&html.includes("app.js?v=51"),"v46 cache bust");
 });
 
 t("v47 owner Admin Dashboard: owner-only, metrics, RLS migration",()=>{
@@ -969,7 +969,7 @@ t("v47 owner Admin Dashboard: owner-only, metrics, RLS migration",()=>{
   assert(config.includes("OWNER_WALLETS")&&config.includes(owner)&&config.includes("NOT the security boundary"));
   for(const p of ["create table if not exists public.admin_users","create or replace function public.is_admin()","admin_audit_log","platform_settings","admin_all_","revoke all on public.admin_users"])assert(mig.includes(p),"mig "+p);
   assert(css.includes("v47 owner Admin Dashboard")&&css.includes(".admin-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}"));
-  assert(html.includes("styles.css?v=50")&&html.includes("app.js?v=50"),"v48 cache bust");
+  assert(html.includes("styles.css?v=51")&&html.includes("app.js?v=51"),"v48 cache bust");
 });
 
 t("v47 platform fees: 0.5% lock + 0.5% release, 500 XLM example",()=>{
@@ -1006,13 +1006,50 @@ t("v48 audit: receipts, tickets, revisions, trust, privacy honesty",()=>{
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
   const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
   const mig=fs.readFileSync(new URL("./supabase-migration-v48-audit.sql",import.meta.url),"utf8");
-  for(const p of ["General support ticket","Backend Mode (Supabase)","Invites expire after 7 days","revision requests (up to 3"])assert(html.includes(p),"html "+p);
+  for(const p of ["General support ticket","Synced account storage","Invites expire after 7 days","revision requests (up to 3"])assert(html.includes(p),"html "+p);
   for(const p of ["renderV48","Budget allocation check","Leave this space","Create support ticket","Export my data","Cancel draft","Split milestones","You are offline"])assert(app.includes(p),"app "+p);
   for(const p of ["support_tickets","expires_at","revision_count","is_admin()"])assert(mig.includes(p),"mig "+p);
-  assert(html.includes("styles.css?v=50")&&html.includes("app.js?v=50"));
+  assert(html.includes("styles.css?v=51")&&html.includes("app.js?v=51"));
 });
 
 t("v50 USDC/XLM only + 500 USDC fee 5 same asset",()=>{assert.deepEqual(ASSET_ORDER,["USDC","XLM"]);assert.equal(normalizeAsset("usdc"),"USDC");assert.equal(normalizeAsset("xlm"),"XLM");assert.equal(assetOf({asset:"USDC"},{}),"USDC");assert.equal(assetOf({},{}),"XLM");const f=platformFeeBreakdown(500,{asset:"USDC"});assert.equal(f.lockFee,2.5);assert.equal(f.releaseFee,2.5);assert.equal(f.totalFee,5);assert.equal(f.payerPaysAtLock,502.5);assert.equal(f.freelancerReceives,497.5);assert.match(f.example,/USDC/)});
 t("v50 recommended held asset + trustline + fee revenue + receipt",()=>{const iss="GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5";assert.equal(recommendedAsset({USDC:{balance:0},XLM:{balance:9000}}).asset,"XLM");assert.equal(recommendedAsset({USDC:{balance:20},XLM:{balance:9000}}).asset,"USDC");assert(trustlineState([{asset_code:"USDC",asset_issuer:iss,balance:"10"}],"USDC",iss).has);assert(!trustlineState([{asset_code:"USDC",asset_issuer:G1,balance:"10"}],"USDC",iss).has);const r=feeRevenueByAsset([{kind:"lock",amount:2.5,asset_code:"USDC"},{kind:"release",amount:2.5,asset_code:"USDC"},{kind:"lock",amount:1,asset_code:"XLM"}]);assert.equal(r.USDC.total,5);assert.equal(r.XLM.lock,1);assert.match(receiptText({workspace:{name:"W",asset:"USDC"},task:{title:"T",amount:500,asset:"USDC",lockFee:2.5,releaseFee:2.5,netReceived:497.5}}),/500 USDC/)});
 t("v50 config + selector balances + USDC faucet + no removed options",()=>{const cfg=fs.readFileSync(new URL("./config.js",import.meta.url),"utf8");const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");const mig=fs.readFileSync(new URL("./supabase-migration-v50-clean.sql",import.meta.url),"utf8");for(const x of["GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN","GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5","https://faucet.circle.com",'DEFAULT_ASSET="USDC"'])assert(cfg.includes(x),x);for(const x of["data-create-asset","data-asset-balance","Recommended:","Insufficient","No USDC trustline yet","addUsdcTrustline","changeTrust","Circle USDC faucet","Friendbot — free test XLM","requireTrustline","feeRevenueByAsset"])assert(app.includes(x),x);for(const x of["Lock payment first","USDC or XLM — whichever you hold","Get test USDC","https://faucet.circle.com","Add USDC trustline","500 USDC"])assert(html.includes(x),x);for(const src of[cfg,app,html])assert(!src.includes("USDT"+"0"),"removed asset gone");assert(!app.includes("wsTemplate")&&!html.includes("wsTemplate"));assert(css.includes(".asset-choice-card")&&css.includes(".usdc-faucet-panel"));assert(mig.includes("create table if not exists public.platform_fees")&&mig.includes("asset_code in ('USDC','XLM')")&&mig.includes("creation_mode"))});
 console.log(`\n${n}/${n} tests passed`);
+
+t("v51 profile no backend wizard, admin system owner setup",()=>{
+  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
+  const profile=app.slice(app.indexOf("function renderBackend"),app.indexOf("function isOwnerNow"));
+  for(const bad of ["Backend Connection wizard","Supabase Project URL","Supabase anon public key","backendUrlInput","backendAnonInput","service_role","BACKEND-SETUP.md","Save backend connection"])
+    assert(!profile.includes(bad),"profile must not show "+bad);
+  for(const good of ["Account sync","Sign in securely","Sync my spaces","Your wallet profile","Upload profile picture","Bio (optional)"])
+    assert(profile.includes(good),"profile keeps "+good);
+  const admin=app.slice(app.indexOf("function renderAdmin"));
+  for(const good of ["Backend Connection wizard (owner only)","Supabase Project URL","Supabase anon public key","Backend health","Never paste the service_role"])
+    assert(admin.includes(good),"admin system has "+good);
+  assert(!html.includes("Backend Connection wizard")&&!html.includes("Supabase Project URL"));
+  assert(html.includes("styles.css?v=51")&&html.includes("app.js?v=51"));
+});
+
+t("v51 user-facing wording clean, backend only admin",()=>{
+  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
+  const logic=fs.readFileSync(new URL("./logic.js",import.meta.url),"utf8");
+  const userApp=app.slice(0,app.indexOf("function renderAdmin"))+app.slice(app.indexOf("async function walletSignatureLogin"));
+  for(const bad of ["Backend sign-in","Backend Mode","Local Mode","Local pending","Live backend","Backend delivered","backend save failed","Sync workspaces to backend"])
+    assert(!userApp.includes(bad)&&!html.includes(bad)&&!logic.includes(bad),"clean wording: "+bad);
+  for(const good of ["Sign in securely first","Sign in to send this invite across phones","retryPendingInvite","Account sync","Waiting for sign-in"])
+    assert(app.includes(good)||logic.includes(good),"good wording: "+good);
+  const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
+  assert(css.includes("v51 clean toast")&&css.includes("max-width:min(92vw,420px)"));
+});
+
+t("v51 connect wallet also signs in securely same flow",()=>{
+  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
+  for(const good of ["async function secureSignIn","await secureSignIn(walletAddr)","Connected and signed in securely","Wallet connected (view-only)","Wallet connected, sign in to sync","Signed in securely"])
+    assert(app.includes(good),"connect flow: "+good);
+  assert(html.includes("Connect &amp; sign in securely"));
+  assert(app.includes("confirm.onclick=async()=>{finish();await walletSignatureLogin(confirm)}"),"invite sign-in inline, no Profile detour");
+});
