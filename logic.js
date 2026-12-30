@@ -483,7 +483,7 @@ export function pageMeta(id){return PAGES.find(p=>p.id===id)||PAGES[0]}
 export function parseRoute(hash=""){
   const h=String(hash).replace(/^#/,"").replace(/^\//,"");
   if(h===""||h==="top")return{view:"landing",page:"home",anchor:"top"};
-  if(["how","proof","scenarios"].includes(h))return{view:"landing",page:"home",anchor:h};
+  if(h==="how")return{view:"page",page:"how-it-works"};if(h==="proof"||h==="scenarios")return{view:"page",page:"security"};
   if(h==="app"||h==="app/")return{view:"app",page:"app",workspaceId:null};
   const m=h.match(/^workspace\/(.+)$/);
   if(m)return{view:"app",page:"app",workspaceId:decodeURIComponent(m[1])};

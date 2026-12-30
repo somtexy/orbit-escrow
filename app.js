@@ -1,6 +1,6 @@
-import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,encodeShare,decodeShare,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress}from"./logic.js?v=28";
-import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,signMessage as kitSignMsg,disconnectWallet as kitDisconnect}from"./wallet.js?v=28";
-import{backendConfigured,hasSession,requestLoginNonce,verifyWalletSignature,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,myNotifications,postRating,postDeliverable,postAppealMessage}from"./backend.js?v=28";
+import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,encodeShare,decodeShare,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress}from"./logic.js?v=29";
+import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,signMessage as kitSignMsg,disconnectWallet as kitDisconnect}from"./wallet.js?v=29";
+import{backendConfigured,hasSession,requestLoginNonce,verifyWalletSignature,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,myNotifications,postRating,postDeliverable,postAppealMessage}from"./backend.js?v=29";
 const $=id=>document.getElementById(id);
 const SDK=window.StellarSdk||null, NET=SDK?SDK.Networks.TESTNET:"Test SDF Network ; September 2015";
 const horizon=SDK?new SDK.Horizon.Server("https://horizon-testnet.stellar.org"):null;
@@ -162,12 +162,11 @@ async function connectWallet(btn){
     if(!isStellarAddress(r.address))throw new Error("Wallet did not return a Stellar address.");
     mode="wallet";walletAddr=r.address;walletName=r.walletName;demoAccounts=[];pendingReconnect=null;
     saveWalletSession();
-    toast("Wallet connected: "+shortAddr(walletAddr)+" ("+walletName+")");
-    if(parseRoute(location.hash).view!=="app")location.hash="#app";
-    render();
+    toast("Wallet connected: "+shortAddr(walletAddr)+" ("+walletName+") — tap Open Dashboard when ready.");
+    render(); // v29: stay on current page; connecting never swaps homepage for stacked dashboard
   }catch(e){
     if(!isUserRejection(e))toast("Could not connect: "+friendlyError(e)+" — or start Demo Mode (free testnet).",true);
-  }finally{done()}
+  }finally{done();render()} // re-render after busy() restores button label, so hero shows Open Dashboard
 }
 document.querySelectorAll("[data-connect]").forEach(b=>{
   b.onclick=()=>connectWallet(b);
@@ -177,11 +176,13 @@ document.querySelectorAll("[data-connect]").forEach(b=>{
 if("requestIdleCallback" in window)requestIdleCallback(preloadWallet,{timeout:4000});
 else setTimeout(preloadWallet,1500);
 /* ---------- Routing: landing / site pages / app dashboard ---------- */
+let applyingRoute=false;
 function applyRoute(){
+  if(applyingRoute)return;applyingRoute=true;
+  try{
   const r=parseRoute(location.hash);
   const isApp=r.view==="app",isPage=r.view==="page",isProof=r.view==="proof";
-  $("landingView").classList.toggle("hidden",isApp||isPage||isProof);
-  $("landingView2").classList.toggle("hidden",isApp||isPage||isProof);
+  $("homeView").classList.toggle("hidden",isApp||isPage||isProof);
   $("appView").classList.toggle("hidden",!isApp);
   const pv=$("proofView");if(pv)pv.classList.toggle("hidden",!isProof);
   if(isProof)renderProof(r.workspaceId,r.taskId);
@@ -203,6 +204,7 @@ function applyRoute(){
   if(isApp||isPage)window.scrollTo({top:0});
   else if(r.anchor&&r.anchor!=="top"){const el=document.getElementById(r.anchor);if(el)el.scrollIntoView()}
   else if(r.anchor==="top")window.scrollTo({top:0});
+  }finally{applyingRoute=false}
 }
 function closeMobileMenu(){const m=$("mobileMenu");if(m)m.classList.add("hidden");const b=$("menuBtn");if(b)b.setAttribute("aria-expanded","false")}
 window.addEventListener("hashchange",applyRoute);
@@ -1080,7 +1082,7 @@ function renderTxs(){
 function renderActivity(){const el=$("activityList");if(!el)return;const feed=activityFeed(workspaces,txs,20);
   el.innerHTML=feed.length?feed.map(e=>`<div class="tx"><div><b>${e.icon} ${esc(e.label)}</b><br><span>${esc(e.detail||"")} · ${e.at?new Date(e.at).toLocaleString():""}</span></div>${e.hash?`<a href="${explorerTx(e.hash)}" target="_blank" rel="noopener">tx ↗</a>`:""}</div>`).join("")
   :`<div class="empty">No activity yet.<br>Create a workspace, invite a freelancer, or lock a task.</div>`}
-function render(){renderAccount();renderOverview();renderWsList();renderDetail();renderTxs();renderActivity();renderBackend();renderNotifications();renderOnboarding()}
+function render(){applyRoute();renderAccount();renderOverview();renderWsList();renderDetail();renderTxs();renderActivity();renderBackend();renderNotifications();renderOnboarding()}
 
 /* ---------- v12: guided onboarding — small corner checklist, never blocks ---------- */
 let onboardSkipped=sessionStorage.getItem("orbit_onboard_skipped")==="1";
@@ -1111,9 +1113,6 @@ function renderOnboarding(){
   if(nx&&p.next?.key==="connect")nx.onclick=e=>{e.preventDefault();location.hash="#app";connectWallet(nx)};
 }
 
-/* ---------- Proof section ---------- */
-const PROOF=[["Invoice #1 lock · 25 XLM","e954380fa14546921bcdc27209cce9d39fa1430369bf976fb81ccd37c6f93e4d"],["Freelancer claim ✓","bd6ff759d521ba6e1fc236556cefac0928dfd316b8bbe98c19529c25514fccca"],["Invoice #2 lock · 10 XLM","6f431ada206632fb3ed117cffe9b8d12fbe88e63b9caa0344524174908d0434c"],["Payer reclaim ✓","6db90f72160b44187317f67f236d38764fc2dcacd28d3a7e57b150d10d7f3017"]];
-$("proofGrid").innerHTML=PROOF.map(([t,h])=>`<div class="proof"><span>✓ VERIFIED</span><b>${t}</b><a href="${explorerTx(h)}" target="_blank" rel="noopener">${h} ↗</a></div>`).join("");
 
 /* ---------- Wire up ---------- */
 document.querySelectorAll("[data-connect]").forEach(b=>b.onclick=()=>connectWallet(b));

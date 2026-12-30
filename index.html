@@ -3,13 +3,13 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OrbitEscrow — Project workspaces with on-chain escrow on Stellar</title>
 <meta name="description" content="Create a project workspace, invite your freelancers, agree amount and terms, and lock each task's payment on Stellar before work starts.">
-<link rel="icon" type="image/png" href="favicon.png?v=28"><link rel="shortcut icon" href="favicon.ico?v=28">
+<link rel="icon" type="image/png" href="favicon.png?v=29"><link rel="shortcut icon" href="favicon.ico?v=29">
 <meta property="og:title" content="OrbitEscrow — Every freelancer paid safely"><meta property="og:description" content="Project workspaces with on-chain escrow on Stellar."><meta property="og:image" content="https://somtexy.github.io/orbit-escrow/logo.png"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://somtexy.github.io/orbit-escrow/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=28">
+<link rel="stylesheet" href="styles.css?v=29">
 <style id="logo-size-fix">/* v15 critical: logo can never render at natural 512px, even if styles.css is cached/stale */
 .logo{min-width:0;overflow:hidden}
 .logoimg{width:34px!important;height:34px!important;min-width:34px;max-width:34px!important;max-height:34px!important;object-fit:contain!important;flex:0 0 34px!important;display:block;border-radius:50%}
@@ -61,7 +61,7 @@ function route(){
  var isProof=h.indexOf("proof/")===0;
  var page=PAGES.indexOf(h)>=0?h:null;
  var landing=!isApp&&!isProof&&!page;
- show($("landingView"),landing);show($("landingView2"),landing);
+ show($("homeView"),landing);
  show($("appView"),isApp);show($("proofView"),isProof);
  document.querySelectorAll("[data-page]").forEach(function(el){show(el,page===el.getAttribute("data-page"))});
  show($("landingNav"),!isApp);show($("appNav"),isApp);show($("bottomNav"),isApp);
@@ -111,7 +111,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeNet()})
 </head><body>
 <div class="bg"></div>
 <header class="nav">
-  <a class="logo" href="#top"><img class="logoimg" src="logo.png?v=28" width="34" height="34" alt="OrbitEscrow logo">Orbit<em>Escrow</em></a>
+  <a class="logo" href="#top"><img class="logoimg" src="logo.png?v=29" width="34" height="34" alt="OrbitEscrow logo">Orbit<em>Escrow</em></a>
   <nav class="navlinks" id="landingNav" aria-label="Main">
     <a href="#features" data-nav="features">Features</a><a href="#how-it-works" data-nav="how-it-works">How It Works</a><a href="#pricing" data-nav="pricing">Pricing</a><a href="#security" data-nav="security">Security</a><a href="#docs" data-nav="docs">Docs</a><a href="#faq" data-nav="faq">FAQ</a>
   </nav>
@@ -123,7 +123,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeNet()})
 </div>
 
 <main id="top">
-<div id="landingView">
+<div id="homeView">
 <section class="hero reveal">
   <div class="hero-copy">
     <div class="eyebrow">✦ Built for Stellar Hacks: Full Orbit</div>
@@ -157,12 +157,43 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeNet()})
 
 
 
+
+
+<section class="section reveal" id="explore">
+  <div class="eyebrow">✦ Explore OrbitEscrow</div>
+  <h2>Everything has its own page.</h2>
+  <p class="lead">No endless stacked home page. Open each part on its own screen, with space to understand it properly.</p>
+  <div class="cards3">
+    <article><h3>✨ Features</h3><p>Workspaces, per-task escrow, invites, appeals and verifiable proof.</p><a class="btn ghost" href="#features">Open Features →</a></article>
+    <article><h3>🧭 How It Works</h3><p>From agreement to lock, delivery, claim or reclaim — step by step.</p><a class="btn ghost" href="#how-it-works">Open How It Works →</a></article>
+    <article><h3>💸 Pricing &amp; Fees</h3><p>Proposed 1% platform fee, shown before signing. No subscription.</p><a class="btn ghost" href="#pricing">Open Pricing →</a></article>
+    <article><h3>🔐 Security &amp; Trust</h3><p>Non-custodial by design. Nobody holds your funds — not even us.</p><a class="btn ghost" href="#security">Open Security →</a></article>
+    <article><h3>📖 Docs / Guide</h3><p>Create a workspace, choose its budget, invite freelancers, lock tasks.</p><a class="btn ghost" href="#docs">Open Docs →</a></article>
+    <article><h3>🛟 Support</h3><p>Disagreements go to settlement first, then appeal to Customer Support.</p><a class="btn ghost" href="#support">Open Support →</a></article>
+  </div>
+</section>
+<section class="section reveal" id="faucet">
+  <div class="eyebrow">✦ Stellar Testnet faucet</div>
+  <h2>Need test XLM? Fund your testnet wallet free.</h2>
+  <p class="lead">OrbitEscrow runs on <b>Stellar Testnet</b> for this build. Paste your testnet address (or connect your wallet and we prefill it) and Friendbot — Stellar's official testnet faucet — sends free test XLM so you can lock, claim and reclaim escrows. <b>Testnet only: test XLM has no real value.</b> Friendbot rate-limits repeat funding; already-funded accounts may be rejected.</p>
+  <div class="panel faucetpanel">
+    <label for="faucetAddr">Stellar testnet address (G…)</label>
+    <div class="faucetrow">
+      <input id="faucetAddr" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="G… your 56-character testnet address" aria-describedby="faucetStatus">
+      <button type="button" class="btn primary" id="homeFaucetBtn">💧 Fund with test XLM</button>
+    </div>
+    <p class="formnote" id="faucetStatus" role="status" aria-live="polite">Uses the Friendbot API (friendbot.stellar.org). Never enter a secret key — only your public G… address.</p>
+  </div>
+</section>
+
+
+
 </div>
 <div id="appView" class="hidden">
 <section id="app" class="section appwrap">
  <div class="dashlayout">
   <aside class="sidebar" aria-label="Dashboard">
-    <div class="sidebrand"><img class="logoimg" src="logo.png?v=28" width="40" height="40" alt="OrbitEscrow logo"><b>OrbitEscrow</b><small>Stellar Testnet</small></div>
+    <div class="sidebrand"><img class="logoimg" src="logo.png?v=29" width="40" height="40" alt="OrbitEscrow logo"><b>OrbitEscrow</b><small>Stellar Testnet</small></div>
     <nav class="sidenav">
       <a href="#app" data-dash="overview">▦ Overview</a>
       <a href="#app" data-dash="workspaces">🗂 Workspaces</a>
@@ -263,42 +294,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeNet()})
 
 </div>
 <div id="proofView" class="hidden"><section class="section"><div class="panel" id="proofPanel"></div></section></div>
-<div id="landingView2">
-
-
-
-
-<section class="section reveal" id="explore">
-  <div class="eyebrow">✦ Explore OrbitEscrow</div>
-  <h2>Everything has its own page.</h2>
-  <p class="lead">No endless stacked home page. Open each part on its own screen, with space to understand it properly.</p>
-  <div class="cards3">
-    <article><h3>✨ Features</h3><p>Workspaces, per-task escrow, invites, appeals and verifiable proof.</p><a class="btn ghost" href="#features">Open Features →</a></article>
-    <article><h3>🧭 How It Works</h3><p>From agreement to lock, delivery, claim or reclaim — step by step.</p><a class="btn ghost" href="#how-it-works">Open How It Works →</a></article>
-    <article><h3>💸 Pricing &amp; Fees</h3><p>Proposed 1% platform fee, shown before signing. No subscription.</p><a class="btn ghost" href="#pricing">Open Pricing →</a></article>
-    <article><h3>🔐 Security &amp; Trust</h3><p>Non-custodial by design. Nobody holds your funds — not even us.</p><a class="btn ghost" href="#security">Open Security →</a></article>
-    <article><h3>📖 Docs / Guide</h3><p>Create a workspace, choose its budget, invite freelancers, lock tasks.</p><a class="btn ghost" href="#docs">Open Docs →</a></article>
-    <article><h3>🛟 Support</h3><p>Disagreements go to settlement first, then appeal to Customer Support.</p><a class="btn ghost" href="#support">Open Support →</a></article>
-  </div>
-</section>
-<section class="section reveal" id="faucet">
-  <div class="eyebrow">✦ Stellar Testnet faucet</div>
-  <h2>Need test XLM? Fund your testnet wallet free.</h2>
-  <p class="lead">OrbitEscrow runs on <b>Stellar Testnet</b> for this build. Paste your testnet address (or connect your wallet and we prefill it) and Friendbot — Stellar's official testnet faucet — sends free test XLM so you can lock, claim and reclaim escrows. <b>Testnet only: test XLM has no real value.</b> Friendbot rate-limits repeat funding; already-funded accounts may be rejected.</p>
-  <div class="panel faucetpanel">
-    <label for="faucetAddr">Stellar testnet address (G…)</label>
-    <div class="faucetrow">
-      <input id="faucetAddr" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="G… your 56-character testnet address" aria-describedby="faucetStatus">
-      <button type="button" class="btn primary" id="homeFaucetBtn">💧 Fund with test XLM</button>
-    </div>
-    <p class="formnote" id="faucetStatus" role="status" aria-live="polite">Uses the Friendbot API (friendbot.stellar.org). Never enter a secret key — only your public G… address.</p>
-  </div>
-</section>
-
-
-
-</div>
-<!-- v9 professional site pages -->
+<!-- separate site pages: each menu option opens its own screen -->
 <div id="pageViews">
 <nav id="breadcrumb" class="breadcrumb hidden" aria-label="Breadcrumb"></nav>
 
@@ -317,10 +313,6 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeNet()})
   <article><h3>🔎 Verifiable proof</h3><p>Every lock, claim and reclaim is a transaction hash anyone can verify on the Stellar explorer. Import any escrow by its claimable balance ID.</p></article>
  </div>
  <div class="cta-band"><h3>See it working in one minute</h3><p>Demo Mode creates a sample workspace with two freelancers, funded with free testnet XLM.</p><div class="hero-btns"><a class="btn primary big" href="#app">Launch App</a><button type="button" class="btn ghost big" data-connect>Connect Wallet</button></div></div>
-<section id="proof" class="section">
-  <h2>Verified on Stellar testnet</h2><p class="lead">Both exits proven end-to-end on 28 Dec 2026 — click any hash to verify on the explorer.</p>
-  <div class="proofgrid" id="proofGrid"></div>
-</section>
 </section>
 
 <section data-page="how-it-works" class="page hidden">
@@ -345,31 +337,6 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeNet()})
  <ol class="steps"><li><b>Freelancer marks delivered</b> with evidence links.</li><li><b>Payer reviews</b> against the agreed terms and confirms completion.</li><li><b>Freelancer claims</b> the escrow — settlement in ~5 seconds.</li><li><b>If payer does not confirm or parties disagree:</b> settlement split first, then dispute/appeal to Customer Support.</li></ol>
  <p class="body"><b>2-of-3 agreement:</b> payer + freelancer + CS/arbitrator — any two agreeing decide release, refund or split. In this MVP approvals are recorded in the workspace and CS appeal/chat is live in-app; on-chain enforcement by a Soroban 2-of-3 arbitration escrow (CS/arbitrator co-signer, backup arbitrator) is the roadmap and is not faked as live. Claimable-balance deadline rules govern funds today.</p>
  <p class="body"><b>Honest limitation:</b> this MVP is time-locked escrow, not approval escrow — a freelancer can claim any time before their deadline. Client-approved release via a Soroban arbitration contract is the roadmap. See <a href="#security">Security &amp; Trust</a>.</p>
-<section id="how" class="section">
-  <h2>How OrbitEscrow works</h2><p class="lead">No fixed roles. Whoever starts the project creates the space; Stellar's native claimable balances are the escrow primitive — no backend, no middleman holding money.</p>
-  <div class="cards4">
-    <article><div class="num">1</div><h3>Create a workspace</h3><p>Name the project. A workspace is the shared space for the whole job — design, copy, development, everything.</p></article>
-    <article><div class="num">2</div><h3>Invite freelancers</h3><p>Add each freelancer by Stellar address, or send them an invite link. Agree amount, deadline and terms per task inside the space.</p></article>
-    <article><div class="num">3</div><h3>Lock each task</h3><p>Payment for a task enters its own claimable balance, signed in Albedo, controlled by neither side.</p></article>
-    <article><div class="num">4</div><h3>Claim or reclaim</h3><p>Freelancer claims before the deadline after delivery. If it passes unclaimed, only the payer can reclaim.</p></article>
-  </div>
-  <div class="roles2">
-    <article class="rolecard emp"><h3>🗂 For project owners &amp; agencies</h3><ul><li>Run the whole team from one workspace</li><li>Every freelancer sees their own locked payment</li><li>Funds return if a task deadline passes unclaimed</li></ul><a class="btn primary" href="#app">Create a workspace</a></article>
-    <article class="rolecard fre"><h3>💻 For freelancers</h3><ul><li>Join by invite link — no account, just your wallet</li><li>See your task funds locked on-chain before you start</li><li>Claim in seconds, anywhere in the world</li></ul><a class="btn primary" href="#app">Join the demo workspace</a></article>
-  </div>
-</section>
-<section class="section" id="lifecycle">
-  <div class="eyebrow">✦ Escrow lifecycle</div>
-  <h2>Agree it. Lock it. Deliver with proof. Claim it.</h2>
-  <p class="lead">Professional escrow is a checklist, not just a payment button. OrbitEscrow walks every task through the same stages, with the terms written down before money moves.</p>
-  <div class="cards4">
-    <article><div class="num">1</div><h3>Agree acceptance criteria</h3><p>Title, amount, deadline and terms are recorded per task — what “done” means, revision rounds, and the review window you both accept.</p></article>
-    <article><div class="num">2</div><h3>Lock before work starts</h3><p>The payer locks the task amount into its own Stellar claimable balance. The freelancer verifies it on-chain before lifting a finger.</p></article>
-    <article><div class="num">3</div><h3>Deliver with evidence</h3><p>Attach deliverable links to the task — files, repo, live preview — so delivery is provable, not a DM argument.</p></article>
-    <article><div class="num">4</div><h3>Review, then claim</h3><p>Work reviewed against the agreed criteria; the freelancer claims before the deadline and settlement lands in ~5 seconds.</p></article>
-  </div>
-  <p class="hint" style="margin-top:16px">Something off? Settle by agreement with a split proposal, release funds back, or <a href="#support">appeal to Customer Support</a> inside the workspace. Bigger jobs stay low-risk as milestone tasks, each locked and claimed separately. <a href="#docs">Read the full guide →</a></p>
-</section>
 </section>
 
 <section data-page="pricing" class="page hidden">
@@ -417,18 +384,6 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeNet()})
  </ul>
  <h3 class="pageh">Roadmap: Soroban 2-of-3 arbitration</h3>
  <p class="body">The next escrow primitive is a Soroban contract where funds release with <b>2 of 3 signatures</b> — payer, freelancer, and CS/arbitrator. Neither party alone, and never CS alone. If an arbitrator is unavailable, a backup arbitrator escalates after a time limit; funds stay safely locked meanwhile. See <a href="#roadmap">Roadmap</a>.</p>
-<section id="scenarios" class="section faq">
-  <h2>Every scenario, handled honestly</h2>
-  <p class="lead">OrbitEscrow is <b>non-custodial</b>: there is no platform or space wallet holding funds — that would mean custody, trust and regulation risk. "Funding a workspace" = locking each task into its own Stellar claimable balance. You choose the workspace budget when you create the space; this vault view tracks allocated, locked, claimed and remaining against it.</p>
-  <details><summary>💸 Fees — how does OrbitEscrow earn?</summary><p>Proposed <b>1% platform fee</b>, shown before you lock: agreed amount + 1% fee = total payer pays; freelancer receives the full agreed amount. In Demo Mode the fee is a second operation in the same transaction to the demo platform account. In wallet mode it is collected only once a fee recipient address is configured in <code>logic.js</code> — until then it is shown, never silently taken. Network fee is ~0.00001 XLM per operation.</p></details>
-  <details><summary>🗑 Can the employer wake up and delete the space?</summary><p><b>No — never unilaterally.</b> Closing a workspace is mutual-agreement only: someone proposes close, and <b>every member with an agreed or locked task must approve</b> (wallet approvals are recorded by connected address; Demo Mode simulates member approvals). Locked escrows block deletion until claimed, reclaimed after deadline, or released back by agreement. <b>Archive</b> only hides the space locally and does not affect on-chain escrows. Refund before deadline likewise needs the freelancer to press "Release back to payer" (claim + payment back, two signed steps).</p></details>
-  <details><summary>↩ Refunds &amp; freelancer never claims</summary><p>Before deadline only the freelancer can release funds back. After deadline only the payer can reclaim — freelancer never claiming is exactly what reclaim is for. Reclaiming before the deadline is rejected by the network, and the app says so.</p></details>
-  <details><summary>👥 Removing a member / wrong person opens invite</summary><p>Removing a member removes them from the workspace view only; their locked escrow stays claimable by their address until deadline — on-chain rules don't change. Invite links carry terms, not keys: only the named freelancer address can claim, only the payer can reclaim. Wrong wallet connected = clear error naming the right address.</p></details>
-  <details><summary>✏️ Editing amount, partial payments, milestones</summary><p>Amounts are editable only before locking. After lock, edits are blocked — create a new task. Partial/milestone payments = multiple milestone tasks for the same freelancer (one-click milestone copy), each locked/claimed separately.</p></details>
-  <details><summary>⚖️ Disputes — appeal to Customer Support</summary><p>If parties are not agreeing — workspace close blocked, task dispute, refund refused, claim dispute — either party presses <b>Appeal to Support</b> on the task or workspace. The appeal form captures category, your side, and desired outcome, then opens a <b>support chat thread in the workspace where CS chats with both parties</b>. Appeal status moves Open → CS reviewing → Waiting on parties → Resolved. Demo Mode includes a clearly labelled demo CS responder; in wallet mode messages are recorded in-app and the appeal pack is exported to send to support. CS records a resolution: release to freelancer, release back to payer, split via new tasks, extend deadline via new task, or close workspace by CS decision. <b>Honest limit:</b> CS cannot unilaterally move claimable-balance funds in this MVP — nobody can, that is the non-custodial guarantee — so parties execute the recorded resolution with their own signatures. Soroban arbitration escrow, where CS/arbitrator is a co-signer who can enforce a decision, is the roadmap.</p></details>
-  <details><summary>📱 Lost device, double claim, insufficient balance, wrong network</summary><p>Workspace records are browser-local; the on-chain balance ID is the source of truth — import it on any device. Double lock/claim/reclaim are guarded in-app and impossible on-chain once settled. Locking checks your balance covers amount + fee + reserve. OrbitEscrow is fixed to Stellar Testnet for this build. Friendbot failures show a clear retry message.</p></details>
-  <details><summary>⏰ Expired deadline / claim too late</summary><p>Tasks cannot be created with a past deadline. Claiming after the deadline fails with a plain-English explanation — only the payer can reclaim then.</p></details>
-</section>
 </section>
 
 <section data-page="use-cases" class="page hidden">
@@ -559,7 +514,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeNet()})
 </main>
 <footer class="sitefooter">
  <div class="footgrid">
-  <div class="footbrand"><a class="logo" href="#top"><img class="logoimg" src="logo.png?v=28" width="34" height="34" alt="OrbitEscrow logo">Orbit<em>Escrow</em></a>
+  <div class="footbrand"><a class="logo" href="#top"><img class="logoimg" src="logo.png?v=29" width="34" height="34" alt="OrbitEscrow logo">Orbit<em>Escrow</em></a>
    <p>Project workspaces with on-chain escrow on Stellar. One space, every freelancer paid safely.</p>
    <p class="footnote">● Stellar Testnet · No real funds · Built for Stellar Hacks: Full Orbit</p></div>
   <nav aria-label="Product"><h4>Product</h4><a href="#features" data-nav="features">Features</a><a href="#how-it-works" data-nav="how-it-works">How It Works</a><a href="#pricing" data-nav="pricing">Pricing &amp; Fees</a><a href="#use-cases" data-nav="use-cases">Use Cases</a><a href="#app" data-nav="app">Dashboard</a></nav>
@@ -610,6 +565,6 @@ function init(){var els=document.querySelectorAll(".reveal,.cards4 article,.card
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();})();
 </script>
 
-<script src="stellar-sdk.min.js?v=28"></script>
-<script type="module" src="app.js?v=28"></script>
+<script src="stellar-sdk.min.js?v=29"></script>
+<script type="module" src="app.js?v=29"></script>
 </body></html>

@@ -144,3 +144,7 @@ Albedo-only wallet (phone-proven connect), mobile-responsive dashboard (390/360p
 
 ## v28 update (29 Dec)
 Separate page for every menu option (home = hero, highlights, faucet, Demo entry). Workspace creation: choose budget, sign funding transaction locking budget from wallet into claimable-balance escrow, workspace created only after confirmation. Tasks cannot exceed remaining budget.
+
+## v29 update (29 Dec)
+
+Wallet connect stays on the current clean page (no auto-jump to stacked dashboard); old stacked homepage sections deleted from markup entirely, separate pages intact.

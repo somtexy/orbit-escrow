@@ -147,8 +147,8 @@ t("albedo normalize + signed xdr extraction",()=>{
   assert.equal(signedXdrFrom("AAA"),"AAA");assert.equal(signedXdrFrom({signed_envelope_xdr:"BBB"}),"BBB");
   assert.equal(signedXdrFrom({signedTxXdr:"CCC"}),"CCC");assert.equal(signedXdrFrom({}),null)});
 t("hash routing landing vs app/dashboard",()=>{
-  assert.equal(parseRoute("").view,"landing");assert.equal(parseRoute("#how").view,"landing");
-  assert.equal(parseRoute("#proof").anchor,"proof");
+  assert.equal(parseRoute("").view,"landing");assert.deepEqual(parseRoute("#how"),{view:"page",page:"how-it-works"});
+  assert.deepEqual(parseRoute("#proof"),{view:"page",page:"security"});assert.deepEqual(parseRoute("#scenarios"),{view:"page",page:"security"});
   assert.deepEqual(parseRoute("#app"),{view:"app",page:"app",workspaceId:null});
   assert.deepEqual(parseRoute("#workspace/ws_123"),{view:"app",page:"app",workspaceId:"ws_123"});
   assert.equal(routeHash("app","ws_123"),"#workspace/ws_123");
@@ -391,7 +391,7 @@ t("v27 Albedo-only picker, final overlay sweep, connected-state fix",()=>{
   const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
   const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
-  assert(wallet.includes('import("./wallet-kit.bundle.js?v=28")'),"kit bundled locally");
+  assert(wallet.includes('import("./wallet-kit.bundle.js?v=29")'),"kit bundled locally");
   assert(wallet.includes("new AlbedoModule()"),"Albedo registered");
   for(const m of["xBullModule","WalletConnectModule","FreighterModule","LobstrModule","HanaModule","RabetModule"])
     assert(!wallet.includes(m),m+" removed — Albedo only (v26 spec)");
@@ -400,14 +400,17 @@ t("v27 Albedo-only picker, final overlay sweep, connected-state fix",()=>{
   assert(!app.includes("walletKind||"),"connected-state crash fixed (undefined walletKind)");
   assert(app.includes('walletName||"Albedo"'),"mode label uses walletName");
   assert(html.includes("Connect Wallet")&&!html.includes("Connect Albedo"),"Connect Wallet label, Albedo-only picker");
-  assert(html.includes('id="lifecycle"'),"escrow lifecycle section");
+  for(const legacy of['id="lifecycle"','id="how"','id="scenarios"','id="proof"','landingView','Every scenario, handled honestly','How OrbitEscrow works','Agree it. Lock it'])
+    assert(!html.includes(legacy),"old stacked homepage deleted, not hidden: "+legacy);
+  assert(html.includes('id="homeView"')&&html.includes('id="explore"')&&html.includes('id="faucet"'),"clean homepage hero/stats/explore/faucet");
+  assert(!app.includes('location.hash="#app";\n    render(); // v29')&&app.includes("stay on current page"),"connect does not swap homepage for dashboard");
   assert(html.includes("claimable balances)"),"docs claimable-balance mechanics");
   assert(css.includes("v26 mobile responsive sweep"),"mobile sweep present");
   assert(css.includes(".dashlayout>*")&&css.includes("min-width:0"),"grid min-content overflow fix");
   assert(css.includes("flex-wrap:wrap")&&css.includes(".sidenav a"),"mobile nav wraps, no overflow");
   assert(html.includes("Try Demo — no wallet, test data")&&html.includes("demoBanner"),"demo clearly separated entry+banner");
   assert(app.includes("visibleWorkspaces")&&app.includes("demo:true"),"demo data filtered from main product");
-  assert(html.includes("styles.css?v=28")&&html.includes("app.js?v=28"),"v28 cache bust");
+  assert(html.includes("styles.css?v=29")&&html.includes("app.js?v=29"),"v29 cache bust");
   assert(css.includes("v27 FINAL mobile overlay sweep"),"v27 overlay sweep present");
   assert(css.includes("overflow-x:clip"),"page overflow clipped");
   assert(css.includes("calc(100vw - 20px)"),"picker sheet equal margins");
