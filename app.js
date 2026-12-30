@@ -1,7 +1,7 @@
-import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,memberStatus,acceptedMembers,pendingInvites,declinedInvites,isAcceptedMember,createWalletInvite,respondToInvite,cancelWalletInvite,inviteNotificationsFor,inviteDeliveryStatus,markInviteBackendDelivered,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,SPACE_CREATION_MODES,spaceCreationMode,allocationSummary,validateSpaceTasks,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress,taskRecommendation,tasksForViewer,aggregateTasks,groupTasksByWorkspace,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary,isOwnerWallet,adminAccessState,adminMetricsFromLocal,adminFilterRows,platformFeeBreakdown,normalizeFeeSettings,DEFAULT_FEE_SETTINGS,inviteExpiresAt,isInviteExpired,renewInvite,canLeaveWorkspace,leaveWorkspace,canCancelTask,cancelDraftTask,splitMilestones,revisionState,budgetAllocation,receiptText,createSupportTicket,deadlineLabel,trustSummary,deletionRequestText,ASSET_ORDER,normalizeAsset,assetOf,feeRevenueByAsset,trustlineState,recommendedAsset}from"./logic.js?v=51";
-import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,signMessage as kitSignMsg,disconnectWallet as kitDisconnect}from"./wallet.js?v=51";
-import{OWNER_WALLETS,PLATFORM_FEE_WALLET,ASSETS,DEFAULT_ASSET,USDC_TESTNET_ISSUER,CIRCLE_FAUCET_URL}from"./config.js?v=51";
-import{backendConfigured,getBackendConfig,validateBackendConfig,saveBackendConfig,clearBackendConfig,testBackendConnection,hasSession,requestLoginNonce,verifyWalletSignature,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,respondInviteBackend,myInvites,postNotification,myNotifications,postRating,postDeliverable,postAppealMessage,postChatMessageBackend,pullChatMessages,markChatReadBackend,subscribeChatMessages,syncWorkspaceRecords,ensureWalletProfile,updateWalletProfile,findProfileByWallet,uploadProfilePicture,adminCheck,adminFetchAll,adminUpdateRow,adminUpdateByWallet,adminAudit,adminSaveSetting,fetchPlatformSettings,recordPlatformFee}from"./backend.js?v=51";
+import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,memberStatus,acceptedMembers,pendingInvites,declinedInvites,isAcceptedMember,createWalletInvite,respondToInvite,cancelWalletInvite,inviteNotificationsFor,inviteDeliveryStatus,markInviteBackendDelivered,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,SPACE_CREATION_MODES,spaceCreationMode,allocationSummary,validateSpaceTasks,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress,taskRecommendation,tasksForViewer,aggregateTasks,groupTasksByWorkspace,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary,isOwnerWallet,adminAccessState,adminMetricsFromLocal,adminFilterRows,platformFeeBreakdown,normalizeFeeSettings,DEFAULT_FEE_SETTINGS,inviteExpiresAt,isInviteExpired,renewInvite,canLeaveWorkspace,leaveWorkspace,canCancelTask,cancelDraftTask,splitMilestones,revisionState,budgetAllocation,receiptText,createSupportTicket,deadlineLabel,trustSummary,deletionRequestText,ASSET_ORDER,normalizeAsset,assetOf,feeRevenueByAsset,trustlineState,recommendedAsset}from"./logic.js?v=52";
+import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,signMessage as kitSignMsg,disconnectWallet as kitDisconnect}from"./wallet.js?v=52";
+import{OWNER_WALLETS,PLATFORM_FEE_WALLET,ASSETS,DEFAULT_ASSET,USDC_TESTNET_ISSUER,CIRCLE_FAUCET_URL}from"./config.js?v=52";
+import{backendConfigured,getBackendConfig,validateBackendConfig,saveBackendConfig,clearBackendConfig,testBackendConnection,hasSession,requestLoginNonce,verifyWalletSignature,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,respondInviteBackend,myInvites,postNotification,myNotifications,postRating,postDeliverable,postAppealMessage,postChatMessageBackend,pullChatMessages,markChatReadBackend,subscribeChatMessages,syncWorkspaceRecords,ensureWalletProfile,updateWalletProfile,findProfileByWallet,uploadProfilePicture,adminCheck,adminFetchAll,adminUpdateRow,adminUpdateByWallet,adminAudit,adminSaveSetting,fetchPlatformSettings,recordPlatformFee}from"./backend.js?v=52";
 const $=id=>document.getElementById(id);
 const SDK=window.StellarSdk||null, NET=SDK?SDK.Networks.TESTNET:"Test SDF Network ; September 2015";
 const horizon=SDK?new SDK.Horizon.Server("https://horizon-testnet.stellar.org"):null;
@@ -254,6 +254,23 @@ async function secureSignIn(me){
   const signature=await kitSignMsg(loginMessage(me,nonce),me);
   await verifyWalletSignature(me,nonce,signature);
 }
+
+function showConnectModal(btn){
+  if(mode==="wallet"&&walletAddr){location.hash="#app/overview";return}
+  $("modalTitle").textContent="Connect Wallet";
+  $("modalBody").innerHTML=`
+    <div class="albedo-option">
+      <span class="albedo-option-icon" aria-hidden="true">${icon("wallet","ic ic-lg")}</span>
+      <div><b>Albedo</b><p>Connect Albedo, then approve one sign-in message to sync invites/chat. No extra password.</p></div>
+    </div>
+    <p class="formnote">Albedo is a web signer — nothing to install. The sign-in message only proves this wallet is yours; it does not move funds. Locking or claiming money always asks for a separate transaction approval.</p>`;
+  const modal=$("modal");modal.classList.remove("hidden");modal.classList.add("orbit-open");modal.style.setProperty("display","grid","important");
+  const confirm=$("modalConfirm"),cancel=$("modalCancel");
+  confirm.textContent="Continue with Albedo";cancel.textContent="Cancel";
+  const finish=()=>{modal.classList.add("hidden");modal.classList.remove("orbit-open");modal.style.removeProperty("display");confirm.textContent="Confirm & sign";cancel.textContent="Cancel"};
+  confirm.onclick=async()=>{finish();await connectWallet(btn||confirm)};
+  cancel.onclick=finish;
+}
 async function connectWallet(btn){
   const done=busy(btn,"Opening Albedo…");
   try{
@@ -281,10 +298,10 @@ async function connectWallet(btn){
   }finally{done();render()} // re-render after busy() restores button label, so hero shows Open Dashboard
 }
 document.querySelectorAll("[data-connect]").forEach(b=>{
-  b.onclick=()=>connectWallet(b);
+  b.onclick=()=>showConnectModal(b);
   b.addEventListener("pointerenter",preloadWallet,{once:true});
 });
-{const cb=$("connectBtn");if(cb)cb.onclick=e=>connectWallet(e.currentTarget);}
+{const cb=$("connectBtn");if(cb)cb.onclick=e=>showConnectModal(e.currentTarget);}
 if("requestIdleCallback" in window)requestIdleCallback(preloadWallet,{timeout:4000});
 else setTimeout(preloadWallet,1500);
 
@@ -340,7 +357,7 @@ function setCreateAsset(code,manual=false){
   const input=$("wsAsset");if(input)input.value=asset;
   document.querySelectorAll("[data-create-asset]").forEach(b=>{
     const on=b.dataset.createAsset===asset;
-    b.classList.toggle("selected",on);b.setAttribute("aria-pressed",on?"true":"false");
+    b.classList.toggle("selected",on);b.setAttribute("aria-checked",on?"true":"false");
   });
   if($("wsBudgetUnit"))$("wsBudgetUnit").textContent=asset;
   document.querySelectorAll(".alloc-unit").forEach(e=>e.textContent=asset);
@@ -354,28 +371,86 @@ function updateAssetWarning(){
   if(!createAssetStates){box.textContent=myAddr()?"Checking your USDC and XLM balances…":"Connect & sign in securely to see your USDC and XLM balances, then lock the asset you hold.";box.className="asset-balance-note";return}
   const st=createAssetStates[asset]||{has:false,balance:0};
   const need=budget+(asset==="XLM"&&budget?1:0);
-  if(asset==="USDC"&&!st.has){box.innerHTML=icon("alert")+" <b>No USDC trustline yet.</b> Add the USDC trustline below, then use the Circle faucet (Stellar Testnet) or choose XLM.";box.className="asset-balance-note warn";return}
-  if(budget&&st.balance<need){box.innerHTML=icon("alert")+` <b>Insufficient ${asset}:</b> you hold ${st.balance} ${asset}, budget needs ${budget} ${asset}${asset==="XLM"?" plus about 1 XLM account reserve":""}. Lower the budget, fund ${asset}, or choose the asset you hold.`;box.className="asset-balance-note warn";return}
+  if(asset==="USDC"&&!st.has){box.innerHTML=icon("alert")+" <b>No USDC trustline yet.</b> Add the USDC trustline, then get test USDC from the Circle faucet (Stellar Testnet) — or choose XLM."+faucetActionButtons("usdc");box.className="asset-balance-note warn";return}
+  if(budget&&st.balance<need){box.innerHTML=icon("alert")+` <b>Insufficient ${asset}:</b> you hold ${st.balance} ${asset}, budget needs ${budget} ${asset}${asset==="XLM"?" plus about 1 XLM account reserve":""}. Get test ${asset} from the faucet, lower the budget, or choose the asset you hold.`+faucetActionButtons(asset==="USDC"?"usdc":"xlm");box.className="asset-balance-note warn";return}
   box.innerHTML=icon("check")+` You hold <b>${st.balance} ${asset}</b>${asset==="USDC"?" with trustline ready":""}. ${budget?"Budget fits this balance.":"Enter a budget to check it fits."}`;
   box.className="asset-balance-note ok";
 }
+
+let usdcFaucetPoll=null;
+function renderUsdcStatusSteps(){
+  const el=$("usdcStatusSteps");if(!el)return;
+  const addr=myAddr(),st=createAssetStates;
+  if(!addr){el.innerHTML=`<div class="usdc-status-head">${icon("alert")} <b>USDC balance: connect wallet to check</b></div><p>Connect &amp; sign in securely. We will check your XLM balance, USDC trustline and USDC balance, then show the next step.</p>`;return}
+  if(!st){el.innerHTML=`<div class="usdc-status-head">${icon("refresh")} <b>Checking USDC balance…</b></div><p>Reading your Stellar testnet account balances.</p>`;return}
+  const xlm=st.XLM||{balance:0},usdc=st.USDC||{has:false,balance:0};
+  const step=(done,label,detail)=>`<li class="${done?"done":"pending"}"><span>${done?icon("check"):icon("clock")}</span><div><b>${label}</b><small>${detail}</small></div><em>${done?"Completed":"Pending"}</em></li>`;
+  el.innerHTML=`
+    <div class="usdc-status-head">${icon(usdc.balance>0?"check":"alert")} <b>USDC balance: ${usdc.balance} USDC</b><span>${usdc.has?"Trustline ready":"No USDC trustline yet"}</span></div>
+    ${!usdc.has?`<p class="usdc-status-alert"><b>Circle faucet cannot arrive yet.</b> Your wallet has ${xlm.balance} XLM but no USDC trustline, so Stellar cannot credit test USDC to it. Add the USDC trustline first, then use the Circle faucet.</p>`:
+      usdc.balance>0?`<p>Test USDC has arrived. You can lock USDC now.</p>`:
+      `<p>Trustline is ready, but USDC balance is still 0. Use the Circle faucet (choose USDC + Stellar Testnet), then tap Refresh balance.</p>`}
+    <ol class="usdc-status-steps">
+      ${step(xlm.balance>0,"1 · Friendbot XLM",xlm.balance>0?xlm.balance+" test XLM in wallet":"No test XLM yet — use Friendbot first")}
+      ${step(usdc.has,"2 · Add USDC trustline",usdc.has?"Verified issuer "+USDC_TESTNET_ISSUER:"Not added — this must be signed before Circle can send USDC")}
+      ${step(usdc.balance>0,"3 · Circle faucet USDC",usdc.balance>0?usdc.balance+" test USDC received":"Waiting for test USDC to arrive")}
+    </ol>
+    <div class="toolbtns">
+      ${!usdc.has?`<button type="button" class="btn primary" data-faucet-action="trustline">${icon("link")} Add USDC trustline first</button>`:""}
+      <a class="btn ${usdc.has?"primary":"ghost"} ${!usdc.has?"is-disabled":""}" data-circle-faucet href="${CIRCLE_FAUCET_URL}" target="_blank" rel="noopener" aria-disabled="${!usdc.has}">${icon("external")} ${usdc.has?"Circle faucet — Get test USDC":"Circle faucet — add trustline first"}</a>
+      <button type="button" class="btn ghost" data-refresh-usdc-balance>${icon("refresh")} Refresh balance</button>
+    </div>`;
+}
+async function refreshUsdcBalance(btn){
+  const done=btn?busy(btn,"Refreshing…"):null;
+  try{await refreshCreateAssetBalances();dashFaucetCache.at=0;renderDashFaucetBanner();
+    const usdc=createAssetStates?.USDC;
+    if(usdc)toast(usdc.has?("USDC balance refreshed: "+usdc.balance+" USDC"):("USDC balance: 0 — no USDC trustline yet. Add the trustline first."));
+  }finally{if(done)done()}
+}
+function startUsdcFaucetPolling(){
+  if(usdcFaucetPoll)clearInterval(usdcFaucetPoll);
+  let tries=0;
+  usdcFaucetPoll=setInterval(async()=>{
+    tries++;await refreshCreateAssetBalances();
+    if((createAssetStates?.USDC?.balance||0)>0||tries>=24){clearInterval(usdcFaucetPoll);usdcFaucetPoll=null;
+      if((createAssetStates?.USDC?.balance||0)>0)toast("Test USDC arrived: "+createAssetStates.USDC.balance+" USDC");}
+  },5000);
+}
+document.addEventListener("click",e=>{
+  const r=e.target.closest("[data-refresh-usdc-balance]");
+  if(r){e.preventDefault();refreshUsdcBalance(r);return}
+  const c=e.target.closest("[data-circle-faucet],a[href=\""+CIRCLE_FAUCET_URL+"\"]");
+  if(!c)return;
+  if(myAddr()&&createAssetStates&&!createAssetStates.USDC?.has){
+    e.preventDefault();
+    toast("Add USDC trustline first — Circle faucet cannot arrive until your wallet can hold USDC.",true);
+    renderUsdcStatusSteps();
+    document.querySelector("[data-faucet-action=\"trustline\"]")?.focus();
+    return;
+  }
+  startUsdcFaucetPolling();
+});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&myAddr())refreshCreateAssetBalances()});
+window.addEventListener("focus",()=>{if(myAddr())refreshCreateAssetBalances()});
 async function refreshCreateAssetBalances(){
   const addr=myAddr();
   const note=$("wsAssetRecommend");
-  if(!addr){createAssetStates=null;updateAssetWarning();return}
+  if(!addr){createAssetStates=null;document.querySelectorAll("[data-asset-balance]").forEach(el=>el.textContent="Connect wallet to check balance");updateAssetWarning();renderUsdcStatusSteps();return}
   const bs=await accountBalances(addr);
-  if(!bs){if(note)note.textContent="Could not check balances right now. You can still choose USDC or XLM; signing checks again.";return}
+  if(!bs){if(note)note.textContent="Could not check balances right now. Tap Refresh balance to retry; signing checks again.";renderUsdcStatusSteps();return}
   createAssetStates={USDC:trustlineState(bs,"USDC",USDC_TESTNET_ISSUER),XLM:trustlineState(bs,"XLM",null)};
   for(const code of ASSET_ORDER){
     const el=document.querySelector(`[data-asset-balance="${code}"]`);
     const st=createAssetStates[code];
-    if(el)el.innerHTML=code==="USDC"?(st.has?`Balance <b>${st.balance} USDC</b> · Trustline ready`:`Balance <b>0 USDC</b> · No trustline yet`):`Balance <b>${st.balance} XLM</b> · No trustline needed`;
+    if(el)el.innerHTML=code==="USDC"?(st.has?`Balance <b>${st.balance} USDC</b> · Trustline ready`:`Balance <b>0 USDC</b> · No USDC trustline yet`):`Balance <b>${st.balance} XLM</b> · No trustline needed`;
   }
   const rec=recommendedAsset(createAssetStates);
   document.querySelectorAll("[data-asset-recommended]").forEach(e=>e.classList.toggle("hidden",e.dataset.assetRecommended!==rec.asset));
   if(note)note.innerHTML=icon("spark")+" <b>Recommended: "+rec.asset+".</b> "+esc(rec.reason);
   if(!createAssetManual)setCreateAsset(mode==="demo"?"XLM":rec.asset,false);
   else updateAssetWarning();
+  renderUsdcStatusSteps();
 }
 async function addUsdcTrustline(btn){
   const addr=myAddr();
@@ -390,8 +465,8 @@ async function addUsdcTrustline(btn){
     const tx=await buildTx(addr,SDK.Operation.changeTrust({asset:sdkAsset("USDC")}));
     const result=await signAndSubmit(tx,addr,"Adding USDC trustline");
     recordTx("USDC trustline added",result.hash,"0","USDC");
-    toast("USDC trustline added. Now use the Circle faucet and choose Stellar Testnet.");
-    refreshCreateAssetBalances();
+    toast("USDC trustline added — step 2 completed. Now use the Circle faucet: choose USDC + Stellar Testnet, then Refresh balance.");
+    await refreshCreateAssetBalances();renderUsdcStatusSteps();
   }catch(e){toast(isUserRejection(e)?"Cancelled in wallet — no trustline added.":friendlyError(e),true)}
   finally{done();render()}
 }
@@ -405,6 +480,49 @@ function bindCreateWorkspaceBtn(){
     });
   });
 }
+
+/* ---------- v52 faucet visibility: dashboard banner + warning actions ---------- */
+function faucetActionButtons(kind){
+  if(kind==="xlm")return `<span class="faucet-warning-actions"><button type="button" class="btn primary small" data-faucet-action="friendbot">${icon("droplet")} Get test XLM</button></span>`;
+  return `<span class="faucet-warning-actions"><button type="button" class="btn primary small" data-faucet-action="trustline">${icon("link")} Add USDC trustline first</button><a class="btn ghost small" data-circle-faucet href="${CIRCLE_FAUCET_URL}" target="_blank" rel="noopener">${icon("external")} Then Circle faucet</a><button type="button" class="btn ghost small" data-refresh-usdc-balance>${icon("refresh")} Refresh balance</button></span>`;
+}
+let dashFaucetCache={key:"",at:0};
+async function renderDashFaucetBanner(){
+  const el=$("dashFaucetBanner");if(!el)return;
+  const addr=myAddr();
+  const empty=!workspaces.length;
+  const key=(addr||"none")+"|"+(empty?"empty":"has")+"|"+mode;
+  if(dashFaucetCache.key===key&&Date.now()-dashFaucetCache.at<60000&&el.innerHTML)return;
+  dashFaucetCache={key,at:Date.now()};
+  let show=empty||!addr,reason=empty?"No workspace yet — get free test funds, then create your first space.":"Connect & sign in securely, then get free test funds for your wallet.";
+  if(addr&&mode!=="demo"){
+    const bs=await accountBalances(addr);
+    if(bs){
+      const usdc=trustlineState(bs,"USDC",USDC_TESTNET_ISSUER),xlm=trustlineState(bs,"XLM",null);
+      const low=!usdc.has||usdc.balance<1||xlm.balance<2;
+      show=empty||low;
+      reason=!usdc.has?"Your wallet has no USDC trustline yet. Add it, then use the Circle faucet on Stellar Testnet.":
+        usdc.balance<1?"Your test USDC balance is low ("+usdc.balance+" USDC). Top up from the Circle faucet on Stellar Testnet.":
+        xlm.balance<2?"Your test XLM balance is low ("+xlm.balance+" XLM). Top up free from Friendbot.":
+        "Get free test funds, then create your first space.";
+    }
+  }
+  if(!show){el.innerHTML="";el.classList.add("hidden");return}
+  el.classList.remove("hidden");
+  el.innerHTML=`<div class="dash-faucet-copy"><span class="create-mode-icon" aria-hidden="true">${icon("droplet","ic ic-lg")}</span><div><b>Get test USDC/XLM</b><p>${esc(reason)} Steps: 1 Friendbot XLM · 2 Add USDC trustline · 3 Circle faucet (Stellar Testnet).</p></div></div>
+    <div class="dash-faucet-actions">
+      <button type="button" class="btn ghost" data-faucet-action="friendbot">${icon("droplet")} 1 · Friendbot XLM</button>
+      <button type="button" class="btn ghost" data-faucet-action="trustline">${icon("link")} 2 · Add USDC trustline</button>
+      <a class="btn primary" data-circle-faucet href="${CIRCLE_FAUCET_URL}" target="_blank" rel="noopener">${icon("external")} 3 · Get test USDC</a>
+      <button type="button" class="btn ghost" data-refresh-usdc-balance>${icon("refresh")} Refresh balance</button>
+    </div>`;
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-faucet-action]");if(!b)return;
+  e.preventDefault();e.stopPropagation();
+  if(b.dataset.faucetAction==="friendbot")fundWallet(b).then(()=>{dashFaucetCache.at=0;renderDashFaucetBanner();refreshCreateAssetBalances()});
+  if(b.dataset.faucetAction==="trustline")addUsdcTrustline(b).then(()=>{dashFaucetCache.at=0;renderDashFaucetBanner()});
+});
 function renderCreateWorkspaceForm(isApp){
   const mount=$("createWorkspaceMount");if(!mount)return;
   if(!isApp){mount.innerHTML="";return}
@@ -430,21 +548,24 @@ function renderCreateWorkspaceForm(isApp){
       <label>Lock which asset? Choose what you hold</label>
       <input type="hidden" id="wsAsset" value="${DEFAULT_ASSET}">
       <div class="asset-choice-grid" role="group" aria-label="Payment asset">
-        ${ASSETS.map(a=>`<button type="button" class="asset-choice-card${a.code===DEFAULT_ASSET?" selected":""}" data-create-asset="${a.code}" aria-pressed="${a.code===DEFAULT_ASSET}">
+        ${ASSETS.map(a=>`<div class="asset-choice-card${a.code===DEFAULT_ASSET?" selected":""}" data-create-asset="${a.code}" role="radio" tabindex="0" aria-checked="${a.code===DEFAULT_ASSET}" aria-label="Lock ${a.code}">
           <span class="asset-choice-icon" aria-hidden="true">${icon(a.code==="USDC"?"banknote":"coins","ic ic-lg")}</span>
-          <span class="asset-choice-copy"><b>${a.code}</b><small>${a.code==="USDC"?"Circle dollar — stable amount":"Stellar network asset"}</small><small data-asset-balance="${a.code}">Balance checking…</small></span>
+          <span class="asset-choice-copy"><b>${a.code}</b><small>${a.code==="USDC"?"Circle dollar — stable amount":"Stellar network asset"}</small><small data-asset-balance="${a.code}">Balance checking…</small>
+          ${a.code==="USDC"?`<a class="btn primary small asset-faucet-btn" data-usdc-faucet-btn data-circle-faucet href="${CIRCLE_FAUCET_URL}" target="_blank" rel="noopener">${icon("droplet")} Get test USDC</a>`:`<button type="button" class="btn ghost small asset-faucet-btn" data-faucet-action="friendbot">${icon("droplet")} Get test XLM</button>`}</span>
           <span class="asset-recommended hidden" data-asset-recommended="${a.code}">Recommended</span>
-        </button>`).join("")}
+        </div>`).join("")}
       </div>
       <p class="formnote" id="wsAssetRecommend">${icon("spark")} Connect & sign in securely and we will recommend USDC or XLM from the balance you actually hold.</p>
       <p class="formnote" id="wsAssetWarn"></p>
       <div id="wsAssetBalanceWarn" class="asset-balance-note" aria-live="polite"></div>
       <div class="usdc-faucet-panel">
-        <div class="usdc-faucet-head"><span class="create-mode-icon" aria-hidden="true">${icon("droplet","ic ic-lg")}</span><div><b>Need test funds?</b><p>1. Friendbot gives free test XLM. 2. Add the USDC trustline. 3. Circle faucet gives test USDC on Stellar Testnet.</p></div></div>
+        <div id="usdcStatusSteps" class="usdc-status" aria-live="polite"></div>
+        <div class="usdc-faucet-head"><span class="create-mode-icon" aria-hidden="true">${icon("droplet","ic ic-lg")}</span><div><b>Get test USDC/XLM</b><p>1. Friendbot gives free test XLM. 2. Add the USDC trustline. 3. Circle faucet gives test USDC on Stellar Testnet.</p></div></div>
         <div class="toolbtns">
           <button type="button" class="btn ghost" id="createFriendbotBtn">${icon("droplet")} Friendbot — free test XLM</button>
           <button type="button" class="btn ghost" id="createTrustlineBtn">${icon("link")} Add USDC trustline</button>
-          <a class="btn primary" href="${CIRCLE_FAUCET_URL}" target="_blank" rel="noopener">${icon("external")} Circle USDC faucet</a>
+          <a class="btn primary" data-circle-faucet href="${CIRCLE_FAUCET_URL}" target="_blank" rel="noopener">${icon("external")} Circle USDC faucet</a>
+          <button type="button" class="btn ghost" data-refresh-usdc-balance>${icon("refresh")} Refresh balance</button>
         </div>
         <p class="formnote">Circle faucet: choose <b>USDC</b> and <b>Stellar Testnet</b>, paste your wallet address. Verified testnet issuer: <span class="issuer">${USDC_TESTNET_ISSUER}</span></p>
       </div>
@@ -455,7 +576,11 @@ function renderCreateWorkspaceForm(isApp){
       <p class="formnote">Anyone can create a space — then invite freelancers in and agree each task's amount and terms.</p>`;
   bindCreateWorkspaceBtn();
   document.querySelectorAll("[data-create-mode]").forEach(b=>b.onclick=()=>setCreateMode(b.dataset.createMode));
-  document.querySelectorAll("[data-create-asset]").forEach(b=>b.onclick=()=>{setCreateAsset(b.dataset.createAsset,true);toast(b.dataset.createAsset+" selected — lock "+b.dataset.createAsset+" for this space.")});
+  document.querySelectorAll("[data-create-asset]").forEach(b=>{
+    const pick=()=>{setCreateAsset(b.dataset.createAsset,true);toast(b.dataset.createAsset+" selected — lock "+b.dataset.createAsset+" for this space.")};
+    b.onclick=e=>{if(e.target.closest("a,button"))return;pick()};
+    b.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick()}};
+  });
   if($("allocAddBtn"))$("allocAddBtn").onclick=()=>{addAllocationRow();toast("Task row added. Enter its name and amount.")};
   if($("wsBudget"))$("wsBudget").addEventListener("input",()=>{updateAllocationSummary();updateAssetWarning()});
   if($("createFriendbotBtn"))$("createFriendbotBtn").onclick=e=>fundWallet(e.currentTarget).then(()=>refreshCreateAssetBalances());
@@ -1253,8 +1378,8 @@ function renderWalletHeader(){
   if(nav){
     nav.innerHTML=st.connected?walletPillHTML(st)+disconnectBtnHTML(st)
       :reconnecting?`<button class="btn primary small" disabled aria-busy="true"><span class="spinner"></span>Reconnecting wallet…</button>`
-      :`<button class="btn primary small" data-connect>Connect & sign in securely</button>`;
-    const cb=nav.querySelector("[data-connect]");if(cb)cb.onclick=()=>connectWallet(cb);
+      :`<button class="btn primary small header-connect" data-connect>${icon("wallet")} Connect Wallet</button>`;
+    const cb=nav.querySelector("[data-connect]");if(cb)cb.onclick=()=>showConnectModal(cb);
   }
   // Dashboard connect bar: Connect button becomes the address pill,
   // existing Disconnect button sits right after it.
@@ -1264,7 +1389,7 @@ function renderWalletHeader(){
       connectBtn.outerHTML=walletPillHTML(st,"dashpill").replace('class="walletpill','id="connectBtn" class="walletpill');
     }else if(connectBtn.classList.contains("walletpill")){
       connectBtn.outerHTML=`<button class="btn primary" id="connectBtn">${icon('shield')} Connect & sign in securely</button>`;
-      $("connectBtn").onclick=e=>connectWallet(e.currentTarget);
+      $("connectBtn").onclick=e=>showConnectModal(e.currentTarget);
     }
   }
   if(demoBtn)demoBtn.classList.toggle("hidden",st.connected);
@@ -1275,7 +1400,7 @@ function renderWalletHeader(){
   document.querySelectorAll("[data-connect]").forEach(b=>{
     if(b.closest("#navWallet"))return;
     b.innerHTML=st.connected?icon("check")+` ${esc(st.label)} — Open Dashboard`:icon("wallet")+" Connect & sign in securely";
-    b.onclick=()=>{if(headerState(mode,myAddr()).connected)location.hash="#app";else connectWallet(b)};
+    b.onclick=()=>{if(headerState(mode,myAddr()).connected)location.hash="#app";else showConnectModal(b)};
   });
   return st;
 }
@@ -1297,7 +1422,7 @@ async function renderAccount(){
         <span>${esc(pr.plan?.reason||"Reconnect without picking your wallet again.")}</span>
         <button class="btn primary small" id="reconnectBtn">${icon('shield')} Reconnect wallet</button>
         <button class="btn ghost small" id="forgetSessionBtn">Forget saved session</button>`;
-    const rb=$("reconnectBtn");if(rb)rb.onclick=()=>connectWallet(rb);
+    const rb=$("reconnectBtn");if(rb)rb.onclick=()=>showConnectModal(rb);
     const rd=$("resumeDemoBtn");if(rd)rd.onclick=()=>startDemo(rd);
     const fb=$("forgetSessionBtn");if(fb)fb.onclick=()=>{clearWalletSession();render();toast("Saved session forgotten")};
     $("fundBtn").classList.add("hidden");return;
@@ -1320,6 +1445,7 @@ async function renderAccount(){
 function defaultDeadline(mins=60){const d=new Date(Date.now()+mins*60000);d.setSeconds(0,0);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}
 let dashQuery="",dashFilter="all",overviewAnimated=false,taskScope="all"; // v34: all | mine | unassigned
 function renderOverview(){
+  renderDashFaucetBanner();
   const t=dashboardTotals(visibleWorkspaces(),nowUnix());
   // v41 dashboard 8 boxes: plain-text labels only in attributes (icon HTML must never enter attributes)
   const money=[
@@ -1734,13 +1860,13 @@ function renderOnboarding(){
   $("onboardDismiss").onclick=()=>{localStorage.setItem("orbit_onboard_dismissed","1");card.remove();toast("Guide dismissed You can still use Docs / Guide any time.")};
   $("onboardSkip").onclick=()=>{onboardSkipped=true;sessionStorage.setItem("orbit_onboard_skipped","1");card.remove()};
   const nx=$("onboardNext");
-  if(nx&&p.next?.key==="connect")nx.onclick=e=>{e.preventDefault();location.hash="#app/overview";connectWallet(nx)};
+  if(nx&&p.next?.key==="connect")nx.onclick=e=>{e.preventDefault();location.hash="#app/overview";showConnectModal(nx)};
 }
 
 
 /* ---------- Wire up ---------- */
-document.querySelectorAll("[data-connect]").forEach(b=>b.onclick=()=>connectWallet(b));
-$("connectBtn").onclick=e=>connectWallet(e.currentTarget);
+document.querySelectorAll("[data-connect]").forEach(b=>b.onclick=()=>showConnectModal(b));
+$("connectBtn").onclick=e=>showConnectModal(e.currentTarget);
 $("demoBtn").onclick=e=>startDemo(e.currentTarget);
 {const x=$("exitDemoBtn");if(x)x.onclick=()=>disconnectWallet();}
 $("fundBtn").onclick=e=>fundWallet(e.currentTarget);

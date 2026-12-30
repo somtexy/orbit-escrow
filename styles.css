@@ -1159,3 +1159,85 @@ input,select,textarea{max-width:100%;min-width:0;box-sizing:border-box}
 /* v51 clean toast — small, not a blocking box */
 .toast{bottom:18px;padding:11px 16px;border-radius:12px;font-size:14px;line-height:1.4;max-width:min(92vw,420px);font-weight:600}
 @media(max-width:760px){.toast{left:14px;right:14px;bottom:96px;transform:none;max-width:none}}
+
+/* ---------- v52 USDC faucet visibility ---------- */
+.nav-faucet{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border:1px solid rgba(45,212,191,.55);border-radius:999px;background:rgba(20,184,166,.14);color:#99f6e4!important;font-weight:800;white-space:nowrap}
+.nav-faucet:hover{background:rgba(20,184,166,.24)}
+.hero-btns .faucet-cta{order:2}
+.faucet36{margin-top:56px}
+.faucet-steps{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0;margin:0 0 18px}
+.faucet-steps li{display:flex;gap:10px;align-items:flex-start;min-width:0;padding:12px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.03)}
+.faucet-steps li>span{flex:0 0 28px;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#14b8a6,#7c5cff);color:#fff;font-weight:900;line-height:1}
+.faucet-steps b{display:block;font-size:14.5px}.faucet-steps small{display:block;color:var(--muted);line-height:1.4;margin-top:2px;overflow-wrap:anywhere}
+.dash-faucet-banner{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;padding:18px;margin:0 0 18px;border:1px solid rgba(45,212,191,.5);border-radius:20px;background:linear-gradient(135deg,rgba(20,184,166,.16),rgba(124,92,255,.12));min-width:0}
+.dash-faucet-banner.hidden{display:none}
+.dash-faucet-copy{display:flex;gap:14px;align-items:center;min-width:0;flex:1 1 320px}
+.dash-faucet-copy b{font-size:17px}.dash-faucet-copy p{color:var(--muted);margin:4px 0 0;line-height:1.5}
+.dash-faucet-actions{display:flex;gap:9px;flex-wrap:wrap;min-width:0}
+.asset-choice-card{cursor:pointer}
+.asset-choice-card:focus-visible{outline:2px solid #2dd4bf;outline-offset:2px}
+.asset-faucet-btn{margin-top:9px;align-self:flex-start}
+.faucet-warning-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.faucet-first-card{border-color:rgba(45,212,191,.5)}
+.tools-faucet-steps{margin-top:14px}
+.tools-divider{flex-basis:100%;height:1px;background:var(--line);margin:6px 0}
+@media(max-width:900px){.navlinks .nav-faucet{padding:7px 10px}}
+@media(max-width:700px){
+ .faucet-steps{grid-template-columns:1fr}
+ .dash-faucet-banner{align-items:stretch}
+ .dash-faucet-actions .btn{flex:1 1 100%;justify-content:center}
+ .hero-btns .faucet-cta{width:100%;justify-content:center}
+}
+
+/* v52 USDC trustline status — why faucet has not arrived */
+.usdc-status{border:1px solid rgba(251,191,36,.45);border-radius:16px;padding:14px;margin:0 0 14px;background:rgba(251,191,36,.06);min-width:0}
+.usdc-status-head{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.usdc-status-head span{color:var(--muted)}
+.usdc-status p{color:var(--muted);line-height:1.55;margin:8px 0}
+.usdc-status-alert{color:#fde68a!important}
+.usdc-status-steps{list-style:none;padding:0;margin:10px 0;display:grid;gap:8px}
+.usdc-status-steps li{display:flex;gap:10px;align-items:center;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.025)}
+.usdc-status-steps li>span{flex:0 0 30px;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.07)}
+.usdc-status-steps li.done>span{background:rgba(20,184,166,.25);color:#5eead4}
+.usdc-status-steps li.pending>span{color:#fbbf24}
+.usdc-status-steps div{flex:1;min-width:0}.usdc-status-steps b{display:block}.usdc-status-steps small{display:block;color:var(--muted);line-height:1.4;overflow-wrap:anywhere}
+.usdc-status-steps em{font-style:normal;font-weight:800;font-size:12.5px;color:#fbbf24;white-space:nowrap}
+.usdc-status-steps li.done em{color:#5eead4}
+.btn.is-disabled{opacity:.55}
+@media(max-width:560px){.usdc-status-steps em{display:none}}
+
+@media(max-width:430px){
+ .nav{gap:6px;padding:10px}
+ .logo{font-size:17px;gap:6px;flex:none}
+ .logoimg{width:30px;height:30px}
+ .navcta{gap:6px;margin-left:auto}
+ .navcta .btn{font-size:11.5px;padding:8px 9px;white-space:nowrap}
+ .menubtn{flex:none}
+}
+.hero-btns .btn[data-connect]{order:1}.hero-btns .faucet-cta{order:2}.hero-btns .btn.ghost{order:3}.hero-btns .text-link{order:4}
+@media(max-width:1500px){.navlinks{gap:18px}.navlinks a[data-nav="docs"],.navlinks a[data-nav="faq"]{display:none}}
+@media(max-width:1220px){.nav .netpill{display:none}}
+
+/* v52 header connect short + Albedo explanation modal */
+.header-connect{white-space:nowrap}
+.albedo-option{display:flex;gap:14px;align-items:flex-start;padding:16px;border:1px solid rgba(45,212,191,.5);border-radius:16px;background:rgba(20,184,166,.08);margin-bottom:12px}
+.albedo-option-icon{flex:0 0 48px;width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(135deg,#14b8a6,#7c5cff);color:#fff}
+.albedo-option b{font-size:17px}.albedo-option p{color:var(--muted);line-height:1.55;margin:4px 0 0}
+@media(max-width:430px){
+ .nav{flex-wrap:nowrap}
+ .nav .logo{flex:0 1 auto;min-width:0}
+ .navcta{flex:0 0 auto}
+ .header-connect{font-size:12px;padding:9px 11px}
+}
+@media(max-width:340px){
+ .nav{padding:9px 8px;gap:5px}
+ .nav .logo{font-size:15px;gap:5px}
+ .nav .logoimg{width:27px;height:27px}
+ .header-connect{font-size:11px;padding:8px 8px}
+ .menubtn{width:36px;height:36px;flex:none}
+}
+@media(max-width:340px){
+ .nav .logo{font-size:13.5px;letter-spacing:-.02em}
+ .header-connect{font-size:10.5px;padding:8px 7px;gap:5px}
+ .header-connect .ic{display:none}
+}

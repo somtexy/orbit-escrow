@@ -245,3 +245,14 @@ v50: USDC/XLM only — creator locks whichever they hold (balances/trustline sho
 
 ## v51 profile cleanup
 Normal users see Account sync and Sign in securely only. Backend connection setup and health are owner-only in Admin System. Invite while signed out opens Sign in securely first modal and retries automatically after sign-in.
+
+
+## v52 USDC faucet visibility
+
+USDC on Stellar testnet faucet is impossible to miss: homepage hero secondary button “Get test USDC/XLM”, dedicated faucet section immediately after the trust strip, nav/footer links, Dashboard empty/low-balance banner, Create Workspace USDC card + insufficient-USDC warning faucet buttons, and Testnet Tools faucet first card. Steps everywhere: 1 Friendbot free test XLM → 2 Add USDC trustline (verified issuer) → 3 Circle faucet, choose USDC + Stellar Testnet. Cache-bust `?v=52`.
+
+
+USDC balance area now explains a 0 balance honestly: if the wallet has XLM but no USDC trustline, it shows “USDC balance: 0 · No USDC trustline yet”, completed/pending steps (Friendbot XLM → Add USDC trustline → Circle faucet), blocks the Circle step until the trustline is signed, and provides Refresh balance plus auto-refresh after trustline signing, faucet return, window focus and polling.
+
+
+Header button is short “Connect Wallet” only (no long sign-in text overlapping the logo on mobile). Tapping it opens a connect modal explaining under the Albedo option: connect Albedo, then approve one sign-in message to sync invites/chat, no extra password.
