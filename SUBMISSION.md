@@ -179,3 +179,6 @@ Deliverable type options all available (Figma, Google Drive, GitHub, live previe
 Backend: Supabase schema/RLS/realtime/storage + verify-wallet Edge Function + sync client complete in repo; live connection needs project URL/anon key (BACKEND-SETUP.md). Local Mode labelled honestly until connected.
 
 Identity: wallet address is identity; Albedo password/signing is enough, no extra password/KYC burden.
+## v36 update (30 Dec)
+
+Professional landing-page redesign with explicit positioning: private workspace escrow for clients and freelancers who already agreed, signed workspace funding, optional tasks, deliverables through the platform, workspace chat, 2-of-3 dispute path, non-custodial Stellar claimable balances, and honest testnet demo/faucet. Homepage previews link to separate pages; dashboard remains separate.

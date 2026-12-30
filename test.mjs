@@ -391,7 +391,7 @@ t("v27 Albedo-only picker, final overlay sweep, connected-state fix",()=>{
   const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
   const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
-  assert(wallet.includes('import("./wallet-kit.bundle.js?v=35")'),"kit bundled locally");
+  assert(wallet.includes('import("./wallet-kit.bundle.js?v=36")'),"kit bundled locally");
   assert(wallet.includes("new AlbedoModule()"),"Albedo registered");
   for(const m of["xBullModule","WalletConnectModule","FreighterModule","LobstrModule","HanaModule","RabetModule"])
     assert(!wallet.includes(m),m+" removed — Albedo only (v26 spec)");
@@ -410,7 +410,7 @@ t("v27 Albedo-only picker, final overlay sweep, connected-state fix",()=>{
   assert(css.includes("flex-wrap:wrap")&&css.includes(".sidenav a"),"mobile nav wraps, no overflow");
   assert(html.includes("Try Demo — no wallet, test data")&&html.includes("demoBanner"),"demo clearly separated entry+banner");
   assert(app.includes("visibleWorkspaces")&&app.includes("demo:true"),"demo data filtered from main product");
-  assert(html.includes("styles.css?v=35")&&html.includes("app.js?v=35"),"v35 cache bust");
+  assert(html.includes("styles.css?v=36")&&html.includes("app.js?v=36"),"v36 cache bust");
   assert(css.includes("v27 FINAL mobile overlay sweep"),"v27 overlay sweep present");
   assert(css.includes("overflow-x:clip"),"page overflow clipped");
   assert(css.includes("calc(100vw - 20px)"),"picker sheet equal margins");
@@ -706,5 +706,22 @@ t("v35 wallet profile: create/load/edit, identity across spaces",()=>{
   assert(app.includes("avatarHTML(m.address")&&app.includes("avatarHTML(m.by"),"members/chat avatar identity");
   assert(app.includes("submitted by ${esc(profileFor(d.by"),"deliverable submitter identity");
   assert(app.includes("Your wallet profile")&&app.includes("profDisplayName"),"profile screen edit");
+});
+t("v36 professional landing page positioning and structure",()=>{
+  const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
+  const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
+  const home=html.split('id="homeView"')[1].split('id="appView"')[0];
+  for(const phrase of ["already agreed to work together","Private workspace escrow on Stellar","Agree the work","Lock the payment","Deliver with confidence","Payment trust should not depend on blind faith","From agreement to claimed payment","Deliverables through the platform","Workspace chat","2-of-3 agreement","Nobody holds the money","Nigerian &amp; African freelancers","Free to explore","not a public job marketplace","Try the real flow with free test XLM","Your next project deserves"])
+    assert(home.includes(phrase),"v36 homepage states: "+phrase);
+  for(const cls of ["hero36","product-visual","trust-strip","problem-grid","workflow-grid","feature-grid36","audience-grid","security-band","pricing-band","faq36","faucet36","explore-grid","final-cta"])
+    assert(home.includes(cls)&&css.includes("."+cls),"v36 landing structure/style "+cls);
+  assert(home.indexOf('id="faucet"')>home.indexOf('id="faq-preview"'),"faucet professional placement near end, not dominating hero");
+  assert(home.includes('href="#faucet" data-faucet-link'),"faucet findable from hero/nav");
+  for(const bad of ["wsBudget","Sign budget","Create workspace / project","dashscreen","budget"])
+    assert(!home.toLowerCase().includes(bad.toLowerCase()),"homepage no dashboard/funding form: "+bad);
+  for(const pg of ["features","how-it-works","pricing","security","use-cases","docs","faq","support"])
+    assert(home.includes('href="#'+pg+'"'),"homepage previews link separate page "+pg);
+  assert(html.includes("styles.css?v=36")&&html.includes("app.js?v=36"),"v36 cache bust");
+  assert(css.includes("v36 professional landing page"),"v36 design system present");
 });
 console.log(`\n${n}/${n} tests passed`);

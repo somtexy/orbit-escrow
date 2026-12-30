@@ -424,3 +424,6 @@ Backend build (v35): complete Supabase schema (chat, transactions, typed deliver
 Identity: connected wallet address is identity. Albedo password/signing approval inside Albedo is enough — no extra OrbitEscrow password, KYC, or identity form. Backend session uses one wallet signature only.
 
 Wallet profiles: on connect, a profile is created/loaded keyed by Stellar address (backend when configured, local fallback labelled), with display name/avatar/bio/role, spaces/tasks/deliverables/chat identity shown across members, chat and deliverables. No extra password.
+## v36 (30 Dec 2026) — professional landing page
+
+Homepage rebuilt as a serious product landing page: clear private-workspace positioning for clients and freelancers who already agreed, product workspace visual, problem/solution, four-step workflow, feature and audience sections, non-custodial security band, 1% pricing teaser, FAQ, professionally placed testnet faucet, separate-page exploration, and final CTA. Separate pages and dashboard remain separate; no funding form or dashboard content on the homepage. Mobile and laptop design-system sweep across pages.
