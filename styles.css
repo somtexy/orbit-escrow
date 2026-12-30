@@ -959,3 +959,52 @@ button.ovcard:focus-visible{outline:2px solid var(--ov-accent);outline-offset:3p
 @media(max-width:640px){.overview{gap:19px}.ov-grid{gap:11px}button.ovcard{min-height:150px;padding:15px;border-radius:16px}.ov-num{font-size:29px}.ov-ic{width:35px;height:35px;flex-basis:35px}.ov-grouphead span{display:none}}
 .ovcard .ov-top{display:flex}.ovcard .ov-label{display:block}.ovcard .ov-num{display:flex;font-size:34px;color:var(--text)}.ovcard .ov-num>span{font-size:inherit;color:inherit;display:inline}.ovcard .ov-usd{display:block}.ovcard .ov-note{display:block}
 @media(max-width:640px){.ovcard .ov-num{font-size:29px}}
+
+/* ---------- v42 icon placement: every icon perfectly centred in its square ----------
+   Root cause of v41 drift: the old generic ".ovcard span{display:block}" rule
+   out-specified ".ov-ic{display:grid}", so dashboard icons sat top-left in
+   their chips. Rules below use explicit, winning specificity for every icon
+   chip/button site-wide: grid/flex centring, svg display:block, line-height:0. */
+.ovcard .ov-ic,.ovcard .ov-go,.icon-tile,.deliv-ic,.template-icon,.invite-icon,
+.avatar,.wp-avatar,.pv-avatar,.wicon,.num,.security-visual div span{
+  display:grid;place-items:center;align-content:center;justify-content:center;
+  padding:0;line-height:0;text-align:center;box-sizing:border-box}
+.ovcard .ov-ic .ic,.ovcard .ov-go .ic,.icon-tile .ic,.deliv-ic .ic,
+.template-icon .ic,.invite-icon .ic,.avatar .ic,.wp-avatar .ic,.pv-avatar .ic{
+  display:block;margin:0 auto;vertical-align:0;flex:none}
+.ovcard .ov-ic{width:38px;height:38px;flex:0 0 38px}
+.ovcard .ov-ic .ic{width:20px;height:20px}
+.ovcard .ov-go{width:22px;height:22px;flex:0 0 22px}
+.ovcard .ov-go .ic{width:14px;height:14px}
+@media(max-width:640px){.ovcard .ov-ic{width:35px;height:35px;flex-basis:35px}.ovcard .ov-ic .ic{width:19px;height:19px}}
+/* space tabs: icon centred on its own axis, text block beside it */
+.space-tab{align-items:center}
+.space-tab>.ic{display:block;margin:0;vertical-align:0;align-self:center}
+/* bottom nav + sidenav: icon centred above/beside label */
+.bottomnav a{display:grid;place-items:center;justify-items:center;align-content:center;line-height:1.15}
+.bottomnav a .ic{display:block;margin:0 auto;vertical-align:0}
+.sidenav a{align-items:center}
+.sidenav a .ic{display:block;margin:0;vertical-align:0;flex:none}
+/* header: menu, disconnect power, wallet pill, network chevron */
+.menubtn{display:grid;place-items:center;padding:0;line-height:0}
+.menubtn .ic{display:block;margin:0 auto;vertical-align:0}
+.disconnect-btn{display:inline-flex;align-items:center;justify-content:center}
+.disconnect-btn .disc-icon{display:grid;place-items:center;line-height:0}
+.disconnect-btn .disc-icon .ic{display:block;margin:0;vertical-align:0}
+.walletpill,.wp-copy,.netpill{display:inline-flex;align-items:center}
+.wp-copy{line-height:0}.wp-copy .ic{display:block;margin:0;vertical-align:0}
+.net-chev{display:grid;place-items:center;line-height:0}
+.net-chev .ic{display:block;margin:0;vertical-align:0}
+/* deliverable type options + faucet + feature/explore cards */
+.deltype{align-items:center}
+.deltype>span{display:inline-flex;align-items:center;gap:8px;line-height:1.25}
+.deltype .ic{display:block;margin:0;vertical-align:0;flex:none}
+.faucet-section h2,.nav-faucet{align-items:center}
+.nav-faucet .ic{display:block;margin:0;vertical-align:0}
+.explore-grid a>.ic{display:block;vertical-align:0}
+.cards3 h3 .ic,.cards4 h3 .ic,.screenhead h2 .ic,.panelhead h3 .ic,.txh .ic{display:block;margin:0;vertical-align:0;flex:none}
+/* buttons: icon optically centred with label, never baseline-dropped */
+.btn{display:inline-flex;align-items:center;justify-content:center}
+.btn .ic{display:block;margin:0;vertical-align:0;flex:none}
+/* text-initial chips keep readable line-height (only svg chips use 0) */
+.avatar,.wp-avatar,.pv-avatar,.wicon,.num,.security-visual div span{line-height:1}

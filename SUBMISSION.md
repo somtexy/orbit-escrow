@@ -208,3 +208,7 @@ Space interior redesigned spacious: header with status/budget/members/role, larg
 ## v41 dashboard 8 boxes
 
 Money row + workspace activity row, icon chips, big numbers, honest microcopy, tap-through cards; `screen">` attribute leak fixed and test-enforced.
+
+## v42 icon placement fix
+
+Icons perfectly centred in their squares site-wide (dashboard boxes, space tabs, bottom nav, header, deliverable types, profile, faucet, feature cards); root-cause specificity fix, measured dx/dy = 0 mobile + laptop.

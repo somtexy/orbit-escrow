@@ -464,3 +464,7 @@ Inside a space everything is arranged cleanly and spacious, not compact: clear s
 ## v41 — dashboard 8 boxes
 
 Dashboard overview redesigned as two clear groups — **Money in escrow** (Locked now, Claimed, Reclaimable, Fees paid, with XLM + USD) and **Workspace activity** (Workspaces, Members, Tasks, Open appeals) — professional SVG icon chips, big readable numbers, honest status microcopy (no fake trends), subtle colour coding, spacious 2-column mobile / 4-column laptop cards that tap through to the relevant section. Fixed raw `screen">` leaks caused by icon HTML inside a `title` attribute; labels in attributes are plain text only, test-enforced. Cache-bust `?v=41`.
+
+## v42 — icon placement fix
+
+Dashboard 8-box icons were sitting top-left in their squares: the old generic `.ovcard span{display:block}` rule out-specified the chip's grid centring. Fixed with explicit winning-specificity centring for every icon chip/button site-wide (dashboard boxes, space tabs, bottom nav, header menu/disconnect, deliverable types, profile, faucet, feature cards): grid/flex centring, SVG `display:block`, `line-height:0`, consistent chip/icon sizes, and `viewBox="0 0 24 24"` on every icon. Measured headless: icon centre vs chip centre dx/dy = 0 on mobile and laptop. Cache-bust `?v=42`.
