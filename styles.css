@@ -717,3 +717,10 @@ h2 .ic,h3 .ic{color:var(--accent,#7c5cff)}
 .template-warning .btn{margin-top:8px}
 .badge.example{background:rgba(255,176,32,.18);color:var(--warn)}
 .empty .btn{margin-top:14px}
+
+/* v34 optional tasks + space name on task cards */
+.space-line{margin:4px 0 2px;color:var(--muted,#9fb0d4);font-size:14px}
+.space-line b{color:inherit}
+.task-filters{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+
+.deliverables p{margin:8px 0}.deliverable-form{display:grid;gap:6px;margin-top:10px}

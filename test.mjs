@@ -1,6 +1,6 @@
 import assert from "node:assert";
 import fs from "node:fs";
-import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,workspaceTotals,countdown,encodeShare,decodeShare,feeBreakdown,PLATFORM_FEE_PERCENT,canDeleteWorkspace,closeApprovalState,requiredApprovers,canEditTask,memberRemovalImpact,refundState,validateAppeal,appealStatusLabel,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,APPEAL_CATEGORIES,RESOLUTION_ACTIONS,normalizeFreighterApi,freighterUnavailableMessage,detectVarialEnvironment,varialDiagnostics,adaptWalletProvider,raceTimeout,VARIAL_DETECT_DELAYS,detectWalletEnvironments,walletDiagnostics,WALLETS,platformOf,walletAction,detectWallets,walletConnectDeepLink,androidIntentUrl,normalizeAlbedoApi,signedXdrFrom,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,PAGE_IDS,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,APP_VERSION,TX_STATES,txStateLabel,isUserRejection,txErrorState,txStateSteps,FALLBACK_XLM_USD,usdEquivalent,formatUsd,xlmUsdLabel,ONBOARDING_STEPS,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,reconnectPlan,RECONNECTABLE_WALLETS,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList,WALLET_KIT_WALLETS,kitWalletLabel,isKitLoadFailure,normalizeKitAddress}from"./logic.js";
+import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,workspaceTotals,countdown,encodeShare,decodeShare,feeBreakdown,PLATFORM_FEE_PERCENT,canDeleteWorkspace,closeApprovalState,requiredApprovers,canEditTask,memberRemovalImpact,refundState,validateAppeal,appealStatusLabel,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,APPEAL_CATEGORIES,RESOLUTION_ACTIONS,normalizeFreighterApi,freighterUnavailableMessage,detectVarialEnvironment,varialDiagnostics,adaptWalletProvider,raceTimeout,VARIAL_DETECT_DELAYS,detectWalletEnvironments,walletDiagnostics,WALLETS,platformOf,walletAction,detectWallets,walletConnectDeepLink,androidIntentUrl,normalizeAlbedoApi,signedXdrFrom,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,PAGE_IDS,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,APP_VERSION,TX_STATES,txStateLabel,isUserRejection,txErrorState,txStateSteps,FALLBACK_XLM_USD,usdEquivalent,formatUsd,xlmUsdLabel,ONBOARDING_STEPS,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,reconnectPlan,RECONNECTABLE_WALLETS,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList,taskRecommendation,tasksForViewer,aggregateTasks,groupTasksByWorkspace,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,WALLET_KIT_WALLETS,kitWalletLabel,isKitLoadFailure,normalizeKitAddress}from"./logic.js";
 let n=0;const t=(name,fn)=>{fn();n++;console.log("ok -",name)};
 const G1="GBL6QMARNCLQ4TVO5RCMDKN746PHKPCKIKETFB37JSSR4PJ5DIHU5YDE";
 const G2="GDQZKGOX6WW4M75XP5YAFGMLS5ENLWRXVUSBSLVT6PLOHI5W6QLUTIV4";
@@ -391,7 +391,7 @@ t("v27 Albedo-only picker, final overlay sweep, connected-state fix",()=>{
   const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
   const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
-  assert(wallet.includes('import("./wallet-kit.bundle.js?v=33")'),"kit bundled locally");
+  assert(wallet.includes('import("./wallet-kit.bundle.js?v=34")'),"kit bundled locally");
   assert(wallet.includes("new AlbedoModule()"),"Albedo registered");
   for(const m of["xBullModule","WalletConnectModule","FreighterModule","LobstrModule","HanaModule","RabetModule"])
     assert(!wallet.includes(m),m+" removed — Albedo only (v26 spec)");
@@ -410,7 +410,7 @@ t("v27 Albedo-only picker, final overlay sweep, connected-state fix",()=>{
   assert(css.includes("flex-wrap:wrap")&&css.includes(".sidenav a"),"mobile nav wraps, no overflow");
   assert(html.includes("Try Demo — no wallet, test data")&&html.includes("demoBanner"),"demo clearly separated entry+banner");
   assert(app.includes("visibleWorkspaces")&&app.includes("demo:true"),"demo data filtered from main product");
-  assert(html.includes("styles.css?v=33")&&html.includes("app.js?v=33"),"v33 cache bust");
+  assert(html.includes("styles.css?v=34")&&html.includes("app.js?v=34"),"v34 cache bust");
   assert(css.includes("v27 FINAL mobile overlay sweep"),"v27 overlay sweep present");
   assert(css.includes("overflow-x:clip"),"page overflow clipped");
   assert(css.includes("calc(100vw - 20px)"),"picker sheet equal margins");
@@ -541,14 +541,62 @@ t("v33 blank default, template warning, private tasks clarity",()=>{
   assert(app.includes("Example template: Website Project — adds 3 example tasks"),"template options labelled example");
   assert(app.includes("function updateTemplateWarning()")&&app.includes('id="wsTemplateWarning"'),"warning before signing");
   assert(app.includes("Warning — example template selected")&&app.includes("Choose Blank instead"),"warn + blank escape");
-  assert(app.includes("How a private workspace works")&&app.includes("Outline your own tasks")&&app.includes("Lock each task escrow"),"create flow explained");
+  assert(app.includes("How a private workspace works")&&app.includes("Optionally outline tasks")&&app.includes("lock its escrow"),"create flow explained");
   assert(app.includes("EXAMPLE template tasks will be added")&&app.includes("None — Blank Workspace. No tasks are added"),"confirm modal tasks row");
   assert(app.includes("example:true,templateName:tpl.name"),"template tasks labelled in data");
   assert(app.includes("Example / template task")&&app.includes("Delete all example tasks")&&app.includes("function deleteExampleTasks"),"label + delete all");
-  assert(app.includes("Private tasks in this space only")&&app.includes("not a public job market"),"private model on tasks screen");
-  assert(app.includes("No tasks yet.")&&app.includes('id="emptyAddTaskBtn"')&&app.includes("nothing was auto-created"),"empty state + Add task");
+  assert(app.includes("Private tasks in ${esc(ws.name)} only")&&app.includes("not a public job market"),"private model on tasks screen");
+  assert(app.includes("No tasks yet in")&&app.includes('id="emptyAddTaskBtn"'),"empty state + Add task");
   assert(app.includes("Blank workspace created with zero tasks"),"blank success message");
   assert(!app.includes('$("wsName").value=tpl.name'),"template no longer auto-fills name");
   assert(css.includes(".template-warning")&&css.includes(".flowsteps"),"v33 styles");
+});
+
+t("v34 tasks optional, space name per task, freelancer visibility",()=>{
+  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
+  const zero={name:"Alpha Space",budget:"100",members:[{name:"Ada",address:G2}],tasks:[]};
+  const rec=taskRecommendation(zero);
+  assert.equal(rec.optional,true);assert.equal(rec.blocking,false);assert.equal(rec.hasTasks,false);
+  assert.match(rec.message,/optional, never compulsory/i);assert.match(rec.message,/100 XLM/);
+  const wsA={id:"a",name:"Alpha Space",tasks:[{id:"1",title:"Logo",freelancer:G2,amount:"25",deadlineUnix:2000,createdAt:1000},{id:"2",title:"Copy",freelancer:"",amount:"10",deadlineUnix:2000}]};
+  const wsB={id:"b",name:"Beta Space",tasks:[{id:"3",title:"Site",freelancer:G2,amount:"50",deadlineUnix:2000}]};
+  const view=tasksForViewer(wsA,G2);
+  assert.equal(view.all.length,2);assert.equal(view.assignedToMe.length,1);assert.equal(view.unassigned.length,1);
+  const agg=aggregateTasks([wsA,wsB],G2);
+  assert.deepEqual(agg.map(x=>x.workspaceName),["Alpha Space","Alpha Space","Beta Space"]);
+  assert.equal(agg.filter(x=>x.assignedToMe).length,2);
+  assert.deepEqual(groupTasksByWorkspace([wsA,wsB],G2).map(g=>g.workspaceName),["Alpha Space","Beta Space"]);
+  assert(activityFeed([wsA],[],10).some(e=>/Alpha Space/.test(e.detail)),"activity includes space name");
+  assert(notificationList([{...wsA,tasks:[{...wsA.tasks[0],closedAs:"claimed",ratings:[]}]}],1000).some(n=>/Alpha Space/.test(n.body)),"notifications include space name");
+  assert(app.includes("Space: <b>${esc(ws.name)}</b>"),"task card shows space name");
+  assert(app.includes("Assigned to you")&&app.includes('data-task-scope="mine"'),"assigned-to-me marking + filter");
+  assert(app.includes("Tasks are optional, never compulsory")&&app.includes("Continue without tasks"),"zero-task gentle recommendation, no forcing");
+  assert(app.includes("data-task-space"),"space switcher chips");
+  assert(css.includes(".space-line")&&css.includes(".task-filters"),"v34 styles");
+});
+
+t("v34 deliverables through platform: submit, revision, accept",()=>{
+  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const task={id:"t1",title:"Logo",freelancer:G2,payer:G1,amount:"25",deadlineUnix:2000};
+  assert.equal(deliverableStatus(task).key,"none");
+  assert(!acceptDeliverable(task).ok,"cannot accept before deliverable received");
+  const r=submitDeliverable(task,{label:"Final Figma file",url:"https://figma.com/file/abc",notes:"PNG + source included"},G2,1000);
+  assert(r.ok);assert.equal(r.entry.version,"v1");assert.equal(deliverableStatus(task).key,"submitted");
+  assert.equal(task.completion.deliveredAt,1000);
+  assert(requestRevision(task,"Make logo bigger",1100).ok);
+  assert.equal(deliverableStatus(task).key,"revision-requested");
+  const r2=submitDeliverable(task,{label:"Final Figma file v2",url:"https://drive.google.com/file/xyz",version:"v2"},G2,1200);
+  assert(r2.ok);assert.equal(deliverableStatus(task).key,"submitted");
+  assert(acceptDeliverable(task,1300).ok);assert.equal(deliverableStatus(task).key,"accepted");
+  assert(!submitDeliverable(task,{label:"x",url:"not-a-url"},G2).ok);
+  const ws={name:"Alpha Space",tasks:[task]};
+  assert(activityFeed([ws],[],20).some(e=>/Deliverable submitted/.test(e.label)&&/Alpha Space/.test(e.detail)));
+  assert(activityFeed([ws],[],20).some(e=>/Deliverable accepted/.test(e.label)));
+  assert(app.includes("Submit deliverable to payer")&&app.includes("Open / download deliverable"),"submit + payer open/download UI");
+  assert(app.includes("Payer: accept deliverable")&&app.includes("Payer: request revision"),"payer review actions");
+  assert(app.includes("Deliverables in ${esc(ws.name)}"),"workspace deliverables section");
+  assert(app.includes("do not fake cloud storage")||app.includes("we do not fake cloud storage"),"honest storage note");
+  assert(!app.includes('prompt("Deliverable label'),"old prompt-only deliverable gone");
 });
 console.log(`\n${n}/${n} tests passed`);

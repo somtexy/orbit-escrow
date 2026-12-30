@@ -407,3 +407,9 @@ Fixed silent tap on Sign budget & create workspace: button handler is now bound 
 ## v33 (30 Dec 2026) — blank workspace, no surprise tasks
 
 Default create = Blank Workspace with zero tasks. User outlines tasks themselves inside the private space and delegates an amount per task. Example templates warn before signing, list the example tasks they will add, label them Example/template + not funded, and offer Delete all example tasks. Create screen explains: create+sign budget, add members, outline tasks, lock each escrow. Tasks empty state explains private tasks, not a public job market.
+
+## v34 (30 Dec 2026) — tasks optional, space name on every task
+
+Tasks are optional, never compulsory: a workspace, its members and locked budget work with zero tasks. Adding tasks is only a gentle recommendation to delegate different amounts from the locked budget to different jobs. Freelancers added to a space see that space's tasks in Tasks, with All / Assigned to me / Unassigned filters and space switcher chips. Every task card shows "Space: <workspace name>" (plus Assigned to you where relevant), and activity/notifications/deadline messages include the space name, so a freelancer in 2–3 spaces knows which task is from which space.
+
+Deliverables through the platform: freelancer submits link(s) (Drive/GitHub/Figma/live preview) with notes and version inside the task; payer opens/downloads from the task or workspace Deliverables section, requests revision or accepts (acceptance confirms completion). Status: none/submitted/revision requested/accepted, with space + task name on every deliverable. Honest MVP: links/records stored in workspace, files hosted at freelancer link; backend file storage roadmap.

@@ -1,6 +1,6 @@
-import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,encodeShare,decodeShare,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress}from"./logic.js?v=33";
-import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,signMessage as kitSignMsg,disconnectWallet as kitDisconnect}from"./wallet.js?v=33";
-import{backendConfigured,hasSession,requestLoginNonce,verifyWalletSignature,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,myNotifications,postRating,postDeliverable,postAppealMessage}from"./backend.js?v=33";
+import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,encodeShare,decodeShare,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress,taskRecommendation,tasksForViewer,aggregateTasks,groupTasksByWorkspace}from"./logic.js?v=34";
+import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,signMessage as kitSignMsg,disconnectWallet as kitDisconnect}from"./wallet.js?v=34";
+import{backendConfigured,hasSession,requestLoginNonce,verifyWalletSignature,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,myNotifications,postRating,postDeliverable,postAppealMessage}from"./backend.js?v=34";
 const $=id=>document.getElementById(id);
 const SDK=window.StellarSdk||null, NET=SDK?SDK.Networks.TESTNET:"Test SDF Network ; September 2015";
 const horizon=SDK?new SDK.Horizon.Server("https://horizon-testnet.stellar.org"):null;
@@ -10,7 +10,7 @@ let mode=null; // 'wallet' | 'demo'
 let walletAddr=null, walletName=null; // v23: connected via Stellar Wallets Kit only
 let demoAccounts=[]; // [{name,kp}] memory only; [0]=you, rest demo freelancers
 let reconnecting=false,pendingReconnect=null; // v13 persistent wallet session
-let settlementDraftTaskId=null; // v13 settlement form open for this task
+let settlementDraftTaskId=null,deliverableDraftTaskId=null; // v13 settlement form open for this task
 let workspaces=[],txs=[];try{workspaces=JSON.parse(localStorage.getItem("orbit_workspaces_v3")||"[]");txs=JSON.parse(localStorage.getItem("orbit_txs_v3")||"[]")}catch(e){workspaces=[];txs=[]}
 let selectedWsId=localStorage.getItem("orbit_selected_ws")||null;
 // Migrate v2 invoices into an "Imported escrows" workspace once.
@@ -195,7 +195,7 @@ function updateTemplateWarning(){
   const ti=$("wsTemplateIcon");if(ti)ti.innerHTML=icon(tpl.icon||"folder","ic ic-lg");
   if(tpl.id==="blank"){
     box.className="template-warning ok";
-    box.innerHTML=icon("check")+" <b>Blank workspace:</b> no tasks will be added. After signing, you add your freelancers, then outline your own tasks and delegate an amount to each one.";
+    box.innerHTML=icon("check")+" <b>Blank workspace:</b> no tasks will be added, and tasks are <b>optional — never compulsory</b>. After signing, you can add freelancers and continue with zero tasks, or optionally outline tasks and delegate different amounts from the locked budget to each one.";
     return;
   }
   box.className="template-warning warn";
@@ -224,8 +224,8 @@ function renderCreateWorkspaceForm(isApp){
       <div class="note flowsteps"><b>How a private workspace works:</b><ol>
         <li><b>Create the space + sign the budget</b> here. The workspace is created only after signing confirms.</li>
         <li><b>Add members / freelancers</b> you already agreed to work with (Members screen).</li>
-        <li><b>Outline your own tasks</b> inside the space and delegate an amount to each task (Tasks screen).</li>
-        <li><b>Lock each task escrow</b> before that freelancer starts work.</li></ol>
+        <li><b>Optionally outline tasks</b> inside the space and delegate different amounts from the locked budget to each task (Tasks screen). Recommended for clarity, never compulsory — zero tasks is fine.</li>
+        <li><b>If you add a task, lock its escrow</b> before that freelancer starts work.</li></ol>
         Tasks are private to this space — this is not a public job market and strangers cannot take your tasks.</div>
       <label>Tasks: start blank, or use an example template?</label>
       <div class="template-row"><span class="template-icon" id="wsTemplateIcon" aria-hidden="true">${icon("folder","ic ic-lg")}</span><select id="wsTemplate" aria-describedby="wsTemplateWarning"><option value="blank" selected>Blank Workspace — no tasks added (recommended)</option><option value="website">Example template: Website Project — adds 3 example tasks</option><option value="design">Example template: Design Gig — adds 2 example tasks</option><option value="writing">Example template: Writing / Content — adds 2 example tasks</option><option value="dev">Example template: Dev Sprint — adds 2 example tasks</option></select></div>
@@ -346,7 +346,7 @@ async function createWorkspace(btn){
     if(bal!==null&&bal<Number(bv.budget)+1)return fail(`Insufficient balance: you have ${bal} XLM, need ${bv.budget} XLM budget plus account reserve. Fund via the home-page faucet first. Workspace NOT created.`,"wsBudget");
     if(bal===null)createWsStatus("Could not check balance (network slow) \u2014 opening confirmation anyway. Signing will fail clearly if funds are short.");
     done(); // restore label before modal; re-busy on confirm
-    const ok=await confirmTx("Confirm: fund workspace budget",[["Workspace",v.name],["Budget to lock",bv.budget+" XLM (testnet)"+usdSuffix(bv.budget)],["From your wallet",shortAddr(payer)],["Where it goes","Stellar claimable balance (workspace budget escrow) \u2014 removed from your wallet, never a platform wallet"],["Custody","Non-custodial. You can reclaim the unspent budget; tasks allocate against it and lock separately."],["Network","Stellar Testnet"],["Tasks",tpl.id==="blank"?"None — Blank Workspace. No tasks are added; you outline your own tasks inside the space and delegate an amount to each.":"EXAMPLE template tasks will be added: "+tpl.tasks.map(t=>t.title+" ("+t.amount+" XLM)").join(", ")+". Not funded, no freelancer assigned, deletable in Tasks."],["Note","Workspace is created only after this transaction confirms. Cancel = no workspace, no funds moved."]]);
+    const ok=await confirmTx("Confirm: fund workspace budget",[["Workspace",v.name],["Budget to lock",bv.budget+" XLM (testnet)"+usdSuffix(bv.budget)],["From your wallet",shortAddr(payer)],["Where it goes","Stellar claimable balance (workspace budget escrow) \u2014 removed from your wallet, never a platform wallet"],["Custody","Non-custodial. You can reclaim the unspent budget; tasks allocate against it and lock separately."],["Network","Stellar Testnet"],["Tasks",tpl.id==="blank"?"None — Blank Workspace. No tasks are added and tasks are optional, never compulsory. You may later outline tasks and delegate amounts from the locked budget, or continue with zero tasks.":"EXAMPLE template tasks will be added: "+tpl.tasks.map(t=>t.title+" ("+t.amount+" XLM)").join(", ")+". Not funded, no freelancer assigned, deletable in Tasks."],["Note","Workspace is created only after this transaction confirms. Cancel = no workspace, no funds moved."]]);
     if(!ok)return fail("Cancelled \u2014 workspace NOT created, no funds moved. Tap Sign budget again when ready.");
     const done2=busy(btn,"Signing budget\u2026");
     try{
@@ -357,7 +357,7 @@ async function createWorkspace(btn){
       workspaces.unshift(ws);selectedWsId=ws.id;save();
       recordTx("Workspace budget funded \u00b7 "+v.name,result.hash,bv.budget);
       $("wsName").value="";$("wsDesc").value="";if($("wsBudget"))$("wsBudget").value="";if($("wsTemplate"))$("wsTemplate").value="blank";updateTemplateWarning();
-      const nextMsg=tpl.id==="blank"?"Blank workspace created with zero tasks. Next: add your freelancers in Members, then outline your own tasks in Tasks.":"Workspace created with "+tpl.tasks.length+" labelled example tasks (not funded). Delete them all in Tasks if you do not want them.";
+      const nextMsg=tpl.id==="blank"?"Blank workspace created with zero tasks — tasks are optional. Next: add freelancers in Members, continue without tasks, or optionally add tasks in Tasks.":"Workspace created with "+tpl.tasks.length+" labelled example tasks (not funded). Delete them all in Tasks if you do not want them.";
       createWsStatus(`Workspace created. Budget ${bv.budget} XLM signed and locked on-chain. `+nextMsg);
       toast(nextMsg);
       location.hash=tpl.id==="blank"?"#app/members":"#app/tasks";
@@ -448,7 +448,7 @@ async function lockTask(ws,task,btn){
     const result=await signAndSubmit(tx,payer,"Locking task escrow");
     task.payer=payer;task.balanceId=balanceIdFrom(result);task.lockTx=result.hash;
     task.fee=recip?fb.fee:0;task.feePercent=fb.feePercent;task.feeRecipient=recip||null;save();
-    recordTx("Locked · "+task.title,result.hash,fb.amount);
+    recordTx("Locked · "+ws.name+" · "+task.title,result.hash,fb.amount);
     if(recip&&fb.fee>0)recordTx("Platform fee · "+task.title,result.hash,fb.fee);
     toast("Task escrow locked "+task.freelancerName+" can verify on-chain and claim before the deadline.");
   }catch(e){toast(isUserRejection(e)?"Cancelled in wallet — nothing was locked, no funds moved.":friendlyError(e),!isUserRejection(e))}finally{done();render()}
@@ -469,7 +469,7 @@ async function settle(ws,task,kind,btn){
     const tx=await buildTx(signer,SDK.Operation.claimClaimableBalance({balanceId:task.balanceId}));
     const result=await signAndSubmit(tx,signer,isClaim?"Claiming payment":"Reclaiming funds");
     task.closedAs=isClaim?"claimed":"reclaimed";task.settleTx=result.hash;save();
-    recordTx((isClaim?"Claimed · ":"Reclaimed · ")+task.title,result.hash,task.amount);
+    recordTx((isClaim?"Claimed · ":"Reclaimed · ")+ws.name+" · "+task.title,result.hash,task.amount);
     toast(isClaim?"Payment claimed":"Funds reclaimed");
   }catch(e){
     const now=nowUnix();
@@ -960,7 +960,7 @@ async function renderAccount(){
   }
 }
 function defaultDeadline(mins=60){const d=new Date(Date.now()+mins*60000);d.setSeconds(0,0);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}
-let dashQuery="",dashFilter="all",overviewAnimated=false;
+let dashQuery="",dashFilter="all",overviewAnimated=false,taskScope="all"; // v34: all | mine | unassigned
 function renderOverview(){
   const t=dashboardTotals(visibleWorkspaces(),nowUnix());
   const cards=[[`${icon('lock')} Locked now`,t.locked,"XLM","locked"],[`${icon('banknote')} Claimed`,t.claimed,"XLM","claimed"],
@@ -986,7 +986,8 @@ function renderWsList(){
 }
 function taskCard(ws,task,now){
   const s=statusFor(task,now);
-  return`<div class="escrow"><div class="escrow-top"><div><h4>${esc(task.title)}</h4><div class="amt">${esc(task.amount)} XLM <small class="usdeq">${esc(usd(task.amount))}</small></div></div><span class="badge ${s}">${statusLabel(s)}</span></div>
+  const mine=!!myAddr()&&task.freelancer===myAddr();
+  return`<div class="escrow"><div class="escrow-top"><div><h4>${esc(task.title)}</h4><p class="space-line">${icon('folder')} Space: <b>${esc(ws.name)}</b>${mine?' <span class="badge example">Assigned to you</span>':""}</p><div class="amt">${esc(task.amount)} XLM <small class="usdeq">${esc(usd(task.amount))}</small></div></div><span class="badge ${s}">${statusLabel(s)}</span></div>
     ${task.templateDraft?`<p><span class="badge example">Example / template task</span> <b>Not funded.</b> This came from the ${esc(task.templateName||"example")} template when the space was created — you did not outline it yourself. Delete it, or edit/assign it if you want to keep it.</p>`:""}
     ${ws.demo?`<p><span class="badge example">Demo sample</span> Sample task with test data — not a real job post.</p>`:""}
     ${task.freelancer?`<p>${icon('user')} Freelancer: ${esc(task.freelancerName)} · ${esc(shortAddr(task.freelancer))} &nbsp;·&nbsp; Payer ${esc(shortAddr(task.payer))}</p>`:`<p>${icon('user')} <b>No freelancer assigned yet.</b> Next step: assign a freelancer in Members, then come back here to lock this task escrow. Payer ${esc(shortAddr(task.payer))}</p><div class="note"><b>How this works:</b> 1) Invite/assign the freelancer (Members screen) ${icon('arrow')} 2) Agree amount + terms ${icon('arrow')} 3) Lock escrow here before work starts ${icon('arrow')} 4) Freelancer delivers, payer confirms, freelancer claims.</div>`}
@@ -999,12 +1000,23 @@ function taskCard(ws,task,now){
     ${task.refundRequested&&!task.closedAs?`<p>${icon('undo')} Refund requested by payer — freelancer may release it back, or payer reclaims after deadline.</p>`:""}
     ${task.disputed?`<p>${icon('scale')} Disputed — funds follow the deadline rule; Soroban approval/arbitration is roadmap, no fake resolution.</p>`:""}
     ${task.refundOwed?`<p>${icon('alert')} Escrow claimed, refund payment still owed to payer.</p>`:""}
-    ${(task.deliverables||[]).length?`<p>${icon('package')} Deliverables: ${task.deliverables.map(d=>`<a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.label)} ${icon('external')}</a>`).join(" · ")}</p>`:""}
+    ${(()=>{const ds=deliverableStatus(task);return`<div class="note deliverables"><b>${icon('package')} Deliverables — ${esc(ws.name)} · ${esc(task.title)}</b> <span class="badge ${ds.key==="accepted"?"locked":ds.key==="submitted"?"example":"draft"}">${esc(ds.label)}</span>
+      ${(task.deliverables||[]).length?task.deliverables.map(d=>`<p><b>${esc(d.label)}</b> ${esc(d.version||"")} · ${d.at?new Date(d.at).toLocaleString():""}<br><span>${esc(ws.name)} · ${esc(task.title)}</span>${d.notes?`<br>${esc(d.notes)}`:""}<br><a class="btn ghost small" href="${esc(d.url)}" target="_blank" rel="noopener">${icon('external')} Open / download deliverable</a></p>`).join(""):`<p>No deliverable submitted yet. The freelancer submits the work here inside the task — Drive, GitHub, Figma or live-preview link — so the payer receives what they paid for through OrbitEscrow.</p>`}
+      ${task.revisionRequest&&ds.key==="revision-requested"?`<p>${icon('edit')} <b>Revision requested:</b> ${esc(task.revisionRequest.note||"Please revise and resubmit.")}</p>`:""}
+      <p class="formnote">Honest storage note: this MVP stores deliverable links and records in the workspace; the files stay hosted at the freelancer's link. Backend file upload/storage is roadmap — we do not fake cloud storage.</p>
+      ${deliverableDraftTaskId===task.id?`<div class="deliverable-form">
+        <label>Deliverable label</label><input id="delLabel-${task.id}" placeholder="e.g. Final Figma file">
+        <label>Deliverable link (Drive / GitHub / Figma / live preview)</label><input id="delUrl-${task.id}" placeholder="https://…">
+        <label>Version (optional, e.g. v1)</label><input id="delVersion-${task.id}" placeholder="v1">
+        <label>Notes for the payer</label><textarea id="delNotes-${task.id}" rows="2" placeholder="What is included, how to open/download, anything to check"></textarea>
+        <button class="btn primary small" data-submit-deliverable="${task.id}">${icon('package')} Submit deliverable to payer</button>
+        <button class="btn ghost small" data-cancel-deliverable="${task.id}">Cancel</button></div>`:""}
+    </div>`})()}
     ${(task.ratings||[]).length?`<p>${esc(reputationSummary(task.ratings).label)} — ${(task.ratings).map(r=>esc(r.review||"")).filter(Boolean).join(" · ")}</p>`:""}
     ${(()=>{const cs=completionState(task,now);const steps=[["funded/locked",!!task.balanceId],["in progress",!!task.balanceId&&!task.completion?.deliveredAt&&!task.closedAs],["delivered",!!task.completion?.deliveredAt],["payer confirmed",!!task.completion?.payerConfirmedAt],["claimed",task.closedAs==="claimed"]];return`<div class="note"><b>Job completion:</b> ${steps.map(([n,on])=>`${icon(on?"check":"circle")} ${n}`).join(" "+icon('arrow')+" ")}${task.disputed?" · "+icon('scale')+" <b>Disputed "+icon('arrow')+" 2-of-3 agreement / CS appeal</b>":""}<br><span>2-of-3 agreement (payer + freelancer + CS/arbitrator — any 2 decide release, refund or split): <b>${cs.agreement}</b>${cs.twoOfThree?" — agreement reached, freelancer can claim / parties execute resolution.":""}</span><br><span>Honest MVP: approvals are recorded here and CS appeal is live in-app; on-chain Soroban 2-of-3 arbitration escrow enforcement is roadmap, not faked. Claimable-balance deadline rules still govern funds.</span>${task.completion?.evidence?`<br>${icon('package')} Delivery evidence: <a href="${esc(task.completion.evidence)}" target="_blank" rel="noopener">${esc(task.completion.evidence)} ${icon('external')}</a>`:""}</div>`})()}
     <div class="actions">
-      ${s==="locked"&&!task.completion?.deliveredAt?`<button class="btn primary small" data-delivered="${task.id}">${icon('package')} Freelancer: mark delivered</button>`:""}
-      ${s==="locked"&&task.completion?.deliveredAt&&!task.completion?.payerConfirmedAt?`<button class="btn primary small" data-confirm-done="${task.id}">${icon('check')} Payer: confirm completion</button>`:""}
+      ${!task.completion?.payerConfirmedAt?`<button class="btn primary small" data-deliverable="${task.id}">${icon('package')} Freelancer: submit deliverable</button>`:""}
+      ${deliverableStatus(task).key==="submitted"?`<button class="btn primary small" data-confirm-done="${task.id}">${icon('check')} Payer: accept deliverable &amp; confirm completion</button><button class="btn ghost small" data-request-revision="${task.id}">${icon('edit')} Payer: request revision</button>`:""}
       ${s==="draft"&&task.freelancer?`<button class="btn primary small" data-lock="${task.id}">${icon('lock')} Lock ${esc(task.amount)} XLM escrow</button>`:""}
       ${s==="draft"&&!task.freelancer?`<a class="btn primary small" href="#app/members">${icon('users')} Assign freelancer first</a><button class="btn ghost small" data-lock-unassigned="${task.id}">${icon('lock')} Why can't I lock yet?</button>`:""}
       ${s==="locked"?`<button class="btn primary small" data-claim="${task.id}">${icon('banknote')} Freelancer claims${task.completion?.payerConfirmedAt?" (confirmed)":""}</button>`:""}
@@ -1018,20 +1030,22 @@ function taskCard(ws,task,now){
       <button class="btn ghost small" data-appeal-task="${task.id}">${appealButtonLabel(ws,task)}</button>
       <button class="btn ghost small" data-invite-task="${task.id}">${icon('link')} Invite link</button>
       ${task.balanceId?`<button class="btn ghost small" data-copy="${esc(task.balanceId)}">Copy balance ID</button>`:""}
-      <button class="btn ghost small" data-deliverable="${task.id}">${icon('package')} Add deliverable link</button>
+
       ${task.closedAs==="claimed"?`<button class="btn ghost small" data-rate="${task.id}">Rate freelancer</button>`:""}
       <button class="btn ghost small" data-proof="${task.id}">${icon('globe')} Public proof link</button>
     </div>${settlementSection(ws,task,now)}</div>`;
 }
-function markDelivered(ws,task){
-  const evidence=prompt("Delivery evidence link (files, repo, live preview). Leave blank if already added as deliverable:","") ;
-  if(evidence===null)return;
-  task.completion={...(task.completion||{}),deliveredAt:Date.now(),evidence:evidence.trim()||task.completion?.evidence||""};
-  save();toast("Marked delivered Payer reviews against agreed terms, then confirms completion — or disputes/appeals for 2-of-3 agreement.");render();
-}
+function markDelivered(ws,task){deliverableDraftTaskId=task.id;render();
+  toast("Submit the deliverable inside the task so the payer receives it through OrbitEscrow.");}
 function confirmCompletion(ws,task){
-  task.completion={...(task.completion||{}),payerConfirmedAt:Date.now()};
-  save();toast("Completion confirmed 2-of-3 agreement recorded (freelancer delivered + payer confirmed). Freelancer can now claim the escrow.");render();
+  const r=acceptDeliverable(task);if(!r.ok)return toast(r.error,true);
+  save();toast("Deliverable accepted in "+ws.name+" — completion confirmed, 2-of-3 agreement recorded. Freelancer can now claim the escrow.");render();
+}
+function requestTaskRevision(ws,task){
+  const note=prompt("What should the freelancer revise? (sent with the revision request)","");
+  if(note===null)return;
+  const r=requestRevision(task,note);if(!r.ok)return toast(r.error,true);
+  save();toast("Revision requested for '"+task.title+"' in "+ws.name+". Freelancer resubmits a new deliverable version.");render();
 }
 function renderDetail(){
   const el=$("dashMain"),ws=selectedWs(),now=nowUnix();
@@ -1062,6 +1076,8 @@ function renderDetail(){
       <div><b>${t.members}</b><span>freelancers</span></div>
       <div><b>${t.tasks}</b><span>tasks</span></div>
     </div>
+    <h3 class="txh">${icon('package')} Deliverables in ${esc(ws.name)}</h3>
+    ${ws.tasks.some(t=>(t.deliverables||[]).length)?ws.tasks.flatMap(t=>(t.deliverables||[]).map(d=>`<p><b>${esc(d.label)}</b> ${esc(d.version||"")} — ${esc(ws.name)} · ${esc(t.title)} · ${esc(deliverableStatus(t).label)}<br><a href="${esc(d.url)}" target="_blank" rel="noopener">${icon('external')} Open / download</a>${d.notes?" · "+esc(d.notes):""}</p>`)).join(""):`<p class="formnote">No deliverables submitted in this space yet. When a freelancer submits work inside a task, the payer receives it here and on the task card. Links/records are stored in the workspace; files stay hosted at the freelancer's link (backend file storage is roadmap).</p>`}
     <h3 class="txh">Close workspace — mutual agreement only</h3>
     ${(()=>{const st=closeApprovalState(ws,nowUnix());return st.proposed?
       `<div class="note">Close proposed by ${esc(shortAddr(ws.closeProposal.proposedBy))}. Approvals: <b>${st.approvals.length}/${st.required.length}</b>${st.missing.length?" · waiting on "+st.missing.map(a=>esc(shortAddr(a))).join(", "):" · all approved"}
@@ -1077,7 +1093,8 @@ function renderDetail(){
   const appealsHTML=`${appealsSection(ws)}`;
   const membersHTML=`
     <h3 class="txh">${icon('users')} Members — freelancers in this space</h3>
-    ${ws.members.length?`<div class="members">${ws.members.map(m=>`<div class="member"><div class="avatar fre">${esc((m.name||"F").trim()[0].toUpperCase())}</div><div><b>${esc(m.name)}</b><br><span>${esc(shortAddr(m.address))}</span></div><button class="btn ghost small" data-remove-member="${esc(m.address)}">Remove</button></div>`).join("")}</div>`
+    <p class="formnote">Freelancers added to <b>${esc(ws.name)}</b> can see this space's tasks in the Tasks section. Tasks assigned to them are marked “Assigned to you” when they connect that wallet, and every task card shows the space name.</p>
+    ${ws.members.length?`<div class="members">${ws.members.map(m=>{const mine=ws.tasks.filter(t=>t.freelancer===m.address);return`<div class="member"><div class="avatar fre">${esc((m.name||"F").trim()[0].toUpperCase())}</div><div><b>${esc(m.name)}</b><br><span>${esc(shortAddr(m.address))}</span><br><span>${mine.length} task(s) assigned in ${esc(ws.name)}${mine.length?": "+mine.map(t=>esc(t.title)).join(", "):""}</span></div><span><a class="btn ghost small" href="#app/tasks">View tasks</a> <button class="btn ghost small" data-remove-member="${esc(m.address)}">Remove</button></span></div>`}).join("")}</div>`
       :`<div class="empty">No freelancers yet. Invite your first freelancer below.</div>`}
     <label>Freelancer name</label><input id="mName" placeholder="e.g. Ada — Designer">
     <label>Freelancer Stellar address (G…)</label><input id="mAddr" placeholder="G...">
@@ -1086,18 +1103,29 @@ function renderDetail(){
 
     `;
   const exampleCount=ws.tasks.filter(t=>t.templateDraft&&!t.balanceId&&!t.closedAs).length;
+  const viewer=tasksForViewer(ws,myAddr());
+  const rec=taskRecommendation(ws);
+  const spaceChips=visibleWorkspaces().map(w=>`<button type="button" class="btn ${w.id===ws.id?"primary":"ghost"} small" data-task-space="${w.id}">${icon('folder')} ${esc(w.name)} (${(w.tasks||[]).length})</button>`).join(" ");
   const tasksHTML=`
-    <h3 class="txh">${icon('receipt')} Tasks &amp; escrows</h3>
-    <p class="formnote"><b>Private tasks in this space only.</b> These are jobs you outline yourself for freelancers you added — not a public job market. Strangers cannot see or take these tasks. You delegate an amount to each task, assign a freelancer, then lock that task escrow before work starts.</p>
+    <h3 class="txh">${icon('receipt')} Tasks &amp; escrows — ${esc(ws.name)}</h3>
+    <p class="formnote"><b>Private tasks in ${esc(ws.name)} only.</b> Freelancers added to this space can see these tasks here; tasks assigned to the connected wallet are marked “Assigned to you”. Every task card shows its space name, so if you are in 2–3 spaces you always know which task is from which space. Not a public job market — strangers cannot see or take these tasks.</p>
+    <p class="formnote"><b>Tasks are optional, never compulsory.</b> ${esc(rec.message)}</p>
+    <div class="task-filters" role="group" aria-label="Filter tasks">
+      <button type="button" class="btn ${taskScope==="all"?"primary":"ghost"} small" data-task-scope="all">All tasks in this space (${viewer.all.length})</button>
+      <button type="button" class="btn ${taskScope==="mine"?"primary":"ghost"} small" data-task-scope="mine">Assigned to me (${viewer.assignedToMe.length})</button>
+      <button type="button" class="btn ${taskScope==="unassigned"?"primary":"ghost"} small" data-task-scope="unassigned">Unassigned (${viewer.unassigned.length})</button>
+    </div>
+    ${visibleWorkspaces().length>1?`<p class="formnote">Your spaces: ${spaceChips}</p>`:""}
     ${exampleCount?`<div class="note">${icon('alert')} <b>${exampleCount} example/template task(s) in this space.</b> They were added by the template chosen at creation, are not funded, and have no freelancer assigned. <button class="btn ghost small" id="deleteExamplesBtn">Delete all example tasks</button></div>`:""}
     <div class="escrows">${(()=>{const taskStatus=["draft","locked","reclaimable","claimed"].includes(dashFilter)?dashFilter:"all";
-      const visibleTasks=filterTasks(ws.tasks,dashQuery,taskStatus,now);
-      if(!ws.tasks.length)return`<div class="empty"><b>No tasks yet.</b><br>This blank space has zero tasks — nothing was auto-created. Outline your first private task below: title, freelancer, amount you delegate to it, deadline and terms. Then lock its escrow before work starts.<br><button class="btn primary" id="emptyAddTaskBtn" type="button">${icon('plus')} Add task</button></div>`;
-      if(!visibleTasks.length)return`<div class="empty">No tasks match search/filter in this workspace.</div>`;
+      const scoped=taskScope==="mine"?viewer.assignedToMe:taskScope==="unassigned"?viewer.unassigned:viewer.all;
+      const visibleTasks=filterTasks(scoped.map(t=>({...t,workspaceName:ws.name})),dashQuery,taskStatus,now);
+      if(!ws.tasks.length)return`<div class="empty"><b>No tasks yet in ${esc(ws.name)} — and that is completely fine.</b><br>Tasks are <b>optional, never compulsory</b>. This space, its members and its locked budget work with zero tasks. <b>Recommended only if it helps:</b> add tasks and delegate different amounts from the locked budget to each job, then lock each task escrow before work starts.<br><button class="btn primary" id="emptyAddTaskBtn" type="button">${icon('plus')} Add a task (optional)</button> <a class="btn ghost" href="#app/members">Add members</a> <a class="btn ghost" href="#app/overview">Continue without tasks</a></div>`;
+      if(!visibleTasks.length)return`<div class="empty">${taskScope==="mine"?"No tasks are assigned to your connected wallet in "+esc(ws.name)+". You can still see all tasks in this space with the filter above.":"No tasks match search/filter in "+esc(ws.name)+"."}</div>`;
       return visibleTasks.map(task=>taskCard(ws,task,now)).join("")})()}</div>
 
-    <h3 class="txh" id="addTaskForm">${icon('plus')} Add task — outline it yourself</h3>
-    <p class="formnote">You create each task here and delegate its amount from the workspace budget. Nothing is posted publicly.</p>
+    <h3 class="txh" id="addTaskForm">${icon('plus')} Add task (optional) — outline it yourself</h3>
+    <p class="formnote">Optional and recommended only for clarity: create a task here and delegate its amount from the locked budget of ${esc(ws.name)}. One task, many tasks, or zero tasks are all allowed. Nothing is posted publicly.</p>
     <label>Task title</label><input id="tTitle" placeholder="e.g. Logo + landing page design">
     <label>Freelancer</label>
     <select id="tFreelancer">${memberOpts}<option value="custom">${icon('plus')} New freelancer (enter address below)</option></select>
@@ -1181,9 +1209,25 @@ function renderDetail(){
   $("addTaskBtn").onclick=()=>addTask(ws);
   const deb=$("deleteExamplesBtn");if(deb)deb.onclick=()=>deleteExampleTasks(ws);
   const eat=$("emptyAddTaskBtn");if(eat)eat.onclick=()=>{const f=$("addTaskForm");if(f)f.scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>$("tTitle")?.focus(),350)};
+  el.querySelectorAll("[data-task-scope]").forEach(b=>b.onclick=()=>{taskScope=b.dataset.taskScope;renderDetail()});
+  el.querySelectorAll("[data-task-space]").forEach(b=>b.onclick=()=>{selectedWsId=b.dataset.taskSpace;save();location.hash="#app/tasks";render()});
   $("impBtn").onclick=()=>importEscrow(ws);
   el.querySelectorAll("[data-delivered]").forEach(b=>b.onclick=()=>markDelivered(ws,ws.tasks.find(x=>x.id===b.dataset.delivered)));
   el.querySelectorAll("[data-confirm-done]").forEach(b=>b.onclick=()=>confirmCompletion(ws,ws.tasks.find(x=>x.id===b.dataset.confirmDone)));
+  el.querySelectorAll("[data-request-revision]").forEach(b=>b.onclick=()=>requestTaskRevision(ws,ws.tasks.find(x=>x.id===b.dataset.requestRevision)));
+  el.querySelectorAll("[data-deliverable]").forEach(b=>b.onclick=()=>{deliverableDraftTaskId=b.dataset.deliverable;renderDetail();
+    setTimeout(()=>$("delLabel-"+b.dataset.deliverable)?.focus(),60)});
+  el.querySelectorAll("[data-cancel-deliverable]").forEach(b=>b.onclick=()=>{deliverableDraftTaskId=null;renderDetail()});
+  el.querySelectorAll("[data-submit-deliverable]").forEach(b=>b.onclick=()=>{
+    const task=ws.tasks.find(x=>x.id===b.dataset.submitDeliverable);if(!task)return;
+    const r=submitDeliverable(task,{label:$("delLabel-"+task.id)?.value,url:$("delUrl-"+task.id)?.value,
+      version:$("delVersion-"+task.id)?.value,notes:$("delNotes-"+task.id)?.value},myAddr());
+    if(!r.ok)return toast(r.error,true);
+    deliverableDraftTaskId=null;save();
+    toast("Deliverable submitted in "+ws.name+" · "+task.title+" ("+r.entry.version+"). Payer can open/download it here, request revision, or accept.");
+    if(backendConfigured()&&hasSession()&&task.backendId)
+      postDeliverable({task_id:task.backendId,submitted_by:myAddr(),label:r.entry.label,url:r.entry.url}).catch(()=>{});
+    render()});
   el.querySelectorAll("[data-lock]").forEach(b=>b.onclick=()=>lockTask(ws,ws.tasks.find(x=>x.id===b.dataset.lock),b));
   el.querySelectorAll("[data-lock-unassigned]").forEach(b=>b.onclick=()=>toast("Assign a freelancer first: open Members, invite them by Stellar address, add them to this task, then Lock escrow here. Escrow locks to the freelancer address, so it cannot lock before assignment.",true));
   el.querySelectorAll("[data-claim]").forEach(b=>b.onclick=()=>settle(ws,ws.tasks.find(x=>x.id===b.dataset.claim),"claim",b));
@@ -1492,16 +1536,7 @@ document.addEventListener("click",async e=>{
     if(a==="sync-pull")syncPull(v14);
     return}
   const ws=selectedWs();if(!ws)return;
-  const del=e.target.closest("[data-deliverable]");
-  if(del){const task=ws.tasks.find(t=>t.id===del.dataset.deliverable);if(!task)return;
-    const label=prompt("Deliverable label (e.g. Final Figma file)");if(label===null)return;
-    const url=prompt("Deliverable link (https://…)");if(url===null)return;
-    const v=validateDeliverable({label,url});if(!v.ok)return toast(v.error,true);
-    task.deliverables=[...(task.deliverables||[]),{label:v.label,url:v.url,by:myAddr(),at:Date.now()}];
-    save();toast("Deliverable added. Evidence link saved on the task.");
-    if(backendConfigured()&&hasSession()&&task.backendId)
-      postDeliverable({task_id:task.backendId,submitted_by:myAddr(),label:v.label,url:v.url}).catch(()=>{});
-    render();return}
+  /* deliverable submit handled in renderDetail bindings (v34 inline form) */
   const rate=e.target.closest("[data-rate]");
   if(rate){const task=ws.tasks.find(t=>t.id===rate.dataset.rate);if(!task)return;
     const me=myAddr()||task.payer;

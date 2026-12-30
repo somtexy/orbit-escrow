@@ -166,3 +166,9 @@ Sign-budget create-workspace button fixed (was unbound): immediate visible feedb
 ## v33 update (30 Dec)
 
 Blank workspace default (zero auto tasks); example templates warn + label + delete-all; private-task model clarified on Create and Tasks screens.
+
+## v34 update (30 Dec)
+
+Tasks optional (zero-task workspace fully works; gentle recommendation only), freelancer task visibility with Assigned-to-me filter, and space name shown on every task card/activity/notification.
+
+Deliverables: submitted inside tasks with links/notes/version, payer review/revision/accept in platform, status + space/task name shown; link-based MVP, backend file storage roadmap.

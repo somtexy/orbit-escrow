@@ -534,8 +534,38 @@ export function filterTasks(tasks=[],query="",status="all",nowUnix){
   return tasks.filter(t=>{
     if(status!=="all"&&statusFor(t,nowUnix)!==status)return false;
     if(!q)return true;
-    return (t.title+" "+t.freelancerName+" "+(t.description||"")).toLowerCase().includes(q);
+    return (t.title+" "+t.freelancerName+" "+(t.description||"")+" "+(t.workspaceName||"")).toLowerCase().includes(q);
   });
+}
+/* v34: tasks are optional. A workspace is complete with zero tasks;
+   adding tasks is a gentle recommendation for delegating the locked
+   budget across jobs, never a requirement or blocking warning. */
+export function taskRecommendation(ws){
+  const tasks=ws?.tasks||[];
+  const budget=Number(ws?.budget)||0;
+  if(tasks.length)return{optional:true,hasTasks:true,blocking:false,
+    message:"Tasks are optional. You can delegate different amounts from the locked budget to different tasks, or keep this space with fewer tasks."};
+  return{optional:true,hasTasks:false,blocking:false,
+    message:"No tasks yet — and that is completely fine. Tasks are optional, never compulsory. Recommended only if it helps: add tasks and delegate different amounts from your locked "+(budget?budget+" XLM ":"")+"budget to each job. You can also add members first, or continue without tasks."};
+}
+export function tasksForViewer(ws,viewerAddress){
+  const tasks=ws?.tasks||[];
+  return{all:tasks,
+    assignedToMe:viewerAddress?tasks.filter(t=>t.freelancer===viewerAddress):[],
+    unassigned:tasks.filter(t=>!t.freelancer),
+    workspaceName:ws?.name||"Workspace"};
+}
+/* Aggregate across spaces, always carrying the space name so a freelancer
+   in 2-3 spaces knows which task belongs to which space. */
+export function aggregateTasks(workspaces=[],viewerAddress=null){
+  const out=[];
+  for(const ws of workspaces||[])for(const t of ws.tasks||[])
+    out.push({...t,workspaceId:ws.id,workspaceName:ws.name,assignedToMe:!!viewerAddress&&t.freelancer===viewerAddress});
+  return out;
+}
+export function groupTasksByWorkspace(workspaces=[],viewerAddress=null){
+  return (workspaces||[]).map(ws=>({workspaceId:ws.id,workspaceName:ws.name,
+    tasks:aggregateTasks([ws],viewerAddress)}));
 }
 
 /* ---------- v11 logo, faucet, activity, status, export ---------- */
@@ -548,11 +578,14 @@ export function activityFeed(workspaces=[],txs=[],limit=20){
     if(ws.createdAt)ev.push({at:ws.createdAt,icon:"folder",label:`Workspace created: ${ws.name}`,detail:ws.archived?"Archived":"Active"});
     for(const m of ws.members||[])if(m.addedAt)ev.push({at:m.addedAt,icon:"users",label:`${m.name} invited to ${ws.name}`,detail:"Freelancer member"});
     for(const t of ws.tasks||[]){
-      if(t.createdAt)ev.push({at:t.createdAt,icon:"receipt",label:`Task agreed: ${t.title}`,detail:`${t.amount} XLM · ${t.freelancerName||"Freelancer"}`});
-      if(t.lockTx)ev.push({at:t.lockedAt||t.createdAt||0,icon:"lock",label:`Escrow locked: ${t.title}`,detail:`${t.amount} XLM`,hash:t.lockTx});
-      if(t.settleTx)ev.push({at:t.settledAt||t.createdAt||0,icon:t.closedAs==="claimed"?"banknote":"undo",label:`${t.closedAs==="claimed"?"Claimed":"Reclaimed"}: ${t.title}`,detail:`${t.amount} XLM`,hash:t.settleTx});
+      if(t.createdAt)ev.push({at:t.createdAt,icon:"receipt",label:`Task agreed: ${t.title}`,detail:`${ws.name} · ${t.amount} XLM · ${t.freelancerName||"Freelancer"}`});
+      if(t.lockTx)ev.push({at:t.lockedAt||t.createdAt||0,icon:"lock",label:`Escrow locked: ${t.title}`,detail:`${ws.name} · ${t.amount} XLM`,hash:t.lockTx});
+      if(t.settleTx)ev.push({at:t.settledAt||t.createdAt||0,icon:t.closedAs==="claimed"?"banknote":"undo",label:`${t.closedAs==="claimed"?"Claimed":"Reclaimed"}: ${t.title}`,detail:`${ws.name} · ${t.amount} XLM`,hash:t.settleTx});
     }
-    for(const t of ws.tasks||[])for(const h of t.settlement?.history||[])ev.push({at:h.at||0,icon:"agreement",label:`Settlement ${h.action}: ${t.title}`,detail:`${h.freelancerPercent}% freelancer / ${h.payerPercent}% payer`});
+    for(const t of ws.tasks||[])for(const d of t.deliverables||[])ev.push({at:d.at||0,icon:"package",label:`Deliverable submitted: ${t.title}`,detail:`${ws.name} · ${d.label} ${d.version||""}`.trim()});
+    for(const t of ws.tasks||[]){if(t.revisionRequest?.at)ev.push({at:t.revisionRequest.at,icon:"edit",label:`Revision requested: ${t.title}`,detail:ws.name});
+      if(t.completion?.payerConfirmedAt)ev.push({at:t.completion.payerConfirmedAt,icon:"check",label:`Deliverable accepted: ${t.title}`,detail:ws.name});}
+    for(const t of ws.tasks||[])for(const h of t.settlement?.history||[])ev.push({at:h.at||0,icon:"agreement",label:`Settlement ${h.action}: ${t.title}`,detail:`${ws.name} · ${h.freelancerPercent}% freelancer / ${h.payerPercent}% payer`});
     for(const a of ws.appeals||[])if(a.createdAt)ev.push({at:a.createdAt,icon:"scale",label:`Appeal ${a.status}: ${ws.name}`,detail:a.category||"Support appeal"});
   }
   for(const t of txs)ev.push({at:t.at||0,icon:"↗",label:t.label,detail:t.amount?t.amount+" XLM":"Transaction",hash:t.hash});
@@ -796,12 +829,49 @@ export function canRateTask(task,raterWallet){
   if((task.ratings||[]).some(r=>r.rater===raterWallet))return{ok:false,error:"You already rated this task."};
   return{ok:true,ratedWallet:raterWallet===task.payer?task.freelancer:task.payer};
 }
-export function validateDeliverable({label,url}={}){
+export function validateDeliverable({label,url,notes,version}={}){
   const l=String(label||"").trim(),u=String(url||"").trim();
   if(!l)return{ok:false,error:"Give the deliverable a label (e.g. Final Figma file)."};
-  let parsed;try{parsed=new URL(u)}catch{return{ok:false,error:"Deliverable link must be a valid URL."}}
+  let parsed;try{parsed=new URL(u)}catch{return{ok:false,error:"Deliverable link must be a valid URL (Drive, GitHub, Figma or live preview)."}}
   if(!["http:","https:"].includes(parsed.protocol))return{ok:false,error:"Deliverable link must start with https://"};
-  return{ok:true,label:l,url:u};
+  return{ok:true,label:l,url:u,notes:String(notes||"").trim().slice(0,1000),version:String(version||"").trim().slice(0,40)};
+}
+/* v34 deliverables through the platform: the person who paid receives
+   what they paid for inside the task. MVP stores deliverable links and
+   records in the workspace; files stay hosted at the freelancer's link
+   (Drive/GitHub/Figma/preview). Backend file storage is roadmap. */
+export function deliverableStatus(task){
+  const ds=task?.deliverables||[];
+  if(task?.completion?.payerConfirmedAt||task?.deliverableStatus==="accepted")
+    return{key:"accepted",label:"Deliverable accepted"};
+  if(task?.deliverableStatus==="revision-requested")
+    return{key:"revision-requested",label:"Revision requested"};
+  if(ds.length||task?.completion?.deliveredAt)
+    return{key:"submitted",label:"Deliverable submitted — awaiting payer review"};
+  return{key:"none",label:"No deliverable submitted yet"};
+}
+export function submitDeliverable(task,input,by,at){
+  const v=validateDeliverable(input);if(!v.ok)return v;
+  const version=v.version||("v"+((task.deliverables||[]).length+1));
+  const entry={label:v.label,url:v.url,notes:v.notes,version,by:by||null,at:at||Date.now(),status:"submitted"};
+  task.deliverables=[...(task.deliverables||[]),entry];
+  task.deliverableStatus="submitted";
+  task.completion={...(task.completion||{}),deliveredAt:entry.at,evidence:v.url};
+  return{ok:true,entry,status:deliverableStatus(task)};
+}
+export function requestRevision(task,note,at){
+  if(!(task?.deliverables||[]).length)return{ok:false,error:"No deliverable submitted yet — nothing to revise."};
+  task.deliverableStatus="revision-requested";
+  task.revisionRequest={note:String(note||"").trim().slice(0,1000),at:at||Date.now()};
+  if(task.completion)task.completion={...task.completion,payerConfirmedAt:null};
+  return{ok:true,status:deliverableStatus(task)};
+}
+export function acceptDeliverable(task,at){
+  if(!(task?.deliverables||[]).length&&!task?.completion?.deliveredAt)
+    return{ok:false,error:"No deliverable received yet — freelancer must submit it inside the task first."};
+  task.deliverableStatus="accepted";
+  task.completion={...(task.completion||{}),payerConfirmedAt:at||Date.now()};
+  return{ok:true,status:deliverableStatus(task)};
 }
 export const WORKSPACE_TEMPLATES=[
  {id:"website",icon:"globe",name:"Website Project",description:"Design + build + copy for a website, paid per milestone.",
@@ -825,10 +895,10 @@ export function deadlineReminders(workspaces=[],nowUnix,horizonHours=24){
   for(const ws of workspaces||[])for(const t of ws.tasks||[]){
     const s=statusFor(t,nowUnix);
     if(s==="reclaimable")out.push({workspace:ws.name,task:t.title,kind:"reclaimable",
-      message:`"${t.title}" deadline passed — payer can reclaim ${t.amount} XLM.`});
+      message:`${ws.name} · "${t.title}" deadline passed — payer can reclaim ${t.amount} XLM.`});
     else if(s==="locked"&&t.deadlineUnix-nowUnix<=horizonHours*3600)
       out.push({workspace:ws.name,task:t.title,kind:"soon",
-        message:`"${t.title}" claim deadline ${countdown(t.deadlineUnix,nowUnix)} — freelancer should claim in time.`});
+        message:`${ws.name} · "${t.title}" claim deadline ${countdown(t.deadlineUnix,nowUnix)} — freelancer should claim in time.`});
   }
   return out;
 }
@@ -839,7 +909,7 @@ export function proofData(ws,task,nowUnix){
     payer:task.payer,freelancer:task.freelancer,freelancerName:task.freelancerName||"Freelancer",
     deadlineUnix:task.deadlineUnix,balanceId:task.balanceId||null,
     lockTx:task.lockTx||null,settleTx:task.settleTx||null,fee:task.fee||null,
-    deliverables:(task.deliverables||[]).map(d=>({label:d.label,url:d.url})),
+    deliverableStatus:deliverableStatus(task),deliverables:(task.deliverables||[]).map(d=>({label:d.label,url:d.url,notes:d.notes||"",version:d.version||"",at:d.at||null})),
     reputation:reputationSummary(task.ratings||[])};
 }
 export function proofHash(wsId,taskId){return"#proof/"+encodeURIComponent(wsId)+"/"+encodeURIComponent(taskId)}
@@ -852,9 +922,12 @@ export function notificationList(workspaces=[],nowUnix,limit=20){
       out.push({kind:"appeal",title:"Open appeal",icon:"scale",body:`${ws.name}: ${a.category} — ${appealStatusLabel(a.status)}`,at:a.updatedAt||a.createdAt||null});
     for(const t of ws.tasks||[]){
       if(t.settlement&&t.settlement.status==="proposed")
-        out.push({kind:"settlement",title:"Settlement proposed",icon:"agreement",body:`"${t.title}": ${t.settlement.current.freelancerPercent}% freelancer split awaiting response.`,at:t.settlement.current.at||null});
+        out.push({kind:"settlement",title:"Settlement proposed",icon:"agreement",body:`${ws.name} · "${t.title}": ${t.settlement.current.freelancerPercent}% freelancer split awaiting response.`,at:t.settlement.current.at||null});
+      const ds=deliverableStatus(t);
+      if(ds.key==="submitted")out.push({kind:"deliverable",title:"Deliverable awaiting review",icon:"package",body:`${ws.name} · "${t.title}" deliverable submitted — payer opens it, requests revision or accepts.`,at:(t.deliverables||[]).at(-1)?.at||null});
+      if(ds.key==="revision-requested")out.push({kind:"deliverable",title:"Revision requested",icon:"edit",body:`${ws.name} · "${t.title}": ${t.revisionRequest?.note||"payer requested a revision."}`,at:t.revisionRequest?.at||null});
       if(t.closedAs==="claimed"&&!(t.ratings||[]).length)
-        out.push({kind:"rating",title:"Rate this task",icon:"star",body:`"${t.title}" was claimed — leave a reputation rating.`,at:null});
+        out.push({kind:"rating",title:"Rate this task",icon:"star",body:`${ws.name} · "${t.title}" was claimed — leave a reputation rating.`,at:null});
     }
   }
   return out.slice(0,limit);
