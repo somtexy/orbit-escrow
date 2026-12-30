@@ -1,10 +1,14 @@
-# OrbitEscrow Backend Setup (Supabase) — v35, step by step
+# OrbitEscrow Backend Setup (Supabase) — v44 live, step by step
 
 Chinonso approved the backend build on 30 Dec 2026, mainly so workspace
-**chat** works across devices. The code is complete in this repo. What
-remains is connecting **your** Supabase project (steps below, ~15 minutes).
-Until then the site runs in honest **Local Mode** (browser records,
-labelled in-app, no fake realtime).
+**chat** works across devices. **v44: the live project `orbitescrow`
+(ref `jlygnqenyotewffpsgbq`, https://jlygnqenyotewffpsgbq.supabase.co)
+is the default backend in `config.js` for every phone** (anon public
+key only, RLS-protected). Two one-time steps remain on that project:
+**Step 2b run `supabase-migration-v44.sql`**, then **Step 5 redeploy
+`verify-wallet`** from the updated source. Until the migration runs,
+Backend sign-in/invites will error honestly (schema incomplete) — new
+invites are never silently left local pending.
 
 Backend gives: wallet-signature identity + @username profiles, workspace /
 member / task / deliverable / chat sync across devices, **realtime
@@ -48,7 +52,10 @@ URLs. Do **not** make the bucket public.
 Wallet signature login must be verified server-side.
 1. **Edge Functions → Deploy a new function**, name it exactly
    `verify-wallet`.
-2. Paste all of `supabase-functions-verify-wallet.ts`, deploy.
+2. Paste all of `supabase-functions-verify-wallet.ts`, deploy with
+   **Verify JWT OFF** (`--no-verify-jwt`): the function does its own
+   Stellar-signature auth; with JWT verification on, the gateway
+   rejects the anon key ("Invalid auth token", probed live v44).
 3. No secrets to set: Supabase injects `SUPABASE_URL`,
    `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` automatically.
    The service-role key lives **only** there — never in the frontend.
@@ -57,18 +64,33 @@ Wallet signature login must be verified server-side.
    SEP-53 or raw), creates/links the auth user + profile, and returns
    a session token.
 
-## Step 6 — Paste URL + anon key into the frontend
-1. **Project Settings → API**: copy **Project URL** and **anon public** key.
-2. In this repo, edit `config.js`:
-   ```js
-   export const SUPABASE_URL = "https://YOURPROJECT.supabase.co";
-   export const SUPABASE_ANON_KEY = "eyJ...anon public key...";
-   ```
-3. Commit + push (Muse can do this deploy for you). The dashboard pill
-   flips from **Local Mode** to **Backend Mode**.
-4. **Never** paste the `service_role` key into `config.js` or anywhere
-   public — it bypasses all security. The anon key is safe to publish
-   because RLS decides what each signed-in wallet can access.
+## Step 2b — v44 alignment migration (live project, run once)
+The live project was created with a simplified schema (profiles keyed
+by `wallet`; only profiles/workspaces/invites/chat_messages; no
+anon/authenticated grants; no `login_nonces`), while the app and
+verify-wallet use `profiles.id/auth_user_id/wallet_address` +
+`login_nonces` + the full table set. Fix: SQL Editor → New query →
+paste **all** of `supabase-migration-v44.sql` → Run. Safe to re-run.
+It backfills `wallet_address` from `wallet` (trigger keeps both in
+sync), creates missing tables, grants, RLS, realtime, buckets.
+Then redeploy `verify-wallet` (Step 5) from the v44 source.
+
+## Step 6 — Connect in the in-app wizard (override only)
+v44 already defaults to the live project in `config.js`; the wizard is
+only needed to point one browser at a different project.
+1. Open OrbitEscrow → **Profile** → **Backend Connection wizard**.
+2. In Supabase **Project Settings → API**, copy **Project URL** and
+   **anon public** key.
+3. Paste both into the wizard, tap **Test connection**, then
+   **Save backend connection**. The wizard saves them in that browser
+   and the status flips from **Local Mode** to **Backend connected**.
+4. Tap **Backend sign-in** (Albedo signature). Existing local-pending
+   invites sync **automatically** and become **backend-delivered —
+   pending Agree**; backend invites for your wallet pop up Agree/Cancel.
+5. No per-phone wizard repeat: `config.js` defaults apply everywhere.
+6. **Never** paste the `service_role` / secret key into the wizard,
+   `config.js`, or anywhere public — it bypasses all security. The
+   wizard rejects it. The anon public key is protected by RLS.
 
 ## Step 7 — Test with two wallets (chat proof)
 1. Wallet A (you): open site, Connect Wallet (Albedo, testnet),
@@ -97,12 +119,13 @@ Wallet signature login must be verified server-side.
   add rate limiting, rotate keys if service role was ever shared.
 
 ## What is live vs. what needs your project
-- **Live now (Local Mode, no keys):** everything in v37 — typed
-  deliverables, workspace chat (browser-local), optional tasks, signed
-  budget, Albedo escrow, faucet, demo.
-- **Needs your Supabase project (steps above):** cross-device sync,
-  realtime chat, wallet-address invite notifications across phones,
-  backend notifications, deliverable file storage, global proof lookup.
+- **Live now (v44 Backend Mode default):** config.js points every phone
+  at project orbitescrow; typed deliverables, workspace chat, optional
+  tasks, signed budget, Albedo escrow, faucet, demo.
+- **One-time on the live project:** run `supabase-migration-v44.sql`
+  (Step 2b) + redeploy `verify-wallet` (Step 5), then Backend sign-in
+  unlocks cross-device sync, realtime chat, invite notifications
+  across phones, deliverable file storage, global proof lookup.
 - **Roadmap:** Soroban 2-of-3 arbitration escrow, USDC settlement, mainnet.
 
 ## Identity model (simple, no extra burden)
@@ -128,3 +151,23 @@ the v37 columns/indexes/realtime safely.
 ## v39 profile pictures bucket
 
 The one-paste `supabase-schema.sql` now also creates public Storage bucket `profile-pictures` (2 MB, jpeg/png/webp) with owner-only insert/update/delete policies (folder = wallet address linked to the signed-in profile) and public read so avatars display in Members, Chat and invites. Verify in Supabase → Storage that `profile-pictures` exists after running SQL. Users just tap **Upload profile picture**.
+
+
+## v43 invite delivery honesty
+Root cause of the phone-test confusion: the backend was built but not
+connected live, while the pending-invite card claimed a notification had
+been sent. In Local Mode an invite exists only in the creator's browser,
+so another phone cannot see it even with the same wallet connected.
+v43 labels this **Local pending — not delivered yet**. Only after the
+invite is saved to the connected backend (new invite while signed in, or
+Sync after connecting) does it become **Backend delivered — pending
+Agree**. Accepted/declined remain separate final states.
+
+## v44 no more local pending
+Backend Mode is the default. New invites require Backend sign-in and
+save through the backend, or the app shows the backend error and rolls
+the invite back for retry — nothing is silently left local pending.
+Existing local-pending invites auto-sync on wallet connect / Backend
+sign-in. Connection test probes `profiles?select=wallet_address`
+because `GET /rest/v1/` is service-role-only and returns 401 even for
+a valid anon key.

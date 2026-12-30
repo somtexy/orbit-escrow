@@ -779,7 +779,7 @@ export function reconnectPlan(session,detected={}){
    deliverables, templates, reminders, public proof, notifications) ---------- */
 // Honest mode label: backend only when Supabase config is present.
 export function backendModeLabel(configured,hasSession){
-  if(!configured)return{mode:"local",label:"Local Mode — records in this browser. Add Supabase keys in config.js for accounts & sync (BACKEND-SETUP.md)."};
+  if(!configured)return{mode:"local",label:"Local Mode — records stay in this browser only. Connect the backend below for invites, profiles and chat across phones."};
   return hasSession
     ?{mode:"backend",label:"Backend Mode Signed in — workspaces sync to Supabase."}
     :{mode:"backend",label:"Backend Mode — sign in with your wallet signature to sync."};
@@ -804,6 +804,33 @@ export function inviteStatus(invite){
   if(["accepted","declined","cancelled","pending"].includes(invite.status))return invite.status;
   if(invite.status==="revoked")return"cancelled";
   return"pending";
+}
+// v43 invite delivery honesty: a pending invite is only "delivered"
+// after it is actually saved to the connected backend. In Local Mode
+// it exists in the creator's browser only — the other phone cannot see
+// it, even if the same wallet connects there.
+export function inviteDeliveryStatus(memberOrInvite,inviteRecord=null){
+  const status=memberOrInvite?.status==="invited"?"pending":(memberOrInvite?.status||inviteRecord?.status||"pending");
+  if(status==="accepted")return{key:"accepted",label:"Accepted",badge:"accepted",
+    detail:"They agreed and joined this space."};
+  if(status==="declined")return{key:"declined",label:"Declined",badge:"declined",
+    detail:"They cancelled/declined this invite."};
+  if(status==="cancelled"||status==="revoked"||status==="removed")return{key:"cancelled",label:"Cancelled",badge:"cancelled",
+    detail:"This invite was cancelled."};
+  const delivery=memberOrInvite?.deliveryStatus||inviteRecord?.deliveryStatus||"local";
+  if(delivery==="backend-delivered")return{key:"backend-delivered",label:"Backend delivered — pending Agree",badge:"backend delivered · pending",
+    detail:"Delivered through the connected backend to that wallet. Waiting for them to Agree or Cancel."};
+  if(delivery==="backend-error")return{key:"backend-error",label:"Backend delivery failed — retry",badge:"delivery failed · retry",
+    detail:"The live backend did not save this invite, so it was NOT delivered. Backend sign-in (Albedo), then tap Retry delivery. It is not silently local pending."};
+  return{key:"local-pending",label:"Local pending — not delivered yet",badge:"local pending · not delivered",
+    detail:"Invite saved in this browser only. It will appear when that wallet connects in this browser, or on any phone after backend is connected and synced."};
+}
+export function markInviteBackendDelivered(ws,address,at=Date.now()){
+  const member=(ws?.members||[]).find(m=>m.address===address);
+  const invite=(ws?.invites||[]).find(i=>i.id===member?.inviteId)||(ws?.invites||[]).find(i=>i.inviteeWallet===address&&inviteStatus(i)==="pending");
+  if(member){member.deliveryStatus="backend-delivered";member.deliveredAt=at}
+  if(invite){invite.deliveryStatus="backend-delivered";invite.deliveredAt=at}
+  return{member:member||null,invite:invite||null};
 }
 export function loginMessage(address,nonce){
   return `OrbitEscrow login\nWallet: ${address}\nNonce: ${nonce}\nSigning proves you own this wallet. It moves no funds.`;
@@ -1099,24 +1126,25 @@ export function createWalletInvite(ws,{address,name="",invitedBy=null,invitedByN
   const invite={id:id||("inv_"+at+"_"+Math.random().toString(36).slice(2,7)),
     workspaceId:ws.id,workspaceName:ws.name,inviteeWallet:addr,inviteeName:displayName,
     profileFound,invitedBy,invitedByName:invitedByName||(invitedBy?shortAddr(invitedBy):"Workspace creator"),
-    status:"pending",createdAt:at,respondedAt:null};
+    status:"pending",deliveryStatus:"local",createdAt:at,respondedAt:null};
   ws.invites=[...(ws.invites||[]).filter(i=>!(i.inviteeWallet===addr&&inviteStatus(i)==="pending")),invite];
   const member={name:displayName,address:addr,addedAt:at,status:"pending",inviteId:invite.id,
-    invitedBy,invitedByName:invite.invitedByName,profileFound};
+    invitedBy,invitedByName:invite.invitedByName,profileFound,deliveryStatus:"local"};
   if(existing)Object.assign(existing,member);else ws.members=[...(ws.members||[]),member];
   return{ok:true,invite,member,profileFound,
-    message:profileFound
-      ?"Profile found for "+displayName+" ("+shortAddr(addr)+"). Invite sent — they will get a notification to Agree or Cancel. Status: pending until they accept."
-      :"No OrbitEscrow profile found for "+shortAddr(addr)+" yet. Pending invite saved to that wallet address — when they connect that wallet, their profile is created and they will see the invite notification to Agree or Cancel."};
+    message:(profileFound
+      ?"Profile found for "+displayName+" ("+shortAddr(addr)+"). "
+      :"No OrbitEscrow profile found for "+shortAddr(addr)+" yet — profile is created when they connect that wallet. ")
+      +"Local pending — not delivered yet. Invite saved in this browser only. It will appear when that wallet connects in this browser, or on any phone after backend is connected and synced."};
 }
 export function respondToInvite(ws,address,accept,at=Date.now()){
   const addr=String(address||"").trim();
   const member=(ws?.members||[]).find(m=>m.address===addr);
   if(!member||memberStatus(member)!=="pending")return{ok:false,error:"No pending invite for that wallet in this workspace."};
   const status=accept?"accepted":"declined";
-  member.status=status;member.respondedAt=at;if(accept)member.acceptedAt=at;
+  member.status=status;member.deliveryStatus=status;member.respondedAt=at;if(accept)member.acceptedAt=at;
   const invite=(ws.invites||[]).find(i=>i.id===member.inviteId)||(ws.invites||[]).find(i=>i.inviteeWallet===addr&&inviteStatus(i)==="pending");
-  if(invite){invite.status=status;invite.respondedAt=at}
+  if(invite){invite.status=status;invite.deliveryStatus=status;invite.respondedAt=at}
   const creator=member.invitedBy||ws.owner||null;
   const event={id:"iev_"+at+"_"+Math.random().toString(36).slice(2,7),kind:"invite-"+status,
     forWallet:creator,workspaceId:ws.id,workspaceName:ws.name,inviteeWallet:addr,at,
@@ -1132,7 +1160,7 @@ export function cancelWalletInvite(ws,address,at=Date.now()){
   const member=(ws?.members||[]).find(m=>m.address===addr);
   if(!member||memberStatus(member)!=="pending")return{ok:false,error:"No pending invite for that wallet to cancel."};
   const invite=(ws.invites||[]).find(i=>i.id===member.inviteId);
-  if(invite){invite.status="cancelled";invite.respondedAt=at}
+  if(invite){invite.status="cancelled";invite.deliveryStatus="cancelled";invite.respondedAt=at}
   ws.members=(ws.members||[]).filter(m=>m.address!==addr);
   const event={id:"iev_"+at+"_"+Math.random().toString(36).slice(2,7),kind:"invite-cancelled",
     forWallet:addr,workspaceId:ws.id,workspaceName:ws.name,inviteeWallet:addr,at,

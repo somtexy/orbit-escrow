@@ -212,3 +212,19 @@ Money row + workspace activity row, icon chips, big numbers, honest microcopy, t
 ## v42 icon placement fix
 
 Icons perfectly centred in their squares site-wide (dashboard boxes, space tabs, bottom nav, header, deliverable types, profile, faucet, feature cards); root-cause specificity fix, measured dx/dy = 0 mobile + laptop.
+
+
+## v43 invite honesty + Backend Connection wizard
+
+Local Mode invites no longer claim a notification was sent. They are labelled local pending — not delivered yet, saved in the creator's browser only. Backend-delivered pending Agree appears only after a successful backend save/sync. In-app wizard connects Supabase by Project URL + anon public key with connection test and service-role rejection.
+
+## v44 live backend default + verify-wallet alignment
+
+Live Supabase project orbitescrow (jlygnqenyotewffpsgbq) is the default
+backend in config.js (anon public key, RLS-protected) for every phone.
+supabase-migration-v44.sql aligns the simplified live schema with the
+app/verify-wallet (profiles.id/auth_user_id/wallet_address backfilled
+from wallet, login_nonces, missing tables, grants, RLS, realtime,
+storage); redeploy verify-wallet after running it. New invites deliver
+through the backend or error for retry — no silent local pending;
+existing local-pending invites auto-sync on connect/sign-in.

@@ -1,13 +1,83 @@
-// OrbitEscrow v39 backend client (Supabase REST/Auth, no SDK dependency).
-// Local Mode when config.js is empty: everything keeps working in-browser
-// and the UI labels it. Backend Mode when SUPABASE_URL + ANON_KEY are set:
-// profiles/invites/workspaces/appeals/notifications sync via PostgREST,
-// protected by the RLS policies in supabase-schema.sql.
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js?v=42";
+// OrbitEscrow v44 backend client (Supabase REST/Auth, no SDK dependency).
+// v44: Backend Mode by default — config.js ships the live orbitescrow
+// Supabase URL + anon public key for every phone. The in-app Backend
+// Connection wizard (Profile/Settings) can override it in one browser.
+// NEVER save a service_role / secret key in the browser.
+import { SUPABASE_URL as DEFAULT_SUPABASE_URL, SUPABASE_ANON_KEY as DEFAULT_SUPABASE_ANON_KEY } from "./config.js?v=44";
 
-export const backendConfigured = () =>
-  /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(SUPABASE_URL || "") &&
-  typeof SUPABASE_ANON_KEY === "string" && SUPABASE_ANON_KEY.length > 20;
+export const BACKEND_CONFIG_KEY = "orbit_backend_config_v43";
+function readSavedBackendConfig(){
+  try{
+    const raw=localStorage.getItem(BACKEND_CONFIG_KEY);
+    const parsed=raw?JSON.parse(raw):null;
+    if(parsed&&typeof parsed==="object")return parsed;
+  }catch(e){}
+  return null;
+}
+export function getBackendConfig(){
+  const saved=readSavedBackendConfig();
+  if(saved?.url||saved?.anonKey)return{url:String(saved.url||"").trim(),anonKey:String(saved.anonKey||"").trim(),source:"wizard",savedAt:saved.savedAt||null,testedAt:saved.testedAt||null};
+  return{url:String(DEFAULT_SUPABASE_URL||"").trim(),anonKey:String(DEFAULT_SUPABASE_ANON_KEY||"").trim(),source:"config",savedAt:null,testedAt:null};
+}
+function jwtRole(key){
+  try{
+    const part=String(key||"").split(".")[1];if(!part)return null;
+    const b64=part.replace(/-/g,"+").replace(/_/g,"/");
+    const json=JSON.parse(atob(b64+"=".repeat((4-b64.length%4)%4)));
+    return json.role||null;
+  }catch(e){return null}
+}
+export function validateBackendConfig(url,anonKey){
+  const cleanUrl=String(url||"").trim().replace(/\/$/,"");
+  const cleanKey=String(anonKey||"").trim();
+  if(!cleanUrl)return{ok:false,error:"Paste your Supabase Project URL first."};
+  if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(cleanUrl))
+    return{ok:false,error:"Project URL must look like https://your-project.supabase.co (Supabase → Project Settings → API)."};
+  if(!cleanKey)return{ok:false,error:"Paste your Supabase anon public key first."};
+  if(/^sb_secret_/i.test(cleanKey)||jwtRole(cleanKey)==="service_role")
+    return{ok:false,error:"That is a service_role / secret key. Never paste it here. Use only the anon public key."};
+  const role=jwtRole(cleanKey);
+  if(role&&role!=="anon")return{ok:false,error:"That key is not an anon public key. Use Project Settings → API → anon public."};
+  if(cleanKey.length<20)return{ok:false,error:"That anon public key looks too short. Copy the full key from Supabase → Project Settings → API."};
+  return{ok:true,url:cleanUrl,anonKey:cleanKey};
+}
+export function saveBackendConfig(url,anonKey,{tested=false}={}){
+  const v=validateBackendConfig(url,anonKey);if(!v.ok)throw new Error(v.error);
+  const now=new Date().toISOString();
+  try{localStorage.setItem(BACKEND_CONFIG_KEY,JSON.stringify({url:v.url,anonKey:v.anonKey,savedAt:now,testedAt:tested?now:null}))}catch(e){}
+  return getBackendConfig();
+}
+export function clearBackendConfig(){
+  try{localStorage.removeItem(BACKEND_CONFIG_KEY)}catch(e){}
+  setAccessToken(null);
+  return getBackendConfig();
+}
+export async function testBackendConnection(url,anonKey,fetchImpl=fetch){
+  const v=validateBackendConfig(url,anonKey);if(!v.ok)throw new Error(v.error);
+  const headers={apikey:v.anonKey,Authorization:"Bearer "+v.anonKey};
+  // NOTE: GET /rest/v1/ (OpenAPI root) is service_role-only on current
+  // Supabase and returns 401 even for a valid anon key — never use it
+  // as the anon-key test. Probe a real table instead:
+  //  200 = schema + grants ready; 401/403 permission denied for table =
+  //  key accepted but v44 migration grants not run yet; 404/400 column
+  //  missing = key accepted but schema alignment migration not run yet.
+  let probe;
+  try{probe=await fetchImpl(v.url+"/rest/v1/profiles?select=wallet_address&limit=1",{headers})}
+  catch(e){throw new Error("Could not reach that Supabase project. Check the Project URL and your connection.")}
+  let bodyText="";try{bodyText=await probe.text()}catch(e){}
+  if(probe.ok)return{ok:true,url:v.url,schemaReady:true,reachable:true,
+    message:"Backend connected: Supabase reachable and OrbitEscrow tables found. Backend sign-in with Albedo, then invites deliver across phones."};
+  if(/Invalid API key|No API key/i.test(bodyText))
+    throw new Error("Supabase rejected that key. Use the anon public key, not service_role.");
+  const migrationNeeded=/permission denied for table|does not exist|Could not find the table/i.test(bodyText);
+  return{ok:true,url:v.url,schemaReady:false,reachable:true,migrationNeeded,
+    message:migrationNeeded
+      ?"Supabase reachable and anon key accepted, but the v44 alignment migration has not run yet (tables/grants incomplete). Run supabase-migration-v44.sql in the SQL Editor, then test again."
+      :"Supabase reachable, but OrbitEscrow tables were not confirmed ("+probe.status+"). Run supabase-migration-v44.sql, then test again."};
+}
+const backendUrl=()=>getBackendConfig().url.replace(/\/$/,"");
+const backendAnonKey=()=>getBackendConfig().anonKey;
+export const backendConfigured = () => validateBackendConfig(backendUrl(),backendAnonKey()).ok;
 
 export const backendMode = () => backendConfigured() ? "backend" : "local";
 
@@ -22,11 +92,11 @@ export const hasSession = () => !!accessToken;
 
 async function rest(path, { method = "GET", body, prefer } = {}) {
   if (!backendConfigured()) throw new Error("Backend not configured (Local Mode). See BACKEND-SETUP.md.");
-  const r = await fetch(SUPABASE_URL.replace(/\/$/, "") + "/rest/v1/" + path, {
+  const r = await fetch(backendUrl().replace(/\/$/, "") + "/rest/v1/" + path, {
     method,
     headers: {
-      apikey: SUPABASE_ANON_KEY,
-      Authorization: "Bearer " + (accessToken || SUPABASE_ANON_KEY),
+      apikey: backendAnonKey(),
+      Authorization: "Bearer " + (accessToken || backendAnonKey()),
       "Content-Type": "application/json",
       ...(prefer ? { Prefer: prefer } : {})
     },
@@ -44,9 +114,9 @@ async function rest(path, { method = "GET", body, prefer } = {}) {
 // The signature can never be verified safely in the browser alone.
 export async function requestLoginNonce(walletAddress) {
   if (!backendConfigured()) throw new Error("Backend not configured (Local Mode).");
-  const r = await fetch(SUPABASE_URL.replace(/\/$/, "") + "/functions/v1/verify-wallet", {
+  const r = await fetch(backendUrl().replace(/\/$/, "") + "/functions/v1/verify-wallet", {
     method: "POST",
-    headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
+    headers: { apikey: backendAnonKey(), Authorization: "Bearer " + backendAnonKey(), "Content-Type": "application/json" },
     body: JSON.stringify({ action: "nonce", wallet_address: walletAddress })
   });
   const j = await r.json().catch(() => ({}));
@@ -54,9 +124,9 @@ export async function requestLoginNonce(walletAddress) {
   return j.nonce;
 }
 export async function verifyWalletSignature(walletAddress, nonce, signature) {
-  const r = await fetch(SUPABASE_URL.replace(/\/$/, "") + "/functions/v1/verify-wallet", {
+  const r = await fetch(backendUrl().replace(/\/$/, "") + "/functions/v1/verify-wallet", {
     method: "POST",
-    headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
+    headers: { apikey: backendAnonKey(), Authorization: "Bearer " + backendAnonKey(), "Content-Type": "application/json" },
     body: JSON.stringify({ action: "verify", wallet_address: walletAddress, nonce, signature })
   });
   const j = await r.json().catch(() => ({}));
@@ -158,8 +228,8 @@ export const postTransactionRecord = t =>
 // and the user has a session — RLS still decides what rows arrive.
 export function subscribeChatMessages(workspaceBackendId, onInsert) {
   if (!backendConfigured() || !workspaceBackendId) return () => {};
-  const base = SUPABASE_URL.replace(/^https:/, "wss:").replace(/\/$/, "");
-  const url = base + "/realtime/v1/websocket?apikey=" + encodeURIComponent(SUPABASE_ANON_KEY)
+  const base = backendUrl().replace(/^https:/, "wss:").replace(/\/$/, "");
+  const url = base + "/realtime/v1/websocket?apikey=" + encodeURIComponent(backendAnonKey())
     + "&vsn=1.0.0";
   let sock, heartbeat, closed = false, ref = 0;
   const topic = "realtime:public:chat_messages:workspace_id=eq." + workspaceBackendId;
@@ -169,7 +239,7 @@ export function subscribeChatMessages(workspaceBackendId, onInsert) {
       config: { broadcast: { self: false }, presence: { key: "" },
         postgres_changes: [{ event: "INSERT", schema: "public", table: "chat_messages",
           filter: "workspace_id=eq." + workspaceBackendId }] },
-      access_token: accessToken || SUPABASE_ANON_KEY } }));
+      access_token: accessToken || backendAnonKey() } }));
     heartbeat = setInterval(() => { if (sock.readyState === 1)
       sock.send(JSON.stringify({ topic: "phoenix", event: "heartbeat",
         ref: String(++ref), payload: {} })); }, 25000);
@@ -250,28 +320,28 @@ export async function uploadDeliverableFile(workspaceBackendId, taskBackendId, f
   const safe = String(file.name || "deliverable").replace(/[^\w.\-]+/g, "_");
   const path = workspaceBackendId + "/" + (taskBackendId || "task") + "/"
     + Date.now() + "-" + safe;
-  const r = await fetch(SUPABASE_URL.replace(/\/$/, "")
+  const r = await fetch(backendUrl().replace(/\/$/, "")
     + "/storage/v1/object/deliverables/" + path.split("/").map(encodeURIComponent).join("/"), {
     method: "POST",
-    headers: { apikey: SUPABASE_ANON_KEY,
-      Authorization: "Bearer " + (accessToken || SUPABASE_ANON_KEY),
+    headers: { apikey: backendAnonKey(),
+      Authorization: "Bearer " + (accessToken || backendAnonKey()),
       "Content-Type": file.type || "application/octet-stream" },
     body: file });
   if (!r.ok) throw new Error("Upload failed (" + r.status + "). Check the deliverables bucket + policies (BACKEND-SETUP.md).");
   return path;
 }
 export async function signedDeliverableUrl(storagePath, expiresIn = 3600) {
-  const r = await fetch(SUPABASE_URL.replace(/\/$/, "")
+  const r = await fetch(backendUrl().replace(/\/$/, "")
     + "/storage/v1/object/sign/deliverables/"
     + storagePath.split("/").map(encodeURIComponent).join("/"), {
     method: "POST",
-    headers: { apikey: SUPABASE_ANON_KEY,
-      Authorization: "Bearer " + (accessToken || SUPABASE_ANON_KEY),
+    headers: { apikey: backendAnonKey(),
+      Authorization: "Bearer " + (accessToken || backendAnonKey()),
       "Content-Type": "application/json" },
     body: JSON.stringify({ expiresIn }) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok || !j.signedURL) throw new Error(j.message || "Could not sign download URL.");
-  return SUPABASE_URL.replace(/\/$/, "") + "/storage/v1" + j.signedURL;
+  return backendUrl().replace(/\/$/, "") + "/storage/v1" + j.signedURL;
 }
 
 // ---------- v35 wallet profiles (one per Stellar address) ----------
@@ -311,16 +381,16 @@ export async function uploadProfilePicture(walletAddress, blob) {
   if (!hasSession()) throw new Error("Backend sign-in required before picture upload.");
   if (!blob) throw new Error("Choose a profile picture to upload first.");
   const path = encodeURIComponent(walletAddress) + "/avatar.jpg";
-  const r = await fetch(SUPABASE_URL.replace(/\/$/, "")
+  const r = await fetch(backendUrl().replace(/\/$/, "")
     + "/storage/v1/object/profile-pictures/" + path, {
     method: "POST",
-    headers: { apikey: SUPABASE_ANON_KEY,
+    headers: { apikey: backendAnonKey(),
       Authorization: "Bearer " + accessToken,
       "Content-Type": blob.type || "image/jpeg",
       "x-upsert": "true" },
     body: blob });
   if (!r.ok) throw new Error("Profile picture upload failed (" + r.status + "). Check the profile-pictures bucket + policies (BACKEND-SETUP.md).");
-  return SUPABASE_URL.replace(/\/$/, "")
+  return backendUrl().replace(/\/$/, "")
     + "/storage/v1/object/public/profile-pictures/" + path
     + "?v=" + Date.now();
 }

@@ -1,6 +1,7 @@
 import assert from "node:assert";
 import fs from "node:fs";
-import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,workspaceTotals,countdown,memberStatus,acceptedMembers,pendingInvites,declinedInvites,isAcceptedMember,createWalletInvite,respondToInvite,cancelWalletInvite,inviteNotificationsFor,feeBreakdown,PLATFORM_FEE_PERCENT,canDeleteWorkspace,closeApprovalState,requiredApprovers,canEditTask,memberRemovalImpact,refundState,validateAppeal,appealStatusLabel,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,APPEAL_CATEGORIES,RESOLUTION_ACTIONS,normalizeFreighterApi,freighterUnavailableMessage,detectVarialEnvironment,varialDiagnostics,adaptWalletProvider,raceTimeout,VARIAL_DETECT_DELAYS,detectWalletEnvironments,walletDiagnostics,WALLETS,platformOf,walletAction,detectWallets,walletConnectDeepLink,androidIntentUrl,normalizeAlbedoApi,signedXdrFrom,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,PAGE_IDS,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,APP_VERSION,TX_STATES,txStateLabel,isUserRejection,txErrorState,txStateSteps,FALLBACK_XLM_USD,usdEquivalent,formatUsd,xlmUsdLabel,ONBOARDING_STEPS,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,reconnectPlan,RECONNECTABLE_WALLETS,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary,profileInitials,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList,taskRecommendation,tasksForViewer,aggregateTasks,groupTasksByWorkspace,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,WALLET_KIT_WALLETS,kitWalletLabel,isKitLoadFailure,normalizeKitAddress}from"./logic.js";
+import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,workspaceTotals,countdown,memberStatus,acceptedMembers,pendingInvites,declinedInvites,isAcceptedMember,createWalletInvite,respondToInvite,cancelWalletInvite,inviteNotificationsFor,inviteDeliveryStatus,markInviteBackendDelivered,feeBreakdown,PLATFORM_FEE_PERCENT,canDeleteWorkspace,closeApprovalState,requiredApprovers,canEditTask,memberRemovalImpact,refundState,validateAppeal,appealStatusLabel,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,APPEAL_CATEGORIES,RESOLUTION_ACTIONS,normalizeFreighterApi,freighterUnavailableMessage,detectVarialEnvironment,varialDiagnostics,adaptWalletProvider,raceTimeout,VARIAL_DETECT_DELAYS,detectWalletEnvironments,walletDiagnostics,WALLETS,platformOf,walletAction,detectWallets,walletConnectDeepLink,androidIntentUrl,normalizeAlbedoApi,signedXdrFrom,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,PAGE_IDS,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,APP_VERSION,TX_STATES,txStateLabel,isUserRejection,txErrorState,txStateSteps,FALLBACK_XLM_USD,usdEquivalent,formatUsd,xlmUsdLabel,ONBOARDING_STEPS,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,reconnectPlan,RECONNECTABLE_WALLETS,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary,profileInitials,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList,taskRecommendation,tasksForViewer,aggregateTasks,groupTasksByWorkspace,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,WALLET_KIT_WALLETS,kitWalletLabel,isKitLoadFailure,normalizeKitAddress}from"./logic.js";
+import{validateBackendConfig,getBackendConfig,saveBackendConfig,clearBackendConfig,testBackendConnection,backendConfigured}from"./backend.js";
 let n=0;const t=(name,fn)=>{fn();n++;console.log("ok -",name)};
 const G1="GBL6QMARNCLQ4TVO5RCMDKN746PHKPCKIKETFB37JSSR4PJ5DIHU5YDE";
 const G2="GDQZKGOX6WW4M75XP5YAFGMLS5ENLWRXVUSBSLVT6PLOHI5W6QLUTIV4";
@@ -406,7 +407,7 @@ t("v27 Albedo-only picker, final overlay sweep, connected-state fix",()=>{
   assert(css.includes("flex-wrap:wrap")&&css.includes(".sidenav a"),"mobile nav wraps, no overflow");
   assert(html.includes("Try Demo — no wallet, test data")&&html.includes("demoBanner"),"demo clearly separated entry+banner");
   assert(app.includes("visibleWorkspaces")&&app.includes("demo:true"),"demo data filtered from main product");
-  assert(html.includes("styles.css?v=42")&&html.includes("app.js?v=42"),"v37 cache bust");
+  assert(html.includes("styles.css?v=44")&&html.includes("app.js?v=44"),"v37 cache bust");
   assert(css.includes("v27 FINAL mobile overlay sweep"),"v27 overlay sweep present");
   assert(css.includes("overflow-x:clip"),"page overflow clipped");
   assert(css.includes("calc(100vw - 20px)"),"picker sheet equal margins");
@@ -659,7 +660,7 @@ t("v35 backend build: schema, RLS, realtime, storage, client fallback",()=>{
   assert(sql.includes("supabase_realtime add table"),"realtime publication");
   assert(sql.includes("insert into storage.buckets")&&sql.includes("'deliverables','deliverables',false"),"private storage bucket");
   assert(!/service_role/i.test(config.replace(/NEVER[^\n]*/g,""))||config.includes("NEVER"),"no service role in config");
-  assert(config.includes('SUPABASE_URL = ""'),"honest local mode default, no fake keys");
+  assert(config.includes("jlygnqenyotewffpsgbq.supabase.co"),"v44 live backend default in config");
   for(const fn of ["postChatMessageBackend","pullChatMessages","subscribeChatMessages","syncWorkspaceRecords","uploadDeliverableFile","signedDeliverableUrl","markChatReadBackend"])
     assert(backend.includes(fn),fn+" client");
   assert(backend.includes("postgres_changes")&&backend.includes("chat_messages"),"realtime subscription");
@@ -717,7 +718,7 @@ t("v36 professional landing page positioning and structure",()=>{
     assert(!home.toLowerCase().includes(bad.toLowerCase()),"homepage no dashboard/funding form: "+bad);
   for(const pg of ["features","how-it-works","pricing","security","use-cases","docs","faq","support"])
     assert(home.includes('href="#'+pg+'"'),"homepage previews link separate page "+pg);
-  assert(html.includes("styles.css?v=42")&&html.includes("app.js?v=42"),"v37 cache bust");
+  assert(html.includes("styles.css?v=44")&&html.includes("app.js?v=44"),"v37 cache bust");
   assert(css.includes("v36 professional landing page"),"v36 design system present");
 });
 t("v37 wallet invite: profile locate, pending, Agree joins, creator notified",()=>{
@@ -798,7 +799,7 @@ t("v38 profile name/picture, invite popup, slim nav, space chat/appeals",()=>{
   assert(!html.includes('data-dash="chat"')&&!html.includes('data-dash="appeals"'),"no global chat/appeals nav");
   for(const phrase of ["spaceTabsHTML","Inside this space","Everything for this space lives here",'spaceTabsHTML(ws,"Chat")','spaceTabsHTML(ws,"Appeals")'])
     assert(app.includes(phrase),"space tabs: "+phrase);
-  assert(html.includes("styles.css?v=42")&&html.includes("app.js?v=42"),"v40 cache bust");
+  assert(html.includes("styles.css?v=44")&&html.includes("app.js?v=44"),"v40 cache bust");
   assert(css.includes("v38 profile, invite popup, slim nav, space tabs"));
 });
 t("v39 profile picture upload only, backend bucket",()=>{
@@ -837,7 +838,7 @@ t("v41 dashboard 8 boxes redesign, no attribute leaks",()=>{
   for(const sec of ['sec:"transactions"','sec:"workspaces"','sec:"members"','sec:"tasks"','sec:"appeals"'])
     assert(app.includes(sec),"card navigates "+sec);
   assert(css.includes("v41 dashboard 8 boxes")&&css.includes("grid-template-columns:repeat(4,1fr)")&&css.includes("min-height:150px"),"spacious 4col/2col css");
-  assert(html.includes("styles.css?v=42")&&html.includes("app.js?v=42"),"v42 cache bust");
+  assert(html.includes("styles.css?v=44")&&html.includes("app.js?v=44"),"v42 cache bust");
 });
 t("v42 icon placement centred in every square",()=>{
   const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
@@ -848,6 +849,75 @@ t("v42 icon placement centred in every square",()=>{
     assert(css.includes(phrase),"centring rule: "+phrase);
   assert(app.includes('viewBox="0 0 24 24"'),"icon() emits viewBox");
   assert(!/<svg class="ic[^"]*"(?![^>]*viewBox)/.test(html),"every static ic svg has viewBox");
-  assert(html.includes("styles.css?v=42")&&html.includes("app.js?v=42"),"v42 cache bust");
+  assert(html.includes("styles.css?v=44")&&html.includes("app.js?v=44"),"v42 cache bust");
+});
+t("v43 invite honesty + backend wizard",()=>{
+  const ws={id:"ws43",name:"Alpha Website Space",owner:G1,members:[],invites:[],tasks:[]};
+  const r=createWalletInvite(ws,{address:G2,name:"Chinonso",invitedBy:G1,invitedByName:"Christian Somto"});
+  assert(r.ok);assert.match(r.message,/Local pending — not delivered yet/);
+  assert.match(r.message,/saved in this browser only/);
+  assert(!/Notification sent|Invite sent/.test(r.message),"no misleading sent claim");
+  let delivery=inviteDeliveryStatus(r.member,r.invite);
+  assert.equal(delivery.key,"local-pending");assert.match(delivery.detail,/any phone after backend is connected/);
+  markInviteBackendDelivered(ws,G2,123);
+  delivery=inviteDeliveryStatus(r.member,r.invite);
+  assert.equal(delivery.key,"backend-delivered");assert.match(delivery.label,/pending Agree/);
+  const accepted=respondToInvite(ws,G2,true,124);assert(accepted.ok);
+  assert.equal(inviteDeliveryStatus(accepted.member,accepted.invite).key,"accepted");
+  const ws2={id:"ws43b",name:"Beta",owner:G1,members:[],invites:[],tasks:[]};
+  const r2=createWalletInvite(ws2,{address:G3,invitedBy:G1});
+  const declined=respondToInvite(ws2,G3,false,125);
+  assert.equal(inviteDeliveryStatus(declined.member,declined.invite).key,"declined");
+  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const backend=fs.readFileSync(new URL("./backend.js",import.meta.url),"utf8");
+  const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
+  const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
+  for(const phrase of ["Backend Connection wizard","Supabase Project URL","Supabase anon public key","Test connection","Save backend connection","Backend connected","Local Mode","Never paste the service_role","BACKEND-SETUP.md","backendUrlInput","backendAnonInput","backendWizardStatus"])
+    assert(app.includes(phrase),"wizard: "+phrase);
+  for(const bad of ["Notification sent to that wallet","Invite sent to that wallet","Invite sent —"])
+    assert(!app.includes(bad),"misleading invite copy deleted: "+bad);
+  assert(app.includes("Local pending — not delivered yet")&&app.includes("Backend delivered — pending Agree"),"delivery labels in app");
+  assert(backend.includes("orbit_backend_config_v43")&&backend.includes("testBackendConnection"),"wizard config saved local");
+  assert(css.includes("v43 invite honesty"),"v43 css");
+  assert(html.includes("styles.css?v=44")&&html.includes("app.js?v=44"),"v43 cache bust");
+  const jwt=role=>"x."+Buffer.from(JSON.stringify({role})).toString("base64url")+".y";
+  assert(validateBackendConfig("https://orbit-test.supabase.co",jwt("anon")).ok,"anon key accepted");
+  assert(!validateBackendConfig("https://orbit-test.supabase.co",jwt("service_role")).ok,"service role JWT rejected");
+  assert(!validateBackendConfig("https://orbit-test.supabase.co","sb_secret_12345678901234567890").ok,"secret key rejected");
+  assert(!validateBackendConfig("https://example.com",jwt("anon")).ok,"non-supabase URL rejected");
+  const store=new Map();globalThis.localStorage={getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};
+  saveBackendConfig("https://orbit-test.supabase.co",jwt("anon"),{tested:true});
+  assert(backendConfigured()&&getBackendConfig().source==="wizard","wizard config active");
+  clearBackendConfig();assert(backendConfigured()&&getBackendConfig().source==="config","clear wizard override returns live default backend");
+});
+{
+  const jwt="x."+Buffer.from(JSON.stringify({role:"anon"})).toString("base64url")+".y";
+  const calls=[];
+  const fakeFetch=async url=>{calls.push(url);return{ok:true,status:200,text:async()=>"[]"}};
+  const tested=await testBackendConnection("https://orbit-test.supabase.co",jwt,fakeFetch);
+  assert(tested.ok&&tested.schemaReady&&calls.length===1&&calls[0].includes("profiles?select=wallet_address"),"connection test probes profiles table, not service-only REST root");
+  n++;console.log("ok - v43 backend connection test");
+}
+
+t("v44 live backend default, migration alignment, no silent local pending",()=>{
+  const config=fs.readFileSync(new URL("./config.js",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const backend=fs.readFileSync(new URL("./backend.js",import.meta.url),"utf8");
+  const mig=fs.readFileSync(new URL("./supabase-migration-v44.sql",import.meta.url),"utf8");
+  const edge=fs.readFileSync(new URL("./supabase-functions-verify-wallet.ts",import.meta.url),"utf8");
+  const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
+  assert(config.includes('SUPABASE_URL = "https://jlygnqenyotewffpsgbq.supabase.co"'),"live URL default");
+  assert(/SUPABASE_ANON_KEY = "eyJ/.test(config),"anon key default present");
+  assert(backendConfigured()&&getBackendConfig().source==="config","Backend Mode by default for every phone");
+  for(const phrase of ["create table if not exists public.login_nonces","add column if not exists auth_user_id","add column if not exists wallet_address","sync_profile_wallet","grant select on public.profiles","notifications_insert","sender_wallet = public.my_wallet()","members_update","notify pgrst"])
+    assert(mig.includes(phrase),"migration: "+phrase);
+  assert(edge.includes('from "node:buffer"')&&edge.includes("supabase-migration-v44.sql"),"function aligned + migration hint");
+  for(const phrase of ["deliverInviteToBackend","rollbackInvite","autoBackendSync","pullBackendInvitesForMe","never silently left local pending","Invite NOT delivered","Retry delivery","No more local pending"])
+    assert(app.includes(phrase),"app: "+phrase);
+  assert(!app.includes('finalMessage="Local pending'),"backend failure never falls back to local pending");
+  assert(backend.includes("profiles?select=wallet_address")&&backend.includes("service_role-only"),"connection probe fixed");
+  const d=inviteDeliveryStatus({status:"pending",deliveryStatus:"backend-error"});
+  assert.equal(d.key,"backend-error");assert.match(d.label,/retry/);
+  assert(html.includes("styles.css?v=44")&&html.includes("app.js?v=44"),"v44 cache bust");
 });
 console.log(`\n${n}/${n} tests passed`);

@@ -467,4 +467,33 @@ Dashboard overview redesigned as two clear groups — **Money in escrow** (Locke
 
 ## v42 — icon placement fix
 
-Dashboard 8-box icons were sitting top-left in their squares: the old generic `.ovcard span{display:block}` rule out-specified the chip's grid centring. Fixed with explicit winning-specificity centring for every icon chip/button site-wide (dashboard boxes, space tabs, bottom nav, header menu/disconnect, deliverable types, profile, faucet, feature cards): grid/flex centring, SVG `display:block`, `line-height:0`, consistent chip/icon sizes, and `viewBox="0 0 24 24"` on every icon. Measured headless: icon centre vs chip centre dx/dy = 0 on mobile and laptop. Cache-bust `?v=42`.
+Dashboard 8-box icons were sitting top-left in their squares: the old generic `.ovcard span{display:block}` rule out-specified the chip's grid centring. Fixed with explicit winning-specificity centring for every icon chip/button site-wide (dashboard boxes, space tabs, bottom nav, header menu/disconnect, deliverable types, profile, faucet, feature cards): grid/flex centring, SVG `display:block`, `line-height:0`, consistent chip/icon sizes, and `viewBox="0 0 24 24"` on every icon. Measured headless: icon centre vs chip centre dx/dy = 0 on mobile and laptop. Cache-bust `?v=43`.
+
+
+## v43 — invite honesty + Backend Connection wizard
+
+Fixed misleading Local Mode invite copy: pending invites now say **Local pending — not delivered yet** and explain the invite is saved in this browser only until that wallet connects here, or backend is connected and synced for any phone. Delivery states are explicit: local pending / backend-delivered pending Agree / accepted / declined. Profile/Settings now has a **Backend Connection wizard**: paste Supabase Project URL + anon public key, Test connection, Save in this browser, Backend connected/Local Mode status, clear BACKEND-SETUP steps, and service_role/secret keys are rejected. Sync marks existing local-pending invites backend-delivered. Cache-bust `?v=43`.
+## v44 — live backend default + verify-wallet alignment, no more local pending
+
+Supabase project **orbitescrow** (`jlygnqenyotewffpsgbq`) is live and
+`config.js` now ships its URL + anon public key as the default for every
+phone — Backend Mode by default, no wizard paste needed per phone.
+The live schema was simplified (profiles keyed by `wallet`, only
+profiles/workspaces/invites/chat_messages, no grants, no login_nonces),
+so `supabase-migration-v44.sql` aligns it: adds
+`profiles.id/auth_user_id/wallet_address` (backfilled from `wallet`, kept
+in sync by trigger), `login_nonces`, all remaining app tables, grants
+(anon read profiles/escrows/ratings; authenticated CRUD under RLS),
+RLS policies (incl. notification sender insert + invitee respond-own),
+realtime and storage buckets/policies. Run it once in the SQL Editor,
+then redeploy `verify-wallet` (JWT verification OFF — it does its own
+Stellar-signature auth) from `supabase-functions-verify-wallet.ts` (hardened: node Buffer import,
+profile/auth-link errors surfaced, migration hint on schema errors).
+New invites in Backend Mode require Backend sign-in and deliver through
+the backend; a backend save failure shows an error to retry and rolls
+back — never silent local pending. Existing local-pending invites sync
+automatically on wallet connect / Backend sign-in, and backend invites
+for the connected wallet are pulled into the Agree/Cancel popup.
+Connection test probes `profiles?select=wallet_address` (the REST
+OpenAPI root is service-role-only and 401s valid anon keys). Cache-bust
+`?v=44`.

@@ -1,4 +1,4 @@
--- OrbitEscrow v35 — Supabase schema (backend build, 2026-12-30)
+-- OrbitEscrow v44 — Supabase schema (fresh install; live project: run supabase-migration-v44.sql) (backend build, 2026-12-30)
 -- Profiles/wallet identity, workspaces, members, tasks, escrows,
 -- deliverables (typed), workspace chat + realtime, appeals,
 -- notifications, transactions, storage bucket for deliverable files.
@@ -487,9 +487,18 @@ alter table public.invites add column if not exists invitee_name text;
 alter table public.invites add column if not exists invited_by_name text;
 alter table public.invites add column if not exists responded_at timestamptz;
 alter table public.invites alter column workspace_id drop not null;
--- old token/link columns are no longer used by the app
-alter table public.invites alter column token drop not null;
-alter table public.invites alter column expires_at drop not null;
+-- old token/link columns are no longer used by the app (guarded: the
+-- live simplified invites table has neither column)
+do $$ begin
+  if exists (select 1 from information_schema.columns where table_schema='public'
+             and table_name='invites' and column_name='token') then
+    execute 'alter table public.invites alter column token drop not null';
+  end if;
+  if exists (select 1 from information_schema.columns where table_schema='public'
+             and table_name='invites' and column_name='expires_at') then
+    execute 'alter table public.invites alter column expires_at drop not null';
+  end if;
+end $$;
 create unique index if not exists idx_invites_client_id on public.invites(client_id);
 create index if not exists idx_invites_wallet_status on public.invites(invitee_wallet, status);
 alter table public.invites drop constraint if exists invites_status_check;
@@ -544,3 +553,36 @@ drop policy if exists profile_pictures_delete on storage.objects;
 create policy profile_pictures_delete on storage.objects for delete to authenticated
   using (bucket_id = 'profile-pictures'
          and public.owns_profile_picture_folder(name));
+
+
+-- =====================================================================
+-- v44 live backend alignment: grants were missing (anon 42501),
+-- notifications sender insert, members respond-own, pending invitee
+-- workspace read. Live project orbitescrow: run
+-- supabase-migration-v44.sql (same fixes + column alignment for the
+-- simplified live schema: profiles keyed by `wallet`, no login_nonces).
+-- =====================================================================
+alter table public.notifications add column if not exists sender_wallet text;
+grant usage on schema public to anon, authenticated;
+grant select on public.profiles, public.escrows, public.ratings to anon;
+grant select, insert, update, delete on
+  public.profiles, public.workspaces, public.workspace_members,
+  public.tasks, public.escrows, public.invites, public.appeals,
+  public.appeal_messages, public.settlement_proposals,
+  public.deliverables, public.ratings, public.notifications,
+  public.activity, public.chat_messages, public.chat_reads,
+  public.transactions
+  to authenticated;
+revoke all on public.login_nonces from anon, authenticated;
+drop policy if exists notifications_own on public.notifications;
+drop policy if exists notifications_select on public.notifications;
+create policy notifications_select on public.notifications for select to authenticated
+  using (wallet_address = public.my_wallet());
+drop policy if exists notifications_insert on public.notifications;
+create policy notifications_insert on public.notifications for insert to authenticated
+  with check (sender_wallet = public.my_wallet());
+drop policy if exists notifications_update on public.notifications;
+create policy notifications_update on public.notifications for update to authenticated
+  using (wallet_address = public.my_wallet())
+  with check (wallet_address = public.my_wallet());
+notify pgrst, 'reload schema';

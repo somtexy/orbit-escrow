@@ -1,10 +1,19 @@
-// OrbitEscrow verify-wallet Edge Function (Supabase / Deno)
-// Deploy as function name: verify-wallet  (see BACKEND-SETUP.md step 4)
+// OrbitEscrow verify-wallet Edge Function (Supabase / Deno) — v44
+// Deploy as function name: verify-wallet with JWT verification OFF
+// (dashboard: Verify JWT = off / --no-verify-jwt): this function does
+// its own Stellar-signature auth, and the legacy anon JWT is rejected
+// by the function gateway ("Invalid auth token", probed live v44).
+// REDEPLOY this version after
+// running supabase-migration-v44.sql on project orbitescrow
+// (jlygnqenyotewffpsgbq): the migration adds login_nonces and
+// profiles.id / auth_user_id / wallet_address, which this function uses.
 // Verifies a Stellar ed25519 wallet signature over a single-use nonce,
-// then creates/links a Supabase auth user + profile and returns a session.
-// Uses only secrets Supabase injects: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY.
+// then creates/links a Supabase auth user + wallet-keyed profile and
+// returns a session. Uses only secrets Supabase injects:
+// SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, SUPABASE_ANON_KEY.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import * as StellarSdk from "npm:@stellar/stellar-sdk@12";
+import { Buffer } from "node:buffer";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -30,13 +39,16 @@ Deno.serve(async (req) => {
       wallet_address, nonce: fresh,
       expires_at: new Date(Date.now() + 5 * 60 * 1000).toISOString(),
     });
-    if (error) return json({ error: error.message }, 500);
+    if (error) return json({ error: "login_nonces: " + error.message +
+      " — run supabase-migration-v44.sql in the SQL Editor." }, 500);
     return json({ nonce: fresh });
   }
 
   if (action === "verify") {
-    const { data: row } = await admin.from("login_nonces")
-      .select("*").eq("wallet_address", wallet_address).single();
+    const { data: row, error: nonceErr } = await admin.from("login_nonces")
+      .select("*").eq("wallet_address", wallet_address).maybeSingle();
+    if (nonceErr) return json({ error: "login_nonces: " + nonceErr.message +
+      " — run supabase-migration-v44.sql in the SQL Editor." }, 500);
     if (!row || row.nonce !== nonce || new Date(row.expires_at) < new Date())
       return json({ error: "Nonce expired or invalid. Try signing in again." }, 401);
     await admin.from("login_nonces").delete().eq("wallet_address", wallet_address);
@@ -44,7 +56,6 @@ Deno.serve(async (req) => {
     const message =
       `OrbitEscrow login\nWallet: ${wallet_address}\nNonce: ${nonce}\n` +
       `Signing proves you own this wallet. It moves no funds.`;
-    // Freighter signs the SEP-53 prefixed message hash; verify both forms.
     const kp = StellarSdk.Keypair.fromPublicKey(wallet_address);
     // Wallets return the signature as base64 or hex depending on signer
     // (Albedo via Stellar Wallets Kit); accept both, verify every form:
@@ -62,35 +73,58 @@ Deno.serve(async (req) => {
 
     // Deterministic internal email per wallet (never shown to users).
     const email = wallet_address.toLowerCase() + "@wallet.orbitescrow.local";
-    let { data: profile } = await admin.from("profiles")
+    const { data: profile, error: profErr } = await admin.from("profiles")
       .select("*").eq("wallet_address", wallet_address).maybeSingle();
+    if (profErr) return json({ error: "profiles: " + profErr.message +
+      " — run supabase-migration-v44.sql in the SQL Editor." }, 500);
     let userId = profile?.auth_user_id;
     if (!userId) {
       const { data: created, error } = await admin.auth.admin.createUser({
         email, email_confirm: true, user_metadata: { wallet_address },
       });
-      if (error && !String(error.message).includes("already")) return json({ error: error.message }, 500);
+      if (error && !String(error.message).toLowerCase().includes("already"))
+        return json({ error: error.message }, 500);
       userId = created?.user?.id;
       if (!userId) {
-        const { data: list } = await admin.auth.admin.listUsers();
-        userId = list.users.find((u) => u.email === email)?.id;
+        // Auth user already exists (profile link was missing): find it.
+        for (let page = 1; page <= 10 && !userId; page++) {
+          const { data: list, error: listErr } =
+            await admin.auth.admin.listUsers({ page, perPage: 200 });
+          if (listErr) return json({ error: listErr.message }, 500);
+          userId = list.users.find((u) => u.email === email)?.id;
+          if (!list.users.length) break;
+        }
       }
-      if (profile) await admin.from("profiles").update({ auth_user_id: userId })
-        .eq("wallet_address", wallet_address);
-      else await admin.from("profiles").insert({
-        auth_user_id: userId, wallet_address,
-        username: "wallet_" + wallet_address.slice(1, 9).toLowerCase(),
-      });
+      if (!userId) return json({ error: "Could not create/link auth user for this wallet." }, 500);
+      if (profile) {
+        const { error: updErr } = await admin.from("profiles")
+          .update({ auth_user_id: userId, last_seen_at: new Date().toISOString() })
+          .eq("wallet_address", wallet_address);
+        if (updErr) return json({ error: "profiles link: " + updErr.message }, 500);
+      } else {
+        const { error: insErr } = await admin.from("profiles").insert({
+          auth_user_id: userId, wallet_address,
+          username: "wallet_" + wallet_address.slice(1, 9).toLowerCase(),
+          role: "both", last_seen_at: new Date().toISOString(),
+        });
+        if (insErr) return json({ error: "profiles insert: " + insErr.message }, 500);
+      }
     }
     // Mint a session via magic-link token exchange.
-    const { data: link, error: linkErr } = await admin.auth.admin.generateLink({ type: "magiclink", email });
+    const { data: link, error: linkErr } =
+      await admin.auth.admin.generateLink({ type: "magiclink", email });
     if (linkErr) return json({ error: linkErr.message }, 500);
     const anon = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!);
     const { data: session, error: sessErr } = await anon.auth.verifyOtp({
       email, token: link.properties.email_otp, type: "email",
     });
-    if (sessErr || !session.session) return json({ error: sessErr?.message || "Session failed." }, 500);
-    return json({ access_token: session.session.access_token, wallet_address });
+    if (sessErr || !session.session)
+      return json({ error: sessErr?.message || "Session failed." }, 500);
+    return json({
+      access_token: session.session.access_token,
+      refresh_token: session.session.refresh_token,
+      wallet_address,
+    });
   }
   return json({ error: "Unknown action." }, 400);
 });

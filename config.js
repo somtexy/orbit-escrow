@@ -1,10 +1,10 @@
-// OrbitEscrow backend config — fill these two values after creating your
-// Supabase project (see BACKEND-SETUP.md). Both are safe to publish:
-// the anon key is protected by Row Level Security in supabase-schema.sql.
+// OrbitEscrow backend config — v44 LIVE Supabase backend defaults for
+// every phone. Project: orbitescrow (ref jlygnqenyotewffpsgbq).
+// The anon public key is safe to publish: Row Level Security in
+// supabase-schema.sql / supabase-migration-v44.sql protects the data.
 // NEVER put the service_role key here.
-// Leave empty = Local Mode (browser-only records, labelled in the UI).
-export const SUPABASE_URL = "";       // e.g. "https://abcd1234.supabase.co"
-export const SUPABASE_ANON_KEY = "";  // Project Settings → API → anon public
+export const SUPABASE_URL = "https://jlygnqenyotewffpsgbq.supabase.co";
+export const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpseWducWVueW90ZXdmZnBzZ2JxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0OTA4MjYsImV4cCI6MjExNDA2NjgyNn0.J3ypj93qAe9eU4bQ4zmM7MoM2Bv2ZmQceiTJC70r4jk";
 
 // WalletConnect (Varial/LOBSTR/Hana MOBILE app connection). Mobile wallets
 // have no in-page signer: dApps connect over WalletConnect v2
