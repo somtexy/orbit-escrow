@@ -233,4 +233,9 @@ existing local-pending invites auto-sync on connect/sign-in.
 
 Space cards shrink safely on narrow phones (minmax(0,1fr) tracks,
 min-width:0 cards, wrapping text); zero horizontal overflow verified
-at 320/360/390/430px and laptop. Cache-bust `?v=46`.
+at 320/360/390/430px and laptop. Cache-bust `?v=47`.
+
+
+v47: owner Admin Dashboard (owner-only, RLS protected) for platform-wide users/spaces/escrows/appeals/transactions/settings/audit. Run supabase-migration-v47-admin.sql in Supabase.
+
+Platform fees v47: 1% total = 0.5% on locking funds (payer pays amount+lock fee) + 0.5% on releasing/claiming (freelancer net amount-release fee), shown before signing. 500 XLM example: 2.5+2.5=5 total, payer 502.5, freelancer net 497.5. Admin settings control lock/release %, fee wallet, min/max, enable/disable and fee revenue.

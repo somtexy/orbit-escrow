@@ -178,3 +178,10 @@ Existing local-pending invites auto-sync on wallet connect / Backend
 sign-in. Connection test probes `profiles?select=wallet_address`
 because `GET /rest/v1/` is service-role-only and returns 401 even for
 a valid anon key.
+
+
+## v47 Admin Dashboard setup
+1. Supabase SQL Editor: run all of `supabase-migration-v47-admin.sql`.
+2. Owner wallet connects + Backend sign-in (Albedo signature).
+3. Open Dashboard → Admin → Load live platform data.
+Owner seed is in admin_users; add more admins only in SQL Editor. Never paste service_role into the site.

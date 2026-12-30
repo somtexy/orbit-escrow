@@ -3,7 +3,7 @@
 // Supabase URL + anon public key for every phone. The in-app Backend
 // Connection wizard (Profile/Settings) can override it in one browser.
 // NEVER save a service_role / secret key in the browser.
-import { SUPABASE_URL as DEFAULT_SUPABASE_URL, SUPABASE_ANON_KEY as DEFAULT_SUPABASE_ANON_KEY } from "./config.js?v=46";
+import { SUPABASE_URL as DEFAULT_SUPABASE_URL, SUPABASE_ANON_KEY as DEFAULT_SUPABASE_ANON_KEY } from "./config.js?v=47";
 
 export const BACKEND_CONFIG_KEY = "orbit_backend_config_v43";
 function readSavedBackendConfig(){
@@ -394,3 +394,30 @@ export async function uploadProfilePicture(walletAddress, blob) {
     + "/storage/v1/object/public/profile-pictures/" + path
     + "?v=" + Date.now();
 }
+
+// ---------- v47 owner Admin Dashboard (RLS protected) ----------
+// Frontend owner list only shows/hides nav. These calls succeed only
+// when the signed-in backend session's wallet is in public.admin_users
+// (public.is_admin() policies, supabase-migration-v47-admin.sql).
+export const ADMIN_TABLES=["profiles","workspaces","workspace_members","invites","tasks","escrows","deliverables","appeals","appeal_messages","chat_messages","transactions","notifications","admin_audit_log","platform_settings","platform_fees"];
+export async function adminCheck(){
+  try{const rows=await rest("admin_users?select=wallet_address,role&limit=5");return{isAdmin:Array.isArray(rows)&&rows.length>0,rows:rows||[]}}
+  catch(e){return{isAdmin:false,error:e.message}}
+}
+export async function adminFetchAll(){
+  const out={};const errors={};
+  await Promise.all(ADMIN_TABLES.map(async t=>{
+    try{out[t]=await rest(t+"?select=*&order=created_at.desc&limit=500")}catch(e){
+      try{out[t]=await rest(t+"?select=*&limit=500")}catch(e2){out[t]=[];errors[t]=e2.message}
+    }}));
+  return{tables:out,errors};
+}
+export const adminUpdateRow=(table,id,fields)=>rest(table+"?id=eq."+encodeURIComponent(id),{method:"PATCH",prefer:"return=representation",body:fields});
+export const adminUpdateByWallet=(table,wallet,fields)=>rest(table+"?wallet_address=eq."+encodeURIComponent(wallet),{method:"PATCH",prefer:"return=representation",body:fields});
+export const adminAudit=(actorWallet,action,targetType,targetId,detail={})=>
+  rest("admin_audit_log",{method:"POST",prefer:"return=representation",body:{actor_wallet:actorWallet,action,target_type:targetType,target_id:String(targetId||""),detail}});
+export const adminSaveSetting=(key,value,actorWallet)=>
+  rest("platform_settings?on_conflict=key",{method:"POST",prefer:"resolution=merge-duplicates,return=representation",body:{key,value,updated_by:actorWallet,updated_at:new Date().toISOString()}});
+
+export const fetchPlatformSettings=()=>rest("platform_settings?select=*").catch(()=>[]);
+export const recordPlatformFee=f=>rest("platform_fees",{method:"POST",prefer:"return=representation",body:f});

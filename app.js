@@ -1,6 +1,7 @@
-import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,memberStatus,acceptedMembers,pendingInvites,declinedInvites,isAcceptedMember,createWalletInvite,respondToInvite,cancelWalletInvite,inviteNotificationsFor,inviteDeliveryStatus,markInviteBackendDelivered,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress,taskRecommendation,tasksForViewer,aggregateTasks,groupTasksByWorkspace,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary}from"./logic.js?v=46";
-import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,signMessage as kitSignMsg,disconnectWallet as kitDisconnect}from"./wallet.js?v=46";
-import{backendConfigured,getBackendConfig,validateBackendConfig,saveBackendConfig,clearBackendConfig,testBackendConnection,hasSession,requestLoginNonce,verifyWalletSignature,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,respondInviteBackend,myInvites,postNotification,myNotifications,postRating,postDeliverable,postAppealMessage,postChatMessageBackend,pullChatMessages,markChatReadBackend,subscribeChatMessages,syncWorkspaceRecords,ensureWalletProfile,updateWalletProfile,findProfileByWallet,uploadProfilePicture}from"./backend.js?v=46";
+import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,memberStatus,acceptedMembers,pendingInvites,declinedInvites,isAcceptedMember,createWalletInvite,respondToInvite,cancelWalletInvite,inviteNotificationsFor,inviteDeliveryStatus,markInviteBackendDelivered,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress,taskRecommendation,tasksForViewer,aggregateTasks,groupTasksByWorkspace,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary,isOwnerWallet,adminAccessState,adminMetricsFromLocal,adminFilterRows,platformFeeBreakdown,normalizeFeeSettings,DEFAULT_FEE_SETTINGS}from"./logic.js?v=47";
+import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,signMessage as kitSignMsg,disconnectWallet as kitDisconnect}from"./wallet.js?v=47";
+import{OWNER_WALLETS,PLATFORM_FEE_WALLET}from"./config.js?v=47";
+import{backendConfigured,getBackendConfig,validateBackendConfig,saveBackendConfig,clearBackendConfig,testBackendConnection,hasSession,requestLoginNonce,verifyWalletSignature,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,respondInviteBackend,myInvites,postNotification,myNotifications,postRating,postDeliverable,postAppealMessage,postChatMessageBackend,pullChatMessages,markChatReadBackend,subscribeChatMessages,syncWorkspaceRecords,ensureWalletProfile,updateWalletProfile,findProfileByWallet,uploadProfilePicture,adminCheck,adminFetchAll,adminUpdateRow,adminUpdateByWallet,adminAudit,adminSaveSetting,fetchPlatformSettings,recordPlatformFee}from"./backend.js?v=47";
 const $=id=>document.getElementById(id);
 const SDK=window.StellarSdk||null, NET=SDK?SDK.Networks.TESTNET:"Test SDF Network ; September 2015";
 const horizon=SDK?new SDK.Horizon.Server("https://horizon-testnet.stellar.org"):null;
@@ -11,7 +12,15 @@ let walletAddr=null, walletName=null; // v23: connected via Stellar Wallets Kit 
 let demoAccounts=[]; // [{name,kp}] memory only; [0]=you, rest demo freelancers
 let reconnecting=false,pendingReconnect=null; // v13 persistent wallet session
 let settlementDraftTaskId=null,deliverableDraftTaskId=null; // v13 settlement form open for this task
-let workspaces=[],txs=[];try{workspaces=JSON.parse(localStorage.getItem("orbit_workspaces_v3")||"[]");txs=JSON.parse(localStorage.getItem("orbit_txs_v3")||"[]")}catch(e){workspaces=[];txs=[]}
+let workspaces=[],txs=[];
+let adminState={tab:"overview",query:"",status:"all",data:null,errors:{},loading:false,backendAdmin:null,checkedWallet:null};
+const ADMIN_TABS=[["overview","grid","Overview"],["users","users","Users"],["spaces","folder","Spaces"],["tasks","receipt","Tasks & Escrows"],["deliverables","package","Deliverables"],["appeals","scale","Appeals & Support"],["transactions","external","Transactions"],["notifications","bell","Notifications"],["system","wrench","System / Backend"],["settings","settings","Settings & Fees"]];
+let feeSettings=normalizeFeeSettings({...DEFAULT_FEE_SETTINGS,feeWallet:PLATFORM_FEE_WALLET,...JSON.parse(localStorage.getItem("orbit_fee_settings")||"{}")});
+async function loadFeeSettings(){try{const rows=await fetchPlatformSettings();const map=Object.fromEntries((rows||[]).map(r=>[r.key,r.value]));
+  if(map.fee_settings)feeSettings=normalizeFeeSettings({...feeSettings,...map.fee_settings});
+  else if(map.platform_fee_percent!==undefined){const half=Number(map.platform_fee_percent)/2;feeSettings=normalizeFeeSettings({...feeSettings,lockFeePercent:half,releaseFeePercent:half})}
+  localStorage.setItem("orbit_fee_settings",JSON.stringify(feeSettings));render()}catch(e){}}
+setTimeout(loadFeeSettings,800);try{workspaces=JSON.parse(localStorage.getItem("orbit_workspaces_v3")||"[]");txs=JSON.parse(localStorage.getItem("orbit_txs_v3")||"[]")}catch(e){workspaces=[];txs=[]}
 let selectedWsId=localStorage.getItem("orbit_selected_ws")||null;
 // Migrate v2 invoices into an "Imported escrows" workspace once.
 (function migrate(){try{const old=JSON.parse(localStorage.getItem("orbit_invoices")||"[]");
@@ -103,7 +112,7 @@ async function buildTx(sourcePub,operation){
   (Array.isArray(operation)?operation:[operation]).forEach(op=>b.addOperation(op));
   return b.setTimeout(180).build();
 }
-const feeRecipient=()=>mode==="demo"?(demoAccounts[3]?.kp.publicKey()||null):(isStellarAddress(FEE_RECIPIENT)?FEE_RECIPIENT:null);
+const feeRecipient=()=>mode==="demo"?(demoAccounts[3]?.kp.publicKey()||null):(feeSettings.enabled&&isStellarAddress(feeSettings.feeWallet)?feeSettings.feeWallet:null);
 async function signAndSubmit(tx,signerPub,label){
   if(label)txProgressLabel=label;
   showTxProgress(txProgressLabel,"awaiting",mode==="demo"?"Demo Mode is signing with the throwaway demo account…":"Check the amount and address in your wallet popup, then approve.");
@@ -396,7 +405,7 @@ async function createWorkspace(btn){
     if(bal!==null&&bal<Number(bv.budget)+1)return fail(`Insufficient balance: you have ${bal} XLM, need ${bv.budget} XLM budget plus account reserve. Fund via the home-page faucet first. Workspace NOT created.`,"wsBudget");
     if(bal===null)createWsStatus("Could not check balance (network slow) \u2014 opening confirmation anyway. Signing will fail clearly if funds are short.");
     done(); // restore label before modal; re-busy on confirm
-    const ok=await confirmTx("Confirm: fund workspace budget",[["Workspace",v.name],["Budget to lock",bv.budget+" XLM (testnet)"+usdSuffix(bv.budget)],["From your wallet",shortAddr(payer)],["Where it goes","Stellar claimable balance (workspace budget escrow) \u2014 removed from your wallet, never a platform wallet"],["Custody","Non-custodial. You can reclaim the unspent budget; tasks allocate against it and lock separately."],["Network","Stellar Testnet"],["Tasks",tpl.id==="blank"?"None — Blank Workspace. No tasks are added and tasks are optional, never compulsory. You may later outline tasks and delegate amounts from the locked budget, or continue with zero tasks.":"EXAMPLE template tasks will be added: "+tpl.tasks.map(t=>t.title+" ("+t.amount+" XLM)").join(", ")+". Not funded, no freelancer assigned, deletable in Tasks."],["Note","Workspace is created only after this transaction confirms. Cancel = no workspace, no funds moved."]]);
+    const ok=await confirmTx("Confirm: fund workspace budget",[["Workspace",v.name],["Budget to lock",bv.budget+" XLM (testnet)"+usdSuffix(bv.budget)],["From your wallet",shortAddr(payer)],["Where it goes","Stellar claimable balance (workspace budget escrow) \u2014 removed from your wallet, never a platform wallet"],["Platform fees","No platform fee on the workspace budget reserve (avoids double-charging). Per task: "+feeSettings.lockFeePercent+"% lock fee + "+feeSettings.releaseFeePercent+"% release fee, shown before signing each step."],["Custody","Non-custodial. You can reclaim the unspent budget; tasks allocate against it and lock separately."],["Network","Stellar Testnet"],["Tasks",tpl.id==="blank"?"None — Blank Workspace. No tasks are added and tasks are optional, never compulsory. You may later outline tasks and delegate amounts from the locked budget, or continue with zero tasks.":"EXAMPLE template tasks will be added: "+tpl.tasks.map(t=>t.title+" ("+t.amount+" XLM)").join(", ")+". Not funded, no freelancer assigned, deletable in Tasks."],["Note","Workspace is created only after this transaction confirms. Cancel = no workspace, no funds moved."]]);
     if(!ok)return fail("Cancelled \u2014 workspace NOT created, no funds moved. Tap Sign budget again when ready.");
     const done2=busy(btn,"Signing budget\u2026");
     try{
@@ -611,10 +620,10 @@ async function lockTask(ws,task,btn){
   const payer=myAddr();
   const v=validateTask({amount:task.amount,freelancer:task.freelancer,payer,deadlineUnix:task.deadlineUnix,nowUnix:nowUnix()});
   if(!v.ok)return toast(v.error,true);
-  const fb=feeBreakdown(v.amount);const recip=feeRecipient();
+  const fb=platformFeeBreakdown(v.amount,feeSettings);const recip=feeRecipient();
   const bal=await balanceOf(payer);
-  if(bal!==null&&bal<fb.total+1)return toast(`Insufficient balance: you have ${bal} XLM, need ${fb.total} XLM (amount + ${fb.feePercent}% fee) plus account reserve. Fund the account first.`,true);
-  const ok=await confirmTx("Confirm: lock task escrow",[["Workspace",ws.name],["Task",task.title],["Agreed amount",fb.amount+" XLM (testnet)"+usdSuffix(fb.amount)],["Platform fee ("+fb.feePercent+"% proposed)",fb.fee+" XLM"+(recip?"":" — shown, not collected until fee address is configured")],["Total you pay",fb.total+" XLM"+usdSuffix(fb.total)],["Freelancer receives",fb.freelancerReceives+" XLM"+usdSuffix(fb.freelancerReceives)],["Payer (you)",shortAddr(payer)],["Freelancer",task.freelancerName+" · "+shortAddr(task.freelancer)],["Claim deadline",new Date(task.deadlineUnix*1000).toLocaleString()],["Network","Stellar Testnet"],["Custody","None — funds go to a claimable balance, never a platform wallet"]]);
+  if(bal!==null&&bal<fb.payerPaysAtLock+1)return toast(`Insufficient balance: you have ${bal} XLM, need ${fb.payerPaysAtLock} XLM (amount + ${fb.lockFeePercent}% lock fee) plus account reserve. Fund the account first.`,true);
+  const ok=await confirmTx("Confirm: lock task escrow",[["Workspace",ws.name],["Task",task.title],["Agreed amount",fb.amount+" XLM (testnet)"+usdSuffix(fb.amount)],["Lock fee ("+fb.lockFeePercent+"%)",fb.lockFee+" XLM to platform fee wallet "+shortAddr(recip||fb.feeWallet)],["Total you pay now",fb.payerPaysAtLock+" XLM"+usdSuffix(fb.payerPaysAtLock)],["Escrow locked for freelancer",fb.escrowLocked+" XLM"],["Release fee later ("+fb.releaseFeePercent+"%)",fb.releaseFee+" XLM deducted at claim — freelancer net "+fb.freelancerReceives+" XLM"],["Total platform fee",fb.totalFee+" XLM ("+fb.totalPercent+"%) — no hidden fees"],["Payer (you)",shortAddr(payer)],["Freelancer",task.freelancerName+" · "+shortAddr(task.freelancer)],["Claim deadline",new Date(task.deadlineUnix*1000).toLocaleString()],["Network","Stellar Testnet"],["Custody","None — escrow goes to a claimable balance, never a platform wallet"]]);
   if(!ok)return;
   const done=busy(btn,"Locking on Stellar…");
   try{
@@ -622,13 +631,13 @@ async function lockTask(ws,task,btn){
     const ops=[SDK.Operation.createClaimableBalance({asset:SDK.Asset.native(),amount:String(fb.amount),claimants:[
       new SDK.Claimant(task.freelancer,before),
       new SDK.Claimant(payer,SDK.Claimant.predicateNot(before))]})];
-    if(recip&&fb.fee>0)ops.push(SDK.Operation.payment({destination:recip,asset:SDK.Asset.native(),amount:String(fb.fee)}));
+    if(recip&&fb.lockFee>0)ops.push(SDK.Operation.payment({destination:recip,asset:SDK.Asset.native(),amount:String(fb.lockFee)}));
     const tx=await buildTx(payer,ops);
     const result=await signAndSubmit(tx,payer,"Locking task escrow");
     task.payer=payer;task.balanceId=balanceIdFrom(result);task.lockTx=result.hash;
-    task.fee=recip?fb.fee:0;task.feePercent=fb.feePercent;task.feeRecipient=recip||null;save();
+    task.lockFee=recip?fb.lockFee:0;task.releaseFee=fb.releaseFee;task.totalFee=fb.totalFee;task.fee=task.lockFee;task.lockFeePercent=fb.lockFeePercent;task.releaseFeePercent=fb.releaseFeePercent;task.feeRecipient=recip||fb.feeWallet;save();recordPlatformFee({workspace_id:ws.id,task_id:task.id,kind:"lock",amount_xlm:fb.lockFee,percent:fb.lockFeePercent,fee_wallet:recip||fb.feeWallet,tx_hash:result.hash,payer_wallet:payer}).catch(()=>{});
     recordTx("Locked · "+ws.name+" · "+task.title,result.hash,fb.amount);
-    if(recip&&fb.fee>0)recordTx("Platform fee · "+task.title,result.hash,fb.fee);
+    if(recip&&fb.lockFee>0)recordTx("Platform lock fee · "+task.title,result.hash,fb.lockFee);
     toast("Task escrow locked "+task.freelancerName+" can verify on-chain and claim before the deadline.");
   }catch(e){toast(isUserRejection(e)?"Cancelled in wallet — nothing was locked, no funds moved.":friendlyError(e),!isUserRejection(e))}finally{done();render()}
 }
@@ -640,15 +649,22 @@ async function settle(ws,task,kind,btn){
   if(mode==="wallet"&&walletAddr!==signer)
     return toast(`This ${isClaim?"claim":"reclaim"} must be signed by ${shortAddr(signer)}. Connect that wallet.`,true);
   if(!mode)return toast("Connect a wallet or start Demo Mode first.",true);
+  const fb=platformFeeBreakdown(task.amount,feeSettings);const recip=feeRecipient();
   const ok=await confirmTx(isClaim?"Confirm: claim payment":"Confirm: reclaim funds",
-    [["Workspace",ws.name],["Task",task.title],["Amount",task.amount+" XLM (testnet)"+usdSuffix(task.amount)],["Signing as",shortAddr(signer)],["Network","Stellar Testnet"]]);
+    isClaim?[["Workspace",ws.name],["Task",task.title],["Escrow amount",fb.amount+" XLM (testnet)"+usdSuffix(fb.amount)],["Release fee ("+fb.releaseFeePercent+"%)",fb.releaseFee+" XLM to platform fee wallet "+shortAddr(recip||fb.feeWallet)],["You receive net",fb.freelancerReceives+" XLM"+usdSuffix(fb.freelancerReceives)],["Lock fee already paid",(task.lockFee||0)+" XLM"],["Total platform fee",fb.totalFee+" XLM ("+fb.totalPercent+"%) — shown before signing, no hidden fees"],["Signing as",shortAddr(signer)],["Network","Stellar Testnet"]]
+    :[["Workspace",ws.name],["Task",task.title],["Amount reclaimed",task.amount+" XLM (testnet)"+usdSuffix(task.amount)],["Release fee","None on payer reclaim"],["Signing as",shortAddr(signer)],["Network","Stellar Testnet"]]);
   if(!ok)return;
   const done=busy(btn,isClaim?"Claiming…":"Reclaiming…");
   try{
-    const tx=await buildTx(signer,SDK.Operation.claimClaimableBalance({balanceId:task.balanceId}));
+    const claimOps=[SDK.Operation.claimClaimableBalance({balanceId:task.balanceId})];
+    if(isClaim&&recip&&fb.releaseFee>0)claimOps.push(SDK.Operation.payment({destination:recip,asset:SDK.Asset.native(),amount:String(fb.releaseFee)}));
+    const tx=await buildTx(signer,claimOps);
     const result=await signAndSubmit(tx,signer,isClaim?"Claiming payment":"Reclaiming funds");
-    task.closedAs=isClaim?"claimed":"reclaimed";task.settleTx=result.hash;save();
-    recordTx((isClaim?"Claimed · ":"Reclaimed · ")+ws.name+" · "+task.title,result.hash,task.amount);
+    task.closedAs=isClaim?"claimed":"reclaimed";task.settleTx=result.hash;
+    if(isClaim){task.releaseFeePaid=recip?fb.releaseFee:0;task.netReceived=fb.freelancerReceives;recordPlatformFee({workspace_id:ws.id,task_id:task.id,kind:"release",amount_xlm:fb.releaseFee,percent:fb.releaseFeePercent,fee_wallet:recip||fb.feeWallet,tx_hash:result.hash,payer_wallet:signer}).catch(()=>{})}
+    save();
+    recordTx((isClaim?"Claimed · ":"Reclaimed · ")+ws.name+" · "+task.title,result.hash,isClaim?fb.freelancerReceives:task.amount);
+    if(isClaim&&recip&&fb.releaseFee>0)recordTx("Platform release fee · "+task.title,result.hash,fb.releaseFee);
     toast(isClaim?"Payment claimed":"Funds reclaimed");
   }catch(e){
     const now=nowUnix();
@@ -1343,7 +1359,7 @@ function renderDetail(){
       <div><b>${t.claimed} XLM <small class="usdeq">${esc(usd(t.claimed))}</small></b><span>claimed</span></div>
       <div><b>${t.unfunded} XLM</b><span>agreed, unfunded</span></div>
       <div><b>${t.refunded+t.reclaimed} XLM</b><span>returned to payer</span></div>
-      <div><b>${t.fees} XLM</b><span>platform fees paid (${PLATFORM_FEE_PERCENT}% proposed)</span></div>
+      <div><b>${t.fees} XLM</b><span>platform fees paid (${feeSettings.lockFeePercent}% lock + ${feeSettings.releaseFeePercent}% release)</span></div>
       <div><b>${t.members}</b><span>freelancers</span></div>
       <div><b>${t.tasks}</b><span>tasks</span></div>
     </div>
@@ -1431,7 +1447,7 @@ function renderDetail(){
     <button class="btn ghost formbtn" id="impBtn">Add escrow to this workspace</button>
     <p class="formnote">Workspace records live in this browser (no backend yet). The on-chain claimable balance is the source of truth — import by ID on any device.</p>`;
   $("wsDetail").innerHTML=spaceTabsHTML(ws,"Overview")+summaryHTML;$("wsMembers").innerHTML=spaceTabsHTML(ws,"Members")+membersHTML;$("wsTasks").innerHTML=spaceTabsHTML(ws,"Tasks")+tasksHTML;const wd=$("wsDeliverables");if(wd)wd.innerHTML=spaceTabsHTML(ws,"Deliverables")+deliverablesHTML;$("wsAppeals").innerHTML=spaceTabsHTML(ws,"Appeals")+appealsHTML;const wc=$("wsChat");if(wc)wc.innerHTML=spaceTabsHTML(ws,"Chat")+chatHTML;bindChat(ws);updateChatBadges(ws);
-  const feePrev=()=>{const fb=feeBreakdown($("tAmount").value);const bc=budgetCheck(ws,$("tAmount").value);$("feePreview").textContent=!bc.ok?(""+bc.error):fb.ok?`Budget remaining after this task: ${bc.remaining} XLM. Fee preview: agreed ${fb.amount} XLM + ${fb.feePercent}% platform fee ${fb.fee} XLM = payer pays ${fb.total} XLM at lock; freelancer receives full ${fb.freelancerReceives} XLM${usdSuffix(fb.freelancerReceives)}.`:""};
+  const feePrev=()=>{const fb=platformFeeBreakdown($("tAmount").value,feeSettings);const bc=budgetCheck(ws,$("tAmount").value);$("feePreview").textContent=!bc.ok?(""+bc.error):fb.ok?`Budget remaining after this task: ${bc.remaining} XLM. Fee preview: agreed ${fb.amount} XLM + ${fb.lockFeePercent}% lock fee ${fb.lockFee} XLM = payer pays ${fb.payerPaysAtLock} XLM at lock; at claim ${fb.releaseFeePercent}% release fee ${fb.releaseFee} XLM, freelancer net ${fb.freelancerReceives} XLM${usdSuffix(fb.freelancerReceives)}. Total platform fee ${fb.totalFee} XLM.`:""};
   $("tAmount").oninput=feePrev;feePrev();
   const rb=$("reclaimBudgetBtn");if(rb)rb.onclick=()=>reclaimBudget(ws,rb);
   const sb=$("saveBudgetBtn");if(sb)sb.onclick=()=>{const bv=validateBudget($("wsBudgetEdit").value,{required:true});if(!bv.ok)return toast(bv.error,true);if(Number(bv.budget)<t.allocated)return toast(`Budget cannot be below ${t.allocated} XLM already allocated to tasks.`,true);ws.budget=bv.budget;save();toast(`Workspace budget saved: ${bv.budget} XLM`);render()};
@@ -1526,7 +1542,7 @@ function renderActivity(){const el=$("activityList");if(!el)return;const feed=ac
   el.innerHTML=feed.length?feed.map(e=>`<div class="tx"><div><b>${icon(e.icon||"layers")} ${esc(e.label)}</b><br><span>${esc(e.detail||"")} · ${e.at?new Date(e.at).toLocaleString():""}</span></div>${e.hash?`<a href="${explorerTx(e.hash)}" target="_blank" rel="noopener">tx ${icon('external')}</a>`:""}</div>`).join("")
   :`<div class="empty">No activity yet.<br>Create a workspace, invite a freelancer, or lock a task.</div>`}
 document.addEventListener("click",e=>{const c=e.target.closest("[data-dash-link]");if(c)location.hash=dashHash(c.dataset.dashLink)});
-function render(){bindInvitePopup();applyRoute();renderAccount();renderOverview();renderWsList();renderDetail();renderTxs();renderActivity();renderBackend();renderNotifications();renderOnboarding();setTimeout(maybeShowInvitePopup,350)}
+function render(){bindInvitePopup();applyRoute();renderAccount();renderOverview();renderWsList();renderDetail();renderTxs();renderActivity();renderBackend();renderNotifications();renderAdmin();renderOnboarding();setTimeout(maybeShowInvitePopup,350)}
 
 /* ---------- v12: guided onboarding — small corner checklist, never blocks ---------- */
 let onboardSkipped=sessionStorage.getItem("orbit_onboard_skipped")==="1";
@@ -1714,6 +1730,158 @@ function renderBackend(){
       toast("Profile picture ready. Tap Save profile to save it.")};
     img.onerror=()=>toast("That image could not be read. Try another picture.",true);img.src=url};
 }
+// ---------- v47 owner Admin Dashboard ----------
+function isOwnerNow(){return isOwnerWallet(myAddr(),OWNER_WALLETS)}
+function updateAdminNav(){const show=isOwnerNow()||adminState.backendAdmin===true;document.querySelectorAll("[data-admin-nav]").forEach(el=>el.classList.toggle("hidden",!show))}
+async function ensureAdminChecked(){
+  const me=myAddr();updateAdminNav();
+  if(!me||!hasSession()||adminState.checkedWallet===me)return;
+  adminState.checkedWallet=me;
+  const r=await adminCheck();adminState.backendAdmin=r.isAdmin;updateAdminNav();
+  if(location.hash.includes("/admin"))renderAdmin();
+}
+async function loadAdminData(btn){
+  if(adminState.loading)return;adminState.loading=true;const done=busy(btn,"Loading platform…");
+  try{const r=await adminFetchAll();adminState.data=r.tables;adminState.errors=r.errors;
+    const chk=await adminCheck();adminState.backendAdmin=chk.isAdmin;
+    toast("Admin platform data loaded from backend.");
+  }catch(e){toast("Admin load failed: "+e.message,true)}
+  adminState.loading=false;done();renderAdmin();
+}
+function adminLocalTables(){
+  const profiles=Object.values(loadLocalProfiles()).map(p=>({id:p.wallet,wallet_address:p.wallet,display_name:p.displayName,role:p.role,status:p.suspended?"suspended":"active",created_at:p.createdAt?new Date(p.createdAt).toISOString():null}));
+  return{profiles,workspaces:workspaces.map(w=>({id:w.id,name:w.name,owner_wallet:w.owner,budget:w.budget,status:w.suspended?"suspended":w.archived?"archived":"active",created_at:w.createdAt?new Date(w.createdAt).toISOString():null})),
+    workspace_members:workspaces.flatMap(w=>(w.members||[]).map(m=>({id:w.id+"-"+m.address,workspace_id:w.id,wallet_address:m.address,status:memberStatus(m)}))),
+    invites:workspaces.flatMap(w=>(w.members||[]).map(m=>({id:w.id+"-inv-"+m.address,workspace_id:w.id,invitee_wallet:m.address,status:memberStatus(m)}))),
+    tasks:workspaces.flatMap(w=>(w.tasks||[]).map(t=>({id:t.id,workspace_id:w.id,workspace_name:w.name,title:t.title,amount_xlm:t.amount,status:statusFor(t),freelancer_wallet:t.freelancer,payer_wallet:t.payer}))),
+    escrows:workspaces.flatMap(w=>(w.tasks||[]).filter(t=>t.balanceId).map(t=>({id:t.balanceId,workspace_id:w.id,task_id:t.id,amount_xlm:t.amount,status:statusFor(t)}))),
+    deliverables:workspaces.flatMap(w=>(w.tasks||[]).flatMap(t=>(t.deliverables||[]).map(d=>({id:d.id||t.id+"-"+d.label,workspace_name:w.name,task_title:t.title,label:d.label,type:d.type,status:d.status||"submitted",url:d.url})))),
+    appeals:workspaces.flatMap(w=>(w.appeals||[]).map(a=>({id:a.id,workspace_id:w.id,workspace_name:w.name,category:a.category,status:a.status,created_at:a.createdAt?new Date(a.createdAt).toISOString():null}))),
+    appeal_messages:[],chat_messages:workspaces.flatMap(w=>(w.chat||[]).map(m=>({id:m.id,workspace_id:w.id,sender_wallet:m.sender,body:m.body,status:"sent"}))),
+    transactions:txs.map((t,i)=>({id:t.hash||t.id||"tx-"+i,hash:t.hash,kind:t.kind||t.type,amount_xlm:t.amount,status:t.status||"recorded"})),
+    notifications:notificationList(workspaces,nowUnix(),100,myAddr()).map((n,i)=>({id:"n-"+i,title:n.title,body:n.body,status:n.kind})),
+    admin_audit_log:JSON.parse(localStorage.getItem("orbit_admin_audit_local")||"[]"),
+    platform_settings:JSON.parse(localStorage.getItem("orbit_platform_settings_local")||"[]")};
+}
+function adminTables(){return adminState.data||adminLocalTables()}
+function adminMetrics(t){
+  const local=adminMetricsFromLocal(workspaces);
+  if(!adminState.data)return local;
+  const sum=(rows,f)=>rows.reduce((a,r)=>a+(Number(f(r))||0),0);
+  const esc=t.escrows||[],tasks=t.tasks||[];
+  return{users:(t.profiles||[]).length,spaces:(t.workspaces||[]).length,
+    membersPending:(t.invites||[]).filter(r=>r.status==="pending").length,
+    membersAccepted:(t.workspace_members||[]).filter(r=>["active","accepted"].includes(r.status)).length,
+    tasks:tasks.length,locked:sum(esc,r=>r.status==="locked"?r.amount_xlm||r.amount:0),
+    claimed:sum(esc,r=>r.status==="claimed"?r.amount_xlm||r.amount:0),
+    reclaimable:sum(esc,r=>r.status==="reclaimable"?r.amount_xlm||r.amount:0),
+    fees:sum(t.platform_fees||[],r=>r.amount_xlm||r.amount||0)+sum(t.transactions||[],r=>r.fee_xlm||0),deliverables:(t.deliverables||[]).length,
+    appealsOpen:(t.appeals||[]).filter(r=>!["resolved","closed"].includes(r.status)).length,
+    chatMessages:(t.chat_messages||[]).length};
+}
+function adminRowTitle(tab,r){
+  return r.display_name||r.name||r.title||r.label||r.category||r.kind||r.key||r.action||shortAddr(r.wallet_address||r.owner_wallet||r.invitee_wallet||"")||r.id||"Record";
+}
+function adminRowMeta(tab,r){
+  const bits=[r.wallet_address,r.owner_wallet,r.invitee_wallet,r.workspace_name,r.workspace_id,r.amount_xlm?r.amount_xlm+" XLM":r.amount?r.amount+" XLM":"",r.hash?String(r.hash).slice(0,18)+"…":"",r.created_at?new Date(r.created_at).toLocaleString():""].filter(Boolean);
+  return bits.join(" · ");
+}
+async function adminAction(action,table,id,fields,label){
+  if(!hasSession()||adminState.backendAdmin!==true)return toast("Backend admin session required. Run admin migration, Backend sign-in as owner, then refresh Admin data.",true);
+  try{
+    if(table==="profiles")await adminUpdateByWallet(table,id,fields);else await adminUpdateRow(table,id,fields);
+    await adminAudit(myAddr(),action,table,id,fields).catch(()=>{});
+    toast(label+" saved and audit-logged.");adminState.data=null;await loadAdminData();
+  }catch(e){toast("Admin action failed: "+e.message,true)}
+}
+function renderAdmin(){
+  const el=$("adminPanel");if(!el)return;updateAdminNav();ensureAdminChecked();
+  const access=adminAccessState({wallet:myAddr(),owners:OWNER_WALLETS,backendSession:hasSession(),backendAdmin:adminState.backendAdmin});
+  if(access.reason==="denied"||access.reason==="connect"){
+    el.innerHTML=`<div class="panel admin-denied"><div class="admin-ic">${icon('shield')}</div><h3>${access.reason==="denied"?"Access denied — owner only":"Owner Admin"}</h3><p class="lead">${esc(access.label)}</p><p class="formnote">Admin nav is hidden for non-owner wallets. Security is not the hidden button: backend Row Level Security (<b>public.admin_users</b> + <b>public.is_admin()</b>) decides who can read or change platform data. Service-role keys are never in the browser.</p><a class="btn primary" href="#app/profile">${icon('wallet')} Connect / Backend sign-in</a></div>`;return;
+  }
+  const t=adminTables(),m=adminMetrics(t),live=!!adminState.data;
+  const tabs=ADMIN_TABS.map(([id,ic,label])=>`<button type="button" class="admin-tab ${adminState.tab===id?"active":""}" data-admin-tab="${id}"><span class="admin-tab-ic">${icon(ic)}</span><span>${label}</span></button>`).join("");
+  let body="";
+  if(adminState.tab==="overview"){
+    const cards=[["users","Users / profiles",m.users,"users"],["folder","Spaces",m.spaces,"spaces"],["users","Members pending",m.membersPending,"users"],["check","Members accepted",m.membersAccepted,"spaces"],["receipt","Tasks",m.tasks,"tasks"],["lock","Escrows locked",m.locked+" XLM","tasks"],["coins","Claimed",m.claimed+" XLM","tasks"],["undo","Reclaimable",m.reclaimable+" XLM","tasks"],["banknote","Fee revenue",m.fees+" XLM","settings"],["package","Deliverables",m.deliverables,"deliverables"],["scale","Appeals open",m.appealsOpen,"appeals"],["chat","Chat messages",m.chatMessages,"system"]];
+    body=`<div class="admin-grid">${cards.map(([ic,label,val,tab])=>`<button type="button" class="admin-card" data-admin-tab="${tab}"><span class="admin-ic">${icon(ic)}</span><span class="admin-card-label">${label}</span><b>${esc(val)}</b></button>`).join("")}</div>
+    <div class="panel"><h3>${icon('shield')} Control centre</h3><p class="formnote">${live?"Live backend data loaded under admin RLS.":"Local preview from this browser until you load backend data. No fake platform numbers."} ${esc(access.label)}</p><div class="toolbtns"><button class="btn primary" id="adminLoadBtn">${icon('refresh')} Load live platform data</button><a class="btn ghost" href="#app/profile">${icon('wallet')} Backend sign-in</a></div></div>`;
+  }else if(adminState.tab==="system"){
+    const errs=Object.entries(adminState.errors||{});
+    body=`<div class="panel"><h3>${icon('wrench')} Backend health</h3>
+      <div class="kv"><span>Backend</span><b>${backendConfigured()?"Configured":"Not configured"}</b></div>
+      <div class="kv"><span>Session</span><b>${hasSession()?"Signed in":"Backend sign-in needed"}</b></div>
+      <div class="kv"><span>Admin role</span><b>${adminState.backendAdmin===true?"Admin confirmed by backend":adminState.backendAdmin===false?"Not in admin_users yet":"Not checked yet"}</b></div>
+      <div class="kv"><span>Data source</span><b>${live?"Live Supabase (admin RLS)":"Local preview"}</b></div>
+      ${errs.length?`<div class="note">${icon('alert')} <b>Table errors</b><br>${errs.map(([k,v])=>esc(k)+": "+esc(v)).join("<br>")}</div>`:`<p class="formnote">No table errors reported${live?"":" yet — load live data to check"}.</p>`}
+      <div class="toolbtns"><button class="btn primary" id="adminLoadBtn">${icon('refresh')} Refresh backend health</button></div>
+      <h3 class="txh">${icon('clipboard')} Admin audit log</h3>${adminList("system",t.admin_audit_log||[])}</div>`;
+  }else if(adminState.tab==="settings"){
+    const settings=Object.fromEntries((t.platform_settings||[]).map(s=>[s.key,s.value]));
+    const fs=normalizeFeeSettings({...feeSettings,...(settings.fee_settings||{})});
+    const flags=settings.feature_flags||{};
+    const feeRows=t.platform_fees||[];const lockRev=feeRows.filter(r=>r.kind==="lock").reduce((x,r)=>x+(Number(r.amount_xlm)||0),0);
+    const relRev=feeRows.filter(r=>r.kind==="release").reduce((x,r)=>x+(Number(r.amount_xlm)||0),0);
+    body=`<div class="panel"><h3>${icon('settings')} Platform settings & fees</h3>
+      <p class="formnote">Clear fee model, no hidden fees: <b>${fs.lockFeePercent}% on locking funds + ${fs.releaseFeePercent}% on releasing/claiming funds = ${fs.lockFeePercent+fs.releaseFeePercent}% total</b>, shown before signing each step. Example 500 XLM: lock fee 2.5 + release fee 2.5 = 5 XLM total; payer pays 502.5 at lock, freelancer net 497.5 at claim. Saving writes <b>platform_settings</b> under admin RLS and audit-logs the change.</p>
+      <div class="admin-grid"><div class="admin-card"><span class="admin-ic">${icon('lock')}</span><span class="admin-card-label">Lock fee revenue</span><b>${lockRev} XLM</b></div><div class="admin-card"><span class="admin-ic">${icon('coins')}</span><span class="admin-card-label">Release fee revenue</span><b>${relRev} XLM</b></div><div class="admin-card"><span class="admin-ic">${icon('banknote')}</span><span class="admin-card-label">Total fee revenue</span><b>${lockRev+relRev} XLM</b></div></div>
+      <label class="admin-check"><input type="checkbox" id="adminFeeEnabled" ${fs.enabled?"checked":""}> Platform fees enabled</label>
+      <label>Lock fee % (on locking funds)</label><input id="adminLockFee" type="number" min="0" max="20" step="0.1" value="${esc(fs.lockFeePercent)}">
+      <label>Release fee % (on releasing / claiming funds)</label><input id="adminReleaseFee" type="number" min="0" max="20" step="0.1" value="${esc(fs.releaseFeePercent)}">
+      <label>Platform fee wallet address</label><input id="adminFeeWallet" value="${esc(fs.feeWallet)}" spellcheck="false">
+      <label>Minimum fee XLM (0 = none)</label><input id="adminMinFee" type="number" min="0" step="0.1" value="${esc(fs.minFee)}">
+      <label>Maximum fee XLM (0 = none)</label><input id="adminMaxFee" type="number" min="0" step="0.1" value="${esc(fs.maxFee)}">
+      ${[["chat","Workspace chat"],["deliverables","Deliverables"],["appeals","Appeals / Support"],["demo","Demo Mode"]].map(([k,label])=>`<label class="admin-check"><input type="checkbox" data-admin-flag="${k}" ${flags[k]!==false?"checked":""}> ${label}</label>`).join("")}
+      <button class="btn primary formbtn" id="adminSaveSettings">${icon('check')} Save settings</button></div>`;
+  }else{
+    const map={users:"profiles",spaces:"workspaces",tasks:"tasks",deliverables:"deliverables",appeals:"appeals",transactions:"transactions",notifications:"notifications"};
+    const rows=t[map[adminState.tab]]||[];
+    body=`<div class="panel"><div class="admin-tools"><input id="adminSearch" type="search" placeholder="Search ${adminState.tab}…" value="${esc(adminState.query)}" aria-label="Search admin records">
+      <select id="adminStatus" aria-label="Filter by status"><option value="all">All statuses</option>${[...new Set(rows.map(r=>r.status).filter(Boolean))].map(s=>`<option ${adminState.status===s?"selected":""} value="${esc(s)}">${esc(s)}</option>`).join("")}</select>
+      <button class="btn ghost" id="adminLoadBtn">${icon('refresh')} Refresh</button></div>
+      ${adminList(adminState.tab,adminFilterRows(rows,adminState.query,adminState.status))}</div>`;
+  }
+  el.innerHTML=`<div class="admin-head"><span class="badge ${live?"claimed":"draft"}">${live?"Live backend":"Local preview"}</span><span class="formnote">${esc(access.label)}</span></div>
+    <nav class="admin-tabs" aria-label="Admin sections">${tabs}</nav>${body}`;
+  el.querySelectorAll("[data-admin-tab]").forEach(b=>b.onclick=()=>{adminState.tab=b.dataset.adminTab;adminState.query="";adminState.status="all";renderAdmin()});
+  const load=$("adminLoadBtn");if(load)load.onclick=()=>loadAdminData(load);
+  const search=$("adminSearch");if(search)search.oninput=()=>{adminState.query=search.value;const pos=search.selectionStart;renderAdmin();const s=$("adminSearch");s.focus();s.setSelectionRange(pos,pos)};
+  const st=$("adminStatus");if(st)st.onchange=()=>{adminState.status=st.value;renderAdmin()};
+  el.querySelectorAll("[data-admin-action]").forEach(b=>b.onclick=()=>{
+    const [action,table,id]=b.dataset.adminAction.split("|");
+    if(action==="suspend-user")adminAction(action,table,id,{suspended:true,status:"suspended"},"User suspended");
+    if(action==="reactivate-user")adminAction(action,table,id,{suspended:false,status:"active"},"User reactivated");
+    if(action==="suspend-space")adminAction(action,table,id,{suspended:true,status:"suspended"},"Space suspended");
+    if(action==="reactivate-space")adminAction(action,table,id,{suspended:false,status:"active"},"Space reactivated");
+    if(action==="resolve-appeal"){
+      const note=prompt("2-of-3 Support resolution record — outcome/note (parties execute on-chain):","Support decision recorded");
+      if(note)adminAction(action,table,id,{status:"resolved",resolution:note,resolved_at:new Date().toISOString(),resolved_by:myAddr()},"Appeal resolution recorded");
+    }});
+  const save=$("adminSaveSettings");if(save)save.onclick=async()=>{
+    if(!hasSession()||adminState.backendAdmin!==true)return toast("Backend admin session required to save settings.",true);
+    const flags={};el.querySelectorAll("[data-admin-flag]").forEach(c=>flags[c.dataset.adminFlag]=c.checked);
+    const newFees=normalizeFeeSettings({enabled:$("adminFeeEnabled").checked,lockFeePercent:Number($("adminLockFee").value),releaseFeePercent:Number($("adminReleaseFee").value),feeWallet:$("adminFeeWallet").value.trim(),minFee:Number($("adminMinFee").value),maxFee:Number($("adminMaxFee").value)});
+    if(!isStellarAddress(newFees.feeWallet))return toast("Enter a valid platform fee wallet address.",true);
+    try{await adminSaveSetting("fee_settings",newFees,myAddr());
+      await adminSaveSetting("platform_fee_percent",newFees.lockFeePercent+newFees.releaseFeePercent,myAddr());
+      await adminSaveSetting("feature_flags",flags,myAddr());
+      feeSettings=newFees;localStorage.setItem("orbit_fee_settings",JSON.stringify(feeSettings));
+      await adminAudit(myAddr(),"save-settings","platform_settings","settings",{fees:newFees,flags});
+      toast("Platform settings saved and audit-logged.");adminState.data=null;loadAdminData(save);
+    }catch(e){toast("Settings save failed: "+e.message,true)}};
+}
+function adminList(tab,rows){
+  if(!rows.length)return`<div class="empty">No records here yet.<br>Real platform records appear here — no fake data.</div>`;
+  return`<div class="admin-list">${rows.slice(0,100).map(r=>{
+    const id=r.wallet_address||r.id;const suspended=r.suspended||r.status==="suspended";
+    let actions="";
+    if(tab==="users")actions=suspended?`<button class="btn ghost small" data-admin-action="reactivate-user|profiles|${esc(id)}">Reactivate</button>`:`<button class="btn danger-ghost small" data-admin-action="suspend-user|profiles|${esc(id)}">Suspend</button>`;
+    if(tab==="spaces")actions=suspended?`<button class="btn ghost small" data-admin-action="reactivate-space|workspaces|${esc(r.id)}">Reactivate</button>`:`<button class="btn danger-ghost small" data-admin-action="suspend-space|workspaces|${esc(r.id)}">Suspend</button>`;
+    if(tab==="appeals"&&!["resolved","closed"].includes(r.status))actions=`<button class="btn primary small" data-admin-action="resolve-appeal|appeals|${esc(r.id)}">${icon('scale')} Record 2-of-3 resolution</button>`;
+    return`<article class="admin-row"><div class="admin-row-main"><b>${esc(adminRowTitle(tab,r))}</b>${r.status?`<span class="badge ${r.status==="suspended"?"danger":"draft"}">${esc(r.status)}</span>`:""}<br><span>${esc(adminRowMeta(tab,r))}</span>${r.body?`<br><span>${esc(String(r.body).slice(0,160))}</span>`:""}${r.url?`<br><a href="${esc(r.url)}" target="_blank" rel="noopener">Open deliverable ${icon('external')}</a>`:""}</div><div class="admin-row-actions">${actions}</div></article>`}).join("")}</div>`;
+}
+
 function renderNotifications(){
   const el=$("notificationList");if(!el)return;
   const list=notificationList(workspaces,nowUnix(),30,myAddr());

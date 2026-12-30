@@ -505,3 +505,9 @@ Deliverables / Chat / Appeals) no longer overflow or clip at the right
 edge on phones: every grid track is `minmax(0,1fr)`, cards are
 `min-width:0`, and long words wrap inside their card. Verified at
 320/360/390/430px and laptop with zero horizontal overflow.
+
+
+## v47 Owner Admin Dashboard
+Owner-only Admin screen (`#app/admin`) to control all activities: overview metrics, users, spaces, tasks/escrows, deliverables, appeals/Support 2-of-3, transactions, notifications, backend health, settings/fees and audit log. Admin nav shows only for owner wallet; real security is backend RLS (`public.admin_users` + `public.is_admin()`, run `supabase-migration-v47-admin.sql`). No service-role key in browser, no fake data — local preview is labelled until live backend data loads.
+
+Platform fees v47: 1% total = 0.5% on locking funds (payer pays amount+lock fee) + 0.5% on releasing/claiming (freelancer net amount-release fee), shown before signing. 500 XLM example: 2.5+2.5=5 total, payer 502.5, freelancer net 497.5. Admin settings control lock/release %, fee wallet, min/max, enable/disable and fee revenue.

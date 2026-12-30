@@ -107,7 +107,29 @@ export function explorerTx(hash){return`https://stellar.expert/explorer/testnet/
 // full agreed amount. Fee recipient is config, never a custodial pool:
 // escrowed task funds are NEVER held by the platform.
 export const PLATFORM_FEE_PERCENT=1;
-export const FEE_RECIPIENT=""; // <-- set platform Stellar address to collect in wallet mode; empty = shown, not collected
+export const LOCK_FEE_PERCENT=0.5;
+export const RELEASE_FEE_PERCENT=0.5;
+export const FEE_RECIPIENT="GAI32G4X6OLEZBLKOLL2ITMNLYHTOKT4ZTOHQAIXYOWTKTPNBSLPFIWE"; // platform fee wallet (owner)
+export const DEFAULT_FEE_SETTINGS={enabled:true,lockFeePercent:0.5,releaseFeePercent:0.5,feeWallet:FEE_RECIPIENT,minFee:0,maxFee:0};
+export function normalizeFeeSettings(s={}){
+  const pct=(v,d)=>{const n=Number(v);return Number.isFinite(n)&&n>=0&&n<=20?n:d};
+  const amt=v=>{const n=Number(v);return Number.isFinite(n)&&n>=0?n:0};
+  return{enabled:s.enabled!==false,lockFeePercent:pct(s.lockFeePercent??s.lock_fee_percent,0.5),
+    releaseFeePercent:pct(s.releaseFeePercent??s.release_fee_percent,0.5),
+    feeWallet:isStellarAddress(s.feeWallet||s.fee_wallet||"")?(s.feeWallet||s.fee_wallet):FEE_RECIPIENT,
+    minFee:amt(s.minFee??s.min_fee),maxFee:amt(s.maxFee??s.max_fee)};
+}
+export function platformFeeBreakdown(amount,settings={}){
+  const a=Number(amount);if(!Number.isFinite(a)||a<=0)return{ok:false,error:"Enter an amount greater than 0 XLM."};
+  const s=normalizeFeeSettings(settings);
+  const calc=pct=>{if(!s.enabled||pct<=0)return 0;let f=r7(a*pct/100);if(s.minFee>0)f=Math.max(f,s.minFee);if(s.maxFee>0)f=Math.min(f,s.maxFee);return r7(Math.min(f,a))};
+  const lockFee=calc(s.lockFeePercent),releaseFee=calc(s.releaseFeePercent);
+  return{ok:true,amount:r7(a),enabled:s.enabled,lockFeePercent:s.lockFeePercent,releaseFeePercent:s.releaseFeePercent,
+    totalPercent:r7(s.lockFeePercent+s.releaseFeePercent),lockFee,releaseFee,totalFee:r7(lockFee+releaseFee),
+    payerPaysAtLock:r7(a+lockFee),escrowLocked:r7(a),freelancerReceives:r7(a-releaseFee),
+    feeWallet:s.feeWallet,minFee:s.minFee,maxFee:s.maxFee,
+    example:`${r7(a)} XLM: lock fee ${lockFee} + release fee ${releaseFee} = ${r7(lockFee+releaseFee)} XLM total platform fee`};
+}
 const r7=n=>Math.round(n*1e7)/1e7;
 export function feeBreakdown(amount,percent=PLATFORM_FEE_PERCENT){
   const a=Number(amount);if(!Number.isFinite(a)||a<=0)return{ok:false,error:"Enter an amount greater than 0 XLM."};
@@ -480,7 +502,7 @@ export const PAGES=[
  {id:"app",hash:"#app",label:"Dashboard",title:"Dashboard — OrbitEscrow"}];
 export const PAGE_IDS=PAGES.map(p=>p.id);
 export function pageMeta(id){return PAGES.find(p=>p.id===id)||PAGES[0]}
-export const DASH_SECTIONS=["overview","workspaces","create","workspace","members","tasks","deliverables","chat","appeals","transactions","notifications","tools","profile"];
+export const DASH_SECTIONS=["overview","workspaces","create","workspace","members","tasks","deliverables","chat","appeals","transactions","notifications","tools","profile","admin"];
 export function dashHash(section){return "#app/"+(DASH_SECTIONS.includes(section)?section:"overview")}
 export function parseRoute(hash=""){
   const h=String(hash).replace(/^#/,"").replace(/^\//,"");
@@ -1190,4 +1212,40 @@ export function inviteNotificationsFor(workspaces=[],viewerAddress=null){
     }
   }
   return out.sort((a,b)=>(b.at||0)-(a.at||0));
+}
+
+// ---------- v47 owner Admin Dashboard ----------
+export function isOwnerWallet(addr, owners=[]){
+  if(!addr||!Array.isArray(owners))return false;
+  return owners.map(x=>String(x).trim().toUpperCase()).includes(String(addr).trim().toUpperCase());
+}
+export function adminAccessState({wallet=null,owners=[],backendSession=false,backendAdmin=null}={}){
+  if(!wallet)return{allowed:false,reason:"connect",label:"Connect the owner wallet to open Admin."};
+  if(!isOwnerWallet(wallet,owners)&&backendAdmin!==true)return{allowed:false,reason:"denied",label:"Access denied — Admin is owner-only."};
+  if(!backendSession)return{allowed:false,reason:"backend-signin",label:"Owner wallet recognised. Backend sign-in with Albedo to load live platform data."};
+  if(backendAdmin===false)return{allowed:false,reason:"not-admin-row",label:"Backend session is not an admin yet. Run supabase-migration-v47-admin.sql / add this wallet to public.admin_users."};
+  return{allowed:true,reason:"admin",label:"Owner Admin — live backend data, RLS protected."};
+}
+export function adminMetricsFromLocal(workspaces=[]){
+  const tasks=workspaces.flatMap(w=>w.tasks||[]);
+  const members=workspaces.flatMap(w=>w.members||[]);
+  const appeals=workspaces.flatMap(w=>w.appeals||[]);
+  const deliverables=tasks.flatMap(t=>t.deliverables||[]);
+  const chats=workspaces.flatMap(w=>w.chat||w.chatMessages||[]);
+  const sum=(arr,f)=>arr.reduce((a,x)=>a+(Number(f(x))||0),0);
+  return{users:new Set([...workspaces.map(w=>w.owner),...members.map(m=>m.address||m.wallet_address)].filter(Boolean)).size,
+    spaces:workspaces.length,membersPending:members.filter(m=>memberStatus(m)==="pending").length,
+    membersAccepted:members.filter(m=>memberStatus(m)==="accepted").length,tasks:tasks.length,
+    locked:sum(tasks,t=>statusFor(t)==="locked"?t.amount:0),claimed:sum(tasks,t=>statusFor(t)==="claimed"?t.amount:0),
+    reclaimable:sum(tasks,t=>statusFor(t)==="reclaimable"?t.amount:0),fees:sum(tasks,t=>t.fee||0),
+    deliverables:deliverables.length,appealsOpen:appeals.filter(a=>!["resolved","closed"].includes(a.status)).length,
+    chatMessages:chats.length};
+}
+export function adminFilterRows(rows=[],query="",status="all"){
+  const q=String(query||"").trim().toLowerCase();
+  return rows.filter(r=>{
+    const text=JSON.stringify(r||{}).toLowerCase();
+    const st=String(r?.status||r?.state||"").toLowerCase();
+    return(!q||text.includes(q))&&(status==="all"||st===String(status).toLowerCase());
+  });
 }

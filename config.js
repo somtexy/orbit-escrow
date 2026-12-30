@@ -1,4 +1,4 @@
-// OrbitEscrow backend config — v44 LIVE Supabase backend defaults for
+// OrbitEscrow backend config — v47 owner Admin Dashboard. v44 LIVE Supabase backend defaults for
 // every phone. Project: orbitescrow (ref jlygnqenyotewffpsgbq).
 // The anon public key is safe to publish: Row Level Security in
 // supabase-schema.sql / supabase-migration-v44.sql protects the data.
@@ -11,3 +11,12 @@ export const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiO
 // (stellar:testnet, stellar_signXDR). Project ID from cloud.reown.com —
 // public identifier, safe to publish (not a secret). Configured in v21.
 export const WALLETCONNECT_PROJECT_ID = "3ec5ec74d2a7c5287d380527d18f2087";
+
+// v47 owner Admin Dashboard. This list only controls who SEES the Admin
+// nav/screen in the browser — it is NOT the security boundary. Real
+// protection is backend RLS: public.admin_users + public.is_admin()
+// (supabase-migration-v47-admin.sql). Never put service_role here.
+export const OWNER_WALLETS = ["GAI32G4X6OLEZBLKOLL2ITMNLYHTOKT4ZTOHQAIXYOWTKTPNBSLPFIWE"];
+export const ADMIN_CLAIM_HINT = "Owner wallet must Backend sign-in (Albedo signature) and be listed in public.admin_users.";
+
+export const PLATFORM_FEE_WALLET = "GAI32G4X6OLEZBLKOLL2ITMNLYHTOKT4ZTOHQAIXYOWTKTPNBSLPFIWE";
