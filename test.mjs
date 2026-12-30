@@ -391,7 +391,7 @@ t("v27 Albedo-only picker, final overlay sweep, connected-state fix",()=>{
   const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
   const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
-  assert(wallet.includes('import("./wallet-kit.bundle.js?v=30")'),"kit bundled locally");
+  assert(wallet.includes('import("./wallet-kit.bundle.js?v=31")'),"kit bundled locally");
   assert(wallet.includes("new AlbedoModule()"),"Albedo registered");
   for(const m of["xBullModule","WalletConnectModule","FreighterModule","LobstrModule","HanaModule","RabetModule"])
     assert(!wallet.includes(m),m+" removed — Albedo only (v26 spec)");
@@ -410,7 +410,7 @@ t("v27 Albedo-only picker, final overlay sweep, connected-state fix",()=>{
   assert(css.includes("flex-wrap:wrap")&&css.includes(".sidenav a"),"mobile nav wraps, no overflow");
   assert(html.includes("Try Demo — no wallet, test data")&&html.includes("demoBanner"),"demo clearly separated entry+banner");
   assert(app.includes("visibleWorkspaces")&&app.includes("demo:true"),"demo data filtered from main product");
-  assert(html.includes("styles.css?v=30")&&html.includes("app.js?v=30"),"v30 cache bust");
+  assert(html.includes("styles.css?v=31")&&html.includes("app.js?v=31"),"v31 cache bust");
   assert(css.includes("v27 FINAL mobile overlay sweep"),"v27 overlay sweep present");
   assert(css.includes("overflow-x:clip"),"page overflow clipped");
   assert(css.includes("calc(100vw - 20px)"),"picker sheet equal margins");
@@ -480,5 +480,32 @@ t("v30 full IA: every section own screen",()=>{
     assert(!home.toLowerCase().includes(bad.toLowerCase()),"homepage clean of "+bad);
   assert(app.includes('renderCreateWorkspaceForm(isApp&&dashSection==="create")'),"budget form only Create screen");
   assert(app.includes('$("wsMembers").innerHTML=membersHTML')&&app.includes('$("wsTasks").innerHTML=tasksHTML')&&app.includes('$("wsAppeals").innerHTML=appealsHTML'),"detail split members/tasks/appeals screens");
+});
+
+t("v31 professional SVG icons, no emoji UI, visible disconnect",()=>{
+  const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const logic=fs.readFileSync(new URL("./logic.js",import.meta.url),"utf8");
+  const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
+  const emoji=/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
+  for(const [name,src] of [["index.html",html],["app.js",app],["logic.js",logic]])
+    assert(!emoji.test(src),name+" has no emoji/unicode placeholder icons");
+  assert(html.includes('id="i-power"')&&html.includes('id="i-droplet"')&&html.includes('class="icon-sprite"'),"SVG sprite with power+faucet icons");
+  assert(app.includes('icon("power")')&&app.includes('title="${esc(st.actionLabel)}"'),"disconnect power SVG + tooltip");
+  assert(!app.includes("\u23FB"),"missing-glyph disconnect char gone");
+  assert(css.includes(".disconnect-btn .disc-icon .ic"),"disconnect icon sized in CSS");
+  assert(html.includes('id="bottomNav"')&&html.split('id="bottomNav"')[1].includes("#i-grid")&&html.split('id="bottomNav"')[1].includes("#i-settings"),"bottom nav SVG icons");
+  assert(app.includes('id="wsTemplateIcon"')&&!app.includes("<option value=\"blank\">\u{1F5C2}"),"template icon preview, plain options");
+});
+t("v31 homepage faucet prominent + findable",()=>{
+  const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const home=html.split('id="homeView"')[1].split('id="appView"')[0];
+  assert(home.indexOf('id="faucet"')>home.indexOf('class="hero')&&home.indexOf('id="faucet"')<home.indexOf('id="explore"'),"faucet directly under hero, before Explore");
+  assert(home.includes("Get test XLM")&&home.includes('href="#faucet"'),"hero Get test XLM faucet button");
+  assert((html.match(/data-faucet-link/g)||[]).length>=3,"nav/mobile/footer faucet links");
+  assert.equal(parseRoute("#faucet").anchor,"faucet");
+  assert(app.includes('if(fa&&myAddr()&&!fa.value)fa.value=myAddr()'),"faucet prefills connected/demo address");
+  assert(home.includes('id="homeFaucetBtn"')&&home.includes('id="faucetAddr"'),"faucet form on homepage");
 });
 console.log(`\n${n}/${n} tests passed`);

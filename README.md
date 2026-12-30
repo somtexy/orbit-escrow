@@ -389,9 +389,12 @@ Every menu option opens its own page/screen (Features, How It Works, Pricing, Se
 
 Connecting a wallet no longer auto-jumps to the long dashboard: you stay on the page you were on, header shows your address, and Open Dashboard / Launch App opens the dashboard as its own screen. The old stacked homepage sections (legacy How/Lifecycle/Scenarios/Proof blocks) were deleted from the markup completely — not hidden — and their content lives only on the separate How It Works / Security / FAQ pages. Homepage markup is hero, stats, Explore cards and faucet only.
 
-## v30 (30 Dec 2026) — budget form off the homepage
+## v31 (30 Dec 2026) — budget form off the homepage
 
 The workspace budget amount, create-workspace form and “Sign budget & create workspace” button are not on the homepage at all. They were deleted from `index.html` markup (including the hero-card “total project budget” amount) and are built by `app.js` only inside the Dashboard (`#app`) screen, reached via Open Dashboard / Launch App after connecting or starting Demo. Leaving the Dashboard removes the form from the DOM. Homepage is hero + stats + Explore separate pages + faucet only.
 
-### Section map (v30)
+### Section map (v31)
 Home `#top` (hero/stats/Explore/faucet only) · Features `#features` · How It Works `#how-it-works` · Pricing `#pricing` · Security `#security` · Use Cases `#use-cases` · Docs `#docs` · FAQ `#faq` · About `#about` · Roadmap `#roadmap` · Support `#support` · Terms `#terms` · Privacy `#privacy` · Dashboard Overview `#app/overview` · Workspaces `#app/workspaces` · Create Workspace (budget + sign) `#app/create` · Workspace summary/budget `#app/workspace` · Members `#app/members` · Tasks & Escrows (completion/2-of-3) `#app/tasks` · Appeals `#app/appeals` · Transactions `#app/transactions` · Notifications `#app/notifications` · Testnet Tools `#app/tools` · Profile & Settings `#app/profile` · Demo = labelled mode inside Dashboard screens, separated from wallet data. Every menu/dashboard option opens its own screen; dashboard is no longer one long stack.
+
+
+v31: professional inline SVG icon system across every page/screen (no emoji icons, visible SVG disconnect/power button), and a prominent homepage Testnet Faucet directly under the hero with hero/nav/mobile-menu "Get test XLM" links and connected-address prefill.

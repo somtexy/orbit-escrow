@@ -52,7 +52,7 @@ export function statusFor(task,nowUnix){
   if(!task.balanceId)return"draft";
   return nowUnix<task.deadlineUnix?"locked":"reclaimable";
 }
-export function statusLabel(s){return{draft:"Agreed — not funded yet",locked:"Locked · freelancer can claim",reclaimable:"Deadline passed · payer can reclaim",claimed:"Claimed by freelancer ✓",reclaimed:"Reclaimed by payer ✓",refunded:"Released back to payer ✓"}[s]||s}
+export function statusLabel(s){return{draft:"Agreed — not funded yet",locked:"Locked · freelancer can claim",reclaimable:"Deadline passed · payer can reclaim",claimed:"Claimed by freelancer",reclaimed:"Reclaimed by payer",refunded:"Released back to payer"}[s]||s}
 export function validateBudget(value,{required=false}={}){
   if(value===null||value===undefined||String(value).trim()==="")return required?{ok:false,error:"Choose a total budget for this workspace (XLM)."}:{ok:true,budget:null};
   const n=Number(value);
@@ -258,7 +258,7 @@ export function normalizeFreighterApi(mod){
 }
 export function freighterUnavailableMessage(isMobile,env){
   if(env&&env.insideVarial&&!env.bridge)
-    return "You're inside the Varial app ✓ — Varial mobile connects to dApps over WalletConnect. Tap Varial above to connect that way, or use Albedo / Demo Mode here.";
+    return "You're inside the Varial app — Varial mobile connects to dApps over WalletConnect. Tap Varial above to connect that way, or use Albedo / Demo Mode here.";
   return isMobile
     ?"Varial mobile connects over WalletConnect — open OrbitEscrow inside the Varial app and tap Connect, or use Albedo (web signer) / Demo Mode on this phone."
     :"Varial wallet not found. Install Varial on this computer, switch it to Testnet, then connect — or use Demo Mode.";
@@ -293,13 +293,13 @@ export function detectVarialEnvironment(g={},ua=""){
 export function varialDiagnostics(env,apiConnected){
   if(!env)return["Wallet check: not run yet"];
   const lines=[];
-  lines.push(env.insideVarial?"✓ Inside Varial app (in-app browser)":"○ Not inside the Varial app");
-  if(env.beacon)lines.push("✓ Varial beacon found"+(env.platform?" · "+env.platform:"")+(env.version?" · v"+env.version:""));
-  if(env.uaMarker)lines.push("✓ Varial browser signature recognised");
-  if(env.globals&&env.globals.length)lines.push("✓ Wallet provider injected ("+env.globals.join(", ")+")");
-  if(env.bridge)lines.push("✓ Signing provider available in this page");
+  lines.push(env.insideVarial?"Inside Varial app (in-app browser)":"○ Not inside the Varial app");
+  if(env.beacon)lines.push("Varial beacon found"+(env.platform?" · "+env.platform:"")+(env.version?" · v"+env.version:""));
+  if(env.uaMarker)lines.push("Varial browser signature recognised");
+  if(env.globals&&env.globals.length)lines.push("Wallet provider injected ("+env.globals.join(", ")+")");
+  if(env.bridge)lines.push("Signing provider available in this page");
   else if(env.insideVarial)lines.push("→ Mobile connection uses WalletConnect (Varial mobile has no in-page signer)");
-  if(apiConnected===true)lines.push("✓ Varial extension answered — ready to connect");
+  if(apiConnected===true)lines.push("Varial extension answered — ready to connect");
   else if(apiConnected===false&&!env.insideVarial)lines.push("○ No Varial extension answered in this browser");
   return lines;
 }
@@ -350,7 +350,7 @@ export const WALLETS=[
  {id:"rabet",name:"Rabet",initials:"R",color:"#c4aaff",kind:"extension",signing:true,
   desc:"Stellar browser extension wallet",
   installUrl:"https://rabet.io"},
- {id:"demo",name:"Demo Mode",initials:"🧪",color:"#00d4a6",kind:"demo",signing:true,
+ {id:"demo",name:"Demo Mode",initials:"D",color:"#00d4a6",kind:"demo",signing:true,
   desc:"No wallet — free testnet XLM, sample workspace for judges"},
 ];
 export function platformOf(ua=""){
@@ -430,12 +430,12 @@ export function walletDiagnostics(envs,apiConnected){
   const names={freighter:"Varial",xbull:"xBull",albedo:"Albedo",lobstr:"LOBSTR",hana:"Hana",rabet:"Rabet"};
   for(const id of["freighter","xbull","albedo","lobstr","hana","rabet"]){
     const e=envs&&envs[id];if(!e)continue;
-    if(e.via==="injected")lines.push("✓ "+names[id]+" detected in this browser"+(e.globals.length?" ("+e.globals.join(", ")+")":""));
-    else if(e.via==="in-app-browser")lines.push("✓ You're inside the "+names[id]+" app — connects over WalletConnect");
-    else if(e.via==="web")lines.push("✓ Albedo web signer — no install, works here");
+    if(e.via==="injected")lines.push(""+names[id]+" detected in this browser"+(e.globals.length?" ("+e.globals.join(", ")+")":""));
+    else if(e.via==="in-app-browser")lines.push("You're inside the "+names[id]+" app — connects over WalletConnect");
+    else if(e.via==="web")lines.push("Albedo web signer — no install, works here");
     else lines.push("○ "+names[id]+" not detected here");
   }
-  if(apiConnected===true)lines.push("✓ Varial extension answered — ready to connect");
+  if(apiConnected===true)lines.push("Varial extension answered — ready to connect");
   return lines;
 }
 export function detectWallets(g={},ua=""){
@@ -485,6 +485,7 @@ export function dashHash(section){return "#app/"+(DASH_SECTIONS.includes(section
 export function parseRoute(hash=""){
   const h=String(hash).replace(/^#/,"").replace(/^\//,"");
   if(h===""||h==="top")return{view:"landing",page:"home",anchor:"top"};
+  if(h==="faucet"||h==="explore")return{view:"landing",page:"home",anchor:h};
   if(h==="how")return{view:"page",page:"how-it-works"};if(h==="proof"||h==="scenarios")return{view:"page",page:"security"};
   if(h==="app"||h==="app/")return{view:"app",page:"app",section:"overview",workspaceId:null};
   const dm=h.match(/^app\/([a-z-]+)$/);
@@ -544,15 +545,15 @@ export function horizonStatusLabel(ok,ledger){return ok?`Stellar Testnet operati
 export function activityFeed(workspaces=[],txs=[],limit=20){
   const ev=[];
   for(const ws of workspaces){
-    if(ws.createdAt)ev.push({at:ws.createdAt,icon:"🗂",label:`Workspace created: ${ws.name}`,detail:ws.archived?"Archived":"Active"});
-    for(const m of ws.members||[])if(m.addedAt)ev.push({at:m.addedAt,icon:"👥",label:`${m.name} invited to ${ws.name}`,detail:"Freelancer member"});
+    if(ws.createdAt)ev.push({at:ws.createdAt,icon:"folder",label:`Workspace created: ${ws.name}`,detail:ws.archived?"Archived":"Active"});
+    for(const m of ws.members||[])if(m.addedAt)ev.push({at:m.addedAt,icon:"users",label:`${m.name} invited to ${ws.name}`,detail:"Freelancer member"});
     for(const t of ws.tasks||[]){
-      if(t.createdAt)ev.push({at:t.createdAt,icon:"🧾",label:`Task agreed: ${t.title}`,detail:`${t.amount} XLM · ${t.freelancerName||"Freelancer"}`});
-      if(t.lockTx)ev.push({at:t.lockedAt||t.createdAt||0,icon:"🔒",label:`Escrow locked: ${t.title}`,detail:`${t.amount} XLM`,hash:t.lockTx});
-      if(t.settleTx)ev.push({at:t.settledAt||t.createdAt||0,icon:t.closedAs==="claimed"?"💸":"↩",label:`${t.closedAs==="claimed"?"Claimed":"Reclaimed"}: ${t.title}`,detail:`${t.amount} XLM`,hash:t.settleTx});
+      if(t.createdAt)ev.push({at:t.createdAt,icon:"receipt",label:`Task agreed: ${t.title}`,detail:`${t.amount} XLM · ${t.freelancerName||"Freelancer"}`});
+      if(t.lockTx)ev.push({at:t.lockedAt||t.createdAt||0,icon:"lock",label:`Escrow locked: ${t.title}`,detail:`${t.amount} XLM`,hash:t.lockTx});
+      if(t.settleTx)ev.push({at:t.settledAt||t.createdAt||0,icon:t.closedAs==="claimed"?"banknote":"undo",label:`${t.closedAs==="claimed"?"Claimed":"Reclaimed"}: ${t.title}`,detail:`${t.amount} XLM`,hash:t.settleTx});
     }
-    for(const t of ws.tasks||[])for(const h of t.settlement?.history||[])ev.push({at:h.at||0,icon:"🤝",label:`Settlement ${h.action}: ${t.title}`,detail:`${h.freelancerPercent}% freelancer / ${h.payerPercent}% payer`});
-    for(const a of ws.appeals||[])if(a.createdAt)ev.push({at:a.createdAt,icon:"⚖️",label:`Appeal ${a.status}: ${ws.name}`,detail:a.category||"Support appeal"});
+    for(const t of ws.tasks||[])for(const h of t.settlement?.history||[])ev.push({at:h.at||0,icon:"agreement",label:`Settlement ${h.action}: ${t.title}`,detail:`${h.freelancerPercent}% freelancer / ${h.payerPercent}% payer`});
+    for(const a of ws.appeals||[])if(a.createdAt)ev.push({at:a.createdAt,icon:"scale",label:`Appeal ${a.status}: ${ws.name}`,detail:a.category||"Support appeal"});
   }
   for(const t of txs)ev.push({at:t.at||0,icon:"↗",label:t.label,detail:t.amount?t.amount+" XLM":"Transaction",hash:t.hash});
   const seen=new Set();
@@ -575,7 +576,7 @@ export function reportFilename(ws,ext){return "orbitescrow-"+String(ws?.name||"w
 
 
 /* ---------- v12: transaction states ---------- */
-export const TX_STATES={awaiting:"Awaiting signature",pending:"Pending on Stellar",confirmed:"Confirmed ✓",failed:"Failed",rejected:"Cancelled in wallet"};
+export const TX_STATES={awaiting:"Awaiting signature",pending:"Pending on Stellar",confirmed:"Confirmed",failed:"Failed",rejected:"Cancelled in wallet"};
 export function txStateLabel(s){return TX_STATES[s]||s}
 export function isUserRejection(e){
   const m=String(e?.message||e||"").toLowerCase();
@@ -637,7 +638,7 @@ export function shouldShowOnboarding({dismissed=false,skipped=false,complete=fal
 // freelancer's share before anything is locked. Appeal to CS remains
 // available at every step — settlement is a reminder, never a block.
 export const SETTLEMENT_REMINDER="Try settlement first? Propose a split — most disagreements settle faster between the parties than through CS. You can still appeal below.";
-export const SETTLEMENT_STATUSES={pending:"Settlement proposed — waiting on other party",accepted:"Settlement accepted ✓",rejected:"Settlement rejected",executed:"Settlement executed ✓"};
+export const SETTLEMENT_STATUSES={pending:"Settlement proposed — waiting on other party",accepted:"Settlement accepted",rejected:"Settlement rejected",executed:"Settlement executed"};
 export function settlementStatusLabel(s){return SETTLEMENT_STATUSES[s]||s}
 export function validateSettlementProposal({freelancerPercent,note}){
   const p=Number(freelancerPercent);
@@ -748,7 +749,7 @@ export function reconnectPlan(session,detected={}){
 export function backendModeLabel(configured,hasSession){
   if(!configured)return{mode:"local",label:"Local Mode — records in this browser. Add Supabase keys in config.js for accounts & sync (BACKEND-SETUP.md)."};
   return hasSession
-    ?{mode:"backend",label:"Backend Mode ✓ Signed in — workspaces sync to Supabase."}
+    ?{mode:"backend",label:"Backend Mode Signed in — workspaces sync to Supabase."}
     :{mode:"backend",label:"Backend Mode — sign in with your wallet signature to sync."};
 }
 export function validateUsername(u){
@@ -787,7 +788,7 @@ export function reputationSummary(ratings=[]){
   const list=(ratings||[]).filter(r=>validateRating(r.stars).ok);
   if(!list.length)return{count:0,average:0,label:"No ratings yet"};
   const avg=Math.round(list.reduce((a,r)=>a+Number(r.stars),0)/list.length*100)/100;
-  return{count:list.length,average:avg,label:`★ ${avg.toFixed(2)} (${list.length} rating${list.length===1?"":"s"})`};
+  return{count:list.length,average:avg,label:`${avg.toFixed(2)} (${list.length} rating${list.length===1?"":"s"})`};
 }
 export function canRateTask(task,raterWallet){
   if(!task||task.closedAs!=="claimed")return{ok:false,error:"Ratings open after the freelancer claims payment."};
@@ -803,20 +804,20 @@ export function validateDeliverable({label,url}={}){
   return{ok:true,label:l,url:u};
 }
 export const WORKSPACE_TEMPLATES=[
- {id:"website",icon:"🌐",name:"Website Project",description:"Design + build + copy for a website, paid per milestone.",
+ {id:"website",icon:"globe",name:"Website Project",description:"Design + build + copy for a website, paid per milestone.",
   tasks:[{title:"Design (Figma)",amount:"25",terms:"Deliver Figma + exported assets. Claim after delivery."},
          {title:"Development",amount:"50",terms:"Responsive site deployed to staging. Claim after review."},
          {title:"Copywriting",amount:"10",terms:"Homepage + about copy, two revision rounds."}]},
- {id:"design",icon:"🎨",name:"Design Gig",description:"Logo / brand design with revision rounds.",
+ {id:"design",icon:"palette",name:"Design Gig",description:"Logo / brand design with revision rounds.",
   tasks:[{title:"Logo concepts",amount:"15",terms:"3 concepts delivered as PNG + source."},
          {title:"Final brand pack",amount:"20",terms:"Final logo, colours, fonts, usage guide."}]},
- {id:"writing",icon:"✍️",name:"Writing / Content",description:"Articles or social content, paid per piece.",
+ {id:"writing",icon:"pen",name:"Writing / Content",description:"Articles or social content, paid per piece.",
   tasks:[{title:"First article",amount:"10",terms:"1,000+ words, delivered as doc link."},
          {title:"Second article",amount:"10",terms:"1,000+ words, delivered as doc link."}]},
- {id:"dev",icon:"💻",name:"Dev Sprint",description:"A week of development split into milestones.",
+ {id:"dev",icon:"code",name:"Dev Sprint",description:"A week of development split into milestones.",
   tasks:[{title:"Milestone 1 — setup + core",amount:"40",terms:"Repo + working core feature demo."},
          {title:"Milestone 2 — polish + deploy",amount:"40",terms:"Deployed, tested, handover notes."}]},
- {id:"blank",icon:"🗂",name:"Blank Workspace",description:"Start empty and agree tasks yourselves.",tasks:[]}];
+ {id:"blank",icon:"folder",name:"Blank Workspace",description:"Start empty and agree tasks yourselves.",tasks:[]}];
 export function templateById(id){return WORKSPACE_TEMPLATES.find(t=>t.id===id)||WORKSPACE_TEMPLATES[WORKSPACE_TEMPLATES.length-1]}
 // Tasks whose deadline is near (locked) or passed unclaimed — reminder banner.
 export function deadlineReminders(workspaces=[],nowUnix,horizonHours=24){
@@ -845,15 +846,15 @@ export function proofHash(wsId,taskId){return"#proof/"+encodeURIComponent(wsId)+
 // Notifications derived locally (backend notifications table mirrors these).
 export function notificationList(workspaces=[],nowUnix,limit=20){
   const out=[];
-  for(const r of deadlineReminders(workspaces,nowUnix))out.push({kind:"deadline",title:"⏰ Deadline",body:r.message,at:null});
+  for(const r of deadlineReminders(workspaces,nowUnix))out.push({kind:"deadline",title:"Deadline",icon:"clock",body:r.message,at:null});
   for(const ws of workspaces||[]){
     for(const a of ws.appeals||[])if(a.status!=="resolved")
-      out.push({kind:"appeal",title:"⚖️ Open appeal",body:`${ws.name}: ${a.category} — ${appealStatusLabel(a.status)}`,at:a.updatedAt||a.createdAt||null});
+      out.push({kind:"appeal",title:"Open appeal",icon:"scale",body:`${ws.name}: ${a.category} — ${appealStatusLabel(a.status)}`,at:a.updatedAt||a.createdAt||null});
     for(const t of ws.tasks||[]){
       if(t.settlement&&t.settlement.status==="proposed")
-        out.push({kind:"settlement",title:"🤝 Settlement proposed",body:`"${t.title}": ${t.settlement.current.freelancerPercent}% freelancer split awaiting response.`,at:t.settlement.current.at||null});
+        out.push({kind:"settlement",title:"Settlement proposed",icon:"agreement",body:`"${t.title}": ${t.settlement.current.freelancerPercent}% freelancer split awaiting response.`,at:t.settlement.current.at||null});
       if(t.closedAs==="claimed"&&!(t.ratings||[]).length)
-        out.push({kind:"rating",title:"★ Rate this task",body:`"${t.title}" was claimed — leave a reputation rating.`,at:null});
+        out.push({kind:"rating",title:"Rate this task",icon:"star",body:`"${t.title}" was claimed — leave a reputation rating.`,at:null});
     }
   }
   return out.slice(0,limit);

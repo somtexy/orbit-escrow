@@ -9,7 +9,7 @@ function loadKit() {
   if (!kitPromise) {
     kitPromise = (async () => {
       const { StellarWalletsKit, Networks, AlbedoModule } =
-        await import("./wallet-kit.bundle.js?v=30");
+        await import("./wallet-kit.bundle.js?v=31");
       const orbitTheme = {
         background: "#0c1326",
         "background-secondary": "#101a34",

@@ -149,8 +149,11 @@ Separate page for every menu option (home = hero, highlights, faucet, Demo entry
 
 Wallet connect stays on the current clean page (no auto-jump to stacked dashboard); old stacked homepage sections deleted from markup entirely, separate pages intact.
 
-## v30 update (30 Dec)
+## v31 update (30 Dec)
 
 Homepage contains no workspace-budget amount or create-workspace form. Budget choice and signed funding live only in the Dashboard create-workspace screen; homepage is hero, stats, Explore separate pages and faucet only.
 
 Section map: Home (hero/stats/Explore/faucet only); 12 separate site pages (Features→Privacy); Dashboard screens Overview/Workspaces/Create Workspace/Workspace/Members/Tasks/Appeals/Transactions/Notifications/Tools/Profile, each its own route (`#app/<section>`). Budget signing only on Create Workspace screen.
+
+
+v31: professional inline SVG icon system across every page/screen (no emoji icons, visible SVG disconnect/power button), and a prominent homepage Testnet Faucet directly under the hero with hero/nav/mobile-menu "Get test XLM" links and connected-address prefill.
