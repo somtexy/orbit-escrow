@@ -233,7 +233,7 @@ existing local-pending invites auto-sync on connect/sign-in.
 
 Space cards shrink safely on narrow phones (minmax(0,1fr) tracks,
 min-width:0 cards, wrapping text); zero horizontal overflow verified
-at 320/360/390/430px and laptop. Cache-bust `?v=47`.
+at 320/360/390/430px and laptop. Cache-bust `?v=48`.
 
 
 v47: owner Admin Dashboard (owner-only, RLS protected) for platform-wide users/spaces/escrows/appeals/transactions/settings/audit. Run supabase-migration-v47-admin.sql in Supabase.

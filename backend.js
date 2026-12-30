@@ -3,7 +3,7 @@
 // Supabase URL + anon public key for every phone. The in-app Backend
 // Connection wizard (Profile/Settings) can override it in one browser.
 // NEVER save a service_role / secret key in the browser.
-import { SUPABASE_URL as DEFAULT_SUPABASE_URL, SUPABASE_ANON_KEY as DEFAULT_SUPABASE_ANON_KEY } from "./config.js?v=47";
+import { SUPABASE_URL as DEFAULT_SUPABASE_URL, SUPABASE_ANON_KEY as DEFAULT_SUPABASE_ANON_KEY } from "./config.js?v=48";
 
 export const BACKEND_CONFIG_KEY = "orbit_backend_config_v43";
 function readSavedBackendConfig(){
@@ -395,7 +395,7 @@ export async function uploadProfilePicture(walletAddress, blob) {
     + "?v=" + Date.now();
 }
 
-// ---------- v47 owner Admin Dashboard (RLS protected) ----------
+// ---------- v48 audit · v47 owner Admin Dashboard (RLS protected) ----------
 // Frontend owner list only shows/hides nav. These calls succeed only
 // when the signed-in backend session's wallet is in public.admin_users
 // (public.is_admin() policies, supabase-migration-v47-admin.sql).

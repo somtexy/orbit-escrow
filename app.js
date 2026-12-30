@@ -1,7 +1,7 @@
-import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,memberStatus,acceptedMembers,pendingInvites,declinedInvites,isAcceptedMember,createWalletInvite,respondToInvite,cancelWalletInvite,inviteNotificationsFor,inviteDeliveryStatus,markInviteBackendDelivered,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress,taskRecommendation,tasksForViewer,aggregateTasks,groupTasksByWorkspace,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary,isOwnerWallet,adminAccessState,adminMetricsFromLocal,adminFilterRows,platformFeeBreakdown,normalizeFeeSettings,DEFAULT_FEE_SETTINGS}from"./logic.js?v=47";
-import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,signMessage as kitSignMsg,disconnectWallet as kitDisconnect}from"./wallet.js?v=47";
-import{OWNER_WALLETS,PLATFORM_FEE_WALLET}from"./config.js?v=47";
-import{backendConfigured,getBackendConfig,validateBackendConfig,saveBackendConfig,clearBackendConfig,testBackendConnection,hasSession,requestLoginNonce,verifyWalletSignature,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,respondInviteBackend,myInvites,postNotification,myNotifications,postRating,postDeliverable,postAppealMessage,postChatMessageBackend,pullChatMessages,markChatReadBackend,subscribeChatMessages,syncWorkspaceRecords,ensureWalletProfile,updateWalletProfile,findProfileByWallet,uploadProfilePicture,adminCheck,adminFetchAll,adminUpdateRow,adminUpdateByWallet,adminAudit,adminSaveSetting,fetchPlatformSettings,recordPlatformFee}from"./backend.js?v=47";
+import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,memberStatus,acceptedMembers,pendingInvites,declinedInvites,isAcceptedMember,createWalletInvite,respondToInvite,cancelWalletInvite,inviteNotificationsFor,inviteDeliveryStatus,markInviteBackendDelivered,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress,taskRecommendation,tasksForViewer,aggregateTasks,groupTasksByWorkspace,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary,isOwnerWallet,adminAccessState,adminMetricsFromLocal,adminFilterRows,platformFeeBreakdown,normalizeFeeSettings,DEFAULT_FEE_SETTINGS,inviteExpiresAt,isInviteExpired,renewInvite,canLeaveWorkspace,leaveWorkspace,canCancelTask,cancelDraftTask,splitMilestones,revisionState,budgetAllocation,receiptText,createSupportTicket,deadlineLabel,trustSummary,deletionRequestText}from"./logic.js?v=48";
+import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,signMessage as kitSignMsg,disconnectWallet as kitDisconnect}from"./wallet.js?v=48";
+import{OWNER_WALLETS,PLATFORM_FEE_WALLET}from"./config.js?v=48";
+import{backendConfigured,getBackendConfig,validateBackendConfig,saveBackendConfig,clearBackendConfig,testBackendConnection,hasSession,requestLoginNonce,verifyWalletSignature,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,respondInviteBackend,myInvites,postNotification,myNotifications,postRating,postDeliverable,postAppealMessage,postChatMessageBackend,pullChatMessages,markChatReadBackend,subscribeChatMessages,syncWorkspaceRecords,ensureWalletProfile,updateWalletProfile,findProfileByWallet,uploadProfilePicture,adminCheck,adminFetchAll,adminUpdateRow,adminUpdateByWallet,adminAudit,adminSaveSetting,fetchPlatformSettings,recordPlatformFee}from"./backend.js?v=48";
 const $=id=>document.getElementById(id);
 const SDK=window.StellarSdk||null, NET=SDK?SDK.Networks.TESTNET:"Test SDF Network ; September 2015";
 const horizon=SDK?new SDK.Horizon.Server("https://horizon-testnet.stellar.org"):null;
@@ -1542,7 +1542,7 @@ function renderActivity(){const el=$("activityList");if(!el)return;const feed=ac
   el.innerHTML=feed.length?feed.map(e=>`<div class="tx"><div><b>${icon(e.icon||"layers")} ${esc(e.label)}</b><br><span>${esc(e.detail||"")} · ${e.at?new Date(e.at).toLocaleString():""}</span></div>${e.hash?`<a href="${explorerTx(e.hash)}" target="_blank" rel="noopener">tx ${icon('external')}</a>`:""}</div>`).join("")
   :`<div class="empty">No activity yet.<br>Create a workspace, invite a freelancer, or lock a task.</div>`}
 document.addEventListener("click",e=>{const c=e.target.closest("[data-dash-link]");if(c)location.hash=dashHash(c.dataset.dashLink)});
-function render(){bindInvitePopup();applyRoute();renderAccount();renderOverview();renderWsList();renderDetail();renderTxs();renderActivity();renderBackend();renderNotifications();renderAdmin();renderOnboarding();setTimeout(maybeShowInvitePopup,350)}
+function render(){bindInvitePopup();applyRoute();renderAccount();renderOverview();renderWsList();renderDetail();renderTxs();renderActivity();renderBackend();renderNotifications();renderAdmin();renderOnboarding();renderV48();setTimeout(maybeShowInvitePopup,350)}
 
 /* ---------- v12: guided onboarding — small corner checklist, never blocks ---------- */
 let onboardSkipped=sessionStorage.getItem("orbit_onboard_skipped")==="1";
@@ -1730,7 +1730,7 @@ function renderBackend(){
       toast("Profile picture ready. Tap Save profile to save it.")};
     img.onerror=()=>toast("That image could not be read. Try another picture.",true);img.src=url};
 }
-// ---------- v47 owner Admin Dashboard ----------
+// ---------- v48 audit · v47 owner Admin Dashboard ----------
 function isOwnerNow(){return isOwnerWallet(myAddr(),OWNER_WALLETS)}
 function updateAdminNav(){const show=isOwnerNow()||adminState.backendAdmin===true;document.querySelectorAll("[data-admin-nav]").forEach(el=>el.classList.toggle("hidden",!show))}
 async function ensureAdminChecked(){
@@ -2107,3 +2107,59 @@ async function homeFaucet(btn){
 }
 {const b=$("homeFaucetBtn");if(b)b.onclick=e=>homeFaucet(e.currentTarget);
  const i=$("faucetAddr");if(i)i.addEventListener("keydown",e=>{if(e.key==="Enter")homeFaucet($("homeFaucetBtn"))});}
+
+/* ---------- v48 audit UI: receipts, tickets, leave, budget, offline ---------- */
+const __inflight=new Set();
+function guardOnce(key,fn){if(__inflight.has(key)){toast("Already processing — please wait, duplicate prevented.",true);return}__inflight.add(key);Promise.resolve().then(fn).finally(()=>__inflight.delete(key))}
+window.addEventListener("offline",()=>toast("You are offline. Signing and backend sync need connection; your local records are safe.",true));
+window.addEventListener("online",()=>toast("Back online."));
+function downloadText(name,text){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/plain"}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function renderV48(){
+  // Transactions: receipt download per tx
+  document.querySelectorAll("#txList .tx").forEach((el,i)=>{if(el.querySelector("[data-v48-receipt]"))return;const b=document.createElement("button");b.className="btn ghost small";b.dataset.v48Receipt=i;b.textContent="Receipt";el.appendChild(b)});
+  // Profile panel: support ticket, export, deletion, recovery, trust
+  const settings=document.getElementById("dash-settings");
+  if(settings&&!document.getElementById("v48Profile")){
+    const d=document.createElement("div");d.id="v48Profile";d.className="panel";d.style.marginTop="14px";
+    const trust=trustSummary(workspaces,myAddr()||"");
+    d.innerHTML=`<h3>${icon('lifebuoy')} Support, data & recovery</h3>
+    <p class="formnote"><b>Trust:</b> ${esc(trust.label)} Locked now: ${trust.locked}. Disputes: ${trust.disputes}.</p>
+    <label>Support ticket subject</label><input id="v48TicketSubject" placeholder="e.g. Invite not showing on other phone">
+    <label>Message</label><textarea id="v48TicketMsg" rows="3" placeholder="What happened? Workspace name, wallet, steps…"></textarea>
+    <button class="btn primary formbtn" id="v48TicketBtn">Create support ticket</button>
+    <div id="v48Tickets" class="txs"></div>
+    <div class="toolbtns"><button class="btn ghost" id="v48ExportBtn">${icon('download')} Export my data (JSON)</button>
+    <button class="btn ghost" id="v48DeleteReqBtn">Backend deletion request</button></div>
+    <p class="formnote"><b>Lost device?</b> Reconnect the same Albedo wallet, Backend sign-in, import escrow by balance ID. OrbitEscrow cannot recover keys/Albedo password. Never share recovery phrase.</p>`;
+    settings.parentNode.insertBefore(d,settings.nextSibling);
+    const renderTickets=()=>{const list=JSON.parse(localStorage.getItem("orbit_tickets_v48")||"[]");document.getElementById("v48Tickets").innerHTML=list.length?list.map(t=>`<div class="tx"><div><b>${esc(t.subject)}</b><br><span>${esc(t.id)} · ${esc(t.status)} · ${new Date(t.createdAt).toLocaleString()}</span></div></div>`).join(""):`<div class="empty">No support tickets yet.</div>`};
+    renderTickets();
+    document.getElementById("v48TicketBtn").onclick=()=>{const r=createSupportTicket({subject:document.getElementById("v48TicketSubject").value,message:document.getElementById("v48TicketMsg").value,wallet:myAddr()});if(!r.ok)return toast(r.error,true);const list=JSON.parse(localStorage.getItem("orbit_tickets_v48")||"[]");list.unshift(r.ticket);localStorage.setItem("orbit_tickets_v48",JSON.stringify(list));renderTickets();toast("Support ticket created: "+r.ticket.id+" (open). Keep this ID.")};
+    document.getElementById("v48ExportBtn").onclick=()=>downloadText("orbiteescrow-my-data.json",JSON.stringify({exportedAt:new Date().toISOString(),wallet:myAddr(),workspaces,txs,tickets:JSON.parse(localStorage.getItem("orbit_tickets_v48")||"[]")},null,2));
+    document.getElementById("v48DeleteReqBtn").onclick=()=>downloadText("orbiteescrow-deletion-request.txt",deletionRequestText(myAddr()));
+  }
+  document.querySelectorAll("[data-delete-task]").forEach(btn=>{if(btn.parentNode.querySelector("[data-v48-cancel]"))return;const c=document.createElement("button");c.className="btn ghost small";c.dataset.v48Cancel=btn.dataset.deleteTask;c.textContent="Cancel draft";btn.parentNode.appendChild(c);const sp=document.createElement("button");sp.className="btn ghost small";sp.dataset.v48Split=btn.dataset.deleteTask;sp.textContent="Split milestones";btn.parentNode.appendChild(sp)});
+  // Workspace budget allocation + leave + invite expiry warnings
+  const ws=typeof selectedWs==="function"?selectedWs():null;
+  const detail=document.getElementById("wsDetail")||document.querySelector("[data-dash-screen='workspace']");
+  if(ws&&detail&&!document.getElementById("v48WsPanel")){
+    const a=budgetAllocation(ws);const expired=(ws.members||[]).filter(m=>isInviteExpired(m));
+    const d=document.createElement("div");d.id="v48WsPanel";d.className="panel";d.style.marginTop="14px";
+    d.innerHTML=`<h3>${icon('receipt')} Budget allocation check</h3>
+    <div class="kv"><span>Budget reserve</span><b>${a.budget||"—"} XLM</b></div>
+    <div class="kv"><span>Allocated to tasks</span><b>${a.allocated} XLM ${a.percent!==null?"("+a.percent+"%)":""}</b></div>
+    <div class="kv"><span>Remaining unallocated</span><b>${a.remaining??"—"} XLM</b></div>
+    ${a.overBudget?`<p class="formnote" role="alert"><b>Over budget:</b> tasks exceed the budget reserve. Reduce a draft task or increase budget before locking more — same money must not be promised twice.</p>`:`<p class="formnote">${esc(a.note)}</p>`}
+    ${expired.length?`<p class="formnote" role="alert"><b>${expired.length} invite(s) expired</b> (7 days): ${expired.map(m=>esc(shortAddr(m.address))).join(", ")}. <button class="btn ghost small" id="v48Renew">Renew expired invites</button></p>`:""}
+    <button class="btn ghost formbtn" id="v48Leave">Leave this space</button>
+    <p class="formnote">Creator cannot leave (mutual close instead). Members with locked escrow must claim/settle/appeal first.</p>`;
+    detail.appendChild(d);
+    const rn=document.getElementById("v48Renew");if(rn)rn.onclick=()=>{expired.forEach(m=>renewInvite(ws,m.address));save();toast("Expired invites renewed for 7 days.");render()};
+    document.getElementById("v48Leave").onclick=()=>{const me=myAddr();const c=canLeaveWorkspace(ws,me,nowUnix());if(!c.ok)return toast(c.error,true);if(!confirm("Leave "+ws.name+"? You will lose access to its chat/tasks view. Locked escrows (none for you) would be unaffected on-chain."))return;leaveWorkspace(ws,me,nowUnix());save();toast("You left "+ws.name+".");render()};
+  }
+}
+document.addEventListener("click",e=>{
+  const sp=e.target.closest("[data-v48-split]");if(sp){const ws=selectedWs();const t=(ws?.tasks||[]).find(x=>x.id===sp.dataset.v48Split);if(!t)return;const parts=prompt("Split "+t.amount+" XLM into how many milestones? (2-12)","2");if(parts===null)return;const r=splitMilestones(t.amount,parts);if(!r.ok)return toast(r.error,true);alert("Milestone split for "+t.title+":\n"+r.milestones.map((m,i)=>(i+1)+". "+m+" XLM").join("\n")+"\nTotal "+r.total+" XLM. Use Milestone copy to create each task, then edit amounts.");return}
+  const cd=e.target.closest("[data-v48-cancel]");if(cd){const ws=selectedWs();const r=cancelDraftTask(ws,cd.dataset.v48Cancel);if(!r.ok)return toast(r.error,true);save();toast("Draft task cancelled. No funds were locked.");render();return}
+  const r=e.target.closest("[data-v48-receipt]");if(r){const tx=txs[Number(r.dataset.v48Receipt)];downloadText("orbiteescrow-receipt.txt",receiptText({tx}));toast("Receipt downloaded.")}
+});

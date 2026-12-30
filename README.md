@@ -511,3 +511,6 @@ edge on phones: every grid track is `minmax(0,1fr)`, cards are
 Owner-only Admin screen (`#app/admin`) to control all activities: overview metrics, users, spaces, tasks/escrows, deliverables, appeals/Support 2-of-3, transactions, notifications, backend health, settings/fees and audit log. Admin nav shows only for owner wallet; real security is backend RLS (`public.admin_users` + `public.is_admin()`, run `supabase-migration-v47-admin.sql`). No service-role key in browser, no fake data — local preview is labelled until live backend data loads.
 
 Platform fees v47: 1% total = 0.5% on locking funds (payer pays amount+lock fee) + 0.5% on releasing/claiming (freelancer net amount-release fee), shown before signing. 500 XLM example: 2.5+2.5=5 total, payer 502.5, freelancer net 497.5. Admin settings control lock/release %, fee wallet, min/max, enable/disable and fee revenue.
+
+## v48 full-platform audit
+See AUDIT-v48.md. Added budget allocation check, invite expiry/renew, leave space, cancel draft, milestone split, receipts, support tickets, data export/deletion request, recovery guidance, trust summary, offline warnings, privacy honesty fix. Run supabase-migration-v48-audit.sql after v47 migration.
