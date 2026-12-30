@@ -480,7 +480,7 @@ export const PAGES=[
  {id:"app",hash:"#app",label:"Dashboard",title:"Dashboard — OrbitEscrow"}];
 export const PAGE_IDS=PAGES.map(p=>p.id);
 export function pageMeta(id){return PAGES.find(p=>p.id===id)||PAGES[0]}
-export const DASH_SECTIONS=["overview","workspaces","create","workspace","members","tasks","chat","appeals","transactions","notifications","tools","profile"];
+export const DASH_SECTIONS=["overview","workspaces","create","workspace","members","tasks","deliverables","chat","appeals","transactions","notifications","tools","profile"];
 export function dashHash(section){return "#app/"+(DASH_SECTIONS.includes(section)?section:"overview")}
 export function parseRoute(hash=""){
   const h=String(hash).replace(/^#/,"").replace(/^\//,"");

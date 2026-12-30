@@ -456,3 +456,7 @@ Profile screen prominently lets each wallet add display name and profile picture
 ## v39 — profile picture upload only
 
 Profile picture is upload-only: tap **Upload profile picture**, choose from phone/computer, OrbitEscrow crops/resizes square and saves it. Backend Mode uploads to Supabase Storage bucket `profile-pictures` (public read for Members/Chat/invites, owner-only write by wallet folder) and saves the public URL to the wallet profile. Local Mode saves the resized picture in the browser, labelled honestly. Cache-bust `?v=39`.
+
+## v40 — clean space arrangement
+
+Inside a space everything is arranged cleanly and spacious, not compact: clear space header (name, status, budget, members, your role), large tappable section cards (Overview / Members / Tasks / Deliverables / Chat / Appeals, 2-column grid on mobile), roomy cards and forms with 48px+ touch targets, full-height chat, and Deliverables as its own inside-space section. Cache-bust `?v=40`.

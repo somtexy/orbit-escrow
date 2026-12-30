@@ -200,3 +200,7 @@ Profile screen prominently lets each wallet add display name and profile picture
 ## v39 profile picture upload only
 
 Upload profile picture from phone/computer. Backend storage bucket `profile-pictures` with owner-only write policies; Local Mode resized browser save labelled.
+
+## v40 clean space arrangement
+
+Space interior redesigned spacious: header with status/budget/members/role, large section cards instead of cramped pills, Deliverables own section, roomy chat/appeals/tasks/members.
