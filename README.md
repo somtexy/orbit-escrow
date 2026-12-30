@@ -283,7 +283,7 @@ signature login (nonce → sign → server verify via
 `supabase-functions-verify-wallet.ts`), workspace sync push/pull, invite
 Agree/Cancel invite notifications, CS chat sync hooks, notifications panel,
 reputation rating after claim, deliverable/evidence links per task, public
-proof page (`#proof/<workspace>/<task>`), workspace templates (website /
+proof page (`#proof/<workspace>/<task>`), two-option space creation (without tasks / with task allocation),
 design / writing / dev sprint), deadline reminder banner. Honest modes:
 **Local Mode** (no keys — everything works in-browser, labelled) vs
 **Backend Mode** (keys in config.js — accounts + sync). Setup: BACKEND-SETUP.md.
@@ -409,7 +409,7 @@ Fixed silent tap on Sign budget & create workspace: button handler is now bound 
 
 ## v33 (30 Dec 2026) — blank workspace, no surprise tasks
 
-Default create = Blank Workspace with zero tasks. User outlines tasks themselves inside the private space and delegates an amount per task. Example templates warn before signing, list the example tasks they will add, label them Example/template + not funded, and offer Delete all example tasks. Create screen explains: create+sign budget, add members, outline tasks, lock each escrow. Tasks empty state explains private tasks, not a public job market.
+Create space has exactly two designed options: (1) Create space without specific tasks — no funds allocation/division yet, add tasks later optional; (2) Create space with tasks — creator decides each task name/amount, total allocation checked against budget. No example templates, no auto tasks.
 
 ## v34 (30 Dec 2026) — tasks optional, space name on every task
 
@@ -516,9 +516,8 @@ Platform fees v47: 1% total = 0.5% on locking funds (payer pays amount+lock fee)
 See AUDIT-v48.md. Added budget allocation check, invite expiry/renew, leave space, cancel draft, milestone split, receipts, support tickets, data export/deletion request, recovery guidance, trust summary, offline warnings, privacy honesty fix. Run supabase-migration-v48-audit.sql after v47 migration.
 
 ## v49 stablecoin-first assets
-Asset order: **USDT0 first, USDC second, XLM last**. Lock dollars first; fees charged in same asset (500 USDT0/USDC: 2.5 lock + 2.5 release = 5 total).
-- USDT0 mainnet classic asset `USDT0:GATISXX6BZ6NC7IKQBY37CJD4SOZL3CYZJWXEDG6JVIY4WBS6KXJHN6Q`, SAC `CBSJZEIO5C7KC2SF3MKSNXXJSW5G3VTNBX4ATMKUI3B2MR4JKM4R26YF`. Source: https://developers.stellar.org/docs/tokens/usdt0-layerzero — mainnet only, no official testnet issuer; testnet signing blocked, never faked.
+Assets: **USDC or XLM only**. Creator locks whichever they hold; app shows both balances/trustline status and recommends the held asset. Fees in same asset (500 USDC: 2.5 lock + 2.5 release = 5 total).
 - USDC mainnet `USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN` (Circle). Source: https://developers.circle.com/stablecoins/usdc-contract-addresses
 - USDC testnet issuer `GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5`, Circle faucet https://faucet.circle.com (Stellar Testnet). Source: https://developers.stellar.org/docs/build/agentic-payments/x402/quickstart-guide
-- Warning: verify **issuer, not code only** — anyone can issue same-code fake USDT0/USDC. Trustline + balance checked for payer, freelancer, fee wallet before lock; claim fee in same asset.
+- Warning: verify **issuer, not code only** — anyone can issue same-code fake USDC. Trustline + balance checked for payer, freelancer, fee wallet before lock; claim fee in same asset.
 - Run `supabase-migration-v49-assets.sql` for asset columns / admin fee revenue by asset.

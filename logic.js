@@ -128,7 +128,7 @@ export function platformFeeBreakdown(amount,settings={}){
     totalPercent:r7(s.lockFeePercent+s.releaseFeePercent),lockFee,releaseFee,totalFee:r7(lockFee+releaseFee),
     payerPaysAtLock:r7(a+lockFee),escrowLocked:r7(a),freelancerReceives:r7(a-releaseFee),
     feeWallet:s.feeWallet,minFee:s.minFee,maxFee:s.maxFee,
-    asset:settings.asset||"USDT0",example:`${r7(a)} ${settings.asset||"USDT0"}: lock fee ${lockFee} + release fee ${releaseFee}  = ${r7(lockFee+releaseFee)} ${settings.asset||"USDT0"} total platform fee`};
+    asset:settings.asset||"USDC",example:`${r7(a)} ${settings.asset||"USDC"}: lock fee ${lockFee} + release fee ${releaseFee}  = ${r7(lockFee+releaseFee)} ${settings.asset||"USDC"} total platform fee`};
 }
 const r7=n=>Math.round(n*1e7)/1e7;
 export function feeBreakdown(amount,percent=PLATFORM_FEE_PERCENT){
@@ -1014,22 +1014,29 @@ export function profileSummary(workspaces=[],address){
   }
   return{spaces,tasksAssigned,deliverables,chatMessages};
 }
-export const WORKSPACE_TEMPLATES=[
- {id:"website",icon:"globe",name:"Website Project",description:"Design + build + copy for a website, paid per milestone.",
-  tasks:[{title:"Design (Figma)",amount:"25",terms:"Deliver Figma + exported assets. Claim after delivery."},
-         {title:"Development",amount:"50",terms:"Responsive site deployed to staging. Claim after review."},
-         {title:"Copywriting",amount:"10",terms:"Homepage + about copy, two revision rounds."}]},
- {id:"design",icon:"palette",name:"Design Gig",description:"Logo / brand design with revision rounds.",
-  tasks:[{title:"Logo concepts",amount:"15",terms:"3 concepts delivered as PNG + source."},
-         {title:"Final brand pack",amount:"20",terms:"Final logo, colours, fonts, usage guide."}]},
- {id:"writing",icon:"pen",name:"Writing / Content",description:"Articles or social content, paid per piece.",
-  tasks:[{title:"First article",amount:"10",terms:"1,000+ words, delivered as doc link."},
-         {title:"Second article",amount:"10",terms:"1,000+ words, delivered as doc link."}]},
- {id:"dev",icon:"code",name:"Dev Sprint",description:"A week of development split into milestones.",
-  tasks:[{title:"Milestone 1 — setup + core",amount:"40",terms:"Repo + working core feature demo."},
-         {title:"Milestone 2 — polish + deploy",amount:"40",terms:"Deployed, tested, handover notes."}]},
- {id:"blank",icon:"folder",name:"Blank Workspace",description:"Blank: no tasks added. You outline your own tasks inside the workspace.",tasks:[]}];
-export function templateById(id){return WORKSPACE_TEMPLATES.find(t=>t.id===id)||WORKSPACE_TEMPLATES[WORKSPACE_TEMPLATES.length-1]}
+export const SPACE_CREATION_MODES=[
+ {id:"no-tasks",icon:"folder",name:"Create space without specific tasks",description:"No funds allocation or division yet. Invite your people first and add tasks later only if you want them."},
+ {id:"with-tasks",icon:"layers",name:"Create space with tasks",description:"Divide the budget now. You decide each task name and amount; total allocation is checked against the budget."}];
+export function spaceCreationMode(id){return SPACE_CREATION_MODES.find(m=>m.id===id)||SPACE_CREATION_MODES[0]}
+export function allocationSummary(tasks=[],budget=0){
+ const clean=(tasks||[]).map(x=>({title:String(x?.title||"").trim(),amount:Number(x?.amount)||0}));
+ const allocated=Math.round(clean.reduce((s,x)=>s+x.amount,0)*1e7)/1e7;
+ const total=Math.round((Number(budget)||0)*1e7)/1e7;
+ const remaining=Math.round((total-allocated)*1e7)/1e7;
+ return{tasks:clean,allocated,budget:total,remaining,over:allocated>total,percent:total>0?Math.min(100,Math.round(allocated/total*1000)/10):0};
+}
+export function validateSpaceTasks(mode,tasks=[],budget=0){
+ if(mode!=="with-tasks")return{ok:true,tasks:[],...allocationSummary([],budget)};
+ const rows=(tasks||[]).filter(x=>String(x?.title||"").trim()||String(x?.amount??"").trim()!=="");
+ if(!rows.length)return{ok:false,error:"Add at least one task with a name and amount, or choose Create space without specific tasks."};
+ for(const [i,x] of rows.entries()){
+  if(!String(x.title||"").trim())return{ok:false,error:"Task "+(i+1)+" needs a name."};
+  if(!(Number(x.amount)>0))return{ok:false,error:"Task "+(i+1)+" amount must be above zero."};
+ }
+ const s=allocationSummary(rows,budget);
+ if(s.over)return{ok:false,error:"Task allocation "+s.allocated+" is above the space budget "+s.budget+". Reduce task amounts or increase the budget.",...s};
+ return{ok:true,...s,tasks:s.tasks};
+}
 // Tasks whose deadline is near (locked) or passed unclaimed — reminder banner.
 export function deadlineReminders(workspaces=[],nowUnix,horizonHours=24){
   const out=[];
@@ -1270,9 +1277,10 @@ export function deadlineLabel(unix){if(!unix)return"—";const d=new Date(unix*1
 export function trustSummary(workspaces,address){let completed=0,locked=0,disputes=0;for(const ws of workspaces||[])for(const t of ws.tasks||[]){if(t.freelancer!==address&&t.payer!==address)continue;if(t.closedAs==="claimed")completed++;if(t.balanceId&&!t.closedAs)locked++;if(t.disputed)disputes++}return{completed,locked,disputes,label:completed?completed+" completed escrow task(s)":"New wallet — no completed escrow yet. Start with a small task."}}
 export function deletionRequestText(wallet){return "OrbitEscrow data deletion request\nWallet: "+(wallet||"—")+"\nPlease delete my backend profile, chat and workspace records. I understand Stellar on-chain transactions are public and cannot be deleted, and locked escrows follow network rules."}
 
-/* ---------- v49 stablecoin-first ---------- */
-export const ASSET_ORDER=["USDT0","USDC","XLM"];
-export function normalizeAsset(c){const x=String(c||"USDT0").toUpperCase();return ASSET_ORDER.includes(x)?x:"USDT0"}
-export function assetOf(ws,task){return normalizeAsset(task?.asset||ws?.asset||"XLM")}
-export function feeRevenueByAsset(rows=[]){const out={USDT0:{lock:0,release:0,total:0},USDC:{lock:0,release:0,total:0},XLM:{lock:0,release:0,total:0}};for(const r of rows){const a=normalizeAsset(r.asset_code||r.asset||"XLM");const amt=Number(r.amount??r.amount_xlm)||0;if(r.kind==="release")out[a].release+=amt;else out[a].lock+=amt;out[a].total+=amt}for(const a of ASSET_ORDER)for(const k of["lock","release","total"])out[a][k]=Math.round(out[a][k]*1e7)/1e7;return out}
+/* ---------- v50 USDC/XLM only ---------- */
+export const ASSET_ORDER=["USDC","XLM"];
+export function normalizeAsset(c,fallback="USDC"){const x=String(c||"").toUpperCase();return ASSET_ORDER.includes(x)?x:fallback}
+export function assetOf(ws,task){return normalizeAsset(task?.asset||ws?.asset,"XLM")}
+export function recommendedAsset(states={}){const u=Number(states.USDC?.balance)||0,x=Number(states.XLM?.balance)||0;if(u>0)return{asset:"USDC",reason:x>0?"You hold both — USDC keeps the dollar amount stable.":"You hold USDC, so lock USDC."};if(x>0)return{asset:"XLM",reason:"You hold XLM, so lock XLM."};return{asset:"USDC",reason:"No USDC or XLM balance found yet — fund testnet first."}}
+export function feeRevenueByAsset(rows=[]){const out={USDC:{lock:0,release:0,total:0},XLM:{lock:0,release:0,total:0}};for(const r of rows){const raw=String(r.asset_code||r.asset||"XLM").toUpperCase();if(!ASSET_ORDER.includes(raw))continue;const a=raw;const amt=Number(r.amount??r.amount_xlm)||0;if(r.kind==="release")out[a].release+=amt;else out[a].lock+=amt;out[a].total+=amt}for(const a of ASSET_ORDER)for(const k of["lock","release","total"])out[a][k]=Math.round(out[a][k]*1e7)/1e7;return out}
 export function trustlineState(balances,code,issuer){if(code==="XLM")return{has:true,balance:Number(balances?.find(b=>b.asset_type==="native")?.balance)||0};const b=(balances||[]).find(x=>x.asset_code===code&&x.asset_issuer===issuer);return{has:!!b,balance:b?Number(b.balance)||0:0,warning:b?"":"No trustline for "+code+" issuer "+issuer+". Add trustline first — verify issuer, not code only; anyone can issue a token with same code."}}

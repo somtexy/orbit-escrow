@@ -101,7 +101,7 @@ signature login with server-side verification Edge Function, wallet-address
 invites (pending/accepted/declined, Agree/Cancel notification — no invite
 links), workspace sync, notifications,
 reputation ratings, deliverable evidence links, public escrow proof pages,
-workspace templates, deadline reminders. Runs in labelled Local Mode with no
+two-option space creation, deadline reminders. Runs in labelled Local Mode with no
 keys; paste Supabase URL + anon key into `config.js` for Backend Mode
 (BACKEND-SETUP.md). Soroban 2-of-3 arbitration escrow remains the roadmap.
 
@@ -166,7 +166,7 @@ Sign-budget create-workspace button fixed (was unbound): immediate visible feedb
 
 ## v33 update (30 Dec)
 
-Blank workspace default (zero auto tasks); example templates warn + label + delete-all; private-task model clarified on Create and Tasks screens.
+Two-option space creation: without specific tasks (no allocation yet) or with tasks (creator decides each amount, allocation checked vs budget). No templates/auto tasks.
 
 ## v34 update (30 Dec)
 
@@ -240,4 +240,4 @@ v47: owner Admin Dashboard (owner-only, RLS protected) for platform-wide users/s
 
 Platform fees v47: 1% total = 0.5% on locking funds (payer pays amount+lock fee) + 0.5% on releasing/claiming (freelancer net amount-release fee), shown before signing. 500 XLM example: 2.5+2.5=5 total, payer 502.5, freelancer net 497.5. Admin settings control lock/release %, fee wallet, min/max, enable/disable and fee revenue.
 
-v49: stablecoin-first — USDT0 (mainnet issuer pinned), USDC (Circle, testnet available), XLM last. Lock dollars first, 1% fee in same asset, trustline/issuer checks, testnet USDT0 honestly blocked (no official test issuer).
+v50: USDC/XLM only — creator locks whichever they hold (balances/trustline shown, held asset recommended), USDC faucet flow (Friendbot XLM → USDC trustline → Circle faucet Stellar Testnet), two-option space creation with task allocation.

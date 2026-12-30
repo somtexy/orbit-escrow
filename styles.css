@@ -668,9 +668,6 @@ h2 .ic,h3 .ic{color:var(--accent,#7c5cff)}
 .cards3 h3,.cards4 h3{display:flex;align-items:center;gap:9px}
 .screenhead h2,.panelhead h3,.txh{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .statusdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#00d4a6;vertical-align:1px;margin-right:2px}
-.template-row{display:flex;align-items:center;gap:10px}
-.template-row select{flex:1;min-width:0}
-.template-icon{display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border:1px solid var(--line);border-radius:12px;background:rgba(124,92,255,.12);color:#a78bfa}
 /* disconnect: always a visible power SVG, never a missing glyph */
 .disconnect-btn{display:inline-flex;align-items:center;gap:7px}
 .disconnect-btn .disc-icon{display:inline-flex;align-items:center}
@@ -711,10 +708,6 @@ h2 .ic,h3 .ic{color:var(--accent,#7c5cff)}
 
 /* v33 blank-vs-template clarity */
 .flowsteps{margin:14px 0}.flowsteps ol{margin:8px 0 8px 20px;padding:0}.flowsteps li{margin:5px 0}
-.template-warning{margin:10px 0;padding:12px 14px;border-radius:13px;line-height:1.55;font-size:14.5px}
-.template-warning.ok{border:1px solid rgba(0,212,166,.5);background:rgba(0,212,166,.10)}
-.template-warning.warn{border:1px solid var(--warn);background:rgba(255,176,32,.12)}
-.template-warning .btn{margin-top:8px}
 .badge.example{background:rgba(255,176,32,.18);color:var(--warn)}
 .empty .btn{margin-top:14px}
 
@@ -965,12 +958,12 @@ button.ovcard:focus-visible{outline:2px solid var(--ov-accent);outline-offset:3p
    out-specified ".ov-ic{display:grid}", so dashboard icons sat top-left in
    their chips. Rules below use explicit, winning specificity for every icon
    chip/button site-wide: grid/flex centring, svg display:block, line-height:0. */
-.ovcard .ov-ic,.ovcard .ov-go,.icon-tile,.deliv-ic,.template-icon,.invite-icon,
+.ovcard .ov-ic,.ovcard .ov-go,.icon-tile,.deliv-ic,.invite-icon,
 .avatar,.wp-avatar,.pv-avatar,.wicon,.num,.security-visual div span{
   display:grid;place-items:center;align-content:center;justify-content:center;
   padding:0;line-height:0;text-align:center;box-sizing:border-box}
 .ovcard .ov-ic .ic,.ovcard .ov-go .ic,.icon-tile .ic,.deliv-ic .ic,
-.template-icon .ic,.invite-icon .ic,.avatar .ic,.wp-avatar .ic,.pv-avatar .ic{
+.invite-icon .ic,.avatar .ic,.wp-avatar .ic,.pv-avatar .ic{
   display:block;margin:0 auto;vertical-align:0;flex:none}
 .ovcard .ov-ic{width:38px;height:38px;flex:0 0 38px}
 .ovcard .ov-ic .ic{width:20px;height:20px}
@@ -1109,3 +1102,51 @@ input,select,textarea{max-width:100%;min-width:0;box-sizing:border-box}
 
 /* v49 issuer strings wrap */
 .formnote{overflow-wrap:anywhere;word-break:break-word}
+
+/* ---------- v50 clean create space: 2 modes, USDC/XLM, faucet ---------- */
+.create-mode-head{display:flex;flex-direction:column;gap:3px;margin:14px 0 12px}
+.create-mode-head b{font-size:17px}.create-mode-head span{color:var(--muted);font-size:14px}
+.create-mode-grid,.asset-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 16px}
+.create-mode-card,.asset-choice-card{position:relative;display:flex;align-items:center;gap:14px;min-height:104px;padding:18px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,rgba(124,92,255,.07),rgba(0,212,166,.04));color:var(--text);text-align:left;min-width:0;transition:border-color .18s,background .18s,transform .18s}
+.create-mode-card:hover,.asset-choice-card:hover{border-color:rgba(0,212,166,.55);transform:translateY(-1px)}
+.create-mode-card.selected,.asset-choice-card.selected{border-color:var(--accent2);background:linear-gradient(145deg,rgba(124,92,255,.20),rgba(0,212,166,.13));box-shadow:0 0 0 1px rgba(0,212,166,.35),0 16px 34px rgba(0,0,0,.28)}
+.create-mode-icon,.asset-choice-icon,.alloc-head-icon{width:52px;height:52px;flex:0 0 52px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;line-height:0;box-shadow:0 10px 22px rgba(90,61,240,.32)}
+.create-mode-icon .ic,.asset-choice-icon .ic,.alloc-head-icon .ic{display:block;margin:0}
+.create-mode-copy,.asset-choice-copy{display:flex;flex-direction:column;gap:5px;min-width:0}
+.create-mode-copy b,.asset-choice-copy b{font-size:16.5px;line-height:1.3}
+.create-mode-copy small,.asset-choice-copy small{color:var(--muted);font-size:13.5px;line-height:1.45;overflow-wrap:anywhere}
+.create-mode-check{position:absolute;top:12px;right:12px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.07);color:transparent;line-height:0}
+.create-mode-card.selected .create-mode-check{background:var(--accent2);color:#04231b}
+.asset-recommended{position:absolute;top:12px;right:12px;padding:4px 9px;border-radius:999px;background:rgba(0,212,166,.16);border:1px solid rgba(0,212,166,.45);color:var(--accent2);font-size:11px;font-weight:800;letter-spacing:.03em}
+.alloc-panel,.usdc-faucet-panel{border:1px solid var(--line);border-radius:20px;padding:18px;margin:0 0 18px;background:rgba(255,255,255,.025);min-width:0}
+.alloc-head,.usdc-faucet-head{display:flex;gap:14px;align-items:center;margin-bottom:14px;min-width:0}
+.alloc-head b,.usdc-faucet-head b{font-size:16.5px}.alloc-head p,.usdc-faucet-head p{color:var(--muted);margin:4px 0 0;line-height:1.5;font-size:14px}
+.alloc-row{display:grid;grid-template-columns:44px minmax(0,1.4fr) minmax(0,.8fr) auto;gap:12px;align-items:end;padding:14px;border:1px solid var(--line-soft);border-radius:16px;margin-bottom:10px;background:rgba(5,7,15,.35);min-width:0}
+.alloc-icon{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:rgba(124,92,255,.16);color:#c4b5fd;line-height:0;align-self:center}
+.alloc-icon .ic{display:block;margin:0}
+.alloc-field{display:flex;flex-direction:column;gap:6px;margin:0;min-width:0}
+.alloc-field span{font-size:13px;color:var(--muted);font-weight:700}
+.alloc-remove{min-height:48px;white-space:nowrap}
+.alloc-summary{margin-top:14px;padding:14px;border-radius:16px;border:1px solid rgba(0,212,166,.35);background:rgba(0,212,166,.07);line-height:1.55}
+.alloc-summary.over{border-color:rgba(255,92,122,.6);background:rgba(255,92,122,.09)}
+.alloc-bar{height:10px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden;margin-bottom:10px}
+.alloc-bar span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .2s}
+.alloc-summary.over .alloc-bar span{background:var(--danger)}
+.alloc-nums{display:flex;flex-wrap:wrap;gap:8px 20px}
+.alloc-summary p{margin:7px 0 0;color:var(--muted);font-size:14px}
+.alloc-bad{color:#fda4af!important;font-weight:700}
+.asset-balance-note{margin:10px 0 16px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);line-height:1.55;overflow-wrap:anywhere}
+.asset-balance-note.ok{border-color:rgba(0,212,166,.45);background:rgba(0,212,166,.08)}
+.asset-balance-note.warn{border-color:rgba(255,176,32,.6);background:rgba(255,176,32,.10)}
+.issuer{font-family:var(--font-mono);font-size:12.5px;overflow-wrap:anywhere;word-break:break-all}
+@media(max-width:640px){
+ .create-mode-grid,.asset-choice-grid{grid-template-columns:minmax(0,1fr)}
+ .create-mode-card,.asset-choice-card{min-height:92px;padding:16px}
+ .alloc-row{grid-template-columns:44px minmax(0,1fr);align-items:center}
+ .alloc-field,.alloc-remove{grid-column:2}
+ .alloc-remove{width:100%}
+ .alloc-head,.usdc-faucet-head{align-items:flex-start}
+}
+.create-mode-copy{padding-right:30px}
+.asset-choice-copy{padding-right:86px}
+@media(max-width:640px){.asset-choice-copy{padding-right:78px}}

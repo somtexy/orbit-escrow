@@ -1,7 +1,7 @@
-import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,memberStatus,acceptedMembers,pendingInvites,declinedInvites,isAcceptedMember,createWalletInvite,respondToInvite,cancelWalletInvite,inviteNotificationsFor,inviteDeliveryStatus,markInviteBackendDelivered,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress,taskRecommendation,tasksForViewer,aggregateTasks,groupTasksByWorkspace,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary,isOwnerWallet,adminAccessState,adminMetricsFromLocal,adminFilterRows,platformFeeBreakdown,normalizeFeeSettings,DEFAULT_FEE_SETTINGS,inviteExpiresAt,isInviteExpired,renewInvite,canLeaveWorkspace,leaveWorkspace,canCancelTask,cancelDraftTask,splitMilestones,revisionState,budgetAllocation,receiptText,createSupportTicket,deadlineLabel,trustSummary,deletionRequestText,ASSET_ORDER,normalizeAsset,assetOf,feeRevenueByAsset,trustlineState}from"./logic.js?v=49";
-import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,signMessage as kitSignMsg,disconnectWallet as kitDisconnect}from"./wallet.js?v=49";
-import{OWNER_WALLETS,PLATFORM_FEE_WALLET,ASSETS,DEFAULT_ASSET}from"./config.js?v=49";
-import{backendConfigured,getBackendConfig,validateBackendConfig,saveBackendConfig,clearBackendConfig,testBackendConnection,hasSession,requestLoginNonce,verifyWalletSignature,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,respondInviteBackend,myInvites,postNotification,myNotifications,postRating,postDeliverable,postAppealMessage,postChatMessageBackend,pullChatMessages,markChatReadBackend,subscribeChatMessages,syncWorkspaceRecords,ensureWalletProfile,updateWalletProfile,findProfileByWallet,uploadProfilePicture,adminCheck,adminFetchAll,adminUpdateRow,adminUpdateByWallet,adminAudit,adminSaveSetting,fetchPlatformSettings,recordPlatformFee}from"./backend.js?v=49";
+import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,memberStatus,acceptedMembers,pendingInvites,declinedInvites,isAcceptedMember,createWalletInvite,respondToInvite,cancelWalletInvite,inviteNotificationsFor,inviteDeliveryStatus,markInviteBackendDelivered,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,SPACE_CREATION_MODES,spaceCreationMode,allocationSummary,validateSpaceTasks,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress,taskRecommendation,tasksForViewer,aggregateTasks,groupTasksByWorkspace,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary,isOwnerWallet,adminAccessState,adminMetricsFromLocal,adminFilterRows,platformFeeBreakdown,normalizeFeeSettings,DEFAULT_FEE_SETTINGS,inviteExpiresAt,isInviteExpired,renewInvite,canLeaveWorkspace,leaveWorkspace,canCancelTask,cancelDraftTask,splitMilestones,revisionState,budgetAllocation,receiptText,createSupportTicket,deadlineLabel,trustSummary,deletionRequestText,ASSET_ORDER,normalizeAsset,assetOf,feeRevenueByAsset,trustlineState,recommendedAsset}from"./logic.js?v=50";
+import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,signMessage as kitSignMsg,disconnectWallet as kitDisconnect}from"./wallet.js?v=50";
+import{OWNER_WALLETS,PLATFORM_FEE_WALLET,ASSETS,DEFAULT_ASSET,USDC_TESTNET_ISSUER,CIRCLE_FAUCET_URL}from"./config.js?v=50";
+import{backendConfigured,getBackendConfig,validateBackendConfig,saveBackendConfig,clearBackendConfig,testBackendConnection,hasSession,requestLoginNonce,verifyWalletSignature,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,respondInviteBackend,myInvites,postNotification,myNotifications,postRating,postDeliverable,postAppealMessage,postChatMessageBackend,pullChatMessages,markChatReadBackend,subscribeChatMessages,syncWorkspaceRecords,ensureWalletProfile,updateWalletProfile,findProfileByWallet,uploadProfilePicture,adminCheck,adminFetchAll,adminUpdateRow,adminUpdateByWallet,adminAudit,adminSaveSetting,fetchPlatformSettings,recordPlatformFee}from"./backend.js?v=50";
 const $=id=>document.getElementById(id);
 const SDK=window.StellarSdk||null, NET=SDK?SDK.Networks.TESTNET:"Test SDF Network ; September 2015";
 const horizon=SDK?new SDK.Horizon.Server("https://horizon-testnet.stellar.org"):null;
@@ -115,7 +115,7 @@ async function buildTx(sourcePub,operation){
 const assetDef=c=>ASSETS.find(a=>a.code===normalizeAsset(c))||ASSETS[0];
 const assetIssuer=c=>assetDef(c).testnetIssuer; // app is testnet build
 const sdkAsset=c=>{c=normalizeAsset(c);if(c==="XLM")return SDK.Asset.native();const iss=assetIssuer(c);return iss?new SDK.Asset(c,iss):null};
-const assetWarn=c=>{c=normalizeAsset(c);const d=assetDef(c);return c==="XLM"?"XLM is volatile network asset — stablecoins first for dollar deals.":c+" identity is code + issuer. Mainnet issuer "+d.mainnetIssuer+". Verify issuer, not code only — anyone can issue same-code fake. "+(d.testnetIssuer?"Testnet issuer "+d.testnetIssuer+" (test funds, Circle faucet for USDC).":"USDT0 is mainnet-only; no official testnet USDT0, so testnet signing is blocked — choose USDC testnet or XLM to test, never fake USDT.")};
+const assetWarn=c=>{c=normalizeAsset(c);const d=assetDef(c);return c==="XLM"?"XLM is the Stellar network asset. Choose it when XLM is what you hold; its dollar value can move.":"USDC identity is code + issuer. Mainnet issuer "+d.mainnetIssuer+". Testnet issuer "+d.testnetIssuer+". Verify the issuer, not the code only — anyone can issue a same-code fake."}; 
 async function accountBalances(addr){try{const r=await fetch("https://horizon-testnet.stellar.org/accounts/"+addr);if(!r.ok)return null;return (await r.json()).balances||[]}catch{return null}}
 async function assetBalance(addr,c){const bs=await accountBalances(addr);if(!bs)return null;return trustlineState(bs,normalizeAsset(c),assetIssuer(c)).balance}
 async function requireTrustline(addr,c,who){c=normalizeAsset(c);if(c==="XLM"||mode==="demo")return{ok:true};const bs=await accountBalances(addr);if(!bs)return{ok:false,error:"Could not check "+who+" trustline/balance. Check connection and retry."};const t=trustlineState(bs,c,assetIssuer(c));return t.has?{ok:true,...t}:{ok:false,error:who+" has no "+c+" trustline for issuer "+assetIssuer(c)+". Add trustline in wallet first (verify issuer, not code only), then retry."}}
@@ -256,21 +256,104 @@ function createWsStatus(msg,err=false){
   s.textContent=msg;s.className="formstatus"+(err?" err":"");
   s.scrollIntoView({block:"nearest",behavior:"smooth"});
 }
-function updateTemplateWarning(){
-  const sel=$("wsTemplate"),box=$("wsTemplateWarning");if(!sel||!box)return;
-  const tpl=templateById(sel.value||"blank");
-  const ti=$("wsTemplateIcon");if(ti)ti.innerHTML=icon(tpl.icon||"folder","ic ic-lg");
-  if(tpl.id==="blank"){
-    box.className="template-warning ok";
-    box.innerHTML=icon("check")+" <b>Blank workspace:</b> no tasks will be added, and tasks are <b>optional — never compulsory</b>. After signing, you can add freelancers and continue with zero tasks, or optionally outline tasks and delegate different amounts from the locked budget to each one.";
-    return;
+let createMode="no-tasks";
+let createAssetStates=null;
+let createAssetManual=false;
+function collectAllocationTasks(){
+  return [...document.querySelectorAll(".alloc-row")].map(r=>({title:r.querySelector(".alloc-title")?.value||"",amount:r.querySelector(".alloc-amount")?.value||""}));
+}
+function updateAllocationSummary(){
+  const box=$("allocSummary");if(!box)return;
+  const asset=$("wsAsset")?.value||DEFAULT_ASSET;
+  const budget=Number($("wsBudget")?.value)||0;
+  const s=allocationSummary(collectAllocationTasks(),budget);
+  box.className="alloc-summary"+(s.over?" over":"");
+  box.innerHTML=`<div class="alloc-bar" aria-hidden="true"><span style="width:${s.percent}%"></span></div>
+    <div class="alloc-nums"><span>Allocated <b>${s.allocated} ${asset}</b></span><span>Budget <b>${s.budget} ${asset}</b></span><span class="${s.over?"alloc-bad":""}">${s.over?"Over by":"Remaining"} <b>${Math.abs(s.remaining)} ${asset}</b></span></div>
+    ${s.over?`<p class="alloc-bad">${icon("alert")} Task allocation is above the space budget. Reduce task amounts or increase the budget.</p>`:`<p>Each task amount is decided by you. Unallocated budget stays in the space reserve.</p>`}`;
+}
+function addAllocationRow(title="",amount=""){
+  const wrap=$("allocRows");if(!wrap)return;
+  const row=document.createElement("div");row.className="alloc-row";
+  row.innerHTML=`<span class="alloc-icon" aria-hidden="true">${icon("receipt")}</span>
+    <label class="alloc-field"><span>Task name</span><input class="alloc-title" placeholder="e.g. Logo design" value="${esc(title)}"></label>
+    <label class="alloc-field alloc-amt"><span>Amount (<span class="alloc-unit">${esc($("wsAsset")?.value||DEFAULT_ASSET)}</span>)</span><input class="alloc-amount" type="number" min="0.0000001" step="any" placeholder="e.g. 100" value="${esc(amount)}"></label>
+    <button type="button" class="btn ghost small alloc-remove" aria-label="Remove task">${icon("x")} Remove</button>`;
+  row.querySelector(".alloc-remove").onclick=()=>{row.remove();updateAllocationSummary();toast("Task row removed.")};
+  row.querySelectorAll("input").forEach(i=>i.addEventListener("input",updateAllocationSummary));
+  wrap.appendChild(row);updateAllocationSummary();
+}
+function setCreateMode(modeId,announce=true){
+  createMode=spaceCreationMode(modeId).id;
+  document.querySelectorAll("[data-create-mode]").forEach(b=>{
+    const on=b.dataset.createMode===createMode;
+    b.classList.toggle("selected",on);b.setAttribute("aria-pressed",on?"true":"false");
+  });
+  const panel=$("allocPanel");if(panel)panel.classList.toggle("hidden",createMode!=="with-tasks");
+  if(createMode==="with-tasks"&&$("allocRows")&&!$("allocRows").children.length)addAllocationRow();
+  updateAllocationSummary();
+  if(announce)toast(createMode==="with-tasks"?"Create space with tasks: divide the budget into task amounts you decide.":"Create space without specific tasks: no allocation yet, add tasks later if you want.");
+}
+function setCreateAsset(code,manual=false){
+  const asset=normalizeAsset(code);
+  if(manual)createAssetManual=true;
+  const input=$("wsAsset");if(input)input.value=asset;
+  document.querySelectorAll("[data-create-asset]").forEach(b=>{
+    const on=b.dataset.createAsset===asset;
+    b.classList.toggle("selected",on);b.setAttribute("aria-pressed",on?"true":"false");
+  });
+  if($("wsBudgetUnit"))$("wsBudgetUnit").textContent=asset;
+  document.querySelectorAll(".alloc-unit").forEach(e=>e.textContent=asset);
+  if($("wsAssetWarn"))$("wsAssetWarn").textContent=assetWarn(asset);
+  updateAssetWarning();updateAllocationSummary();
+}
+function updateAssetWarning(){
+  const box=$("wsAssetBalanceWarn");if(!box)return;
+  const asset=$("wsAsset")?.value||DEFAULT_ASSET;
+  const budget=Number($("wsBudget")?.value)||0;
+  if(!createAssetStates){box.textContent=myAddr()?"Checking your USDC and XLM balances…":"Connect Wallet to see your USDC and XLM balances, then lock the asset you hold.";box.className="asset-balance-note";return}
+  const st=createAssetStates[asset]||{has:false,balance:0};
+  const need=budget+(asset==="XLM"&&budget?1:0);
+  if(asset==="USDC"&&!st.has){box.innerHTML=icon("alert")+" <b>No USDC trustline yet.</b> Add the USDC trustline below, then use the Circle faucet (Stellar Testnet) or choose XLM.";box.className="asset-balance-note warn";return}
+  if(budget&&st.balance<need){box.innerHTML=icon("alert")+` <b>Insufficient ${asset}:</b> you hold ${st.balance} ${asset}, budget needs ${budget} ${asset}${asset==="XLM"?" plus about 1 XLM account reserve":""}. Lower the budget, fund ${asset}, or choose the asset you hold.`;box.className="asset-balance-note warn";return}
+  box.innerHTML=icon("check")+` You hold <b>${st.balance} ${asset}</b>${asset==="USDC"?" with trustline ready":""}. ${budget?"Budget fits this balance.":"Enter a budget to check it fits."}`;
+  box.className="asset-balance-note ok";
+}
+async function refreshCreateAssetBalances(){
+  const addr=myAddr();
+  const note=$("wsAssetRecommend");
+  if(!addr){createAssetStates=null;updateAssetWarning();return}
+  const bs=await accountBalances(addr);
+  if(!bs){if(note)note.textContent="Could not check balances right now. You can still choose USDC or XLM; signing checks again.";return}
+  createAssetStates={USDC:trustlineState(bs,"USDC",USDC_TESTNET_ISSUER),XLM:trustlineState(bs,"XLM",null)};
+  for(const code of ASSET_ORDER){
+    const el=document.querySelector(`[data-asset-balance="${code}"]`);
+    const st=createAssetStates[code];
+    if(el)el.innerHTML=code==="USDC"?(st.has?`Balance <b>${st.balance} USDC</b> · Trustline ready`:`Balance <b>0 USDC</b> · No trustline yet`):`Balance <b>${st.balance} XLM</b> · No trustline needed`;
   }
-  box.className="template-warning warn";
-  box.innerHTML=icon("alert")+" <b>Warning — example template selected.</b> Signing will also add these <b>example tasks</b> to your new space: <b>"+
-    tpl.tasks.map(t=>esc(t.title)+" ("+esc(t.amount)+" XLM)").join(", ")+
-    "</b>. They are <b>not funded</b> and no freelancer is assigned. You can delete them all in Tasks. If you did not outline these tasks yourself, choose Blank instead. "+
-    '<button type="button" class="btn ghost small" id="chooseBlankBtn">Choose Blank instead</button>';
-  const b=$("chooseBlankBtn");if(b)b.onclick=()=>{sel.value="blank";updateTemplateWarning();toast("Blank Workspace chosen — no tasks will be added.");};
+  const rec=recommendedAsset(createAssetStates);
+  document.querySelectorAll("[data-asset-recommended]").forEach(e=>e.classList.toggle("hidden",e.dataset.assetRecommended!==rec.asset));
+  if(note)note.innerHTML=icon("spark")+" <b>Recommended: "+rec.asset+".</b> "+esc(rec.reason);
+  if(!createAssetManual)setCreateAsset(mode==="demo"?"XLM":rec.asset,false);
+  else updateAssetWarning();
+}
+async function addUsdcTrustline(btn){
+  const addr=myAddr();
+  if(!addr)return toast("Connect Wallet first, then add the USDC trustline.",true);
+  if(mode==="demo")return toast("Demo Mode uses testnet XLM. Connect a real testnet wallet to add a USDC trustline.",true);
+  const bs=await accountBalances(addr);
+  if(bs&&trustlineState(bs,"USDC",USDC_TESTNET_ISSUER).has){toast("USDC trustline already ready for issuer "+USDC_TESTNET_ISSUER);refreshCreateAssetBalances();return}
+  const ok=await confirmTx("Confirm: add USDC trustline",[["Asset","USDC"],["Testnet issuer",USDC_TESTNET_ISSUER],["Wallet",shortAddr(addr)],["Note","A trustline only lets your wallet hold USDC from this verified issuer. It does not move funds. Verify the issuer, not the code only."]]);
+  if(!ok)return toast("Cancelled — no trustline added.",true);
+  const done=busy(btn,"Adding trustline…");
+  try{
+    const tx=await buildTx(addr,SDK.Operation.changeTrust({asset:sdkAsset("USDC")}));
+    const result=await signAndSubmit(tx,addr,"Adding USDC trustline");
+    recordTx("USDC trustline added",result.hash,"0","USDC");
+    toast("USDC trustline added. Now use the Circle faucet and choose Stellar Testnet.");
+    refreshCreateAssetBalances();
+  }catch(e){toast(isUserRejection(e)?"Cancelled in wallet — no trustline added.":friendlyError(e),true)}
+  finally{done();render()}
 }
 function bindCreateWorkspaceBtn(){
   const btn=$("createWsBtn");if(!btn||btn.dataset.bound)return;
@@ -285,27 +368,59 @@ function bindCreateWorkspaceBtn(){
 function renderCreateWorkspaceForm(isApp){
   const mount=$("createWorkspaceMount");if(!mount)return;
   if(!isApp){mount.innerHTML="";return}
-  if($("createWsBtn")){bindCreateWorkspaceBtn();updateTemplateWarning();return} // preserve typed values, always keep handler bound
+  if($("createWsBtn")){bindCreateWorkspaceBtn();refreshCreateAssetBalances();return}
   mount.innerHTML=`
       <h3 class="txh">${icon('plus')} Create workspace / project</h3>
-      <div class="note flowsteps"><b>How a private workspace works:</b><ol>
-        <li><b>Create the space + sign the budget</b> here. The workspace is created only after signing confirms.</li>
-        <li><b>Add members / freelancers</b> you already agreed to work with (Members screen).</li>
-        <li><b>Optionally outline tasks</b> inside the space and delegate different amounts from the locked budget to each task (Tasks screen). Recommended for clarity, never compulsory — zero tasks is fine.</li>
-        <li><b>If you add a task, lock its escrow</b> before that freelancer starts work.</li></ol>
-        Tasks are private to this space — this is not a public job market and strangers cannot take your tasks.</div>
-      <label>Tasks: start blank, or use an example template?</label>
-      <div class="template-row"><span class="template-icon" id="wsTemplateIcon" aria-hidden="true">${icon("folder","ic ic-lg")}</span><select id="wsTemplate" aria-describedby="wsTemplateWarning"><option value="blank" selected>Blank Workspace — no tasks added (recommended)</option><option value="website">Example template: Website Project — adds 3 example tasks</option><option value="design">Example template: Design Gig — adds 2 example tasks</option><option value="writing">Example template: Writing / Content — adds 2 example tasks</option><option value="dev">Example template: Dev Sprint — adds 2 example tasks</option></select></div>
-      <div id="wsTemplateWarning" class="template-warning" role="alert" aria-live="polite"></div>
+      <div class="create-mode-head"><b>How do you want to create this space?</b><span>Choose one. You can invite people after signing either way.</span></div>
+      <div class="create-mode-grid" role="group" aria-label="Space creation options">
+        ${SPACE_CREATION_MODES.map(m=>`<button type="button" class="create-mode-card${m.id===createMode?" selected":""}" data-create-mode="${m.id}" aria-pressed="${m.id===createMode}">
+          <span class="create-mode-icon" aria-hidden="true">${icon(m.icon,"ic ic-lg")}</span>
+          <span class="create-mode-copy"><b>${m.name}</b><small>${m.description}</small></span>
+          <span class="create-mode-check" aria-hidden="true">${icon("check")}</span>
+        </button>`).join("")}
+      </div>
+      <div id="allocPanel" class="alloc-panel${createMode==="with-tasks"?"":" hidden"}">
+        <div class="alloc-head"><span class="alloc-head-icon" aria-hidden="true">${icon("layers")}</span><div><b>Divide the budget into tasks</b><p>You decide every task name and amount. Total allocation must fit the space budget.</p></div></div>
+        <div id="allocRows"></div>
+        <button type="button" class="btn ghost" id="allocAddBtn">${icon("plus")} Add another task</button>
+        <div id="allocSummary" class="alloc-summary" aria-live="polite"></div>
+      </div>
       <label>Project name</label><input id="wsName" placeholder="e.g. Website Redesign for Acme">
       <label>Description (optional)</label><textarea id="wsDesc" rows="2" placeholder="What is this project about?"></textarea>
-      <label>Payment asset — stablecoin first</label><select id="wsAsset">${ASSETS.map(a=>`<option value="${a.code}" ${a.code===DEFAULT_ASSET?"selected":""}>${a.label}${a.code==="USDT0"?" (mainnet; testnet signing blocked)":a.code==="USDC"?" (testnet available)":" (testnet/network)"}</option>`).join("")}</select><p class="formnote" id="wsAssetWarn"></p>
-      <label>Total workspace budget (<span id="wsBudgetUnit">USDT0</span>)</label><input id="wsBudget" type="number" min="0.0000001" step="any" placeholder="e.g. 500">
-      <p class="formnote">Choose the budget for this space here in the Dashboard. Before the workspace is created, you sign a transaction that removes this amount from your wallet into a Stellar claimable-balance budget escrow (non-custodial, never a platform wallet). Cancel signing = workspace is not created. Tasks allocate against the remaining budget.</p>
+      <label>Lock which asset? Choose what you hold</label>
+      <input type="hidden" id="wsAsset" value="${DEFAULT_ASSET}">
+      <div class="asset-choice-grid" role="group" aria-label="Payment asset">
+        ${ASSETS.map(a=>`<button type="button" class="asset-choice-card${a.code===DEFAULT_ASSET?" selected":""}" data-create-asset="${a.code}" aria-pressed="${a.code===DEFAULT_ASSET}">
+          <span class="asset-choice-icon" aria-hidden="true">${icon(a.code==="USDC"?"banknote":"coins","ic ic-lg")}</span>
+          <span class="asset-choice-copy"><b>${a.code}</b><small>${a.code==="USDC"?"Circle dollar — stable amount":"Stellar network asset"}</small><small data-asset-balance="${a.code}">Balance checking…</small></span>
+          <span class="asset-recommended hidden" data-asset-recommended="${a.code}">Recommended</span>
+        </button>`).join("")}
+      </div>
+      <p class="formnote" id="wsAssetRecommend">${icon("spark")} Connect Wallet and we will recommend USDC or XLM from the balance you actually hold.</p>
+      <p class="formnote" id="wsAssetWarn"></p>
+      <div id="wsAssetBalanceWarn" class="asset-balance-note" aria-live="polite"></div>
+      <div class="usdc-faucet-panel">
+        <div class="usdc-faucet-head"><span class="create-mode-icon" aria-hidden="true">${icon("droplet","ic ic-lg")}</span><div><b>Need test funds?</b><p>1. Friendbot gives free test XLM. 2. Add the USDC trustline. 3. Circle faucet gives test USDC on Stellar Testnet.</p></div></div>
+        <div class="toolbtns">
+          <button type="button" class="btn ghost" id="createFriendbotBtn">${icon("droplet")} Friendbot — free test XLM</button>
+          <button type="button" class="btn ghost" id="createTrustlineBtn">${icon("link")} Add USDC trustline</button>
+          <a class="btn primary" href="${CIRCLE_FAUCET_URL}" target="_blank" rel="noopener">${icon("external")} Circle USDC faucet</a>
+        </div>
+        <p class="formnote">Circle faucet: choose <b>USDC</b> and <b>Stellar Testnet</b>, paste your wallet address. Verified testnet issuer: <span class="issuer">${USDC_TESTNET_ISSUER}</span></p>
+      </div>
+      <label>Total workspace budget (<span id="wsBudgetUnit">${DEFAULT_ASSET}</span>)</label><input id="wsBudget" type="number" min="0.0000001" step="any" placeholder="e.g. 500">
+      <p class="formnote">Before the workspace is created, you sign a transaction that removes this amount from your wallet into a Stellar claimable-balance budget escrow (non-custodial, never a platform wallet). Cancel signing = workspace is not created.</p>
       <div id="createWsStatus" class="formstatus hidden" role="alert" aria-live="assertive"></div>
       <button type="button" class="btn primary formbtn" id="createWsBtn">Sign budget &amp; create workspace</button>
       <p class="formnote">Anyone can create a space — then invite freelancers in and agree each task's amount and terms.</p>`;
-  bindCreateWorkspaceBtn();updateTemplateWarning();const aw=()=>{const c=$("wsAsset")?.value||DEFAULT_ASSET;if($("wsAssetWarn"))$("wsAssetWarn").textContent=assetWarn(c);if($("wsBudgetUnit"))$("wsBudgetUnit").textContent=c};if($("wsAsset"))$("wsAsset").onchange=aw;aw();
+  bindCreateWorkspaceBtn();
+  document.querySelectorAll("[data-create-mode]").forEach(b=>b.onclick=()=>setCreateMode(b.dataset.createMode));
+  document.querySelectorAll("[data-create-asset]").forEach(b=>b.onclick=()=>{setCreateAsset(b.dataset.createAsset,true);toast(b.dataset.createAsset+" selected — lock "+b.dataset.createAsset+" for this space.")});
+  if($("allocAddBtn"))$("allocAddBtn").onclick=()=>{addAllocationRow();toast("Task row added. Enter its name and amount.")};
+  if($("wsBudget"))$("wsBudget").addEventListener("input",()=>{updateAllocationSummary();updateAssetWarning()});
+  if($("createFriendbotBtn"))$("createFriendbotBtn").onclick=e=>fundWallet(e.currentTarget).then(()=>refreshCreateAssetBalances());
+  if($("createTrustlineBtn"))$("createTrustlineBtn").onclick=e=>addUsdcTrustline(e.currentTarget);
+  setCreateMode(createMode,false);setCreateAsset(DEFAULT_ASSET,false);refreshCreateAssetBalances();
 }
 /* ---------- Routing: landing / site pages / app dashboard ---------- */
 let applyingRoute=false;
@@ -406,29 +521,29 @@ async function createWorkspace(btn){
     if(!payer)return fail("Wallet address not ready: disconnect, tap Connect Wallet again, approve in Albedo, then retry.");
     if(!sdkAsset(asset))return fail(assetWarn(asset)+(mode==="demo"?" Demo Mode uses testnet XLM — choose XLM for demo.":""),"wsAsset");
     if(!SDK)return fail("Stellar tools did not load: check your connection, reload the page once, then tap Sign budget again.");
-    const tpl=templateById($("wsTemplate")?.value||"blank");
-    const tplTotal=tpl.tasks.reduce((t,x)=>t+(Number(x.amount)||0),0);
-    if(tplTotal>Number(bv.budget))return fail(`Template tasks total ${tplTotal} ${asset}, above your chosen budget of ${bv.budget} ${asset}. Increase the budget or choose Blank Workspace.`,"wsBudget");
+    const modeChoice=spaceCreationMode(createMode);
+    const taskCheck=validateSpaceTasks(modeChoice.id,collectAllocationTasks(),bv.budget);
+    if(!taskCheck.ok)return fail(taskCheck.error,modeChoice.id==="with-tasks"?"allocPanel":"wsBudget");
     createWsStatus("Checking your testnet balance\u2026");
     const bal=mode==="demo"?await balanceOf(payer):await assetBalance(payer,asset);const tl=await requireTrustline(payer,asset,"Your wallet");if(!tl.ok)return fail(tl.error,"wsAsset");
-    if(bal!==null&&bal<Number(bv.budget)+1)return fail(`Insufficient ${asset} balance: you have ${bal} ${asset}, need ${bv.budget} ${asset} budget${asset==="XLM"?" plus account reserve":" plus small XLM network fee"}. Fund/trustline first (USDC testnet: Circle faucet). Workspace NOT created.`,"wsBudget");
+    const needBal=Number(bv.budget)+(asset==="XLM"?1:0);if(bal!==null&&bal<needBal)return fail(`Insufficient ${asset} balance: you have ${bal} ${asset}, need ${bv.budget} ${asset} budget${asset==="XLM"?" plus about 1 XLM account reserve":" plus a small XLM network fee"}. Fund first (Friendbot XLM, USDC trustline + Circle faucet) or choose the asset you hold. Workspace NOT created.`,"wsBudget");
     if(bal===null)createWsStatus("Could not check balance (network slow) \u2014 opening confirmation anyway. Signing will fail clearly if funds are short.");
     done(); // restore label before modal; re-busy on confirm
-    const ok=await confirmTx("Confirm: fund workspace budget",[["Workspace",v.name],["Budget to lock",bv.budget+" "+asset+(asset==="XLM"?usdSuffix(bv.budget):" ≈ $"+bv.budget)],["From your wallet",shortAddr(payer)],["Where it goes","Stellar claimable balance (workspace budget escrow) \u2014 removed from your wallet, never a platform wallet"],["Platform fees","No platform fee on the workspace budget reserve (avoids double-charging). Per task: "+feeSettings.lockFeePercent+"% lock fee + "+feeSettings.releaseFeePercent+"% release fee, shown before signing each step."],["Custody","Non-custodial. You can reclaim the unspent budget; tasks allocate against it and lock separately."],["Network","Stellar Testnet"],["Tasks",tpl.id==="blank"?"None — Blank Workspace. No tasks are added and tasks are optional, never compulsory. You may later outline tasks and delegate amounts from the locked budget, or continue with zero tasks.":"EXAMPLE template tasks will be added: "+tpl.tasks.map(t=>t.title+" ("+t.amount+" XLM)").join(", ")+". Not funded, no freelancer assigned, deletable in Tasks."],["Note","Workspace is created only after this transaction confirms. Cancel = no workspace, no funds moved."]]);
+    const ok=await confirmTx("Confirm: fund workspace budget",[["Workspace",v.name],["Budget to lock",bv.budget+" "+asset+(asset==="XLM"?usdSuffix(bv.budget):" ≈ $"+bv.budget)],["From your wallet",shortAddr(payer)],["Where it goes","Stellar claimable balance (workspace budget escrow) \u2014 removed from your wallet, never a platform wallet"],["Platform fees","No platform fee on the workspace budget reserve (avoids double-charging). Per task: "+feeSettings.lockFeePercent+"% lock fee + "+feeSettings.releaseFeePercent+"% release fee, shown before signing each step."],["Custody","Non-custodial. You can reclaim the unspent budget; tasks allocate against it and lock separately."],["Network","Stellar Testnet"],["Space type",modeChoice.name],["Tasks",modeChoice.id==="no-tasks"?"None yet — no funds allocation or division. Add tasks later only if you want them.":taskCheck.tasks.map(x=>x.title+" ("+x.amount+" "+asset+")").join(", ")+" · Allocated "+taskCheck.allocated+" of "+taskCheck.budget+" "+asset+", remaining "+taskCheck.remaining+" "+asset+". Tasks are not funded until each escrow is locked."],["Note","Workspace is created only after this transaction confirms. Cancel = no workspace, no funds moved."]]);
     if(!ok)return fail("Cancelled \u2014 workspace NOT created, no funds moved. Tap Sign budget again when ready.");
     const done2=busy(btn,"Signing budget\u2026");
     try{
       createWsStatus(mode==="demo"?"Signing with the demo account\u2026":"Opening Albedo \u2014 approve the budget transaction in the Albedo popup. If no popup appears, allow popups for this site and tap again.");
       const tx=await buildTx(payer,SDK.Operation.createClaimableBalance({asset:sdkAsset(asset),amount:String(bv.budget),claimants:[new SDK.Claimant(payer,SDK.Claimant.predicateUnconditional())]}));
       const result=await signAndSubmit(tx,payer,"Funding workspace budget");
-      const ws={id:uid("ws"),demo:mode==="demo",asset,budget:bv.budget,budgetBalanceId:balanceIdFrom(result),budgetTx:result.hash,budgetFunded:true,name:v.name,description:$("wsDesc").value.trim()||tpl.description,createdAt:Date.now(),owner:payer,members:[],tasks:tpl.tasks.map(t=>({asset,id:uid("task"),title:t.title,freelancerName:"Assign freelancer",freelancer:"",payer,amount:t.amount,deadlineUnix:nowUnix()+7*86400,description:"",terms:t.terms,createdAt:Date.now(),templateDraft:true,example:true,templateName:tpl.name}))};
+      const ws={id:uid("ws"),demo:mode==="demo",asset,budget:bv.budget,budgetBalanceId:balanceIdFrom(result),budgetTx:result.hash,budgetFunded:true,name:v.name,description:$("wsDesc").value.trim()||modeChoice.description,creationMode:modeChoice.id,createdAt:Date.now(),owner:payer,members:[],tasks:taskCheck.tasks.map(x=>({asset,id:uid("task"),title:x.title,freelancerName:"Assign freelancer",freelancer:"",payer,amount:String(x.amount),deadlineUnix:nowUnix()+7*86400,description:"",terms:"",createdAt:Date.now(),allocationDraft:true}))};
       workspaces.unshift(ws);selectedWsId=ws.id;save();
       recordTx("Workspace budget funded \u00b7 "+v.name,result.hash,bv.budget,asset);
-      $("wsName").value="";$("wsDesc").value="";if($("wsBudget"))$("wsBudget").value="";if($("wsTemplate"))$("wsTemplate").value="blank";updateTemplateWarning();
-      const nextMsg=tpl.id==="blank"?"Blank workspace created with zero tasks — tasks are optional. Next: add freelancers in Members, continue without tasks, or optionally add tasks in Tasks.":"Workspace created with "+tpl.tasks.length+" labelled example tasks (not funded). Delete them all in Tasks if you do not want them.";
+      $("wsName").value="";$("wsDesc").value="";if($("wsBudget"))$("wsBudget").value="";if($("allocRows"))$("allocRows").innerHTML="";setCreateMode("no-tasks",false);
+      const nextMsg=modeChoice.id==="no-tasks"?"Space created without specific tasks — no allocation yet. Next: add freelancers in Members, and add tasks later only if you want them.":"Space created with "+taskCheck.tasks.length+" task(s) allocated from the budget. Next: add freelancers in Members, assign each task, then lock each escrow before work starts.";
       createWsStatus(`Workspace created. Budget ${bv.budget} ${asset} signed and locked on-chain. `+nextMsg);
       toast(nextMsg);
-      location.hash=tpl.id==="blank"?"#app/members":"#app/tasks";
+      location.hash="#app/members";
     }catch(e){
       return fail(isUserRejection(e)?"Signing cancelled in Albedo \u2014 workspace NOT created, no funds moved. Tap Sign budget to retry.":friendlyError(e)+" \u2014 workspace NOT created. Tap Sign budget to retry.");
     }finally{done2()}
@@ -1590,7 +1705,7 @@ $("connectBtn").onclick=e=>connectWallet(e.currentTarget);
 $("demoBtn").onclick=e=>startDemo(e.currentTarget);
 {const x=$("exitDemoBtn");if(x)x.onclick=()=>disconnectWallet();}
 $("fundBtn").onclick=e=>fundWallet(e.currentTarget);
-$("faucetBtn").onclick=e=>fundWallet(e.currentTarget);
+$("faucetBtn").onclick=e=>fundWallet(e.currentTarget);{const tb=$("trustlineBtn");if(tb)tb.onclick=e=>addUsdcTrustline(e.currentTarget);}
 $("exportCsvBtn").onclick=()=>exportReport("csv");
 $("exportJsonBtn").onclick=()=>exportReport("json");
 $("statusBtn").onclick=checkNetworkStatus;
@@ -1833,7 +1948,7 @@ function renderAdmin(){
     const feeRows=t.platform_fees||[];const byAsset=feeRevenueByAsset(feeRows);const lockRev=feeRows.filter(r=>r.kind==="lock").reduce((x,r)=>x+(Number(r.amount??r.amount_xlm)||0),0);
     const relRev=feeRows.filter(r=>r.kind==="release").reduce((x,r)=>x+(Number(r.amount??r.amount_xlm)||0),0);
     body=`<div class="panel"><h3>${icon('settings')} Platform settings & fees</h3>
-      <p class="formnote">Clear fee model, no hidden fees: <b>${fs.lockFeePercent}% on locking funds + ${fs.releaseFeePercent}% on releasing/claiming funds = ${fs.lockFeePercent+fs.releaseFeePercent}% total</b>, shown before signing each step. Example 500 USDT0/USDC: lock fee 2.5 + release fee 2.5 = 5 total in same asset; payer pays 502.5 at lock, freelancer net 497.5 at claim. Fees are charged in workspace asset. Saving writes <b>platform_settings</b> under admin RLS and audit-logs the change.</p>
+      <p class="formnote">Clear fee model, no hidden fees: <b>${fs.lockFeePercent}% on locking funds + ${fs.releaseFeePercent}% on releasing/claiming funds = ${fs.lockFeePercent+fs.releaseFeePercent}% total</b>, shown before signing each step. Example 500 USDC: lock fee 2.5 + release fee 2.5 = 5 total in same asset; payer pays 502.5 at lock, freelancer net 497.5 at claim. Fees are charged in workspace asset. Saving writes <b>platform_settings</b> under admin RLS and audit-logs the change.</p>
       <div class="admin-grid"><div class="admin-card"><span class="admin-ic">${icon('lock')}</span><span class="admin-card-label">Lock fee revenue</span><b>${ASSET_ORDER.map(a=>byAsset[a].lock+" "+a).join(" · ")}</b></div><div class="admin-card"><span class="admin-ic">${icon('coins')}</span><span class="admin-card-label">Release fee revenue</span><b>${ASSET_ORDER.map(a=>byAsset[a].release+" "+a).join(" · ")}</b></div><div class="admin-card"><span class="admin-ic">${icon('banknote')}</span><span class="admin-card-label">Total fee revenue</span><b>${ASSET_ORDER.map(a=>byAsset[a].total+" "+a).join(" · ")}</b></div></div>
       <label class="admin-check"><input type="checkbox" id="adminFeeEnabled" ${fs.enabled?"checked":""}> Platform fees enabled</label>
       <label>Lock fee % (on locking funds)</label><input id="adminLockFee" type="number" min="0" max="20" step="0.1" value="${esc(fs.lockFeePercent)}">
@@ -2085,14 +2200,6 @@ document.addEventListener("click",async e=>{
   if(proof){copyText(location.origin+location.pathname+proofHash(ws.id,proof.dataset.proof),
     "Public proof link copied. Anyone can verify this escrow.");return}
 });
-document.addEventListener("change",e=>{
-  if(e.target.id!=="wsTemplate")return;
-  updateTemplateWarning();
-  const tpl=templateById(e.target.value);
-  if(tpl.id!=="blank")toast("Example template selected: signing will add "+tpl.tasks.length+" example tasks ("+tpl.tasks.map(t=>t.title).join(", ")+"), not funded. Choose Blank if you want zero tasks.",true);
-  else toast("Blank Workspace: no tasks will be added. You outline your own tasks.");
-});
-
 /* ---------- v26 home testnet faucet (Friendbot API) ---------- */
 async function homeFaucet(btn){
   const input=$("faucetAddr"),status=$("faucetStatus");

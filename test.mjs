@@ -1,6 +1,6 @@
 import assert from "node:assert";
 import fs from "node:fs";
-import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,workspaceTotals,countdown,memberStatus,acceptedMembers,pendingInvites,declinedInvites,isAcceptedMember,createWalletInvite,respondToInvite,cancelWalletInvite,inviteNotificationsFor,inviteDeliveryStatus,markInviteBackendDelivered,feeBreakdown,PLATFORM_FEE_PERCENT,canDeleteWorkspace,closeApprovalState,requiredApprovers,canEditTask,memberRemovalImpact,refundState,validateAppeal,appealStatusLabel,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,APPEAL_CATEGORIES,RESOLUTION_ACTIONS,normalizeFreighterApi,freighterUnavailableMessage,detectVarialEnvironment,varialDiagnostics,adaptWalletProvider,raceTimeout,VARIAL_DETECT_DELAYS,detectWalletEnvironments,walletDiagnostics,WALLETS,platformOf,walletAction,detectWallets,walletConnectDeepLink,androidIntentUrl,normalizeAlbedoApi,signedXdrFrom,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,PAGE_IDS,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,APP_VERSION,TX_STATES,txStateLabel,isUserRejection,txErrorState,txStateSteps,FALLBACK_XLM_USD,usdEquivalent,formatUsd,xlmUsdLabel,ONBOARDING_STEPS,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,reconnectPlan,RECONNECTABLE_WALLETS,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary,profileInitials,WORKSPACE_TEMPLATES,templateById,deadlineReminders,proofData,proofHash,notificationList,taskRecommendation,tasksForViewer,aggregateTasks,groupTasksByWorkspace,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,WALLET_KIT_WALLETS,kitWalletLabel,isKitLoadFailure,normalizeKitAddress,isOwnerWallet,adminAccessState,adminMetricsFromLocal,adminFilterRows,platformFeeBreakdown,normalizeFeeSettings,isInviteExpired,renewInvite,canLeaveWorkspace,leaveWorkspace,cancelDraftTask,splitMilestones,revisionState,budgetAllocation,receiptText,createSupportTicket,deadlineLabel,trustSummary,deletionRequestText,ASSET_ORDER,normalizeAsset,assetOf,feeRevenueByAsset,trustlineState}from"./logic.js";
+import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,workspaceTotals,countdown,memberStatus,acceptedMembers,pendingInvites,declinedInvites,isAcceptedMember,createWalletInvite,respondToInvite,cancelWalletInvite,inviteNotificationsFor,inviteDeliveryStatus,markInviteBackendDelivered,feeBreakdown,PLATFORM_FEE_PERCENT,canDeleteWorkspace,closeApprovalState,requiredApprovers,canEditTask,memberRemovalImpact,refundState,validateAppeal,appealStatusLabel,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,APPEAL_CATEGORIES,RESOLUTION_ACTIONS,normalizeFreighterApi,freighterUnavailableMessage,detectVarialEnvironment,varialDiagnostics,adaptWalletProvider,raceTimeout,VARIAL_DETECT_DELAYS,detectWalletEnvironments,walletDiagnostics,WALLETS,platformOf,walletAction,detectWallets,walletConnectDeepLink,androidIntentUrl,normalizeAlbedoApi,signedXdrFrom,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,PAGE_IDS,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,APP_VERSION,TX_STATES,txStateLabel,isUserRejection,txErrorState,txStateSteps,FALLBACK_XLM_USD,usdEquivalent,formatUsd,xlmUsdLabel,ONBOARDING_STEPS,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,reconnectPlan,RECONNECTABLE_WALLETS,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary,profileInitials,SPACE_CREATION_MODES,spaceCreationMode,allocationSummary,validateSpaceTasks,deadlineReminders,proofData,proofHash,notificationList,taskRecommendation,tasksForViewer,aggregateTasks,groupTasksByWorkspace,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,WALLET_KIT_WALLETS,kitWalletLabel,isKitLoadFailure,normalizeKitAddress,isOwnerWallet,adminAccessState,adminMetricsFromLocal,adminFilterRows,platformFeeBreakdown,normalizeFeeSettings,isInviteExpired,renewInvite,canLeaveWorkspace,leaveWorkspace,cancelDraftTask,splitMilestones,revisionState,budgetAllocation,receiptText,createSupportTicket,deadlineLabel,trustSummary,deletionRequestText,ASSET_ORDER,normalizeAsset,assetOf,feeRevenueByAsset,trustlineState,recommendedAsset}from"./logic.js";
 import{validateBackendConfig,getBackendConfig,saveBackendConfig,clearBackendConfig,testBackendConnection,backendConfigured}from"./backend.js";
 let n=0;const t=(name,fn)=>{fn();n++;console.log("ok -",name)};
 const G1="GBL6QMARNCLQ4TVO5RCMDKN746PHKPCKIKETFB37JSSR4PJ5DIHU5YDE";
@@ -303,7 +303,7 @@ t("v14 rating + reputation + canRate",()=>{assert(validateRating(5).ok);assert(!
   assert.equal(canRateTask(task,G1).ratedWallet,G2);assert(!canRateTask({closedAs:null,payer:G1,freelancer:G2},G1).ok);
   task.ratings=[{rater:G1,stars:5}];assert(!canRateTask(task,G1).ok)});
 t("v14 deliverable validation",()=>{assert(validateDeliverable({label:"Figma",url:"https://figma.com/x"}).ok);assert(!validateDeliverable({label:"x",url:"javascript:alert(1)"}).ok);assert(!validateDeliverable({label:"",url:"https://a.b"}).ok)});
-t("v14 templates",()=>{assert.equal(WORKSPACE_TEMPLATES.length,5);assert(templateById("website").tasks.length>=3);assert.equal(templateById("nope").id,"blank")});
+t("v50 two creation modes only",()=>{assert.equal(SPACE_CREATION_MODES.length,2);assert.equal(spaceCreationMode("with-tasks").id,"with-tasks");assert.equal(spaceCreationMode("nope").id,"no-tasks")});
 t("v14 deadline reminders + notifications",()=>{const ws=[{name:"P",tasks:[{title:"Logo",amount:"25",balanceId:"b",deadlineUnix:2000,payer:G1,freelancer:G2}],appeals:[{category:"dispute",status:"open"}]}];
   assert.equal(deadlineReminders(ws,3000)[0].kind,"reclaimable");
   assert(notificationList(ws,3000).some(n=>n.kind==="appeal"))});
@@ -407,7 +407,7 @@ t("v27 Albedo-only picker, final overlay sweep, connected-state fix",()=>{
   assert(css.includes("flex-wrap:wrap")&&css.includes(".sidenav a"),"mobile nav wraps, no overflow");
   assert(html.includes("Try Demo — no wallet, test data")&&html.includes("demoBanner"),"demo clearly separated entry+banner");
   assert(app.includes("visibleWorkspaces")&&app.includes("demo:true"),"demo data filtered from main product");
-  assert(html.includes("styles.css?v=49")&&html.includes("app.js?v=49"),"v37 cache bust");
+  assert(html.includes("styles.css?v=50")&&html.includes("app.js?v=50"),"v37 cache bust");
   assert(css.includes("v27 FINAL mobile overlay sweep"),"v27 overlay sweep present");
   assert(css.includes("overflow-x:clip"),"page overflow clipped");
   assert(css.includes("calc(100vw - 20px)"),"picker sheet equal margins");
@@ -492,14 +492,14 @@ t("v31 professional SVG icons, no emoji UI, visible disconnect",()=>{
   assert(!app.includes("\u23FB"),"missing-glyph disconnect char gone");
   assert(css.includes(".disconnect-btn .disc-icon .ic"),"disconnect icon sized in CSS");
   assert(html.includes('id="bottomNav"')&&html.split('id="bottomNav"')[1].includes("#i-grid")&&html.split('id="bottomNav"')[1].includes("#i-user"),"bottom nav SVG icons");
-  assert(app.includes('id="wsTemplateIcon"')&&!app.includes("<option value=\"blank\">\u{1F5C2}"),"template icon preview, plain options");
+  assert(app.includes("data-create-mode")&&app.includes("create-mode-icon"),"designed mode cards with centred icons");
 });
 t("v31 homepage faucet prominent + findable",()=>{
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
   const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
   const home=html.split('id="homeView"')[1].split('id="appView"')[0];
   assert(home.indexOf('id="faucet"')>home.indexOf('class="hero')&&home.indexOf('id="faucet"')<home.indexOf('id="explore"'),"faucet directly under hero, before Explore");
-  assert(home.includes("Get test XLM")&&home.includes('href="#faucet"'),"hero Get test XLM faucet button");
+  assert(home.includes("Get test USDC/XLM")&&home.includes('href="#faucet"'),"hero Get test USDC/XLM faucet button");
   assert((html.match(/data-faucet-link/g)||[]).length>=3,"nav/mobile/footer faucet links");
   assert.equal(parseRoute("#faucet").anchor,"faucet");
   assert(app.includes('if(fa&&myAddr()&&!fa.value)fa.value=myAddr()'),"faucet prefills connected/demo address");
@@ -530,25 +530,20 @@ t("v32 no raw icon template leaks + assign clarity",()=>{
   assert(app.includes('demo:mode==="demo"'),"demo-created workspace stays visible in demo");
 });
 
-t("v33 blank default, template warning, private tasks clarity",()=>{
+t("v50 two-option create, no templates, private tasks clarity",()=>{
   const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
   const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
-  assert.equal(templateById("blank").tasks.length,0,"blank template zero tasks");
-  assert(app.includes('<option value="blank" selected>Blank Workspace — no tasks added (recommended)</option>'),"blank default selected");
-  assert(app.includes("Example template: Website Project — adds 3 example tasks"),"template options labelled example");
-  assert(app.includes("function updateTemplateWarning()")&&app.includes('id="wsTemplateWarning"'),"warning before signing");
-  assert(app.includes("Warning — example template selected")&&app.includes("Choose Blank instead"),"warn + blank escape");
-  assert(app.includes("How a private workspace works")&&app.includes("Optionally outline tasks")&&app.includes("lock its escrow"),"create flow explained");
-  assert(app.includes("EXAMPLE template tasks will be added")&&app.includes("None — Blank Workspace. No tasks are added"),"confirm modal tasks row");
-  assert(app.includes("example:true,templateName:tpl.name"),"template tasks labelled in data");
-  assert(app.includes("Example / template task")&&app.includes("Delete all example tasks")&&app.includes("function deleteExampleTasks"),"label + delete all");
-  assert(app.includes("Private tasks in ${esc(ws.name)} only")&&app.includes("not a public job market"),"private model on tasks screen");
+  assert(!app.includes("wsTemplate")&&!app.includes("Example template:"),"0/3-task template options removed");
+  const logic=fs.readFileSync(new URL("./logic.js",import.meta.url),"utf8");for(const x of ["Create space without specific tasks","Create space with tasks","No funds allocation or division yet"])assert(logic.includes(x),x);for(const x of ["Divide the budget into tasks","You decide every task name and amount","allocSummary","allocationDraft:true"])assert(app.includes(x),x);
+  assert(app.includes("Private tasks in ${esc(ws.name)} only")&&app.includes("Not a public job market"),"private model on tasks screen");
   assert(app.includes("No tasks yet in")&&app.includes('id="emptyAddTaskBtn"'),"empty state + Add task");
-  assert(app.includes("Blank workspace created with zero tasks"),"blank success message");
-  assert(!app.includes('$("wsName").value=tpl.name'),"template no longer auto-fills name");
-  assert(css.includes(".template-warning")&&css.includes(".flowsteps"),"v33 styles");
+  assert(css.includes(".create-mode-card")&&css.includes(".alloc-panel")&&css.includes("place-items:center"),"designed mode/allocation styles");
+  const ok=validateSpaceTasks("with-tasks",[{title:"Design",amount:200},{title:"Build",amount:250}],500);
+  assert(ok.ok&&ok.allocated===450&&ok.remaining===50,"allocation math 450/500");
+  assert(!validateSpaceTasks("with-tasks",[{title:"Design",amount:600}],500).ok,"over-budget allocation blocked");
+  assert(validateSpaceTasks("no-tasks",[],500).ok,"no-tasks mode valid");
+  assert.equal(allocationSummary([{title:"A",amount:125}],500).percent,25);
 });
-
 t("v34 tasks optional, space name per task, freelancer visibility",()=>{
   const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
   const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
@@ -708,7 +703,7 @@ t("v36 professional landing page positioning and structure",()=>{
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
   const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
   const home=html.split('id="homeView"')[1].split('id="appView"')[0];
-  for(const phrase of ["already agreed to work together","Private workspace escrow on Stellar","Agree the work","Lock dollars first","Deliver with confidence","Payment trust should not depend on blind faith","From agreement to claimed payment","Deliverables through the platform","Workspace chat","2-of-3 agreement","Nobody holds the money","Nigerian &amp; African freelancers","Free to explore","not a public job marketplace","Try the real flow with free test XLM","Your next project deserves"])
+  for(const phrase of ["already agreed to work together","Private workspace escrow on Stellar","Agree the work","Lock payment first","Deliver with confidence","Payment trust should not depend on blind faith","From agreement to claimed payment","Deliverables through the platform","Workspace chat","2-of-3 agreement","Nobody holds the money","Nigerian &amp; African freelancers","Free to explore","not a public job marketplace","Try the real flow with free test USDC or XLM","Your next project deserves"])
     assert(home.includes(phrase),"v36 homepage states: "+phrase);
   for(const cls of ["hero36","product-visual","trust-strip","problem-grid","workflow-grid","feature-grid36","audience-grid","security-band","pricing-band","faq36","faucet36","explore-grid","final-cta"])
     assert(home.includes(cls)&&css.includes("."+cls),"v36 landing structure/style "+cls);
@@ -718,7 +713,7 @@ t("v36 professional landing page positioning and structure",()=>{
     assert(!home.toLowerCase().includes(bad.toLowerCase()),"homepage no dashboard/funding form: "+bad);
   for(const pg of ["features","how-it-works","pricing","security","use-cases","docs","faq","support"])
     assert(home.includes('href="#'+pg+'"'),"homepage previews link separate page "+pg);
-  assert(html.includes("styles.css?v=49")&&html.includes("app.js?v=49"),"v37 cache bust");
+  assert(html.includes("styles.css?v=50")&&html.includes("app.js?v=50"),"v37 cache bust");
   assert(css.includes("v36 professional landing page"),"v36 design system present");
 });
 t("v37 wallet invite: profile locate, pending, Agree joins, creator notified",()=>{
@@ -799,7 +794,7 @@ t("v38 profile name/picture, invite popup, slim nav, space chat/appeals",()=>{
   assert(!html.includes('data-dash="chat"')&&!html.includes('data-dash="appeals"'),"no global chat/appeals nav");
   for(const phrase of ["spaceTabsHTML","Inside this space","Everything for this space lives here",'spaceTabsHTML(ws,"Chat")','spaceTabsHTML(ws,"Appeals")'])
     assert(app.includes(phrase),"space tabs: "+phrase);
-  assert(html.includes("styles.css?v=49")&&html.includes("app.js?v=49"),"v40 cache bust");
+  assert(html.includes("styles.css?v=50")&&html.includes("app.js?v=50"),"v40 cache bust");
   assert(css.includes("v38 profile, invite popup, slim nav, space tabs"));
 });
 t("v39 profile picture upload only, backend bucket",()=>{
@@ -838,18 +833,18 @@ t("v41 dashboard 8 boxes redesign, no attribute leaks",()=>{
   for(const sec of ['sec:"transactions"','sec:"workspaces"','sec:"members"','sec:"tasks"','sec:"appeals"'])
     assert(app.includes(sec),"card navigates "+sec);
   assert(css.includes("v41 dashboard 8 boxes")&&css.includes("grid-template-columns:repeat(4,1fr)")&&css.includes("min-height:150px"),"spacious 4col/2col css");
-  assert(html.includes("styles.css?v=49")&&html.includes("app.js?v=49"),"v42 cache bust");
+  assert(html.includes("styles.css?v=50")&&html.includes("app.js?v=50"),"v42 cache bust");
 });
 t("v42 icon placement centred in every square",()=>{
   const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
   const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
   assert(css.includes("v42 icon placement"),"v42 css section");
-  for(const phrase of [".ovcard .ov-ic","place-items:center","line-height:0",".ovcard .ov-ic .ic","display:block;margin:0 auto",".space-tab>.ic",".bottomnav a .ic",".deliv-ic",".template-icon",".icon-tile",".menubtn .ic",".disconnect-btn .disc-icon",".deltype .ic",".btn .ic"])
+  for(const phrase of [".ovcard .ov-ic","place-items:center","line-height:0",".ovcard .ov-ic .ic","display:block;margin:0 auto",".space-tab>.ic",".bottomnav a .ic",".deliv-ic",".icon-tile",".menubtn .ic",".disconnect-btn .disc-icon",".deltype .ic",".btn .ic"])
     assert(css.includes(phrase),"centring rule: "+phrase);
   assert(app.includes('viewBox="0 0 24 24"'),"icon() emits viewBox");
   assert(!/<svg class="ic[^"]*"(?![^>]*viewBox)/.test(html),"every static ic svg has viewBox");
-  assert(html.includes("styles.css?v=49")&&html.includes("app.js?v=49"),"v42 cache bust");
+  assert(html.includes("styles.css?v=50")&&html.includes("app.js?v=50"),"v42 cache bust");
 });
 t("v43 invite honesty + backend wizard",()=>{
   const ws={id:"ws43",name:"Alpha Website Space",owner:G1,members:[],invites:[],tasks:[]};
@@ -879,7 +874,7 @@ t("v43 invite honesty + backend wizard",()=>{
   assert(app.includes("Local pending — not delivered yet")&&app.includes("Backend delivered — pending Agree"),"delivery labels in app");
   assert(backend.includes("orbit_backend_config_v43")&&backend.includes("testBackendConnection"),"wizard config saved local");
   assert(css.includes("v43 invite honesty"),"v43 css");
-  assert(html.includes("styles.css?v=49")&&html.includes("app.js?v=49"),"v43 cache bust");
+  assert(html.includes("styles.css?v=50")&&html.includes("app.js?v=50"),"v43 cache bust");
   const jwt=role=>"x."+Buffer.from(JSON.stringify({role})).toString("base64url")+".y";
   assert(validateBackendConfig("https://orbit-test.supabase.co",jwt("anon")).ok,"anon key accepted");
   assert(!validateBackendConfig("https://orbit-test.supabase.co",jwt("service_role")).ok,"service role JWT rejected");
@@ -918,7 +913,7 @@ t("v44 live backend default, migration alignment, no silent local pending",()=>{
   assert(backend.includes("profiles?select=wallet_address")&&backend.includes("service_role-only"),"connection probe fixed");
   const d=inviteDeliveryStatus({status:"pending",deliveryStatus:"backend-error"});
   assert.equal(d.key,"backend-error");assert.match(d.label,/retry/);
-  assert(html.includes("styles.css?v=49")&&html.includes("app.js?v=49"),"v44 cache bust");
+  assert(html.includes("styles.css?v=50")&&html.includes("app.js?v=50"),"v44 cache bust");
 });
 
 t("v45 migration matches live wallet-text schema, no text=uuid",()=>{
@@ -949,7 +944,7 @@ t("v46 space overflow fix: shrink-safe grids, no right-edge clipping",()=>{
     assert(css.includes(phrase),"v46 css: "+phrase);
   // the v46 block must come after the old plain-1fr space rules so it wins
   assert(css.lastIndexOf(".space-tabs{grid-template-columns:repeat(2,minmax(0,1fr))")>css.indexOf(".space-tabs{grid-template-columns:1fr 1fr}"),"v46 rules override old plain 1fr tracks");
-  assert(html.includes("styles.css?v=49")&&html.includes("app.js?v=49"),"v46 cache bust");
+  assert(html.includes("styles.css?v=50")&&html.includes("app.js?v=50"),"v46 cache bust");
 });
 
 t("v47 owner Admin Dashboard: owner-only, metrics, RLS migration",()=>{
@@ -974,7 +969,7 @@ t("v47 owner Admin Dashboard: owner-only, metrics, RLS migration",()=>{
   assert(config.includes("OWNER_WALLETS")&&config.includes(owner)&&config.includes("NOT the security boundary"));
   for(const p of ["create table if not exists public.admin_users","create or replace function public.is_admin()","admin_audit_log","platform_settings","admin_all_","revoke all on public.admin_users"])assert(mig.includes(p),"mig "+p);
   assert(css.includes("v47 owner Admin Dashboard")&&css.includes(".admin-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}"));
-  assert(html.includes("styles.css?v=49")&&html.includes("app.js?v=49"),"v48 cache bust");
+  assert(html.includes("styles.css?v=50")&&html.includes("app.js?v=50"),"v48 cache bust");
 });
 
 t("v47 platform fees: 0.5% lock + 0.5% release, 500 XLM example",()=>{
@@ -1014,10 +1009,10 @@ t("v48 audit: receipts, tickets, revisions, trust, privacy honesty",()=>{
   for(const p of ["General support ticket","Backend Mode (Supabase)","Invites expire after 7 days","revision requests (up to 3"])assert(html.includes(p),"html "+p);
   for(const p of ["renderV48","Budget allocation check","Leave this space","Create support ticket","Export my data","Cancel draft","Split milestones","You are offline"])assert(app.includes(p),"app "+p);
   for(const p of ["support_tickets","expires_at","revision_count","is_admin()"])assert(mig.includes(p),"mig "+p);
-  assert(html.includes("styles.css?v=49")&&html.includes("app.js?v=49"));
+  assert(html.includes("styles.css?v=50")&&html.includes("app.js?v=50"));
 });
 
-t("v49 stablecoin-first order + 500 USDT fee 5 same asset",()=>{assert.deepEqual(ASSET_ORDER,["USDT0","USDC","XLM"]);assert.equal(normalizeAsset("usdc"),"USDC");assert.equal(assetOf({asset:"USDT0"},{}),"USDT0");const f=platformFeeBreakdown(500,{asset:"USDT0"});assert.equal(f.lockFee,2.5);assert.equal(f.releaseFee,2.5);assert.equal(f.totalFee,5);assert.equal(f.payerPaysAtLock,502.5);assert.equal(f.freelancerReceives,497.5);assert.match(f.example,/USDT0/)});
-t("v49 trustline issuer check + fee revenue by asset + receipt asset",()=>{const iss="GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5";assert(trustlineState([{asset_code:"USDC",asset_issuer:iss,balance:"10"}],"USDC",iss).has);assert(!trustlineState([{asset_code:"USDC",asset_issuer:G1,balance:"10"}],"USDC",iss).has);const r=feeRevenueByAsset([{kind:"lock",amount:2.5,asset_code:"USDT0"},{kind:"release",amount:2.5,asset_code:"USDT0"},{kind:"lock",amount:1,asset_code:"USDC"}]);assert.equal(r.USDT0.total,5);assert.equal(r.USDC.lock,1);assert.match(receiptText({workspace:{name:"W",asset:"USDT0"},task:{title:"T",amount:500,asset:"USDT0",lockFee:2.5,releaseFee:2.5,netReceived:497.5}}),/500 USDT0/)});
-t("v49 config issuers + selector + honest testnet copy",()=>{const cfg=fs.readFileSync(new URL("./config.js",import.meta.url),"utf8");const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");const mig=fs.readFileSync(new URL("./supabase-migration-v49-assets.sql",import.meta.url),"utf8");for(const x of["GATISXX6BZ6NC7IKQBY37CJD4SOZL3CYZJWXEDG6JVIY4WBS6KXJHN6Q","GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN","GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"])assert(cfg.includes(x),x);for(const x of["wsAsset","Payment asset — stablecoin first","verify issuer, not code only","mainnet-only","requireTrustline","feeRevenueByAsset"])assert(app.includes(x),x);for(const x of["Lock dollars first","Stablecoin first","500 USDT0/USDC"])assert(html.includes(x),x);assert(mig.includes("asset_code"))});
+t("v50 USDC/XLM only + 500 USDC fee 5 same asset",()=>{assert.deepEqual(ASSET_ORDER,["USDC","XLM"]);assert.equal(normalizeAsset("usdc"),"USDC");assert.equal(normalizeAsset("xlm"),"XLM");assert.equal(assetOf({asset:"USDC"},{}),"USDC");assert.equal(assetOf({},{}),"XLM");const f=platformFeeBreakdown(500,{asset:"USDC"});assert.equal(f.lockFee,2.5);assert.equal(f.releaseFee,2.5);assert.equal(f.totalFee,5);assert.equal(f.payerPaysAtLock,502.5);assert.equal(f.freelancerReceives,497.5);assert.match(f.example,/USDC/)});
+t("v50 recommended held asset + trustline + fee revenue + receipt",()=>{const iss="GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5";assert.equal(recommendedAsset({USDC:{balance:0},XLM:{balance:9000}}).asset,"XLM");assert.equal(recommendedAsset({USDC:{balance:20},XLM:{balance:9000}}).asset,"USDC");assert(trustlineState([{asset_code:"USDC",asset_issuer:iss,balance:"10"}],"USDC",iss).has);assert(!trustlineState([{asset_code:"USDC",asset_issuer:G1,balance:"10"}],"USDC",iss).has);const r=feeRevenueByAsset([{kind:"lock",amount:2.5,asset_code:"USDC"},{kind:"release",amount:2.5,asset_code:"USDC"},{kind:"lock",amount:1,asset_code:"XLM"}]);assert.equal(r.USDC.total,5);assert.equal(r.XLM.lock,1);assert.match(receiptText({workspace:{name:"W",asset:"USDC"},task:{title:"T",amount:500,asset:"USDC",lockFee:2.5,releaseFee:2.5,netReceived:497.5}}),/500 USDC/)});
+t("v50 config + selector balances + USDC faucet + no removed options",()=>{const cfg=fs.readFileSync(new URL("./config.js",import.meta.url),"utf8");const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");const mig=fs.readFileSync(new URL("./supabase-migration-v50-clean.sql",import.meta.url),"utf8");for(const x of["GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN","GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5","https://faucet.circle.com",'DEFAULT_ASSET="USDC"'])assert(cfg.includes(x),x);for(const x of["data-create-asset","data-asset-balance","Recommended:","Insufficient","No USDC trustline yet","addUsdcTrustline","changeTrust","Circle USDC faucet","Friendbot — free test XLM","requireTrustline","feeRevenueByAsset"])assert(app.includes(x),x);for(const x of["Lock payment first","USDC or XLM — whichever you hold","Get test USDC","https://faucet.circle.com","Add USDC trustline","500 USDC"])assert(html.includes(x),x);for(const src of[cfg,app,html])assert(!src.includes("USDT"+"0"),"removed asset gone");assert(!app.includes("wsTemplate")&&!html.includes("wsTemplate"));assert(css.includes(".asset-choice-card")&&css.includes(".usdc-faucet-panel"));assert(mig.includes("create table if not exists public.platform_fees")&&mig.includes("asset_code in ('USDC','XLM')")&&mig.includes("creation_mode"))});
 console.log(`\n${n}/${n} tests passed`);
