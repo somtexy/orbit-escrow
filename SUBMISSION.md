@@ -157,3 +157,8 @@ Section map: Home (hero/stats/Explore/faucet only); 12 separate site pages (Feat
 
 
 v31: professional inline SVG icon system across every page/screen (no emoji icons, visible SVG disconnect/power button), and a prominent homepage Testnet Faucet directly under the hero with hero/nav/mobile-menu "Get test XLM" links and connected-address prefill.
+
+## v32 update (30 Dec)
+
+Sign-budget create-workspace button fixed (was unbound): immediate visible feedback for validation, confirmation, Albedo signing, cancel and success.
+

@@ -398,3 +398,8 @@ Home `#top` (hero/stats/Explore/faucet only) · Features `#features` · How It W
 
 
 v31: professional inline SVG icon system across every page/screen (no emoji icons, visible SVG disconnect/power button), and a prominent homepage Testnet Faucet directly under the hero with hero/nav/mobile-menu "Get test XLM" links and connected-address prefill.
+
+## v32 (30 Dec 2026) — sign-budget button fix
+
+Fixed silent tap on Sign budget & create workspace: button handler is now bound on every render, every tap shows immediate checking/validation/confirm/signing feedback inline, balance check times out instead of hanging, confirm modal sits above mobile bottom nav.
+
