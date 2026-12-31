@@ -1,3 +1,17 @@
+## v56 connect-wallet-only (current)
+
+Chinonso decision 2026-12-31: no separate sign-in message for now.
+Connect Wallet uses Albedo `public_key` with no token; the connected
+address is identity for spaces, profile, invites (Agree/Cancel), chat,
+deliverables and appeals. Admin shows only for the owner wallet.
+Money/trustline transactions still sign in Albedo. Backend sync uses
+anon policies (`supabase-migration-v56-connect-only.sql`).
+Honest MVP limit: anon policies do not prove wallet ownership; restore
+signed wallet auth + member-only RLS and add more wallets after the
+hackathon, before mainnet. Earlier sign-in sections below are history,
+superseded by v56.
+
+
 # OrbitEscrow Backend Setup (Supabase) — v44 live, step by step
 
 Chinonso approved the backend build on 30 Dec 2026, mainly so workspace

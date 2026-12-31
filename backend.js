@@ -3,7 +3,7 @@
 // Supabase URL + anon public key for every phone. The in-app Backend
 // Owner Admin System connection setup can override it in one browser. Normal users never see setup fields.
 // NEVER save a service_role / secret key in the browser.
-import { SUPABASE_URL as DEFAULT_SUPABASE_URL, SUPABASE_ANON_KEY as DEFAULT_SUPABASE_ANON_KEY } from "./config.js?v=53";
+import { SUPABASE_URL as DEFAULT_SUPABASE_URL, SUPABASE_ANON_KEY as DEFAULT_SUPABASE_ANON_KEY } from "./config.js?v=56";
 
 export const BACKEND_CONFIG_KEY = "orbit_backend_config_v43";
 function readSavedBackendConfig(){
@@ -66,7 +66,7 @@ export async function testBackendConnection(url,anonKey,fetchImpl=fetch){
   catch(e){throw new Error("Could not reach that Supabase project. Check the Project URL and your connection.")}
   let bodyText="";try{bodyText=await probe.text()}catch(e){}
   if(probe.ok)return{ok:true,url:v.url,schemaReady:true,reachable:true,
-    message:"Backend connected: Supabase reachable and OrbitEscrow tables found. Backend sign-in with Albedo, then invites deliver across phones."};
+    message:"Backend connected: Supabase reachable and OrbitEscrow tables found. Connect wallet, then invites deliver across phones."};
   if(/Invalid API key|No API key/i.test(bodyText))
     throw new Error("Supabase rejected that key. Use the anon public key, not service_role.");
   const migrationNeeded=/permission denied for table|does not exist|Could not find the table/i.test(bodyText);
@@ -81,8 +81,8 @@ export const backendConfigured = () => validateBackendConfig(backendUrl(),backen
 
 export const backendMode = () => backendConfigured() ? "backend" : "local";
 
-let accessToken = null;
-try { accessToken = localStorage.getItem("orbit_supabase_token") || null; } catch (e) {}
+let accessToken = null; // v56 connect-wallet-only: stale sign-in tokens are ignored/cleared
+try { localStorage.removeItem("orbit_supabase_token"); localStorage.removeItem("orbit_session_wallet"); } catch (e) {}
 export const setAccessToken = (t, wallet) => {
   accessToken = t || null;
   try {
@@ -124,7 +124,7 @@ async function rest(path, { method = "GET", body, prefer } = {}) {
     method,
     headers: {
       apikey: backendAnonKey(),
-      Authorization: "Bearer " + (accessToken || backendAnonKey()),
+      Authorization: "Bearer " + backendAnonKey(),
       "Content-Type": "application/json",
       ...(prefer ? { Prefer: prefer } : {})
     },
@@ -280,7 +280,7 @@ export function subscribeChatMessages(workspaceBackendId, onInsert) {
       config: { broadcast: { self: false }, presence: { key: "" },
         postgres_changes: [{ event: "INSERT", schema: "public", table: "chat_messages",
           filter: "workspace_id=eq." + workspaceBackendId }] },
-      access_token: accessToken || backendAnonKey() } }));
+      access_token: backendAnonKey() } }));
     heartbeat = setInterval(() => { if (sock.readyState === 1)
       sock.send(JSON.stringify({ topic: "phoenix", event: "heartbeat",
         ref: String(++ref), payload: {} })); }, 25000);
@@ -365,7 +365,7 @@ export async function uploadDeliverableFile(workspaceBackendId, taskBackendId, f
     + "/storage/v1/object/deliverables/" + path.split("/").map(encodeURIComponent).join("/"), {
     method: "POST",
     headers: { apikey: backendAnonKey(),
-      Authorization: "Bearer " + (accessToken || backendAnonKey()),
+      Authorization: "Bearer " + backendAnonKey(),
       "Content-Type": file.type || "application/octet-stream" },
     body: file });
   if (!r.ok) throw new Error("Upload failed (" + r.status + "). Check the deliverables bucket + policies (BACKEND-SETUP.md).");
@@ -377,7 +377,7 @@ export async function signedDeliverableUrl(storagePath, expiresIn = 3600) {
     + storagePath.split("/").map(encodeURIComponent).join("/"), {
     method: "POST",
     headers: { apikey: backendAnonKey(),
-      Authorization: "Bearer " + (accessToken || backendAnonKey()),
+      Authorization: "Bearer " + backendAnonKey(),
       "Content-Type": "application/json" },
     body: JSON.stringify({ expiresIn }) });
   const j = await r.json().catch(() => ({}));
@@ -389,13 +389,10 @@ export async function signedDeliverableUrl(storagePath, expiresIn = 3600) {
 export async function ensureWalletProfile(walletAddress, displayName) {
   const existing = await findProfileByWallet(walletAddress);
   if (existing) {
-    if (hasSession()) {
-      try { await rest("profiles?wallet_address=eq." + encodeURIComponent(walletAddress),
-        { method: "PATCH", body: { last_seen_at: new Date().toISOString() } }); } catch (e) {}
-    }
+    try { await rest("profiles?wallet_address=eq." + encodeURIComponent(walletAddress),
+      { method: "PATCH", body: { last_seen_at: new Date().toISOString() } }); } catch (e) {}
     return { profile: existing, created: false };
   }
-  if (!hasSession()) return { profile: null, created: false, needsSignIn: true };
   const username = "wallet_" + walletAddress.slice(1, 9).toLowerCase();
   const rows = await rest("profiles?on_conflict=wallet_address", { method: "POST",
     prefer: "resolution=merge-duplicates,return=representation",
@@ -419,14 +416,13 @@ export const updateWalletProfile = (walletAddress, fields) =>
 // Path convention: <wallet_address>/avatar.jpg  (upsert replaces old picture)
 export async function uploadProfilePicture(walletAddress, blob) {
   if (!backendConfigured()) throw new Error("Backend not configured (Local Mode).");
-  if (!hasSession()) throw new Error("Backend sign-in required before picture upload.");
   if (!blob) throw new Error("Choose a profile picture to upload first.");
   const path = encodeURIComponent(walletAddress) + "/avatar.jpg";
   const r = await fetch(backendUrl().replace(/\/$/, "")
     + "/storage/v1/object/profile-pictures/" + path, {
     method: "POST",
     headers: { apikey: backendAnonKey(),
-      Authorization: "Bearer " + accessToken,
+      Authorization: "Bearer " + backendAnonKey(),
       "Content-Type": blob.type || "image/jpeg",
       "x-upsert": "true" },
     body: blob });
@@ -437,9 +433,10 @@ export async function uploadProfilePicture(walletAddress, blob) {
 }
 
 // ---------- v48 audit · v47 owner Admin Dashboard (RLS protected) ----------
-// Frontend owner list only shows/hides nav. These calls succeed only
-// when the signed-in backend session's wallet is in public.admin_users
-// (public.is_admin() policies, supabase-migration-v47-admin.sql).
+// v56: Admin visibility is owner-wallet-only in the UI; live data uses
+// anon policies from supabase-migration-v56-connect-only.sql for the
+// hackathon MVP. Honest limit: anon API access is not owner-proof —
+// restore signed admin auth after the hackathon.
 export const ADMIN_TABLES=["profiles","workspaces","workspace_members","invites","tasks","escrows","deliverables","appeals","appeal_messages","chat_messages","transactions","notifications","admin_audit_log","platform_settings","platform_fees"];
 export async function adminCheck(){
   try{const rows=await rest("admin_users?select=wallet_address,role&limit=5");return{isAdmin:Array.isArray(rows)&&rows.length>0,rows:rows||[]}}

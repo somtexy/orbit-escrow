@@ -1,5 +1,19 @@
 # Stellar Hacks submission — OrbitEscrow (Workspace v5 — appeal to CS)
 
+## v56 connect-wallet-only (current)
+
+Chinonso decision 2026-12-31: no separate sign-in message for now.
+Connect Wallet uses Albedo `public_key` with no token; the connected
+address is identity for spaces, profile, invites (Agree/Cancel), chat,
+deliverables and appeals. Admin shows only for the owner wallet.
+Money/trustline transactions still sign in Albedo. Backend sync uses
+anon policies (`supabase-migration-v56-connect-only.sql`).
+Honest MVP limit: anon policies do not prove wallet ownership; restore
+signed wallet auth + member-only RLS and add more wallets after the
+hackathon, before mainnet. Earlier sign-in sections below are history,
+superseded by v56.
+
+
 Deadline: **Tue 29 Dec 2026, 21:00 WAT**.
 
 ## Upload steps (replace repo files)

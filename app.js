@@ -1,7 +1,7 @@
-import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,memberStatus,acceptedMembers,pendingInvites,declinedInvites,isAcceptedMember,createWalletInvite,respondToInvite,cancelWalletInvite,inviteNotificationsFor,inviteDeliveryStatus,markInviteBackendDelivered,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,SPACE_CREATION_MODES,spaceCreationMode,allocationSummary,validateSpaceTasks,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress,taskRecommendation,tasksForViewer,aggregateTasks,groupTasksByWorkspace,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary,isOwnerWallet,adminAccessState,adminMetricsFromLocal,adminFilterRows,platformFeeBreakdown,normalizeFeeSettings,DEFAULT_FEE_SETTINGS,inviteExpiresAt,isInviteExpired,renewInvite,canLeaveWorkspace,leaveWorkspace,canCancelTask,cancelDraftTask,splitMilestones,revisionState,budgetAllocation,receiptText,createSupportTicket,deadlineLabel,trustSummary,deletionRequestText,ASSET_ORDER,normalizeAsset,assetOf,feeRevenueByAsset,trustlineState,recommendedAsset}from"./logic.js?v=55";
-import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,disconnectWallet as kitDisconnect}from"./wallet.js?v=55";
-import{OWNER_WALLETS,PLATFORM_FEE_WALLET,ASSETS,DEFAULT_ASSET,USDC_TESTNET_ISSUER,CIRCLE_FAUCET_URL}from"./config.js?v=54";
-import{backendConfigured,getBackendConfig,validateBackendConfig,saveBackendConfig,clearBackendConfig,testBackendConnection,hasSession,setAccessToken,requestLoginNonce,requestLoginChallenge,verifyWalletSignature,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,respondInviteBackend,myInvites,postNotification,myNotifications,postRating,postDeliverable,postAppealMessage,postChatMessageBackend,pullChatMessages,markChatReadBackend,subscribeChatMessages,syncWorkspaceRecords,ensureWalletProfile,updateWalletProfile,findProfileByWallet,uploadProfilePicture,adminCheck,adminFetchAll,adminUpdateRow,adminUpdateByWallet,adminAudit,adminSaveSetting,fetchPlatformSettings,recordPlatformFee}from"./backend.js?v=55";
+import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,memberStatus,acceptedMembers,pendingInvites,declinedInvites,isAcceptedMember,createWalletInvite,respondToInvite,cancelWalletInvite,inviteNotificationsFor,inviteDeliveryStatus,markInviteBackendDelivered,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,SPACE_CREATION_MODES,spaceCreationMode,allocationSummary,validateSpaceTasks,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress,taskRecommendation,tasksForViewer,aggregateTasks,groupTasksByWorkspace,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary,isOwnerWallet,adminAccessState,adminMetricsFromLocal,adminFilterRows,platformFeeBreakdown,normalizeFeeSettings,DEFAULT_FEE_SETTINGS,inviteExpiresAt,isInviteExpired,renewInvite,canLeaveWorkspace,leaveWorkspace,canCancelTask,cancelDraftTask,splitMilestones,revisionState,budgetAllocation,receiptText,createSupportTicket,deadlineLabel,trustSummary,deletionRequestText,ASSET_ORDER,normalizeAsset,assetOf,feeRevenueByAsset,trustlineState,recommendedAsset}from"./logic.js?v=56";
+import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,disconnectWallet as kitDisconnect}from"./wallet.js?v=56";
+import{OWNER_WALLETS,PLATFORM_FEE_WALLET,ASSETS,DEFAULT_ASSET,USDC_TESTNET_ISSUER,CIRCLE_FAUCET_URL}from"./config.js?v=56";
+import{backendConfigured,getBackendConfig,validateBackendConfig,saveBackendConfig,clearBackendConfig,testBackendConnection,setAccessToken,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,respondInviteBackend,myInvites,postNotification,myNotifications,postRating,postDeliverable,postAppealMessage,postChatMessageBackend,pullChatMessages,markChatReadBackend,subscribeChatMessages,syncWorkspaceRecords,ensureWalletProfile,updateWalletProfile,findProfileByWallet,uploadProfilePicture,adminCheck,adminFetchAll,adminUpdateRow,adminUpdateByWallet,adminAudit,adminSaveSetting,fetchPlatformSettings,recordPlatformFee}from"./backend.js?v=56";
 const $=id=>document.getElementById(id);
 const SDK=window.StellarSdk||null, NET=SDK?SDK.Networks.TESTNET:"Test SDF Network ; September 2015";
 const horizon=SDK?new SDK.Horizon.Server("https://horizon-testnet.stellar.org"):null;
@@ -34,30 +34,18 @@ const uid=p=>p+"_"+Date.now()+"_"+Math.random().toString(36).slice(2,7);
 const nowUnix=()=>Math.floor(Date.now()/1000);
 function toast(msg,err=false){const t=$("toast");t.textContent=msg;t.className="toast"+(err?" err":"");setTimeout(()=>t.classList.add("hidden"),5600)}
 let pendingInviteRetry=null;
-function showSignInFirstModal(ws,address,name){
-  pendingInviteRetry={wsId:ws.id,address,name};
-  try{localStorage.setItem("orbit_pending_invite_retry",JSON.stringify(pendingInviteRetry))}catch(e){}
-  $("modalTitle").textContent="Sign in securely first";
-  $("modalBody").innerHTML=`<p class="lead">Sign in to send this invite across phones.</p><p class="formnote">Verify your wallet once in Albedo — no extra OrbitEscrow password. After sign-in, we will retry this invite to <b>${esc(shortAddr(address))}</b> automatically.</p>`;
-  const modal=$("modal");modal.classList.remove("hidden");modal.classList.add("orbit-open");modal.style.setProperty("display","grid","important");
-  const confirm=$("modalConfirm"),cancel=$("modalCancel");
-  confirm.textContent="Sign in securely";cancel.textContent="Not now";
-  const finish=()=>{modal.classList.add("hidden");modal.classList.remove("orbit-open");modal.style.removeProperty("display");confirm.textContent="Confirm & sign";cancel.textContent="Cancel"};
-  confirm.onclick=()=>{finish();showCompleteSignInModal()};
-  cancel.onclick=finish;
-}
 async function retryPendingInvite(){
   let p=pendingInviteRetry;
   if(!p){try{p=JSON.parse(localStorage.getItem("orbit_pending_invite_retry")||"null")}catch(e){}}
-  if(!p||!signedIn())return;
+  if(!p||!myAddr())return;
   pendingInviteRetry=null;try{localStorage.removeItem("orbit_pending_invite_retry")}catch(e){}
   const ws=workspaces.find(w=>w.id===p.wsId);if(!ws)return;
   selectedWsId=ws.id;location.hash="#app/members";render();
-  setTimeout(()=>{if($("mAddr"))$("mAddr").value=p.address;if($("mName"))$("mName").value=p.name||"";toast("Signed in — retrying your invite now.");addMember(ws,$("addMemberBtn"))},400);
+  setTimeout(()=>{if($("mAddr"))$("mAddr").value=p.address;if($("mName"))$("mName").value=p.name||"";toast("Wallet connected — retrying your invite now.");addMember(ws,$("addMemberBtn"))},400);
 }
 function busy(btn,label){if(!btn)return()=>{};const old=btn.innerHTML;btn.disabled=true;btn.innerHTML=`<span class="spinner"></span>${label}`;return()=>{btn.disabled=false;btn.innerHTML=old}}
 const myAddr=()=>mode==="wallet"?walletAddr:mode==="demo"?demoAccounts[0]?.kp.publicKey():null;
-const signedIn=()=>mode==="wallet"&&backendConfigured()&&hasSession(walletAddr); // v53 wallet-bound, unexpired session only
+const signedIn=()=>mode==="wallet"&&!!walletAddr; // v56 connect-wallet-only: connected address is identity (internal name kept)
 const senderName=()=>{if(myProfile?.displayName)return myProfile.displayName;const ws=selectedWs();const me=myAddr();const m=ws?.members?.find(x=>x.address===me);
   if(m?.name)return m.name; if(mode==="demo")return demoAccounts[0]?.name||"You (demo)";
   const pn=localStorage.getItem("orbit_profile_name"); return pn||(me?shortAddr(me):"You")};
@@ -84,11 +72,10 @@ async function ensureProfileOnConnect(){
       if(r.profile){myProfile=normalizeProfile(r.profile,me);saveLocalProfileFor(myProfile);
         toast(r.created?"Profile created for your wallet — this profile belongs to "+shortAddr(me)
           :"Profile loaded for "+shortAddr(me))}
-      else if(r.needsSignIn)toast("Wallet connected. Your synced profile will be created when you sign in securely (sign in Albedo, no extra password).");
-    }catch(e){/* local profile already saved; backend retry on sign-in */}
+    }catch(e){/* local profile already saved; sync retries on connect */}
   }
   render();
-  if(backendConfigured()&&signedIn())autoBackendSync("connect").catch(()=>{});
+  if(backendConfigured())autoBackendSync("connect").catch(()=>{});
   else maybeShowInvitePopup();
 }
 const sysChat=(ws,text,task)=>{try{postSystemChat(ws,text,{taskId:task?.id,taskTitle:task?.title})}catch(e){}};
@@ -230,8 +217,8 @@ function confirmTx(title,rows){
 // Session persistence is the kit's own (localStorage); we only remember
 // "wallet" vs "demo" so a demo marker never masquerades as a wallet.
 function saveWalletSession(){
-  try{localStorage.setItem(WALLET_SESSION_KEY,serializeWalletSession(
-    {mode,walletKind:mode==="wallet"?"kit":null,address:walletAddr,network:"TESTNET"}))}catch(e){}
+  try{localStorage.setItem(WALLET_SESSION_KEY,JSON.stringify(serializeWalletSession(
+    {mode,walletKind:mode==="wallet"?"kit":null,address:walletAddr,network:"TESTNET"})))}catch(e){}
 }
 function clearWalletSession(){try{localStorage.removeItem(WALLET_SESSION_KEY)}catch(e){}pendingReconnect=null}
 async function reconnectWalletSession(){
@@ -246,134 +233,34 @@ async function reconnectWalletSession(){
       mode="wallet";walletAddr=r.address;walletName=r.walletName;demoAccounts=[];pendingReconnect=null;
       toast("Wallet reconnected "+headerAddr(walletAddr)+" ("+walletName+")");
       ensureProfileOnConnect().catch(()=>{});
-      if(backendConfigured()&&!signedIn())setTimeout(()=>showCompleteSignInModal(pendingSignIn()?"Welcome back. Your pending sign-in was kept — tap Approve once to finish. Do not reload a blank Albedo tab; close it and approve here.":undefined),600); // v53/v54 restored wallet must complete sign-in, never silent
     }else{
       pendingReconnect={...sess,plan:{action:"prompt",reason:"Tap Connect and approve in your wallet again."}};
     }
   }finally{reconnecting=false;render()}
 }
-let signInNonceCache=null;let pendingSignInAction=null; // {nonce,at} challenge prefetched so the Connect tap opens Albedo inside the tap gesture
-async function prefetchSignInNonce(me){
-  // v55: one challenge for the single public_key connect approval.
-  const nonce=await requestLoginChallenge();
-  signInNonceCache={wallet:me||null,nonce,at:Date.now()};
-  return nonce;
-}
-// v54 Albedo confirm not loading: OrbitEscrow shows its own loading
-// screen while Albedo opens, with Retry / same-tab fallback on failure.
-// Pending sign-in (and any pending invite) is preserved in localStorage
-// so leaving to Albedo in this tab and coming back loses nothing.
-function savePendingSignIn(me){try{localStorage.setItem("orbit_pending_signin",JSON.stringify({wallet:me,returnUrl:location.href,at:Date.now()}))}catch(e){}}
-function clearPendingSignIn(){try{localStorage.removeItem("orbit_pending_signin")}catch(e){}}
-function pendingSignIn(){try{return JSON.parse(localStorage.getItem("orbit_pending_signin")||"null")}catch(e){return null}}
+// v56 connect-wallet-only: no separate wallet connection, modal, banner or gates.
+// Albedo loading screen remains only for the connect approval itself.
 function hideAlbedoLoadingModal(){const modal=$("modal");modal.classList.add("hidden");modal.classList.remove("orbit-open");modal.style.removeProperty("display");
   const confirm=$("modalConfirm"),cancel=$("modalCancel");confirm.textContent="Confirm & sign";cancel.textContent="Cancel";confirm.disabled=false}
-function showAlbedoLoadingModal(me,statusText,errorText){
+function showAlbedoLoadingModal(statusText,errorText,retryFn){
   $("modalTitle").textContent=errorText?"Albedo did not load":"Opening Albedo…";
   $("modalBody").innerHTML=`<div class="albedo-loading">${errorText?"":'<span class="spinner albedo-spinner" aria-hidden="true"></span>'}
     <p class="lead" id="albedoLoadingStatus">${esc(statusText||"Opening Albedo…")}</p>
-    ${errorText?`<p class="signin-error">${esc(errorText)}</p>`:""}
-    <p class="formnote">Albedo opens in a new tab for your approval. If that tab stays blank, <b>do not keep reloading it</b> — close it and come back here. We retry automatically for 15 seconds, then tap <b>Retry sign-in</b> for one fresh approval. Your pending sign-in${pendingInviteRetry?" and invite":""} will be kept.</p>
+    ${errorText?`<p class="albedo-error">${esc(errorText)}</p>`:""}
+    <p class="formnote">Albedo opens in a new tab for wallet connection. If that tab stays blank, <b>do not keep reloading it</b> — close it, come back here and tap <b>Retry</b>. Connecting your wallet is enough; there is no second approval.</p>
 </div>`;
   const modal=$("modal");modal.classList.remove("hidden");modal.classList.add("orbit-open");modal.style.setProperty("display","grid","important");
   const confirm=$("modalConfirm"),cancel=$("modalCancel");
-  confirm.textContent="Retry sign-in";cancel.textContent="Not now";confirm.disabled=!errorText;
-  cancel.onclick=()=>{hideAlbedoLoadingModal();renderSignInBanner()};
-  confirm.onclick=async()=>{confirm.disabled=true;
-    try{const nonce=await prefetchSignInNonce(me);await secureSignIn(me,nonce);await finishSignInSuccess(me)}
-    catch(e){/* secureSignIn already showed the error state with Retry */}};
-  // v55: no same-tab detour; Retry is one fresh public_key approval.
+  confirm.textContent="Retry";cancel.textContent="Not now";confirm.disabled=!errorText;
+  cancel.onclick=()=>hideAlbedoLoadingModal();
+  confirm.onclick=()=>{hideAlbedoLoadingModal();if(retryFn)retryFn()};
 }
 function updateAlbedoLoadingStatus(text){const el=$("albedoLoadingStatus");if(el)el.textContent=text}
-async function finishSignInSuccess(me){
-  clearPendingSignIn();hideAlbedoLoadingModal();
-  await ensureProfileOnConnect();
-  toast("Connected and signed in securely: "+shortAddr(me)+" — invites and spaces now sync.");
-  render();retryPendingInvite();
-  const act=pendingSignInAction;pendingSignInAction=null;if(act)setTimeout(act,350);
-}
-async function secureSignIn(me,prefetchedNonce,connectResult){
-  // v55: mandatory sign-in rides INSIDE the single Albedo public_key
-  // approval (token = server challenge). Already connected without a
-  // session? One reconnect approval with a fresh token — never the
-  // separate sign_message confirm page that stayed blank.
-  savePendingSignIn(me);
-  const onStatus=st=>{
-    if(st==="opening")showAlbedoLoadingModal(me,"Opening Albedo…");
-    else if(st==="waiting")updateAlbedoLoadingStatus("Waiting for Albedo to load… If the Albedo tab is blank, do not reload it — close it and stay here; retrying automatically.");
-    else if(st==="ready")updateAlbedoLoadingStatus("Albedo loaded. Approve once in the Albedo tab — that connects and signs you in.");
-  };
-  try{
-    const nonce=prefetchedNonce||connectResult?.nonce||await prefetchSignInNonce(me);
-    let res=connectResult;
-    if(!res){
-      // kitConnect opens Albedo synchronously in this tap (public_key).
-      res=await kitConnect(nonce,{onStatus});
-    }
-    if(res.address!==me)throw new Error("Albedo approved a different wallet ("+shortAddr(res.address)+") than the connected wallet ("+shortAddr(me)+"). Approve with the connected wallet.");
-    if(!res.signature)throw new Error("Albedo did not return a sign-in signature.");
-    signInNonceCache=null;
-    updateAlbedoLoadingStatus("Approval received. Verifying sign-in…");
-    await verifyWalletSignature(me,nonce,res.signature,res.signedMessage);
-    if(!hasSession(me))throw new Error("Sign-in session was not saved. Tap Approve sign-in to try again.");
-    clearPendingSignIn();hideAlbedoLoadingModal();
-  }catch(e){
-    if(e&&(e.code==="albedo_not_loading"||e.code==="popup_blocked"))
-      showAlbedoLoadingModal(me,"Albedo did not load.",friendlyError(e));
-    else hideAlbedoLoadingModal();
-    throw e;
-  }
-}
-function renderSignInBanner(){
-  const el=$("signInBanner");if(!el)return;
-  const show=mode==="wallet"&&walletAddr&&backendConfigured()&&!signedIn();
-  el.classList.toggle("hidden",!show);
-  if(!show){el.innerHTML="";return}
-  el.innerHTML=`<span>${icon("shield")} <b>Complete sign-in</b> — wallet ${esc(shortAddr(walletAddr))} is connected, but not signed in yet. Approve once in Albedo to finish sign-in and sync invites and chat. It moves no funds.</span><button type="button" class="btn primary small" id="completeSignInBtn">${icon("shield")} Approve sign-in</button>`;
-  $("completeSignInBtn").onclick=()=>showCompleteSignInModal();
-}
-async function showCompleteSignInModal(reason){
-  const me=myAddr();if(!me||mode!=="wallet")return toast("Connect your wallet first, then sign in.",true);
-  if(signedIn())return toast("Already signed in securely: "+shortAddr(me));
-  $("modalTitle").textContent="Complete sign-in";
-  $("modalBody").innerHTML=`<p class="lead">Wallet connected: <b>${esc(shortAddr(me))}</b></p>
-    <p class="formnote">One approval in Albedo reconnects this wallet and signs you in at the same time, so OrbitEscrow can sync your invites, spaces and chat across phones. It only proves this wallet is yours — it moves no funds and needs no extra password. There is no second approval page.</p>
-    ${reason?`<p class="signin-error">${esc(reason)}</p>`:""}
-    <p class="formnote" id="signInModalStatus">Preparing your sign-in request…</p>`;
-  const modal=$("modal");modal.classList.remove("hidden");modal.classList.add("orbit-open");modal.style.setProperty("display","grid","important");
-  const confirm=$("modalConfirm"),cancel=$("modalCancel");
-  confirm.textContent="Approve once in Albedo";cancel.textContent="Not now";confirm.disabled=true;
-  const finish=()=>{modal.classList.add("hidden");modal.classList.remove("orbit-open");modal.style.removeProperty("display");confirm.textContent="Confirm & sign";cancel.textContent="Cancel";confirm.disabled=false;renderSignInBanner()};
-  cancel.onclick=()=>{finish();toast("Wallet connected (view-only). Tap Approve sign-in in the banner when you are ready to sync and send invites.",true)};
-  let nonce=null;
-  try{nonce=await prefetchSignInNonce(me);
-    const st=$("signInModalStatus");if(st)st.textContent="Ready. Tap Approve once — Albedo opens, you approve, and you are connected and signed in.";
-    confirm.disabled=false;
-  }catch(e){
-    const st=$("signInModalStatus");if(st)st.innerHTML=`<span class="signin-error">Could not prepare sign-in: ${esc(friendlyError(e))}</span>`;
-    confirm.textContent="Retry";confirm.disabled=false;
-    confirm.onclick=()=>showCompleteSignInModal();
-    return;
-  }
-  confirm.onclick=async()=>{
-    // secureSignIn with prefetched nonce opens Albedo synchronously in this tap.
-    const p=secureSignIn(me,nonce);finish();
-    try{await p;await finishSignInSuccess(me)}
-    catch(e){render();if(!(e&&(e.code==="albedo_not_loading"||e.code==="popup_blocked")))showCompleteSignInModal(friendlyError(e))}
-  };
-}
-
-// v53 mandatory sign-in: account actions unlock only when signed in.
-// Public pages stay viewable; Demo Mode is separate and unaffected.
 function requireSignedIn(actionLabel,retry){
+  // v56: connected wallet is enough. Name kept for existing call sites.
   if(mode==="demo")return true;
-  if(mode!=="wallet"||!walletAddr){toast("Connect your wallet first — one Albedo approval connects and signs you in.",true);showConnectModal();return false}
-  if(!backendConfigured())return true;
-  if(signedIn())return true;
-  pendingSignInAction=retry||null;
-  toast("Complete sign-in first: approve once in Albedo to "+actionLabel+".",true);
-  showCompleteSignInModal("Sign-in is required to "+actionLabel+". Your wallet is connected but sign-in is incomplete.");
-  return false;
+  if(mode!=="wallet"||!walletAddr){toast("Connect your wallet first to "+actionLabel+".",true);showConnectModal();return false}
+  return true;
 }
 function showConnectModal(btn){
   if(mode==="wallet"&&walletAddr){location.hash="#app/overview";return}
@@ -381,71 +268,38 @@ function showConnectModal(btn){
   $("modalBody").innerHTML=`
     <div class="albedo-option">
       <span class="albedo-option-icon" aria-hidden="true">${icon("wallet","ic ic-lg")}</span>
-      <div><b>Albedo</b><p>Connect Albedo and approve once — that single approval connects your wallet and signs you in to sync invites/chat. No extra password, no second approval page.</p></div>
+      <div><b>Albedo</b><p>Connect Albedo and approve wallet connection. Your connected wallet address is your identity for spaces, invites, chat and profile — no second approval.</p></div>
     </div>
-    <p class="formnote">Albedo is a web signer — nothing to install. The approval only proves this wallet is yours; it does not move funds. Locking or claiming money always asks for a separate transaction approval.</p>
-    <p class="formnote" id="connectModalStatus">Preparing your secure sign-in…</p>`;
+    <p class="formnote">Albedo is a web signer — nothing to install. Connecting does not move funds. Locking or claiming money always asks for a separate transaction approval.</p>`;
   const modal=$("modal");modal.classList.remove("hidden");modal.classList.add("orbit-open");modal.style.setProperty("display","grid","important");
   const confirm=$("modalConfirm"),cancel=$("modalCancel");
-  confirm.textContent="Continue with Albedo";cancel.textContent="Cancel";confirm.disabled=true;
-  let challenge=null;
-  prefetchSignInNonce(null).then(n=>{challenge=n;confirm.disabled=false;
-    const st=$("connectModalStatus");if(st)st.textContent="Ready. One approval in Albedo connects and signs you in.";})
-  .catch(e=>{confirm.disabled=false;
-    const st=$("connectModalStatus");if(st)st.textContent="Sign-in sync is unavailable right now; you can still connect and approve sign-in when asked.";});
+  confirm.textContent="Continue with Albedo";cancel.textContent="Cancel";confirm.disabled=false;
   const finish=()=>{modal.classList.add("hidden");modal.classList.remove("orbit-open");modal.style.removeProperty("display");confirm.textContent="Confirm & sign";cancel.textContent="Cancel"};
-  confirm.onclick=()=>{finish();connectWallet(btn||confirm,challenge)};
+  confirm.onclick=()=>{finish();connectWallet(btn||confirm)};
   cancel.onclick=finish;
 }
-async function connectWallet(btn,challenge){
+async function connectWallet(btn){
   const done=busy(btn,"Opening Albedo…");
   try{
-    // v55: challenge rides as the public_key token, so the ONE Albedo
-    // approval returns address + ownership signature together.
-    const nonce=challenge||signInNonceCache?.nonce||null;
-    const connectPromise=kitConnect(nonce||"orbit-"+Date.now(),{onStatus:st=>{
-      if(st==="opening")showAlbedoLoadingModal(walletAddr,"Opening Albedo…");
+    const r=await kitConnect({onStatus:st=>{
+      if(st==="opening")showAlbedoLoadingModal("Opening Albedo…");
       else if(st==="waiting")updateAlbedoLoadingStatus("Waiting for Albedo to load… If the Albedo tab is blank, do not reload it — close it and stay here; retrying automatically.");
-      else if(st==="ready")updateAlbedoLoadingStatus("Albedo loaded. Approve once — that connects and signs you in.");
+      else if(st==="ready")updateAlbedoLoadingStatus("Albedo loaded. Approve wallet connection in the Albedo tab.");
     }});
-    const r=await connectPromise;
     if(!isStellarAddress(r.address))throw new Error("Wallet did not return a Stellar address.");
     mode="wallet";walletAddr=r.address;walletName=r.walletName;demoAccounts=[];pendingReconnect=null;
-    saveWalletSession();
-    if(backendConfigured()&&!signedIn()){
-      try{
-        if(!nonce)throw new Error("Sign-in challenge was not ready. Tap Approve once to finish sign-in.");
-        await secureSignIn(walletAddr,nonce,{...r,nonce});
-        await ensureProfileOnConnect();
-        toast("Connected and signed in securely: "+shortAddr(walletAddr)+" — one approval, invites and spaces now sync.");
-      }catch(e){
-        await ensureProfileOnConnect();render();
-        if(!(e&&(e.code==="albedo_not_loading"||e.code==="popup_blocked")))showCompleteSignInModal(friendlyError(e));
-      }
-    }else{
-      hideAlbedoLoadingModal();
-      await ensureProfileOnConnect();
-      toast(signedIn()?"Connected and signed in securely: "+shortAddr(walletAddr):"Wallet connected: "+shortAddr(walletAddr));
-    }
+    saveWalletSession();hideAlbedoLoadingModal();
+    await ensureProfileOnConnect();
+    toast("Wallet connected: "+shortAddr(walletAddr)+" — spaces, invites, chat and profile are ready.");
     render(); // stay on current page; connecting never swaps homepage for dashboard
+    retryPendingInvite();
   }catch(e){
-    hideAlbedoLoadingModal();
     if(e&&(e.code==="albedo_not_loading"||e.code==="popup_blocked"))
-      showAlbedoLoadingModal(walletAddr,"Albedo did not load.",friendlyError(e));
-    else if(!isUserRejection(e))toast("Could not connect: "+friendlyError(e)+" — or start Demo Mode (free testnet).",true);
-  }finally{done();render()}
+      showAlbedoLoadingModal("Albedo did not load.",friendlyError(e),()=>connectWallet(btn));
+    else{hideAlbedoLoadingModal();toast("Wallet connection failed: "+friendlyError(e),true)}
+    render();
+  }finally{done()}
 }
-document.querySelectorAll("[data-connect]").forEach(b=>{
-  b.onclick=()=>showConnectModal(b);
-  b.addEventListener("pointerenter",preloadWallet,{once:true});
-});
-{const cb=$("connectBtn");if(cb)cb.onclick=e=>showConnectModal(e.currentTarget);}
-if("requestIdleCallback" in window)requestIdleCallback(preloadWallet,{timeout:4000});
-else setTimeout(preloadWallet,1500);
-
-/* v30: Create-workspace + budget signing form exists ONLY in Dashboard.
-   It is not in index.html markup and is removed from DOM on every non-app route,
-   so it can never appear on the homepage. */
 function createWsStatus(msg,err=false){
   const s=$("createWsStatus");if(!s){toast(msg,err);return}
   s.textContent=msg;s.className="formstatus"+(err?" err":"");
@@ -506,7 +360,7 @@ function updateAssetWarning(){
   const box=$("wsAssetBalanceWarn");if(!box)return;
   const asset=$("wsAsset")?.value||DEFAULT_ASSET;
   const budget=Number($("wsBudget")?.value)||0;
-  if(!createAssetStates){box.textContent=myAddr()?"Checking your USDC and XLM balances…":"Connect & sign in securely to see your USDC and XLM balances, then lock the asset you hold.";box.className="asset-balance-note";return}
+  if(!createAssetStates){box.textContent=myAddr()?"Checking your USDC and XLM balances…":"Connect Wallet to see your USDC and XLM balances, then lock the asset you hold.";box.className="asset-balance-note";return}
   const st=createAssetStates[asset]||{has:false,balance:0};
   const need=budget+(asset==="XLM"&&budget?1:0);
   if(asset==="USDC"&&!st.has){box.innerHTML=icon("alert")+" <b>No USDC trustline yet.</b> Add the USDC trustline, then get test USDC from the Circle faucet (Stellar Testnet) — or choose XLM."+faucetActionButtons("usdc");box.className="asset-balance-note warn";return}
@@ -519,7 +373,7 @@ let usdcFaucetPoll=null;
 function renderUsdcStatusSteps(){
   const el=$("usdcStatusSteps");if(!el)return;
   const addr=myAddr(),st=createAssetStates;
-  if(!addr){el.innerHTML=`<div class="usdc-status-head">${icon("alert")} <b>USDC balance: connect wallet to check</b></div><p>Connect &amp; sign in securely. We will check your XLM balance, USDC trustline and USDC balance, then show the next step.</p>`;return}
+  if(!addr){el.innerHTML=`<div class="usdc-status-head">${icon("alert")} <b>USDC balance: connect wallet to check</b></div><p>Connect Wallet. We will check your XLM balance, USDC trustline and USDC balance, then show the next step.</p>`;return}
   if(!st){el.innerHTML=`<div class="usdc-status-head">${icon("refresh")} <b>Checking USDC balance…</b></div><p>Reading your Stellar testnet account balances.</p>`;return}
   const xlm=st.XLM||{balance:0},usdc=st.USDC||{has:false,balance:0};
   const step=(done,label,detail)=>`<li class="${done?"done":"pending"}"><span>${done?icon("check"):icon("clock")}</span><div><b>${label}</b><small>${detail}</small></div><em>${done?"Completed":"Pending"}</em></li>`;
@@ -592,7 +446,7 @@ async function refreshCreateAssetBalances(){
 }
 async function addUsdcTrustline(btn){
   const addr=myAddr();
-  if(!addr)return toast("Connect & sign in securely first, then add the USDC trustline.",true);
+  if(!addr)return toast("Connect Wallet first, then add the USDC trustline.",true);
   if(mode==="demo")return toast("Demo Mode uses testnet XLM. Connect a real testnet wallet to add a USDC trustline.",true);
   const bs=await accountBalances(addr);
   if(bs&&trustlineState(bs,"USDC",USDC_TESTNET_ISSUER).has){toast("USDC trustline already ready for issuer "+USDC_TESTNET_ISSUER);refreshCreateAssetBalances();return}
@@ -632,7 +486,7 @@ async function renderDashFaucetBanner(){
   const key=(addr||"none")+"|"+(empty?"empty":"has")+"|"+mode;
   if(dashFaucetCache.key===key&&Date.now()-dashFaucetCache.at<60000&&el.innerHTML)return;
   dashFaucetCache={key,at:Date.now()};
-  let show=empty||!addr,reason=empty?"No workspace yet — get free test funds, then create your first space.":"Connect & sign in securely, then get free test funds for your wallet.";
+  let show=empty||!addr,reason=empty?"No workspace yet — get free test funds, then create your first space.":"Connect Wallet, then get free test funds for your wallet.";
   if(addr&&mode!=="demo"){
     const bs=await accountBalances(addr);
     if(bs){
@@ -693,7 +547,7 @@ function renderCreateWorkspaceForm(isApp){
           <span class="asset-recommended hidden" data-asset-recommended="${a.code}">Recommended</span>
         </div>`).join("")}
       </div>
-      <p class="formnote" id="wsAssetRecommend">${icon("spark")} Connect & sign in securely and we will recommend USDC or XLM from the balance you actually hold.</p>
+      <p class="formnote" id="wsAssetRecommend">${icon("spark")} Connect Wallet and we will recommend USDC or XLM from the balance you actually hold.</p>
       <p class="formnote" id="wsAssetWarn"></p>
       <div id="wsAssetBalanceWarn" class="asset-balance-note" aria-live="polite"></div>
       <div class="usdc-faucet-panel">
@@ -820,9 +674,9 @@ async function createWorkspace(btn){
     if(!v.ok)return fail("Project name missing: "+v.error+" Type a project name, then tap Sign budget again.","wsName");
     const asset=normalizeAsset($("wsAsset")?.value||DEFAULT_ASSET);const bv=validateBudget($("wsBudget")?.value,{required:true});
     if(!bv.ok)return fail("Budget missing: "+bv.error+" Enter the budget amount in "+asset+", then tap Sign budget again.","wsBudget");
-    if(!mode)return fail("Wallet not connected: tap Connect & sign in securely and approve in Albedo first (or start Demo Mode) \u2014 the budget must be signed from your wallet before the workspace is created.");
+    if(!mode)return fail("Wallet not connected: tap Connect Wallet and approve in Albedo first (or start Demo Mode) \u2014 the budget must be signed from your wallet before the workspace is created.");
     const payer=myAddr();
-    if(!payer)return fail("Wallet address not ready: disconnect, tap Connect & sign in securely again, approve in Albedo, then retry.");
+    if(!payer)return fail("Wallet address not ready: disconnect, tap Connect Wallet again, approve in Albedo, then retry.");
     if(!sdkAsset(asset))return fail(assetWarn(asset)+(mode==="demo"?" Demo Mode uses testnet XLM — choose XLM for demo.":""),"wsAsset");
     if(!SDK)return fail("Stellar tools did not load: check your connection, reload the page once, then tap Sign budget again.");
     const modeChoice=spaceCreationMode(createMode);
@@ -855,7 +709,7 @@ async function createWorkspace(btn){
 }
 async function reclaimBudget(ws,btn){
   if(!ws.budgetBalanceId)return toast("No funded budget escrow on this workspace.",true);
-  if(!mode)return toast("Connect & sign in securely first.",true);
+  if(!mode)return toast("Connect Wallet first.",true);
   const signer=myAddr();
   if(mode==="wallet"&&walletAddr!==ws.owner)return toast("Only the workspace creator "+shortAddr(ws.owner)+" can reclaim the budget. Connect that wallet.",true);
   const ok=await confirmTx("Confirm: reclaim workspace budget",[["Workspace",ws.name],["Budget",ws.budget+" XLM (testnet)"],["To",shortAddr(signer)],["Note","This claims the budget escrow back to your wallet. Locked task escrows are separate and unchanged."]]);
@@ -886,9 +740,9 @@ function rollbackInvite(ws,address,inviteId){
 async function deliverInviteToBackend(ws,invite,address){
   // v44: account sync is default. Sync the workspace first so the invite
   // carries a real workspace_id, then save invite + notification.
-  // Throws on failure — caller must show error/retry, never waiting for sign-in.
-  if(!backendConfigured())throw new Error("Sign-in is unavailable right now.");
-  if(!signedIn())throw new Error("Sign in securely first: verify your wallet once in Albedo, then retry the invite.");
+  // Throws on failure — caller must show error/retry, never invite not sent yet.
+  if(!backendConfigured())throw new Error("Sync is unavailable right now.");
+  if(!signedIn())throw new Error("Connect your wallet first, then retry the invite.");
   const synced=await syncWorkspaceRecords(ws,myAddr());
   if(synced?.workspaceBackendId)ws.backendId=synced.workspaceBackendId;
   const inv=await createInvite({client_id:invite.id,workspace_id:ws.backendId||null,workspace_name:ws.name,
@@ -925,8 +779,8 @@ async function pullBackendInvitesForMe(){
   return added;
 }
 async function autoBackendSync(reason){
-  // v44: existing waiting-signin invites sync automatically on wallet
-  // connect / Sign in securely — no manual Sync tap, no more waiting for sign-in.
+  // v44: existing pending invites sync automatically on wallet
+  // connect / Connect Wallet — no manual Sync tap, no more invite not sent yet.
   if(autoSyncRunning||!backendConfigured()||!signedIn()||mode!=="wallet")return;
   autoSyncRunning=true;
   try{
@@ -952,7 +806,7 @@ async function autoBackendSync(reason){
 async function addMember(ws,btn){
   const address=$("mAddr").value.trim(),name=$("mName").value.trim();
   const v=validateInviteTarget(address);if(!v.ok)return toast(v.error,true);
-  if(backendConfigured()&&!signedIn())return showSignInFirstModal(ws,v.wallet,name);
+  if(!myAddr()){toast("Connect your wallet first to send this invite.",true);showConnectModal();return}
   const done=busy(btn,backendConfigured()?"Sending invite…":"Locating wallet profile…");
   try{
     const profile=await lookupWalletProfile(v.wallet);
@@ -1018,8 +872,8 @@ function addTask(ws){
       pendingNote=" Invite is being sent — lock escrow after they accept.";
       deliverInviteToBackend(ws,inv.invite,freelancer)
         .then(()=>{toast("Invite sent — pending Agree for "+shortAddr(freelancer));render()})
-        .catch(e=>{toast("Invite NOT sent: "+friendlyError(e)+" Sign in securely, then tap Retry delivery in Members.",true);render()});
-    }else pendingNote=inv.ok?" Waiting for sign-in — invite not sent yet: invite saved in this browser only until backend is connected and synced, or that wallet connects here and Agrees. Lock escrow after they accept."
+        .catch(e=>{toast("Invite NOT sent: "+friendlyError(e)+" Connect Wallet, then tap Retry delivery in Members.",true);render()});
+    }else pendingNote=inv.ok?" Invite not sent yet — invite not sent yet: invite saved in this browser only until backend is connected and synced, or that wallet connects here and Agrees. Lock escrow after they accept."
       :" Note: "+inv.error;
   }
   ws.tasks.unshift(task);save();
@@ -1528,7 +1382,7 @@ function renderWalletHeader(){
     if(st.connected){
       connectBtn.outerHTML=walletPillHTML(st,"dashpill").replace('class="walletpill','id="connectBtn" class="walletpill');
     }else if(connectBtn.classList.contains("walletpill")){
-      connectBtn.outerHTML=`<button class="btn primary" id="connectBtn">${icon('shield')} Connect & sign in securely</button>`;
+      connectBtn.outerHTML=`<button class="btn primary" id="connectBtn">${icon('shield')} Connect Wallet</button>`;
       $("connectBtn").onclick=e=>showConnectModal(e.currentTarget);
     }
   }
@@ -1539,7 +1393,7 @@ function renderWalletHeader(){
   // Landing hero / CTA connect buttons reflect state too.
   document.querySelectorAll("[data-connect]").forEach(b=>{
     if(b.closest("#navWallet"))return;
-    b.innerHTML=st.connected?icon("check")+` ${esc(st.label)} — Open Dashboard`:icon("wallet")+" Connect & sign in securely";
+    b.innerHTML=st.connected?icon("check")+` ${esc(st.label)} — Open Dashboard`:icon("wallet")+" Connect Wallet";
     b.onclick=()=>{if(headerState(mode,myAddr()).connected)location.hash="#app";else showConnectModal(b)};
   });
   return st;
@@ -1567,7 +1421,7 @@ async function renderAccount(){
     const fb=$("forgetSessionBtn");if(fb)fb.onclick=()=>{clearWalletSession();render();toast("Saved session forgotten")};
     $("fundBtn").classList.add("hidden");return;
   }
-  if(!mode){el.innerHTML=reconnecting?"<b>Reconnecting wallet…</b><span>Checking your saved session — signing still happens in your wallet.</span>":"<b>Not connected</b><span>Connect & sign in securely or start Demo Mode</span>";$("modeLabel").textContent="Not connected — connect your wallet or start Demo Mode.";$("fundBtn").classList.add("hidden");return}
+  if(!mode){el.innerHTML=reconnecting?"<b>Reconnecting wallet…</b><span>Checking your saved session — signing still happens in your wallet.</span>":"<b>Not connected</b><span>Connect Wallet or start Demo Mode</span>";$("modeLabel").textContent="Not connected — connect your wallet or start Demo Mode.";$("fundBtn").classList.add("hidden");return}
   if(mode==="wallet"){
     $("modeLabel").textContent="Wallet Mode ("+(walletName||"Albedo")+") — you sign every transaction in your wallet.";
     el.innerHTML=`<b>Wallet connected</b><div class="sidewallet">${walletPillHTML(st)}${disconnectBtnHTML(st)}</div><button type="button" class="netpill netbtn sidenet" data-network-btn aria-haspopup="dialog"><span class="netdot"></span><span class="net-full">Stellar Testnet</span><span class="net-short">Testnet</span><span class="net-chev" aria-hidden="true">${icon('chevron')}</span></button><span>${esc(walletAddr)}</span><span id="bal">Balance: loading…</span>`;
@@ -1699,7 +1553,7 @@ function chatSection(ws){
   <p class="formnote">Private mini chat for people in <b>${esc(ws.name)}</b> only. Discuss the work, deliverables and revisions here. Deliverable submissions, revision requests and acceptances appear here as system messages. Support appeal chat is separate, in Appeals.</p>
   ${backendConfigured()&&signedIn()&&ws.backendId
     ?`<p class="formnote">${icon('check')} <b>Synced account:</b> chat syncs with realtime updates for members of this space.</p>`
-    :`<p class="formnote">${icon('alert')} <b>Honest MVP — Waiting for sign-in:</b> chat messages are saved on this device until you sign in securely — then they sync across devices. No fake realtime.</p>`}
+    :`<p class="formnote">${icon('alert')} <b>Chat sync:</b> connect your wallet and sync this space so messages sync across devices. No fake realtime.</p>`}
   <p class="formnote">In this space (accepted members only): ${accepted.length?accepted.map(m=>esc(m.name)+" ("+esc(shortAddr(m.address))+")").join(", "):"no accepted freelancers yet — invite by wallet address in Members; they join chat after they Agree."}${pendingInvites(ws).length?"<br>"+icon('clock')+" Pending invites (not in chat yet): "+pendingInvites(ws).map(m=>esc(m.name)+" ("+esc(shortAddr(m.address))+")").join(", "):""}</p>
   ${mePending?`<div class="note">${icon('bell')} <b>You have a pending invite to ${esc(ws.name)}.</b> Agree or Cancel in <a href="#app/notifications">Notifications</a> — chat opens after you agree.</div>`:""}
   <div class="chatlog" id="chatLog" aria-live="polite">
@@ -1815,18 +1669,18 @@ function renderDetail(){
   const chatHTML=chatSection(ws);
   const membersHTML=`
     <h3 class="txh">${icon('users')} Members — freelancers in this space</h3>
-    <p class="formnote">Invite by <b>wallet address only</b> — the address the freelancer used to register/connect. ${backendConfigured()?(signedIn()?"You are signed in: OrbitEscrow sends an Agree / Cancel invite to that wallet, on any phone.":"<b>Sign in to send invites across phones.</b> Tap Invite and we will guide you."):"<b>Waiting for sign-in:</b> the invite is saved in this browser only and is <b>not delivered</b> to another phone."} They are <b>pending</b> until they agree; only accepted members appear in chat and can be assigned/locked tasks. There is no invite link to send.</p>
+    <p class="formnote">Invite by <b>wallet address only</b> — the address the freelancer used to register/connect. ${backendConfigured()?(signedIn()?"Wallet connected: OrbitEscrow sends an Agree / Cancel invite to that wallet, on any phone.":"<b>Connect your wallet to send invites across phones.</b> Tap Invite and we will guide you."):"<b>Invite not sent yet:</b> the invite is saved in this browser only and is <b>not delivered</b> to another phone."} They are <b>pending</b> until they agree; only accepted members appear in chat and can be assigned/locked tasks. There is no invite link to send.</p>
     <h3 class="txh">${icon('check')} Accepted members (${acceptedMembers(ws).length})</h3>
     ${acceptedMembers(ws).length?`<div class="members">${acceptedMembers(ws).map(m=>{const mine=ws.tasks.filter(t=>t.freelancer===m.address);return`<div class="member">${avatarHTML(m.address,m.name)}<div><b>${esc(profileFor(m.address,m.name).name)}</b> <span class="badge claimed">accepted</span><br><span>${esc(shortAddr(m.address))}</span><br><span>${mine.length} task(s) assigned in ${esc(ws.name)}${mine.length?": "+mine.map(t=>esc(t.title)).join(", "):""}</span></div><span><a class="btn ghost small" href="#app/tasks">View tasks</a> <button class="btn ghost small" data-remove-member="${esc(m.address)}">Remove</button></span></div>`}).join("")}</div>`
       :`<div class="empty">No accepted freelancers yet. Invite your first freelancer by wallet address below.</div>`}
-    ${pendingInvites(ws).length?`<h3 class="txh">${icon('clock')} Pending invites (${pendingInvites(ws).length}) — ${pendingInvites(ws).some(m=>inviteDeliveryStatus(m).key==="sent")?"waiting for Agree / Cancel":"waiting for sign-in, not sent yet"}</h3>
+    ${pendingInvites(ws).length?`<h3 class="txh">${icon('clock')} Pending invites (${pendingInvites(ws).length}) — ${pendingInvites(ws).some(m=>inviteDeliveryStatus(m).key==="sent")?"waiting for Agree / Cancel":"invite not sent yet, not sent yet"}</h3>
     <div class="members">${pendingInvites(ws).map(m=>{const inv=(ws.invites||[]).find(i=>i.id===m.inviteId)||(ws.invites||[]).find(i=>i.inviteeWallet===m.address&&inviteStatus(i)==="pending");const delivery=inviteDeliveryStatus(m,inv);return`<div class="member invite-${delivery.key}">${avatarHTML(m.address,m.name)}<div><b>${esc(profileFor(m.address,m.name).name)}</b> <span class="badge ${delivery.key==="sent"?"claimed":"draft"}">${esc(delivery.badge)}</span><br><span>${esc(shortAddr(m.address))}</span><br><span>${m.profileFound?"Wallet profile found. ":"No profile yet — profile is created when they connect that wallet. "}<b>${esc(delivery.label)}.</b> ${esc(delivery.detail)}</span></div><span>${delivery.key!=="sent"?`<button class="btn ghost small" data-retry-invite="${esc(m.address)}">Retry delivery</button>`:""}<button class="btn ghost small" data-cancel-invite="${esc(m.address)}">Cancel invite</button></span></div>`}).join("")}</div>`:""}
     ${declinedInvites(ws).length?`<h3 class="txh">${icon('alert')} Declined invites (${declinedInvites(ws).length})</h3>
     <div class="members">${declinedInvites(ws).map(m=>`<div class="member">${avatarHTML(m.address,m.name)}<div><b>${esc(m.name)}</b> <span class="badge reclaimable">declined</span><br><span>${esc(shortAddr(m.address))} declined joining ${esc(ws.name)}.</span></div></div>`).join("")}</div>`:""}
     <label>Freelancer Stellar wallet address (G…) — the address they registered with</label><input id="mAddr" placeholder="G...">
     <label>Display name (optional — only needed if no wallet profile is found)</label><input id="mName" placeholder="e.g. Ada — Designer">
     <button class="btn primary formbtn" id="addMemberBtn">${icon('plus')} Invite by wallet address</button>
-    <p class="formnote">${backendConfigured()?(signedIn()?"Invites are sent to the freelancer's wallet. If sending fails, you will see an error and can retry.":"<b>Sign in to send invite across phones.</b> Tap Invite and we will guide you."):"<b>Waiting for sign-in:</b> invite saved in this browser only. Creator status is pending, not delivered."} Payment always goes to their own address.</p>
+    <p class="formnote">${backendConfigured()?(signedIn()?"Invites are sent to the freelancer's wallet. If sending fails, you will see an error and can retry.":"<b>Connect your wallet to send invite across phones.</b> Tap Invite and we will guide you."):"<b>Invite not sent yet:</b> invite saved in this browser only. Creator status is pending, not delivered."} Payment always goes to their own address.</p>
 
     `;
   const exampleCount=ws.tasks.filter(t=>t.templateDraft&&!t.balanceId&&!t.closedAs).length;
@@ -1874,7 +1728,7 @@ function renderDetail(){
     <label>Freelancer address</label><input id="impFreelancer" placeholder="G...">
     <label>Claim deadline</label><input id="impDeadline" type="datetime-local" value="${defaultDeadline(60)}">
     <button class="btn ghost formbtn" id="impBtn">Add escrow to this workspace</button>
-    <p class="formnote">Workspace records are saved on this device until you sign in to sync. The on-chain claimable balance is the source of truth — import by ID on any device.</p>`;
+    <p class="formnote">Workspace records are saved on this device until you connect your wallet to sync. The on-chain claimable balance is the source of truth — import by ID on any device.</p>`;
   $("wsDetail").innerHTML=spaceTabsHTML(ws,"Overview")+summaryHTML;$("wsMembers").innerHTML=spaceTabsHTML(ws,"Members")+membersHTML;$("wsTasks").innerHTML=spaceTabsHTML(ws,"Tasks")+tasksHTML;const wd=$("wsDeliverables");if(wd)wd.innerHTML=spaceTabsHTML(ws,"Deliverables")+deliverablesHTML;$("wsAppeals").innerHTML=spaceTabsHTML(ws,"Appeals")+appealsHTML;const wc=$("wsChat");if(wc)wc.innerHTML=spaceTabsHTML(ws,"Chat")+chatHTML;bindChat(ws);updateChatBadges(ws);
   const feePrev=()=>{const fb=platformFeeBreakdown($("tAmount").value,{...feeSettings,asset:assetOf(ws)});const bc=budgetCheck(ws,$("tAmount").value);$("feePreview").textContent=!bc.ok?(""+bc.error):fb.ok?`Budget remaining after this task: ${bc.remaining} ${assetOf(ws)}. Fee preview: agreed ${fb.amount} ${assetOf(ws)} + ${fb.lockFeePercent}% lock fee ${fb.lockFee} ${assetOf(ws)} = payer pays ${fb.payerPaysAtLock} ${assetOf(ws)} at lock; at claim ${fb.releaseFeePercent}% release fee ${fb.releaseFee} ${assetOf(ws)}, freelancer net ${fb.freelancerReceives} ${assetOf(ws)}. Total platform fee ${fb.totalFee} ${assetOf(ws)}.`:""};
   $("tAmount").oninput=feePrev;feePrev();
@@ -1933,7 +1787,7 @@ function renderDetail(){
   el.querySelectorAll("[data-ap-export]").forEach(b=>b.onclick=()=>copyText(appealPackText(ws,(ws.appeals||[]).find(a=>a.id===b.dataset.apExport)),"Appeal pack copied — send it to support"+(SUPPORT_CONTACT?" ("+SUPPORT_CONTACT+")":"")+""));
   $("addMemberBtn").onclick=e=>addMember(ws,e.currentTarget);
   el.querySelectorAll("[data-cancel-invite]").forEach(b=>b.onclick=()=>cancelInviteFlow(ws,b.dataset.cancelInvite));
-  document.querySelectorAll("[data-retry-invite]").forEach(b=>b.onclick=async()=>{const addr=b.dataset.retryInvite;const inv=(ws.invites||[]).find(i=>i.inviteeWallet===addr&&inviteStatus(i)==="pending");if(!inv)return toast("No pending invite to retry.",true);const done=busy(b,"Retrying…");try{await deliverInviteToBackend(ws,inv,addr);toast("Invite sent — pending Agree for "+shortAddr(addr))}catch(e){toast("Invite NOT sent: "+friendlyError(e)+" Retry again after Sign in securely.",true)}finally{done();render()}});
+  document.querySelectorAll("[data-retry-invite]").forEach(b=>b.onclick=async()=>{const addr=b.dataset.retryInvite;const inv=(ws.invites||[]).find(i=>i.inviteeWallet===addr&&inviteStatus(i)==="pending");if(!inv)return toast("No pending invite to retry.",true);const done=busy(b,"Retrying…");try{await deliverInviteToBackend(ws,inv,addr);toast("Invite sent — pending Agree for "+shortAddr(addr))}catch(e){toast("Invite NOT sent: "+friendlyError(e)+" Retry again after Connect Wallet.",true)}finally{done();render()}});
   $("addTaskBtn").onclick=()=>addTask(ws);
   const deb=$("deleteExamplesBtn");if(deb)deb.onclick=()=>deleteExampleTasks(ws);
   const eat=$("emptyAddTaskBtn");if(eat)eat.onclick=()=>{const f=$("addTaskForm");if(f)f.scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>$("tTitle")?.focus(),350)};
@@ -1971,7 +1825,7 @@ function renderActivity(){const el=$("activityList");if(!el)return;const feed=ac
   el.innerHTML=feed.length?feed.map(e=>`<div class="tx"><div><b>${icon(e.icon||"layers")} ${esc(e.label)}</b><br><span>${esc(e.detail||"")} · ${e.at?new Date(e.at).toLocaleString():""}</span></div>${e.hash?`<a href="${explorerTx(e.hash)}" target="_blank" rel="noopener">tx ${icon('external')}</a>`:""}</div>`).join("")
   :`<div class="empty">No activity yet.<br>Create a workspace, invite a freelancer, or lock a task.</div>`}
 document.addEventListener("click",e=>{const c=e.target.closest("[data-dash-link]");if(c)location.hash=dashHash(c.dataset.dashLink)});
-function render(){renderSignInBanner();bindInvitePopup();applyRoute();renderAccount();renderOverview();renderWsList();renderDetail();renderTxs();renderActivity();renderBackend();renderNotifications();renderAdmin();renderOnboarding();renderV48();setTimeout(maybeShowInvitePopup,350)}
+function render(){bindInvitePopup();applyRoute();renderAccount();renderOverview();renderWsList();renderDetail();renderTxs();renderActivity();renderBackend();renderNotifications();renderAdmin();renderOnboarding();renderV48();setTimeout(maybeShowInvitePopup,350)}
 
 /* ---------- v12: guided onboarding — small corner checklist, never blocks ---------- */
 let onboardSkipped=sessionStorage.getItem("orbit_onboard_skipped")==="1";
@@ -2088,21 +1942,21 @@ function saveLocalProfile(p){try{localStorage.setItem("orbit_profile_v14",JSON.s
 function renderBackend(){
   const el=$("backendPanel");if(!el)return;
   const st=backendModeLabel(backendConfigured(),signedIn());
-  const pill=$("backendModePill");if(pill)pill.textContent=st.mode==="backend"?"● Synced account":"● Waiting for sign-in";
+  const pill=$("backendModePill");if(pill)pill.textContent=st.mode==="backend"?"● Synced account":"● Invite not sent yet";
   const prof=localProfile(),me=myAddr(),backendReady=backendConfigured();
   const reminders=deadlineReminders(workspaces,nowUnix());
   el.innerHTML=`
     <section class="profile-sync-card" aria-label="Account sync status">
       <div><h3 class="txh">${icon('shield')} Account sync</h3>
-      <p class="formnote">${backendReady?(signedIn()?"Signed in securely — your profile, invites and spaces sync across your phones.":"Wallet connected, sign in to sync. Connecting Albedo normally signs you in securely in the same flow."):"Sync is unavailable right now. Your wallet and local records still work."}</p></div>
-      <span class="badge ${signedIn()?"claimed":"draft"}">${signedIn()?"Signed in securely":me?"Wallet connected, sign in to sync":"Not connected"}</span>
+      <p class="formnote">${backendReady?(signedIn()?"Wallet connected — your profile, invites and spaces sync across your phones.":"Connect your wallet — your address syncs profile, invites and spaces."):"Sync is unavailable right now. Your wallet and local records still work."}</p></div>
+      <span class="badge ${signedIn()?"claimed":"draft"}">${signedIn()?"Wallet connected":"Not connected"}</span>
     </section>
     ${reminders.length?`<div class="note">${icon('clock')} <b>Deadline reminders</b><br>${reminders.map(r=>esc(r.message)).join("<br>")}</div>`:""}
     <div class="kv"><span>Wallet</span><b>${me?esc(headerAddr(me)):"Not connected"}</b></div>
-    <p class="formnote">Your connected wallet address is your identity. Albedo may ask for your Albedo password when connecting/signing — that is enough. OrbitEscrow adds no extra password, KYC, or identity form. Sign in securely below is only a one-time wallet signature in Albedo so OrbitEscrow knows this session owns that address; there is no OrbitEscrow password field.</p>
+    <p class="formnote">Your connected wallet address is your identity. Albedo may ask for your Albedo password when connecting/signing — that is enough. OrbitEscrow adds no extra password, KYC, or identity form. Connecting your wallet is enough — no separate OrbitEscrow password.</p>
     <div class="kv"><span>Username</span><b>${prof?.username?"@"+esc(prof.username):"Not claimed yet"}</b></div>
     <h3 class="txh">${icon('user')} Your wallet profile</h3>
-    <div class="profilehead">${me?avatarHTML(me,myProfile?.displayName):""}<div><b>${me?esc(profileFor(me).name):"Connect wallet"}</b><br><span>${me?esc(shortAddr(me)):""} ${prof?.username?"· @"+esc(prof.username):""}</span><br><span>${backendConfigured()?(signedIn()?"Saved on backend, keyed by your Stellar address.":"Sign in with Albedo to create/load your synced profile."):"Profile saved in this browser until you sign in to sync."}</span></div></div>
+    <div class="profilehead">${me?avatarHTML(me,myProfile?.displayName):""}<div><b>${me?esc(profileFor(me).name):"Connect wallet"}</b><br><span>${me?esc(shortAddr(me)):""} ${prof?.username?"· @"+esc(prof.username):""}</span><br><span>${backendConfigured()?(signedIn()?"Saved on backend, keyed by your Stellar address.":"Connect your wallet to create/load your synced profile."):"Profile saved in this browser until you connect your wallet to sync."}</span></div></div>
     ${me?(()=>{const sum=profileSummary(workspaces,me);return`<div class="kv"><span>Spaces</span><b>${sum.spaces}</b></div><div class="kv"><span>Tasks assigned</span><b>${sum.tasksAssigned}</b></div><div class="kv"><span>Deliverables submitted</span><b>${sum.deliverables}</b></div><div class="kv"><span>Chat messages</span><b>${sum.chatMessages}</b></div>
     <div class="kv"><span>Profile created</span><b>${myProfile?.createdAt?new Date(myProfile.createdAt).toLocaleDateString():"On connect"}</b></div>
     <div class="kv"><span>Last seen</span><b>${myProfile?.lastSeenAt?new Date(myProfile.lastSeenAt).toLocaleString():"Now"}</b></div>`})():""}
@@ -2111,7 +1965,7 @@ function renderBackend(){
     <label>Profile picture</label>
     <label class="btn primary upload-avatar-btn" for="profAvatarFile">${icon('upload')} Upload profile picture</label>
     <input id="profAvatarFile" class="visually-hidden-file" type="file" accept="image/*">
-    <p class="formnote">Just upload a picture from your phone or computer. OrbitEscrow crops/resizes it to a square, then saves it ${backendConfigured()?"when you are signed in":"in this browser until you sign in to sync"}. It shows in Members, Chat, invites and “profile found”. No picture? Your initials show instead.</p></div></div>
+    <p class="formnote">Just upload a picture from your phone or computer. OrbitEscrow crops/resizes it to a square, then saves it ${backendConfigured()?"to your wallet profile":"in this browser until you connect your wallet to sync"}. It shows in Members, Chat, invites and “profile found”. No picture? Your initials show instead.</p></div></div>
     <label>Bio (optional)</label><textarea id="profBio" rows="2" placeholder="What do you do?">${esc(myProfile?.bio||"")}</textarea>
     <label>Role</label><select id="profRole">
       ${["both","owner","freelancer","support"].map(r=>`<option value="${r}" ${myProfile?.role===r?"selected":""}>${r==="both"?"Both — hire and freelance":r}</option>`).join("")}
@@ -2121,12 +1975,11 @@ function renderBackend(){
     <input id="usernameInput" placeholder="e.g. somto_dev" value="${esc(prof?.username||"")}">
     <div class="toolbtns">
       <button class="btn primary" data-v14="claim-username">Claim username</button>
-      <button class="btn ghost" data-v14="wallet-login">${icon('shield')} Sign in securely</button>
       <button class="btn ghost" data-v14="sync-push">${icon('upload')} Sync my spaces</button>
       <button class="btn ghost" data-v14="sync-pull">${icon('download')} Load my synced spaces</button>
     </div>
     <h3 class="txh">${icon('users')} Invite to a workspace</h3>
-    <p class="formnote">Invites are by <b>wallet address only</b> — no invite link. Open <a href="#app/members">Members</a>, enter the freelancer's Stellar address (the one they registered with). After you sign in securely, the invite is sent pending Agree on any phone. If delivery fails, you will see an error to retry.</p>`;
+    <p class="formnote">Invites are by <b>wallet address only</b> — no invite link. Open <a href="#app/members">Members</a>, enter the freelancer's Stellar address (the one they registered with). After you connect your wallet, the invite is sent pending Agree on any phone. If delivery fails, you will see an error to retry.</p>`;
   const pf=$("profAvatarFile");
   if(pf)pf.onchange=()=>{const f=pf.files?.[0];if(!f)return;
     if(!f.type.startsWith("image/"))return toast("Choose an image file for your profile picture.",true);
@@ -2141,18 +1994,18 @@ function renderBackend(){
 }
 // ---------- v48 audit · v47 owner Admin Dashboard ----------
 function isOwnerNow(){return isOwnerWallet(myAddr(),OWNER_WALLETS)}
-function updateAdminNav(){const show=isOwnerNow()||adminState.backendAdmin===true;document.querySelectorAll("[data-admin-nav]").forEach(el=>el.classList.toggle("hidden",!show))}
+function updateAdminNav(){const show=isOwnerNow();document.querySelectorAll("[data-admin-nav]").forEach(el=>el.classList.toggle("hidden",!show))}
 async function ensureAdminChecked(){
   const me=myAddr();updateAdminNav();
   if(!me||!signedIn()||adminState.checkedWallet===me)return;
   adminState.checkedWallet=me;
-  const r=await adminCheck();adminState.backendAdmin=r.isAdmin;updateAdminNav();
+  const r=await adminCheck();adminState.backendAdmin=isOwnerNow()?true:r.isAdmin;updateAdminNav();
   if(location.hash.includes("/admin"))renderAdmin();
 }
 async function loadAdminData(btn){
   if(adminState.loading)return;adminState.loading=true;const done=busy(btn,"Loading platform…");
   try{const r=await adminFetchAll();adminState.data=r.tables;adminState.errors=r.errors;
-    const chk=await adminCheck();adminState.backendAdmin=chk.isAdmin;
+    const chk=await adminCheck();adminState.backendAdmin=isOwnerNow()?true:chk.isAdmin;
     toast("Admin platform data loaded from backend.");
   }catch(e){toast("Admin load failed: "+e.message,true)}
   adminState.loading=false;done();renderAdmin();
@@ -2196,7 +2049,7 @@ function adminRowMeta(tab,r){
   return bits.join(" · ");
 }
 async function adminAction(action,table,id,fields,label){
-  if(!signedIn()||adminState.backendAdmin!==true)return toast("Backend admin session required. Run admin migration, Sign in securely as owner, then refresh Admin data.",true);
+  if(!isOwnerNow()&&adminState.backendAdmin!==true)return toast("Owner wallet required. Run admin migration, Connect Wallet as owner, then refresh Admin data.",true);
   try{
     if(table==="profiles")await adminUpdateByWallet(table,id,fields);else await adminUpdateRow(table,id,fields);
     await adminAudit(myAddr(),action,table,id,fields).catch(()=>{});
@@ -2207,7 +2060,7 @@ function renderAdmin(){
   const el=$("adminPanel");if(!el)return;updateAdminNav();ensureAdminChecked();
   const access=adminAccessState({wallet:myAddr(),owners:OWNER_WALLETS,backendSession:signedIn(),backendAdmin:adminState.backendAdmin});
   if(access.reason==="denied"||access.reason==="connect"){
-    el.innerHTML=`<div class="panel admin-denied"><div class="admin-ic">${icon('shield')}</div><h3>${access.reason==="denied"?"Access denied — owner only":"Owner Admin"}</h3><p class="lead">${esc(access.label)}</p><p class="formnote">Admin nav is hidden for non-owner wallets. Security is not the hidden button: backend Row Level Security (<b>public.admin_users</b> + <b>public.is_admin()</b>) decides who can read or change platform data. Service-role keys are never in the browser.</p><a class="btn primary" href="#app/profile">${icon('wallet')} Connect / Sign in securely</a></div>`;return;
+    el.innerHTML=`<div class="panel admin-denied"><div class="admin-ic">${icon('shield')}</div><h3>${access.reason==="denied"?"Access denied — owner only":"Owner Admin"}</h3><p class="lead">${esc(access.label)}</p><p class="formnote">Admin nav is hidden for non-owner wallets. Hackathon MVP note: connected-wallet identity uses anon backend policies and does not cryptographically prove wallet ownership; signed wallet auth + member-only RLS return after the hackathon before mainnet. Service-role keys are never in the browser.</p><a class="btn primary" href="#app/profile">${icon('wallet')} Connect Wallet</a></div>`;return;
   }
   const t=adminTables(),m=adminMetrics(t),live=!!adminState.data;
   const tabs=ADMIN_TABS.map(([id,ic,label])=>`<button type="button" class="admin-tab ${adminState.tab===id?"active":""}" data-admin-tab="${id}"><span class="admin-tab-ic">${icon(ic)}</span><span>${label}</span></button>`).join("");
@@ -2215,13 +2068,13 @@ function renderAdmin(){
   if(adminState.tab==="overview"){
     const cards=[["users","Users / profiles",m.users,"users"],["folder","Spaces",m.spaces,"spaces"],["users","Members pending",m.membersPending,"users"],["check","Members accepted",m.membersAccepted,"spaces"],["receipt","Tasks",m.tasks,"tasks"],["lock","Escrows locked",m.locked+" XLM","tasks"],["coins","Claimed",m.claimed+" XLM","tasks"],["undo","Reclaimable",m.reclaimable+" XLM","tasks"],["banknote","Fee revenue",m.fees+" XLM","settings"],["package","Deliverables",m.deliverables,"deliverables"],["scale","Appeals open",m.appealsOpen,"appeals"],["chat","Chat messages",m.chatMessages,"system"]];
     body=`<div class="admin-grid">${cards.map(([ic,label,val,tab])=>`<button type="button" class="admin-card" data-admin-tab="${tab}"><span class="admin-ic">${icon(ic)}</span><span class="admin-card-label">${label}</span><b>${esc(val)}</b></button>`).join("")}</div>
-    <div class="panel"><h3>${icon('shield')} Control centre</h3><p class="formnote">${live?"Account sync data loaded under admin RLS.":"Local preview from this browser until you load backend data. No fake platform numbers."} ${esc(access.label)}</p><div class="toolbtns"><button class="btn primary" id="adminLoadBtn">${icon('refresh')} Load live platform data</button><a class="btn ghost" href="#app/profile">${icon('wallet')} Sign in securely</a></div></div>`;
+    <div class="panel"><h3>${icon('shield')} Control centre</h3><p class="formnote">${live?"Account sync data loaded under admin RLS.":"Local preview from this browser until you load backend data. No fake platform numbers."} ${esc(access.label)}</p><div class="toolbtns"><button class="btn primary" id="adminLoadBtn">${icon('refresh')} Load live platform data</button><a class="btn ghost" href="#app/profile">${icon('wallet')} Connect Wallet</a></div></div>`;
   }else if(adminState.tab==="system"){
     const errs=Object.entries(adminState.errors||{});
     body=`<div class="panel"><h3>${icon('wrench')} Backend health</h3>
       <div class="kv"><span>Backend</span><b>${backendConfigured()?"Configured":"Not configured"}</b></div>
-      <div class="kv"><span>Session</span><b>${signedIn()?"Signed in":"Sign in securely needed"}</b></div>
-      <div class="kv"><span>Admin role</span><b>${adminState.backendAdmin===true?"Admin confirmed by backend":adminState.backendAdmin===false?"Not in admin_users yet":"Not checked yet"}</b></div>
+      <div class="kv"><span>Session</span><b>${signedIn()?"Wallet connected":"Connect Wallet needed"}</b></div>
+      <div class="kv"><span>Admin role</span><b>${adminState.backendAdmin===true?"Owner wallet connected":adminState.backendAdmin===false?"Owner wallet not recognised":"Not checked yet"}</b></div>
       <div class="kv"><span>Data source</span><b>${live?"Live Supabase (admin RLS)":"Local preview"}</b></div>
       ${errs.length?`<div class="note">${icon('alert')} <b>Table errors</b><br>${errs.map(([k,v])=>esc(k)+": "+esc(v)).join("<br>")}</div>`:`<p class="formnote">No table errors reported${live?"":" yet — load live data to check"}.</p>`}
       <div class="toolbtns"><button class="btn primary" id="adminLoadBtn">${icon('refresh')} Refresh backend health</button></div>
@@ -2284,7 +2137,7 @@ function renderAdmin(){
       if(note)adminAction(action,table,id,{status:"resolved",resolution:note,resolved_at:new Date().toISOString(),resolved_by:myAddr()},"Appeal resolution recorded");
     }});
   const save=$("adminSaveSettings");if(save)save.onclick=async()=>{
-    if(!signedIn()||adminState.backendAdmin!==true)return toast("Backend admin session required to save settings.",true);
+    if(!isOwnerNow()&&adminState.backendAdmin!==true)return toast("Owner wallet required to save settings.",true);
     const flags={};el.querySelectorAll("[data-admin-flag]").forEach(c=>flags[c.dataset.adminFlag]=c.checked);
     const newFees=normalizeFeeSettings({enabled:$("adminFeeEnabled").checked,lockFeePercent:Number($("adminLockFee").value),releaseFeePercent:Number($("adminReleaseFee").value),feeWallet:$("adminFeeWallet").value.trim(),minFee:Number($("adminMinFee").value),maxFee:Number($("adminMaxFee").value)});
     if(!isStellarAddress(newFees.feeWallet))return toast("Enter a valid platform fee wallet address.",true);
@@ -2312,7 +2165,7 @@ function renderNotifications(){
   const list=notificationList(workspaces,nowUnix(),30,myAddr());
   el.innerHTML=(list.length?list.map(n=>`<div class="tx"><div><b>${icon(n.icon||"bell")} ${esc(n.title)}</b><br><span>${esc(n.body)}</span>${n.kind==="workspace-invite"?`<div class="actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn primary small" data-invite-agree="${esc(n.workspaceId)}|${esc(n.inviteeWallet)}">${icon('check')} Agree — join ${esc(n.workspaceName)}</button><button class="btn ghost small" data-invite-cancel="${esc(n.workspaceId)}|${esc(n.inviteeWallet)}">Cancel</button></div>`:""}</div></div>`).join("")
     :`<div class="empty">No notifications.<br>Workspace invites (Agree / Cancel), deadline, appeal, settlement and rating alerts appear here.</div>`)
-    +`<p class="formnote">${backendConfigured()?"Synced account: invites/notifications sync by wallet address.":"<b>Waiting for sign-in:</b> sign in securely so invites arrive across different phones."}</p>`;
+    +`<p class="formnote">${backendConfigured()?"Synced account: invites/notifications sync by wallet address.":"<b>Invite not sent yet:</b> connect your wallet so invites arrive across different phones."}</p>`;
   el.querySelectorAll("[data-invite-agree]").forEach(b=>b.onclick=()=>{const[wsId,addr]=b.dataset.inviteAgree.split("|");respondInviteFlow(wsId,addr,true)});
   el.querySelectorAll("[data-invite-cancel]").forEach(b=>b.onclick=()=>{const[wsId,addr]=b.dataset.inviteCancel.split("|");respondInviteFlow(wsId,addr,false)});
 }
@@ -2363,20 +2216,13 @@ async function backendSaveFlow(btn){
   const done=busy(btn,"Testing + saving…");setBackendWizardStatus("Testing before saving…");
   try{const r=await testBackendConnection(v.url,v.anonKey);
     saveBackendConfig(v.url,v.anonKey,{tested:true});
-    toast(r.schemaReady?"Backend connected and saved in this browser. Now Sign in securely — invites then deliver automatically.":r.message,!r.schemaReady);
+    toast(r.schemaReady?"Backend connected and saved in this browser. Invites deliver by connected wallet address.":r.message,!r.schemaReady);
     render();
   }catch(e){setBackendWizardStatus(friendlyError(e),true);toast(friendlyError(e),true)}
   finally{done()}
 }
 function backendClearFlow(){
   clearBackendConfig();toast("Wizard override cleared. OrbitEscrow is back on the live default backend (config.js) for every phone; local records were not deleted.");render();
-}
-async function walletSignatureLogin(btn){
-  const me=myAddr();if(!me)return toast("Connect your wallet first, then sign in.",true);
-  if(mode==="demo")return toast("Demo Mode has no real wallet to sign with. Connect a wallet for signature login.",true);
-  if(!backendConfigured())return toast("Sync is unavailable right now. Your wallet connection still works; please try again shortly or contact Support.",true);
-  if(signedIn())return toast("Already signed in securely: "+shortAddr(me));
-  showCompleteSignInModal(); // prefetches nonce; Approve tap opens Albedo inside the gesture
 }
 async function saveProfileFlow(btn){
   if(mode==="wallet"&&!requireSignedIn("save your profile",()=>saveProfileFlow(btn)))return;
@@ -2396,8 +2242,8 @@ async function saveProfileFlow(btn){
     }catch(e){toast("Saved on this device. Sync failed: "+friendlyError(e),true)}
     finally{done();render()}
   }else{
-    toast(backendConfigured()?"Profile saved on this device. Sign in securely to sync it."
-      :"Profile saved in this browser. Sign in to sync it across devices.");
+    toast(backendConfigured()?"Profile saved on this device. Connect your wallet to sync it."
+      :"Profile saved in this browser. Connect your wallet to sync it across devices.");
     render();
   }
 }
@@ -2407,7 +2253,7 @@ async function claimUsernameFlow(btn){
   if(!v.ok)return toast(v.error,true);
   if(!backendConfigured()){
     saveLocalProfile({username:v.username,wallet:me,local:true});
-    toast("Username @"+v.username+" saved locally. Sign in to sync it across devices.");
+    toast("Username @"+v.username+" saved locally. Connect your wallet to sync it across devices.");
     render();return;
   }
   const done=busy(btn,"Claiming…");
@@ -2421,7 +2267,7 @@ async function claimUsernameFlow(btn){
 }
 async function syncPush(btn){
   if(!backendConfigured())return toast("Sync is unavailable right now. Please try again shortly or contact Support.",true);
-  if(!signedIn())return toast("Sign in securely first: verify your wallet once in Albedo, then sync.",true);
+  if(!signedIn())return toast("Connect your wallet first, then sync.",true);
   const done=busy(btn,"Syncing…");
   try{for(const ws of workspaces.filter(w=>!isDemoWs(w))){
       const localPending=pendingInvites(ws).filter(m=>inviteDeliveryStatus(m).key==="local-pending");
@@ -2430,12 +2276,12 @@ async function syncPush(btn){
         await postNotification({wallet_address:m.address,sender_wallet:myAddr(),kind:"workspace-invite",title:"Workspace invite",
           body:senderName()+" wants to add you to "+ws.name+". Agree or Cancel?"}).catch(()=>{});}
     }
-    save();toast("Workspaces synced. Invites are sent — pending Agree. No more waiting for sign-in.");
+    save();toast("Workspaces synced. Invites are sent — pending Agree. ");
   }catch(e){toast(friendlyError(e),true)}finally{done();render()}
 }
 async function syncPull(btn){
   if(!backendConfigured())return toast("Sync is unavailable right now. Please try again shortly or contact Support.",true);
-  if(!signedIn())return toast("Sign in securely first: verify your wallet once in Albedo, then load.",true);
+  if(!signedIn())return toast("Connect your wallet first, then load.",true);
   const done=busy(btn,"Pulling…");
   try{
     const rows=await pullWorkspaces();
@@ -2471,7 +2317,6 @@ document.addEventListener("click",async e=>{
   if(v14){const a=v14.dataset.v14;
     if(a==="claim-username")claimUsernameFlow(v14);
     if(a==="save-profile")saveProfileFlow(v14);
-    if(a==="wallet-login")walletSignatureLogin(v14);
     if(a==="sync-push")syncPush(v14);
     if(a==="sync-pull")syncPull(v14);
     if(a==="backend-test")backendTestFlow(v14);
@@ -2501,7 +2346,7 @@ async function homeFaucet(btn){
   const input=$("faucetAddr"),status=$("faucetStatus");
   const addr=(input?.value||"").trim()||myAddr()||"";
   if(input&&addr)input.value=addr;
-  if(!isStellarAddress(addr)){if(status)status.innerHTML="Enter a valid Stellar address first — it starts with <b>G</b> and is 56 characters. Connect & sign in securely to prefill yours.";input?.focus();return}
+  if(!isStellarAddress(addr)){if(status)status.innerHTML="Enter a valid Stellar address first — it starts with <b>G</b> and is 56 characters. Connect Wallet to prefill yours.";input?.focus();return}
   const done=busy(btn,"Funding…");
   if(status)status.textContent="Asking Friendbot for free testnet XLM…";
   try{
@@ -2542,7 +2387,7 @@ function renderV48(){
     <div id="v48Tickets" class="txs"></div>
     <div class="toolbtns"><button class="btn ghost" id="v48ExportBtn">${icon('download')} Export my data (JSON)</button>
     <button class="btn ghost" id="v48DeleteReqBtn">Account deletion request</button></div>
-    <p class="formnote"><b>Lost device?</b> Reconnect the same Albedo wallet, sign in securely, import escrow by balance ID. OrbitEscrow cannot recover keys/Albedo password. Never share recovery phrase.</p>`;
+    <p class="formnote"><b>Lost device?</b> Reconnect the same Albedo wallet and import escrow by balance ID. OrbitEscrow cannot recover keys/Albedo password. Never share recovery phrase.</p>`;
     settings.parentNode.insertBefore(d,settings.nextSibling);
     const renderTickets=()=>{const list=JSON.parse(localStorage.getItem("orbit_tickets_v48")||"[]");document.getElementById("v48Tickets").innerHTML=list.length?list.map(t=>`<div class="tx"><div><b>${esc(t.subject)}</b><br><span>${esc(t.id)} · ${esc(t.status)} · ${new Date(t.createdAt).toLocaleString()}</span></div></div>`).join(""):`<div class="empty">No support tickets yet.</div>`};
     renderTickets();
