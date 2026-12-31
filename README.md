@@ -558,10 +558,10 @@ sign-in. Success is still claimed only after server signature verification.
 
 ## v58 — Wallet page, OrbitEscrow faucet, fee allocation
 
-- **Wallet (bottom nav):** normal users see 5 items — Dashboard, Spaces, Wallet, Alerts, Profile. Owner sees 6 (+ Admin). Wallet is an Albedo frontend inside OrbitEscrow: XLM/USDC balances, receive/deposit (copy + QR), send USDC/XLM (recipient, amount, memo, fee preview, Confirm & sign in Albedo via direct tx intent), USDC trustline, Friendbot, OrbitEscrow faucet, Circle faucet backup, address book, history/receipts with explorer links.
+- **Wallet (bottom nav):** normal users see 5 items — Dashboard, Spaces, Wallet, Alerts, Profile. Owner sees 6 (+ Admin). Wallet is an Albedo frontend inside OrbitEscrow: XLM/USDC balances, receive/deposit (copy + QR), send USDC/XLM (recipient, amount, memo, fee preview, Confirm & sign in Albedo via direct tx intent), USDC trustline, Friendbot XLM, USDC trustline, Circle USDC faucet, address book, history/receipts with explorer links.
 - **Custody:** OrbitEscrow holds no funds. Wallet money stays in the user's Albedo account; escrow locks on Stellar in a claimable balance; plain wallet sends go wallet-to-wallet signed by the user.
 - **Network switch:** one config drives Horizon, passphrase, USDC issuer, explorer and faucet visibility for Testnet/Mainnet. Same Wallet UI both networks. Mainnet send is locked until testnet proof + owner approval (`MAINNET_SEND_ENABLED=false`); faucets are testnet-only.
-- **OrbitEscrow faucet:** claim 1–5 test USDC after the platform's existing USDC-trustline step. It distributes from a funded treasury wallet — it cannot mint Circle USDC. Treasury signer secret lives only in the `orbit-faucet` Edge Function env (`FAUCET_TREASURY_SECRET`); limits: once per wallet per 24h, IP/device caps, daily cap. Until treasury secret/funding is configured, UI honestly shows setup-pending + Circle backup — no fake claim success. See `supabase-migration-v58-wallet-faucet.sql` and `supabase-functions-orbit-faucet.ts`.
+- **Test funds (v61):** Friendbot for test XLM, add the USDC trustline, then Circle faucet for test USDC (choose USDC + Stellar Testnet), then Refresh. The earlier OrbitEscrow 1–5 faucet is not ready and is removed from the user Wallet/Deposit UI; backend/admin code remains hidden for a future owner-approved launch.
 - **Business model / fees:** platform fee 0.5% on locking + 0.5% on releasing = 1% total, in the workspace asset, shown before signing, paid inside the same signed transaction to the **admin fee wallet** `GAI32G4X6OLEZBLKOLL2ITMNLYHTOKT4ZTOHQAIXYOWTKTPNBSLPFIWE`, shown on receipts, and reported by asset (USDC/XLM) in Admin → Settings & Fees. Non-custodial, no hidden fees.
 
 
@@ -573,3 +573,7 @@ Professional wallet hierarchy: balance hero, Receive/Send/Faucet/Trustline quick
 Wallet redesigned from owner inspiration: black Main screen, total balance card with eye toggle and network pill, Deposit/Faucet/Send action cards, My assets USDC/XLM rows, minimal words. Forms open only after action tap; details live in Settings. Mainnet send remains locked; fees still allocate to admin wallet.
 
 Wallet Swap (v60): USDC↔XLM via Stellar DEX path payment. Live Horizon strict-send quote shows estimated/minimum receive, rate, slippage and network fee before Albedo signing; no liquidity = honest failure, no fake quote. Mainnet swap locked until approval.
+
+
+## v61 — Circle/Friendbot faucet route (31 Dec 2026)
+Wallet Deposit test funds: Friendbot XLM → USDC trustline → Circle faucet USDC (Stellar Testnet) → Refresh. OrbitEscrow 1–5 faucet claim UI removed until ready; no setup-pending promise to users.

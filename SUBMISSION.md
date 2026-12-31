@@ -273,7 +273,7 @@ Header button is short “Connect Wallet” only (no long sign-in text overlappi
 
 ## v58 update — Wallet, faucet, professional fee model
 
-OrbitEscrow now includes a Wallet page (bottom nav: Dashboard, Spaces, Wallet, Alerts, Profile; owner also sees Admin) — an Albedo frontend inside the platform: balances, receive/deposit with QR, send USDC/XLM signed in Albedo, USDC trustline, Friendbot + OrbitEscrow 1–5 test USDC faucet (after trustline, treasury-funded, Circle backup), address book and history. OrbitEscrow holds no funds: wallet money stays in the user's Albedo account and escrow locks on Stellar in a claimable balance. Testnet/Mainnet share one config switch (Horizon/passphrase/issuer/explorer/faucets); mainnet send stays locked until testnet proof + owner approval. Business model: 0.5% lock fee + 0.5% release fee = 1% total, shown before signing, allocated to the admin fee wallet in the same signed transaction, receipted, and reported by asset in the owner Admin dashboard.
+OrbitEscrow now includes a Wallet page (bottom nav: Dashboard, Spaces, Wallet, Alerts, Profile; owner also sees Admin) — an Albedo frontend inside the platform: balances, receive/deposit with QR, send USDC/XLM signed in Albedo, USDC trustline, Friendbot XLM + USDC trustline + Circle USDC faucet, address book and history. OrbitEscrow holds no funds: wallet money stays in the user's Albedo account and escrow locks on Stellar in a claimable balance. Testnet/Mainnet share one config switch (Horizon/passphrase/issuer/explorer/faucets); mainnet send stays locked until testnet proof + owner approval. Business model: 0.5% lock fee + 0.5% release fee = 1% total, shown before signing, allocated to the admin fee wallet in the same signed transaction, receipted, and reported by asset in the owner Admin dashboard.
 
 
 ## v59 Wallet redesign
@@ -284,3 +284,7 @@ Professional wallet hierarchy: balance hero, Receive/Send/Faucet/Trustline quick
 Wallet redesigned from owner inspiration: black Main screen, total balance card with eye toggle and network pill, Deposit/Faucet/Send action cards, My assets USDC/XLM rows, minimal words. Forms open only after action tap; details live in Settings. Mainnet send remains locked; fees still allocate to admin wallet.
 
 Wallet Swap (v60): USDC↔XLM via Stellar DEX path payment. Live Horizon strict-send quote shows estimated/minimum receive, rate, slippage and network fee before Albedo signing; no liquidity = honest failure, no fake quote. Mainnet swap locked until approval.
+
+
+## v61 — Circle/Friendbot faucet route (31 Dec 2026)
+Wallet Deposit test funds: Friendbot XLM → USDC trustline → Circle faucet USDC (Stellar Testnet) → Refresh. OrbitEscrow 1–5 faucet claim UI removed until ready; no setup-pending promise to users.
