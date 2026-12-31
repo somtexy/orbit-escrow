@@ -1,9 +1,9 @@
-// OrbitEscrow v64 backend client (Supabase REST/Auth, no SDK dependency).
+// OrbitEscrow v65 backend client (Supabase REST/Auth, no SDK dependency).
 // v44: Backend Mode by default — config.js ships the live orbitescrow
 // Supabase URL + anon public key for every phone. The in-app Backend
 // Owner Admin System connection setup can override it in one browser. Normal users never see setup fields.
 // NEVER save a service_role / secret key in the browser.
-import { SUPABASE_URL as DEFAULT_SUPABASE_URL, SUPABASE_ANON_KEY as DEFAULT_SUPABASE_ANON_KEY } from "./config.js?v=64";
+import { SUPABASE_URL as DEFAULT_SUPABASE_URL, SUPABASE_ANON_KEY as DEFAULT_SUPABASE_ANON_KEY } from "./config.js?v=65";
 
 export const BACKEND_CONFIG_KEY = "orbit_backend_config_v43";
 function readSavedBackendConfig(){
@@ -118,6 +118,117 @@ export const hasSession = (wallet) => {
   return true;
 };
 
+
+// ---------- v65 legacy-schema alias layer ----------
+// Live tables predate the canonical schema and carry legacy alias
+// columns, some NOT NULL (invites.from_wallet, Chinonso 2026-12-31).
+// Payloads fill EVERY known alias non-null; if a given schema lacks an
+// alias column, PostgREST names it and restWrite strips + retries, so
+// the aliases that DO exist (e.g. from_wallet) are still filled.
+export function plainDbError(raw, code) {
+  const m = String(raw || "");
+  if (/ON CONFLICT|unique or exclusion constraint|duplicate key|violates unique/i.test(m) || code === "42P10" || code === "23505")
+    return "That record already exists or the space sync hit a conflict — nothing was duplicated.";
+  if (/permission denied|row-level security/i.test(m) || code === "42501")
+    return "Sync permission was refused. Connect Wallet again, then retry.";
+  if (/null value in column|violates not-null|foreign key constraint|invalid input syntax/i.test(m)
+      || ["23502","23503","22P02"].includes(code))
+    return "Space sync hit a record problem — nothing was duplicated.";
+  if (/does not exist|Could not find|schema cache/i.test(m) || /^PGRST/.test(code || "") || code === "42703" || code === "42P01")
+    return "Sync is temporarily unavailable. Please retry in a moment.";
+  if (/Supabase \d/i.test(m)) return "Sync is temporarily unavailable. Please retry in a moment.";
+  return m;
+}
+export const unknownColumnOf = e => {
+  const m = String(e?.rawMessage || e?.message || "");
+  const a = m.match(/Could not find the '([a-zA-Z0-9_]+)' column/i);
+  if (a) return a[1];
+  const b = m.match(/column (?:[a-zA-Z0-9_]+\.)?"?([a-zA-Z0-9_]+)"? (?:of relation "[^"]+" )?does not exist/i);
+  return b ? b[1] : null;
+};
+const firstOf = (...vals) => vals.find(v => v !== null && v !== undefined && v !== "") ?? null;
+const fillAliases = (out, cols, value) => { if (value !== null && value !== undefined)
+  for (const c of cols) if (out[c] === null || out[c] === undefined) out[c] = value; return out; };
+
+export function invitePayload(invite = {}) {
+  const sender = firstOf(invite.invited_by, invite.from_wallet, invite.inviter_wallet,
+    invite.sender_wallet, invite.creator_wallet, invite.created_by, invite.inviter);
+  const recipient = firstOf(invite.invitee_wallet, invite.to_wallet, invite.invited_wallet,
+    invite.freelancer_wallet, invite.recipient_wallet, invite.wallet, invite.invitee, invite.address);
+  const wsId = firstOf(invite.workspace_id, invite.space_id, invite.group_id);
+  const wsClient = firstOf(invite.workspace_client_id, invite.client_workspace_id, invite.workspace_client);
+  const wsName = firstOf(invite.workspace_name, invite.space_name, invite.group_name);
+  const senderName = firstOf(invite.invited_by_name, invite.from_name, invite.inviter_name,
+    invite.sender_name, invite.creator_name) || "OrbitEscrow user";
+  const recipientName = firstOf(invite.invitee_name, invite.to_name, invite.recipient_name,
+    invite.freelancer_name) || "Freelancer";
+  const out = { ...invite };
+  fillAliases(out, ["invited_by","from_wallet","inviter_wallet","sender_wallet","creator_wallet","created_by","inviter"], sender);
+  fillAliases(out, ["invitee_wallet","to_wallet","invited_wallet","freelancer_wallet","recipient_wallet","wallet","invitee","address"], recipient);
+  fillAliases(out, ["workspace_id","space_id","group_id"], wsId);
+  fillAliases(out, ["workspace_client_id","client_workspace_id"], wsClient || wsId);
+  fillAliases(out, ["workspace_name","space_name","group_name"], wsName);
+  fillAliases(out, ["invited_by_name","from_name","inviter_name","sender_name","creator_name"], senderName);
+  fillAliases(out, ["invitee_name","to_name","recipient_name","freelancer_name"], recipientName);
+  if (!out.status) out.status = "pending";
+  if (!out.role) out.role = "freelancer";
+  if (!out.expires_at && !out.expiresAt)
+    out.expires_at = new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString();
+  return out;
+}
+export function workspacePayload(ws = {}, ownerWallet) {
+  const owner = firstOf(ownerWallet, ws.owner_wallet, ws.owner, ws.owner_address,
+    ws.creator_wallet, ws.created_by, ws.wallet, ws.from_wallet);
+  const name = firstOf(ws.name, ws.title, ws.workspace_name, ws.space_name);
+  const out = { client_id: ws.id || ws.client_id || null, name,
+    description: ws.description || "", archived: !!ws.archived,
+    close_proposal: ws.closeProposal ?? ws.close_proposal ?? null,
+    cs_close_decision: ws.csCloseDecision ?? ws.cs_close_decision ?? null,
+    updated_at: new Date().toISOString() };
+  fillAliases(out, ["owner_wallet","owner","owner_address","creator_wallet","created_by","wallet","from_wallet"], owner);
+  fillAliases(out, ["name","title","workspace_name","space_name"], name);
+  return out;
+}
+export function memberPayload(m = {}, workspaceId, ownerWallet) {
+  const wallet = firstOf(m.address, m.wallet_address, m.wallet, m.member_wallet,
+    m.freelancer_wallet, m.to_wallet, m.invitee_wallet);
+  const inviter = firstOf(m.invitedBy, m.invited_by, m.from_wallet, m.inviter_wallet,
+    m.sender_wallet, ownerWallet, wallet);
+  const name = firstOf(m.name, m.display_name, m.username) || "Member";
+  const out = { workspace_id: workspaceId, role: m.role || "freelancer",
+    status: m.status === "pending" ? "invited"
+      : m.status === "declined" || m.status === "cancelled" ? "removed"
+      : m.status || "active" };
+  fillAliases(out, ["workspace_id","space_id","group_id"], workspaceId);
+  fillAliases(out, ["wallet_address","wallet","member_wallet","freelancer_wallet","to_wallet","invitee_wallet","address"], wallet);
+  fillAliases(out, ["invited_by","from_wallet","inviter_wallet","sender_wallet","creator_wallet","created_by"], inviter);
+  fillAliases(out, ["display_name","name","username"], name);
+  return out;
+}
+export function notificationPayload(n = {}) {
+  const recipient = firstOf(n.wallet_address, n.to_wallet, n.recipient_wallet,
+    n.wallet, n.address, n.user_wallet);
+  const sender = firstOf(n.sender_wallet, n.from_wallet, n.sender, n.created_by, recipient);
+  const out = { ...n, kind: n.kind || n.type || "workspace-invite",
+    title: n.title || "Workspace invite", body: n.body || n.message || "" };
+  fillAliases(out, ["wallet_address","to_wallet","recipient_wallet","wallet","address","user_wallet"], recipient);
+  fillAliases(out, ["sender_wallet","from_wallet","sender","created_by"], sender);
+  fillAliases(out, ["kind","type","category"], out.kind);
+  fillAliases(out, ["body","message","detail"], out.body);
+  return out;
+}
+export function profilePayload(walletAddress, displayName, username) {
+  const wallet = firstOf(walletAddress);
+  const name = firstOf(displayName) || "OrbitEscrow user";
+  const user = firstOf(username) || (wallet ? "wallet_" + wallet.slice(1, 9).toLowerCase() : null);
+  const out = { role: "both", last_seen_at: new Date().toISOString(),
+    updated_at: new Date().toISOString() };
+  fillAliases(out, ["wallet_address","wallet","address","user_wallet"], wallet);
+  fillAliases(out, ["display_name","name"], name);
+  fillAliases(out, ["username","handle"], user);
+  return out;
+}
+
 async function rest(path, { method = "GET", body, prefer } = {}) {
   if (!backendConfigured()) throw new Error("Backend not configured (Local Mode). See BACKEND-SETUP.md.");
   const r = await fetch(backendUrl().replace(/\/$/, "") + "/rest/v1/" + path, {
@@ -132,11 +243,33 @@ async function rest(path, { method = "GET", body, prefer } = {}) {
   });
   const text = await r.text();
   let data = null; try { data = text ? JSON.parse(text) : null; } catch (e) {}
-  if (!r.ok) { const err = new Error((data && (data.message || data.hint)) || ("Supabase " + r.status));
-    err.code = data && data.code; err.status = r.status; throw err; }
+  if (!r.ok) {
+    const raw = (data && (data.message || data.hint)) || ("Supabase " + r.status);
+    // v65: plain user errors at the source — raw DB wording is kept only
+    // on err.rawMessage/err.details for internal retry logic, never shown.
+    const err = new Error(plainDbError(raw, data && data.code));
+    err.code = data && data.code; err.status = r.status;
+    err.rawMessage = raw; err.details = data && data.details; err.hint = data && data.hint;
+    throw err; }
   return data;
 }
 
+
+
+// Write with legacy-alias tolerance: strip columns this schema does not
+// have (named by PostgREST) and retry, keeping every alias that exists.
+async function restWrite(path, opts = {}) {
+  let body = opts.body ? { ...opts.body } : opts.body;
+  for (let i = 0; i < 48; i++) {
+    try { return await rest(path, { ...opts, body }); }
+    catch (e) {
+      const col = unknownColumnOf(e);
+      if (!col || !body || !(col in body)) throw e;
+      body = { ...body }; delete body[col];
+    }
+  }
+  return rest(path, { ...opts, body });
+}
 
 // ---------- v63 robust upsert (invite ON CONFLICT fix) ----------
 // Live DB has PARTIAL unique indexes (WHERE client_id IS NOT NULL);
@@ -146,11 +279,11 @@ async function rest(path, { method = "GET", body, prefer } = {}) {
 // Fix: try upsert, on that error (42P10) or duplicate (23505) fall
 // back to select -> patch existing / plain insert. Retry-safe.
 export const isOnConflictError = e =>
-  !!e && (e.code === "42P10" || /no unique or exclusion constraint matching the ON CONFLICT/i.test(e.message || ""));
+  !!e && (e.code === "42P10" || /no unique or exclusion constraint matching the ON CONFLICT/i.test(e.rawMessage || e.message || ""));
 export const isDuplicateError = e =>
-  !!e && (e.code === "23505" || /duplicate key value violates unique constraint/i.test(e.message || ""));
+  !!e && (e.code === "23505" || /duplicate key value violates unique constraint/i.test(e.rawMessage || e.message || ""));
 export const isNotNullIdError = e =>
-  !!e && (e.code === "23502" || /null value in column "id" of relation/i.test(e.message || ""));
+  !!e && (e.code === "23502" || /null value in column "id" of relation/i.test(e.rawMessage || e.message || ""));
 export const newRowId = () => globalThis.crypto?.randomUUID
   ? globalThis.crypto.randomUUID()
   : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
@@ -168,7 +301,7 @@ export async function upsertRow(table, cols, rawBody, { returnRep = true } = {})
   const body = withoutNullId(rawBody || {});
   const prefer = "resolution=merge-duplicates" + (returnRep ? ",return=representation" : "");
   try {
-    const rows = await rest(table + "?on_conflict=" + cols.join(","),
+    const rows = await restWrite(table + "?on_conflict=" + cols.join(","),
       { method: "POST", prefer, body });
     return returnRep ? (rows && rows[0]) : rows;
   } catch (e) {
@@ -182,12 +315,12 @@ export async function upsertRow(table, cols, rawBody, { returnRep = true } = {})
     const patchQ = existing.id ? table + "?id=eq." + encodeURIComponent(existing.id)
       : table + "?" + q;
     const patchBody = { ...body }; delete patchBody.id; // never move a PK
-    const rows = await rest(patchQ, { method: "PATCH",
+    const rows = await restWrite(patchQ, { method: "PATCH",
       prefer: returnRep ? "return=representation" : undefined, body: patchBody })
       .catch(() => null);
     return returnRep ? ((rows && rows[0]) || existing) : rows;
   }
-  const insert = async payload => rest(table, { method: "POST",
+  const insert = async payload => restWrite(table, { method: "POST",
     prefer: returnRep ? "return=representation" : undefined, body: payload });
   try {
     const rows = await insert(body);
@@ -250,18 +383,25 @@ export async function verifyWalletSignature(walletAddress, nonce, signature, sig
 export const findProfileByUsername = username =>
   rest("profiles?select=*&username=eq." + encodeURIComponent(username.toLowerCase()) + "&limit=1")
     .then(rows => rows && rows[0] || null);
-export const findProfileByWallet = wallet =>
-  rest("profiles?select=*&wallet_address=eq." + encodeURIComponent(wallet) + "&limit=1")
-    .then(rows => rows && rows[0] || null);
+export async function findProfileByWallet(wallet) {
+  for (const col of ["wallet_address", "wallet", "address", "user_wallet"]) {
+    try {
+      const rows = await rest("profiles?select=*&" + col + "=eq."
+        + encodeURIComponent(wallet) + "&limit=1");
+      if (rows && rows[0]) return rows[0];
+      if (col === "wallet_address") return null; // canonical exists, no row
+    } catch (e) { if (!unknownColumnOf(e)) throw e; }
+  }
+  return null;
+}
 export async function claimUsername(username, walletAddress, displayName) {
-  const body = { username: username.toLowerCase(), wallet_address: walletAddress,
-    display_name: displayName || null };
+  const body = profilePayload(walletAddress, displayName, username.toLowerCase());
   try {
-    const rows = await rest("profiles", { method: "POST", prefer: "return=representation", body });
+    const rows = await restWrite("profiles", { method: "POST", prefer: "return=representation", body });
     return rows && rows[0];
   } catch (e) {
     if (!isNotNullIdError(e)) throw e;
-    const rows = await rest("profiles", { method: "POST", prefer: "return=representation",
+    const rows = await restWrite("profiles", { method: "POST", prefer: "return=representation",
       body: { ...body, id: newRowId() } });
     return rows && rows[0];
   }
@@ -284,19 +424,15 @@ export async function findWorkspaceBackend(ws, ownerWallet) {
   return null;
 }
 export async function pushWorkspace(ws, ownerWallet) {
-  const fields = { client_id: ws.id || null, name: ws.name,
-    description: ws.description || "", owner_wallet: ownerWallet,
-    archived: !!ws.archived, close_proposal: ws.closeProposal || null,
-    cs_close_decision: ws.csCloseDecision || null,
-    updated_at: new Date().toISOString() };
+  const fields = workspacePayload(ws, ownerWallet);
   const existing = await findWorkspaceBackend(ws, ownerWallet).catch(() => null);
   if (existing?.id) {
-    const rows = await rest("workspaces?id=eq." + encodeURIComponent(existing.id),
+    const rows = await restWrite("workspaces?id=eq." + encodeURIComponent(existing.id),
       { method: "PATCH", prefer: "return=representation", body: fields }).catch(() => null);
     return (rows && rows[0]) || existing;
   }
   try {
-    const rows = await rest("workspaces", { method: "POST",
+    const rows = await restWrite("workspaces", { method: "POST",
       prefer: "return=representation", body: { ...fields, id: newRowId() } });
     if (rows && rows[0]?.id) return rows[0];
   } catch (e) {
@@ -306,7 +442,7 @@ export async function pushWorkspace(ws, ownerWallet) {
     }
     // id column may be another generated type: retry letting DB default.
     if (!isNotNullIdError(e)) {
-      const rows = await rest("workspaces", { method: "POST",
+      const rows = await restWrite("workspaces", { method: "POST",
         prefer: "return=representation", body: fields }).catch(() => null);
       if (rows && rows[0]?.id) return rows[0];
     }
@@ -324,20 +460,39 @@ export const pullWorkspaces = () =>
 // Notifications (myInvites) and Agrees/Cancels (respondInviteBackend);
 // creator is notified of accepted/declined via notifications table.
 export async function createInvite(invite) {
+  const payload = invitePayload(invite);
   // Duplicate pending invite (retry / double tap): return existing.
-  if (invite.workspace_id && invite.invitee_wallet && (invite.status || "pending") === "pending") {
-    const rows = await rest("invites?select=*&workspace_id=eq."
-      + encodeURIComponent(invite.workspace_id)
-      + "&invitee_wallet=eq." + encodeURIComponent(invite.invitee_wallet)
-      + "&status=eq.pending&order=created_at.desc&limit=1").catch(() => []);
-    if (rows && rows[0]) return rows[0];
+  if (payload.workspace_id && payload.invitee_wallet && payload.status === "pending") {
+    for (const col of ["invitee_wallet", "to_wallet", "invited_wallet", "freelancer_wallet"]) {
+      try {
+        const rows = await rest("invites?select=*&workspace_id=eq."
+          + encodeURIComponent(payload.workspace_id)
+          + "&" + col + "=eq." + encodeURIComponent(payload.invitee_wallet)
+          + "&status=eq.pending&order=created_at.desc&limit=1");
+        if (rows && rows[0]) return rows[0];
+        break; // canonical query worked, no duplicate
+      } catch (e) { if (!unknownColumnOf(e)) break; }
+    }
   }
   return upsertRow("invites", ["client_id"],
-    { ...invite, client_id: invite.client_id || newRowId() });
+    { ...payload, client_id: payload.client_id || newRowId() });
 }
-export const myInvites = wallet =>
-  rest("invites?select=*&invitee_wallet=eq." + encodeURIComponent(wallet)
-    + "&status=eq.pending&order=created_at.desc");
+export async function myInvites(wallet) {
+  let lastErr = null;
+  for (const col of ["invitee_wallet", "to_wallet", "invited_wallet", "freelancer_wallet", "wallet"]) {
+    try {
+      const rows = await rest("invites?select=*&" + col + "=eq."
+        + encodeURIComponent(wallet) + "&status=eq.pending&order=created_at.desc");
+      return (rows || []).map(r => ({ ...r,
+        invitee_wallet: r.invitee_wallet || r.to_wallet || r.invited_wallet || wallet,
+        invited_by: r.invited_by || r.from_wallet || r.inviter_wallet || r.sender_wallet || null,
+        invited_by_name: r.invited_by_name || r.from_name || r.sender_name || null,
+        invitee_name: r.invitee_name || r.to_name || r.recipient_name || null,
+        workspace_name: r.workspace_name || r.space_name || null }));
+    } catch (e) { lastErr = e; if (!unknownColumnOf(e)) throw e; }
+  }
+  throw lastErr || new Error("Sync is temporarily unavailable. Please retry in a moment.");
+}
 export async function respondInviteBackend({ clientId, backendId, workspaceBackendId, inviteeWallet, status }) {
   const patch = { status, responded_at: new Date().toISOString(),
     accepted_at: status === "accepted" ? new Date().toISOString() : null };
@@ -347,30 +502,40 @@ export async function respondInviteBackend({ clientId, backendId, workspaceBacke
   else if (workspaceBackendId && inviteeWallet)
     q = "invites?workspace_id=eq." + encodeURIComponent(workspaceBackendId)
       + "&invitee_wallet=eq." + encodeURIComponent(inviteeWallet) + "&status=eq.pending";
-  if (q) await rest(q, { method: "PATCH", body: patch });
+  if (q) await restWrite(q, { method: "PATCH", body: patch });
   if (workspaceBackendId && inviteeWallet) {
     const memberStatus = status === "accepted" ? "active" : status === "pending" ? "invited" : "removed";
-    try { await rest("workspace_members?workspace_id=eq." + encodeURIComponent(workspaceBackendId)
-      + "&wallet_address=eq." + encodeURIComponent(inviteeWallet),
-      { method: "PATCH", body: { status: memberStatus } }); } catch (e) {}
+    for (const col of ["wallet_address", "wallet", "member_wallet", "to_wallet"]) {
+      try { await restWrite("workspace_members?workspace_id=eq." + encodeURIComponent(workspaceBackendId)
+        + "&" + col + "=eq." + encodeURIComponent(inviteeWallet),
+        { method: "PATCH", body: { status: memberStatus } }); break; }
+      catch (e) { if (!unknownColumnOf(e)) break; }
+    }
   }
 }
 export async function postNotification(n) {
+  const body = withoutNullId(notificationPayload(n));
   try {
-    const rows = await rest("notifications", { method: "POST",
-      prefer: "return=representation", body: withoutNullId(n) });
+    const rows = await restWrite("notifications", { method: "POST",
+      prefer: "return=representation", body });
     return rows && rows[0];
   } catch (e) {
     if (!isNotNullIdError(e)) throw e;
-    const rows = await rest("notifications", { method: "POST",
-      prefer: "return=representation", body: { ...withoutNullId(n), id: newRowId() } });
+    const rows = await restWrite("notifications", { method: "POST",
+      prefer: "return=representation", body: { ...body, id: newRowId() } });
     return rows && rows[0];
   }
 }
-export const myNotifications = wallet =>
-  rest("notifications?select=*&wallet_address=eq." + encodeURIComponent(wallet) + "&order=created_at.desc&limit=30");
+export async function myNotifications(wallet) {
+  for (const col of ["wallet_address", "to_wallet", "recipient_wallet", "wallet"]) {
+    try { return await rest("notifications?select=*&" + col + "=eq."
+      + encodeURIComponent(wallet) + "&order=created_at.desc&limit=30"); }
+    catch (e) { if (!unknownColumnOf(e)) throw e; }
+  }
+  return [];
+}
 export const markNotificationRead = id =>
-  rest("notifications?id=eq." + encodeURIComponent(id),
+  restWrite("notifications?id=eq." + encodeURIComponent(id),
     { method: "PATCH", body: { read_at: new Date().toISOString() } });
 export const postRating = rating =>
   rest("ratings", { method: "POST", prefer: "return=representation", body: rating });
@@ -434,23 +599,22 @@ export async function syncWorkspaceRecords(ws, ownerWallet) {
     budget_xlm: ws.budget || null }, ownerWallet);
   const wid = row && row.id; if (!wid) throw new Error("Workspace sync failed.");
   // budget fields (separate patch so older schemas still sync the core)
-  try { await rest("workspaces?id=eq." + wid, { method: "PATCH", body: {
+  try { await restWrite("workspaces?id=eq." + wid, { method: "PATCH", body: {
     budget_xlm: ws.budget ? Number(ws.budget) : null,
     budget_balance_id: ws.budgetBalanceId || null,
     budget_tx: ws.budgetTx || null, budget_funded: !!ws.budgetBalanceId } }); } catch (e) {}
   for (const m of ws.members || []) {
     try { await upsertRow("workspace_members", ["workspace_id", "wallet_address"],
-        { workspace_id: wid, wallet_address: m.address,
-                display_name: m.name || null, role: "freelancer",
-                status: m.status === "pending" ? "invited" : m.status === "declined" || m.status === "cancelled" ? "removed" : "active",
-                invited_by: m.invitedBy || null }, { returnRep: false }); } catch (e) {}
+        memberPayload(m, wid, ownerWallet), { returnRep: false }); } catch (e) {}
   }
+  const inviteFailures = [];
   for (const inv of ws.invites || []) {
-    try { await createInvite({ client_id: inv.id, workspace_id: wid, workspace_name: ws.name,
+    try { await createInvite({ client_id: inv.id, workspace_id: wid, workspace_client_id: ws.id || null, workspace_name: ws.name,
       invitee_wallet: inv.inviteeWallet, invitee_name: inv.inviteeName || null,
       invited_by: inv.invitedBy || ownerWallet, invited_by_name: inv.invitedByName || null,
       status: inv.status || "pending",
-      responded_at: inv.respondedAt ? new Date(inv.respondedAt).toISOString() : null }); } catch (e) {}
+      responded_at: inv.respondedAt ? new Date(inv.respondedAt).toISOString() : null }); }
+    catch (e) { inviteFailures.push({ inviteeWallet: inv.inviteeWallet, error: e }); }
   }
   const taskBackendIds = {};
   for (const t of ws.tasks || []) {
@@ -482,7 +646,7 @@ export async function syncWorkspaceRecords(ws, ownerWallet) {
       sender_name: m.name || null, kind: m.kind || "message", body: m.text,
       created_at: m.at ? new Date(m.at).toISOString() : undefined }); } catch (e) {}
   }
-  return { workspaceBackendId: wid, taskBackendIds };
+  return { workspaceBackendId: wid, taskBackendIds, inviteFailures };
 }
 
 // Deliverable file storage (private bucket, members-only via RLS).
@@ -520,24 +684,21 @@ export async function signedDeliverableUrl(storagePath, expiresIn = 3600) {
 export async function ensureWalletProfile(walletAddress, displayName) {
   const existing = await findProfileByWallet(walletAddress);
   if (existing) {
-    try { await rest("profiles?wallet_address=eq." + encodeURIComponent(walletAddress),
-      { method: "PATCH", body: { last_seen_at: new Date().toISOString() } }); } catch (e) {}
+    try { await restWrite("profiles?wallet_address=eq." + encodeURIComponent(walletAddress),
+      { method: "PATCH", body: profilePayload(walletAddress, displayName, existing.username) }); } catch (e) {}
     return { profile: existing, created: false };
   }
   const username = "wallet_" + walletAddress.slice(1, 9).toLowerCase();
   const profile = await upsertRow("profiles", ["wallet_address"],
-    { username, wallet_address: walletAddress,
-      display_name: displayName || null, role: "both",
-      last_seen_at: new Date().toISOString() });
+    profilePayload(walletAddress, displayName, username));
   return { profile, created: true };
 }
 export const updateWalletProfile = (walletAddress, fields) =>
-  rest("profiles?wallet_address=eq." + encodeURIComponent(walletAddress),
+  restWrite("profiles?wallet_address=eq." + encodeURIComponent(walletAddress),
     { method: "PATCH", prefer: "return=representation", body: {
-      display_name: fields.displayName, avatar_url: fields.avatarUrl,
-      bio: fields.bio, role: fields.role,
-      last_seen_at: new Date().toISOString(),
-      updated_at: new Date().toISOString() } })
+      ...profilePayload(walletAddress, fields.displayName, fields.username),
+      avatar_url: fields.avatarUrl, avatar: fields.avatarUrl,
+      bio: fields.bio, role: fields.role || "both" } })
     .then(rows => rows && rows[0]);
 
 // ---------- v39 profile picture upload (upload only, no image link) ----------

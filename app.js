@@ -1,7 +1,7 @@
-import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,memberStatus,acceptedMembers,pendingInvites,declinedInvites,isAcceptedMember,createWalletInvite,respondToInvite,cancelWalletInvite,inviteNotificationsFor,inviteDeliveryStatus,markInviteBackendDelivered,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,SPACE_CREATION_MODES,spaceCreationMode,allocationSummary,validateSpaceTasks,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress,taskRecommendation,tasksForViewer,aggregateTasks,groupTasksByWorkspace,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary,isOwnerWallet,adminAccessState,adminMetricsFromLocal,adminFilterRows,platformFeeBreakdown,normalizeFeeSettings,DEFAULT_FEE_SETTINGS,inviteExpiresAt,isInviteExpired,renewInvite,canLeaveWorkspace,leaveWorkspace,canCancelTask,cancelDraftTask,splitMilestones,revisionState,budgetAllocation,receiptText,createSupportTicket,deadlineLabel,trustSummary,deletionRequestText,ASSET_ORDER,normalizeAsset,assetOf,feeRevenueByAsset,trustlineState,recommendedAsset,validateSend,validateSwap,swapQuoteMath,networkConfig,bottomNavItems}from"./logic.js?v=64";
-import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,disconnectWallet as kitDisconnect}from"./wallet.js?v=64";
-import{OWNER_WALLETS,PLATFORM_FEE_WALLET,ASSETS,DEFAULT_ASSET,USDC_TESTNET_ISSUER,CIRCLE_FAUCET_URL,NETWORK_CONFIGS,MAINNET_SEND_ENABLED}from"./config.js?v=64";
-import{backendConfigured,getBackendConfig,validateBackendConfig,saveBackendConfig,clearBackendConfig,testBackendConnection,setAccessToken,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,respondInviteBackend,findWorkspaceBackend,myInvites,postNotification,myNotifications,postRating,postDeliverable,postAppealMessage,postChatMessageBackend,pullChatMessages,markChatReadBackend,subscribeChatMessages,syncWorkspaceRecords,ensureWalletProfile,updateWalletProfile,findProfileByWallet,uploadProfilePicture,adminCheck,adminFetchAll,adminUpdateRow,adminUpdateByWallet,adminAudit,adminSaveSetting,fetchPlatformSettings,recordPlatformFee,faucetStatus}from"./backend.js?v=64";
+import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,memberStatus,acceptedMembers,pendingInvites,declinedInvites,isAcceptedMember,createWalletInvite,respondToInvite,cancelWalletInvite,inviteNotificationsFor,inviteDeliveryStatus,markInviteBackendDelivered,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,SPACE_CREATION_MODES,spaceCreationMode,allocationSummary,validateSpaceTasks,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress,taskRecommendation,tasksForViewer,aggregateTasks,groupTasksByWorkspace,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary,isOwnerWallet,adminAccessState,adminMetricsFromLocal,adminFilterRows,platformFeeBreakdown,normalizeFeeSettings,DEFAULT_FEE_SETTINGS,inviteExpiresAt,isInviteExpired,renewInvite,canLeaveWorkspace,leaveWorkspace,canCancelTask,cancelDraftTask,splitMilestones,revisionState,budgetAllocation,receiptText,createSupportTicket,deadlineLabel,trustSummary,deletionRequestText,ASSET_ORDER,normalizeAsset,assetOf,feeRevenueByAsset,trustlineState,recommendedAsset,validateSend,validateSwap,swapQuoteMath,networkConfig,bottomNavItems}from"./logic.js?v=65";
+import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,disconnectWallet as kitDisconnect}from"./wallet.js?v=65";
+import{OWNER_WALLETS,PLATFORM_FEE_WALLET,ASSETS,DEFAULT_ASSET,USDC_TESTNET_ISSUER,CIRCLE_FAUCET_URL,NETWORK_CONFIGS,MAINNET_SEND_ENABLED}from"./config.js?v=65";
+import{backendConfigured,getBackendConfig,validateBackendConfig,saveBackendConfig,clearBackendConfig,testBackendConnection,setAccessToken,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,respondInviteBackend,findWorkspaceBackend,myInvites,postNotification,myNotifications,postRating,postDeliverable,postAppealMessage,postChatMessageBackend,pullChatMessages,markChatReadBackend,subscribeChatMessages,syncWorkspaceRecords,ensureWalletProfile,updateWalletProfile,findProfileByWallet,uploadProfilePicture,adminCheck,adminFetchAll,adminUpdateRow,adminUpdateByWallet,adminAudit,adminSaveSetting,fetchPlatformSettings,recordPlatformFee,faucetStatus}from"./backend.js?v=65";
 const $=id=>document.getElementById(id);
 const SDK=window.StellarSdk||null, NET=SDK?SDK.Networks.TESTNET:"Test SDF Network ; September 2015";
 const horizon=SDK?new SDK.Horizon.Server("https://horizon-testnet.stellar.org"):null;
@@ -161,7 +161,7 @@ function friendlyError(e){
     return "Network problem — check your connection, then retry.";
   if(/null value in column|violates not-null constraint|23502|foreign key constraint|23503|invalid input syntax|22P02/i.test(m))
     return "Space sync hit a record problem — nothing was duplicated.";
-  if(/Supabase \d|relation .* does not exist|column .* does not exist|Could not find the table|PGRST\d+|42P10|23505/i.test(m))
+  if(/Supabase \d|relation .* does not exist|column .* does not exist|Could not find|schema cache|PGRST\d+|42P10|23505/i.test(m))
     return "Sync is temporarily unavailable. Please retry in a moment.";
   return m;
 }
@@ -769,7 +769,7 @@ async function deliverInviteToBackend(ws,invite,address){
       else{const row=await pushWorkspace(ws,myAddr());if(row?.id)ws.backendId=row.id}
     }catch(e2){/* invite below still carries workspace_name */}
   }
-  const inv=await createInvite({client_id:invite.id,workspace_id:ws.backendId||null,workspace_name:ws.name,
+  const inv=await createInvite({client_id:invite.id,workspace_id:ws.backendId||null,workspace_client_id:ws.id||null,workspace_name:ws.name,
     invitee_wallet:address,invitee_name:invite.inviteeName,invited_by:myAddr(),invited_by_name:senderName(),status:"pending"});
   if(inv?.id)invite.backendId=inv.id;
   await postNotification({wallet_address:address,sender_wallet:myAddr(),kind:"workspace-invite",title:"Workspace invite",
@@ -785,18 +785,18 @@ async function pullBackendInvitesForMe(){
     let ws=workspaces.find(w=>w.backendId===row.workspace_id||w.id===row.client_id)
       ||workspaces.find(w=>w.name===row.workspace_name&&(w.invites||[]).some(i=>i.id===row.client_id||i.backendId===row.id));
     if(!ws){ws={id:row.workspace_id?"ws_backend_"+row.workspace_id:uid("ws"),backendId:row.workspace_id||null,
-      name:row.workspace_name||"Workspace",description:"",owner:row.invited_by||null,createdAt:Date.now(),
+      name:row.workspace_name||"Workspace",description:"",owner:row.invited_by||row.from_wallet||row.inviter_wallet||row.sender_wallet||null,createdAt:Date.now(),
       members:[],tasks:[],chat:[],invites:[]};workspaces.push(ws)}
     if(row.workspace_id)ws.backendId=row.workspace_id;
     if(!(ws.members||[]).some(m=>m.address===me)){
       ws.members=[...(ws.members||[]),{name:row.invitee_name||senderName(),address:me,status:"pending",
-        inviteId:row.client_id||row.id,invitedBy:row.invited_by,invitedByName:row.invited_by_name,profileFound:true,deliveryStatus:"backend-delivered"}];
+        inviteId:row.client_id||row.id,invitedBy:row.invited_by||row.from_wallet||row.inviter_wallet,invitedByName:row.invited_by_name||row.from_name||row.sender_name,profileFound:true,deliveryStatus:"backend-delivered"}];
       added++;
     }
     if(!(ws.invites||[]).some(i=>i.id===row.client_id||i.backendId===row.id)){
       ws.invites=[...(ws.invites||[]),{id:row.client_id||row.id,backendId:row.id,workspaceId:ws.id,
-        workspaceName:ws.name,inviteeWallet:me,inviteeName:row.invitee_name,invitedBy:row.invited_by,
-        invitedByName:row.invited_by_name,status:"pending",deliveryStatus:"backend-delivered",createdAt:Date.now()}];
+        workspaceName:ws.name,inviteeWallet:me,inviteeName:row.invitee_name||row.to_name,invitedBy:row.invited_by||row.from_wallet||row.inviter_wallet,
+        invitedByName:row.invited_by_name||row.from_name||row.sender_name,status:"pending",deliveryStatus:"backend-delivered",createdAt:Date.now()}];
     }
   }
   if(added)save();
@@ -812,8 +812,9 @@ async function autoBackendSync(reason){
     for(const ws of workspaces.filter(w=>!isDemoWs(w))){
       const localPending=pendingInvites(ws).filter(m=>["local-pending","backend-error"].includes(inviteDeliveryStatus(m).key));
       if(!localPending.length)continue;
-      await syncWorkspaceRecords(ws,myAddr());
-      for(const m of localPending){
+      const synced=await syncWorkspaceRecords(ws,myAddr());
+      const failed=new Set((synced.inviteFailures||[]).map(f=>f.inviteeWallet));
+      for(const m of localPending.filter(m=>!failed.has(m.address))){
         markInviteBackendDelivered(ws,m.address);delivered++;
         await postNotification({wallet_address:m.address,sender_wallet:myAddr(),kind:"workspace-invite",title:"Workspace invite",
           body:senderName()+" wants to add you to "+ws.name+". Agree or Cancel?"}).catch(()=>{});

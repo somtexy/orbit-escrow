@@ -590,3 +590,8 @@ Invite/Add member no longer fails with raw ON CONFLICT database wording. Backend
 ## v64 invite workspace-id fix
 
 Invite/Add member no longer fails when the live `workspaces` table has an `id` column with no database default. Workspace sync looks up the existing space by backend id, client id, then name + owner wallet, patches it without changing its primary key, and inserts new spaces with a generated UUID. Full workspace re-sync failure no longer blocks invite delivery, duplicate pending invites stay graceful, member/notification/profile inserts retry with a generated id when needed, and users never see raw database wording. Migration `supabase-migration-v64-workspace-id-default.sql` sets generated id defaults matching each table's id type.
+
+
+## v65 invite legacy-schema fix
+
+Invite/Add member no longer fails on legacy alias columns such as `invites.from_wallet` (NOT NULL on the live table). Invite, workspace, member, notification and profile payloads now fill every known alias (`invited_by`/`from_wallet`/`inviter_wallet`, `invitee_wallet`/`to_wallet`, `workspace_id`/`space_id`, `wallet_address`/`wallet`, and more) with non-null values; columns a given schema does not have are stripped and the write retries, keeping the aliases that exist. Invite fetch/Agree/Cancel read legacy aliases too, auto-sync no longer marks an invite delivered when its insert failed, and database errors are plain language at the source. Migration `supabase-migration-v65-invite-legacy-schema.sql` adds/backfills alias columns, installs sync triggers, relaxes legacy NOT NULL columns (never primary keys or canonical required columns), and sets safe defaults.
