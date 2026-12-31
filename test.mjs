@@ -407,7 +407,7 @@ t("v27 Albedo-only picker, final overlay sweep, connected-state fix",()=>{
   assert(css.includes("flex-wrap:wrap")&&css.includes(".sidenav a"),"mobile nav wraps, no overflow");
   assert(html.includes("Try Demo — no wallet, test data")&&html.includes("demoBanner"),"demo clearly separated entry+banner");
   assert(app.includes("visibleWorkspaces")&&app.includes("demo:true"),"demo data filtered from main product");
-  assert(html.includes("styles.css?v=70")&&html.includes("app.js?v=70"),"v37 cache bust");
+  assert(html.includes("styles.css?v=71")&&html.includes("app.js?v=71"),"v37 cache bust");
   assert(css.includes("v27 FINAL mobile overlay sweep"),"v27 overlay sweep present");
   assert(css.includes("overflow-x:clip"),"page overflow clipped");
   assert(css.includes("calc(100vw - 20px)"),"picker sheet equal margins");
@@ -713,7 +713,7 @@ t("v36 professional landing page positioning and structure",()=>{
     assert(!home.toLowerCase().includes(bad.toLowerCase()),"homepage no dashboard/funding form: "+bad);
   for(const pg of ["features","how-it-works","pricing","security","use-cases","docs","faq","support"])
     assert(home.includes('href="#'+pg+'"'),"homepage previews link separate page "+pg);
-  assert(html.includes("styles.css?v=70")&&html.includes("app.js?v=70"),"v37 cache bust");
+  assert(html.includes("styles.css?v=71")&&html.includes("app.js?v=71"),"v37 cache bust");
   assert(css.includes("v36 professional landing page"),"v36 design system present");
 });
 t("v37 wallet invite: profile locate, pending, Agree joins, creator notified",()=>{
@@ -794,7 +794,7 @@ t("v38 profile name/picture, invite popup, slim nav, space chat/appeals",()=>{
   assert(!html.includes('data-dash="chat"')&&!html.includes('data-dash="appeals"'),"no global chat/appeals nav");
   for(const phrase of ["spaceTabsHTML","Inside this space","Everything for this space lives here",'spaceTabsHTML(ws,"Chat")','spaceTabsHTML(ws,"Appeals")'])
     assert(app.includes(phrase),"space tabs: "+phrase);
-  assert(html.includes("styles.css?v=70")&&html.includes("app.js?v=70"),"v40 cache bust");
+  assert(html.includes("styles.css?v=71")&&html.includes("app.js?v=71"),"v40 cache bust");
   assert(css.includes("v38 profile, invite popup, slim nav, space tabs"));
 });
 t("v39 profile picture upload only, backend bucket",()=>{
@@ -833,7 +833,7 @@ t("v41 dashboard 8 boxes redesign, no attribute leaks",()=>{
   for(const sec of ['sec:"transactions"','sec:"workspaces"','sec:"members"','sec:"tasks"','sec:"appeals"'])
     assert(app.includes(sec),"card navigates "+sec);
   assert(css.includes("v41 dashboard 8 boxes")&&css.includes("grid-template-columns:repeat(4,1fr)")&&css.includes("min-height:150px"),"spacious 4col/2col css");
-  assert(html.includes("styles.css?v=70")&&html.includes("app.js?v=70"),"v42 cache bust");
+  assert(html.includes("styles.css?v=71")&&html.includes("app.js?v=71"),"v42 cache bust");
 });
 t("v42 icon placement centred in every square",()=>{
   const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
@@ -844,7 +844,7 @@ t("v42 icon placement centred in every square",()=>{
     assert(css.includes(phrase),"centring rule: "+phrase);
   assert(app.includes('viewBox="0 0 24 24"'),"icon() emits viewBox");
   assert(!/<svg class="ic[^"]*"(?![^>]*viewBox)/.test(html),"every static ic svg has viewBox");
-  assert(html.includes("styles.css?v=70")&&html.includes("app.js?v=70"),"v42 cache bust");
+  assert(html.includes("styles.css?v=71")&&html.includes("app.js?v=71"),"v42 cache bust");
 });
 t("v43 invite honesty + backend wizard",()=>{
   const ws={id:"ws43",name:"Alpha Website Space",owner:G1,members:[],invites:[],tasks:[]};
@@ -874,7 +874,7 @@ t("v43 invite honesty + backend wizard",()=>{
   assert(app.includes("Invite sent — pending Agree"),"delivery labels in app");
   assert(backend.includes("orbit_backend_config_v43")&&backend.includes("testBackendConnection"),"wizard config saved local");
   assert(css.includes("v43 invite honesty"),"v43 css");
-  assert(html.includes("styles.css?v=70")&&html.includes("app.js?v=70"),"v43 cache bust");
+  assert(html.includes("styles.css?v=71")&&html.includes("app.js?v=71"),"v43 cache bust");
   const jwt=role=>"x."+Buffer.from(JSON.stringify({role})).toString("base64url")+".y";
   assert(validateBackendConfig("https://orbit-test.supabase.co",jwt("anon")).ok,"anon key accepted");
   assert(!validateBackendConfig("https://orbit-test.supabase.co",jwt("service_role")).ok,"service role JWT rejected");
@@ -913,7 +913,7 @@ t("v44 live backend default, migration alignment, no silent local pending",()=>{
   assert(backend.includes("profiles?select=wallet_address")&&backend.includes("service_role-only"),"connection probe fixed");
   const d=inviteDeliveryStatus({status:"pending",deliveryStatus:"backend-error"});
   assert.equal(d.key,"backend-error");assert.match(d.label,/retry/);
-  assert(html.includes("styles.css?v=70")&&html.includes("app.js?v=70"),"v44 cache bust");
+  assert(html.includes("styles.css?v=71")&&html.includes("app.js?v=71"),"v44 cache bust");
 });
 
 t("v45 migration matches live wallet-text schema, no text=uuid",()=>{
@@ -944,7 +944,7 @@ t("v46 space overflow fix: shrink-safe grids, no right-edge clipping",()=>{
     assert(css.includes(phrase),"v46 css: "+phrase);
   // the v46 block must come after the old plain-1fr space rules so it wins
   assert(css.lastIndexOf(".space-tabs{grid-template-columns:repeat(2,minmax(0,1fr))")>css.indexOf(".space-tabs{grid-template-columns:1fr 1fr}"),"v46 rules override old plain 1fr tracks");
-  assert(html.includes("styles.css?v=70")&&html.includes("app.js?v=70"),"v46 cache bust");
+  assert(html.includes("styles.css?v=71")&&html.includes("app.js?v=71"),"v46 cache bust");
 });
 
 t("v47 owner Admin Dashboard: owner-only, metrics, RLS migration",()=>{
@@ -969,7 +969,7 @@ t("v47 owner Admin Dashboard: owner-only, metrics, RLS migration",()=>{
   assert(config.includes("OWNER_WALLETS")&&config.includes(owner)&&config.includes("NOT the security boundary"));
   for(const p of ["create table if not exists public.admin_users","create or replace function public.is_admin()","admin_audit_log","platform_settings","admin_all_","revoke all on public.admin_users"])assert(mig.includes(p),"mig "+p);
   assert(css.includes("v47 owner Admin Dashboard")&&css.includes(".admin-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}"));
-  assert(html.includes("styles.css?v=70")&&html.includes("app.js?v=70"),"v48 cache bust");
+  assert(html.includes("styles.css?v=71")&&html.includes("app.js?v=71"),"v48 cache bust");
 });
 
 t("v47 platform fees: 0.5% lock + 0.5% release, 500 XLM example",()=>{
@@ -1006,10 +1006,10 @@ t("v48 audit: receipts, tickets, revisions, trust, privacy honesty",()=>{
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
   const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
   const mig=fs.readFileSync(new URL("./supabase-migration-v48-audit.sql",import.meta.url),"utf8");
-  for(const p of ["General support ticket","Synced account storage","Invites expire after 7 days","revision requests (up to 3"])assert(html.includes(p),"html "+p);
+  for(const p of ["General support ticket","synced backend","Invites expire after 7 days","revision requests (up to 3"])assert(html.includes(p),"html "+p);
   for(const p of ["renderV48","Budget allocation check","Leave this space","Create support ticket","Export my data","Cancel draft","Split milestones","You are offline"])assert(app.includes(p),"app "+p);
   for(const p of ["support_tickets","expires_at","revision_count","is_admin()"])assert(mig.includes(p),"mig "+p);
-  assert(html.includes("styles.css?v=70")&&html.includes("app.js?v=70"));
+  assert(html.includes("styles.css?v=71")&&html.includes("app.js?v=71"));
 });
 
 t("v50 USDC/XLM only + 500 USDC fee 5 same asset",()=>{assert.deepEqual(ASSET_ORDER,["USDC","XLM"]);assert.equal(normalizeAsset("usdc"),"USDC");assert.equal(normalizeAsset("xlm"),"XLM");assert.equal(assetOf({asset:"USDC"},{}),"USDC");assert.equal(assetOf({},{}),"XLM");const f=platformFeeBreakdown(500,{asset:"USDC"});assert.equal(f.lockFee,2.5);assert.equal(f.releaseFee,2.5);assert.equal(f.totalFee,5);assert.equal(f.payerPaysAtLock,502.5);assert.equal(f.freelancerReceives,497.5);assert.match(f.example,/USDC/)});
@@ -1029,7 +1029,7 @@ t("v51 profile no backend wizard, admin system owner setup",()=>{
   for(const good of ["Backend Connection wizard (owner only)","Supabase Project URL","Supabase anon public key","Backend health","Never paste the service_role"])
     assert(admin.includes(good),"admin system has "+good);
   assert(!html.includes("Backend Connection wizard")&&!html.includes("Supabase Project URL"));
-  assert(html.includes("styles.css?v=70")&&html.includes("app.js?v=70"));
+  assert(html.includes("styles.css?v=71")&&html.includes("app.js?v=71"));
 });
 
 t("v51 user-facing wording clean, backend only admin",()=>{
@@ -1080,7 +1080,7 @@ t("v52 USDC faucet impossible to miss",()=>{
   assert(html.includes("faucet-first-card")&&html.includes("Get test USDC/XLM — Faucet"));
   assert(html.indexOf('id="dash-tools"')<html.indexOf('id="exportCsvBtn"'),"tools faucet before exports");
   assert(css.includes("v52 USDC faucet visibility")&&css.includes(".dash-faucet-banner")&&css.includes(".faucet-steps"));
-  assert(html.includes("styles.css?v=70")&&html.includes("app.js?v=70")&&app.includes("logic.js?v=70"));
+  assert(html.includes("styles.css?v=71")&&html.includes("app.js?v=71")&&app.includes("logic.js?v=71"));
 });
 
 t("v52 USDC 0 balance explains missing trustline, refresh + auto-refresh",()=>{
@@ -1161,7 +1161,7 @@ t("v54 Opening Albedo loading screen, Retry + same-tab fallback, pending preserv
     assert(app.includes(x),"v54 app "+x);
   assert(!app.includes('location.href="https://albedo.link/"'),"no same-tab detour in v55");
   assert(css.includes("v54 Opening Albedo")&&css.includes(".albedo-spinner"));
-  assert(html.includes("styles.css?v=70")&&html.includes("app.js?v=70")&&app.includes("wallet.js?v=70"));
+  assert(html.includes("styles.css?v=71")&&html.includes("app.js?v=71")&&app.includes("wallet.js?v=71"));
 });
 
 t("v56 public_key no token, anon migration, admin owner visibility",()=>{
@@ -1213,7 +1213,7 @@ t("v57 direct Albedo tx signing, no kit setWallet needed",()=>{
   const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
   assert(app.includes("set the wallet first")&&app.includes("disconnect and Connect Wallet again"));
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
-  assert(html.includes("app.js?v=70")&&app.includes("wallet.js?v=70"));
+  assert(html.includes("app.js?v=71")&&app.includes("wallet.js?v=71"));
 });
  // v57 simulate connected direct-Albedo trustline tx sign success + decline
 {
@@ -1268,7 +1268,7 @@ t("v62 wallet inspiration design minimal words",()=>{
   assert(app.includes("<h2>Main</h2>")&&app.includes('let walletTab=null'));
   assert(!app.includes("wallet-custody-line")&&!app.includes("Non-custodial · OrbitEscrow holds no funds · You sign in Albedo</p>"));
   assert(!app.includes("3.8%")&&!app.includes("24H"));
-  assert(html.includes("app.js?v=70")&&css.includes("v62 Wallet")&&css.includes("linear-gradient(165deg,#101a34")&&css.includes(".w60-action-ic{width:44px"));
+  assert(html.includes("app.js?v=71")&&css.includes("v62 Wallet")&&css.includes("linear-gradient(165deg,#101a34")&&css.includes(".w60-action-ic{width:44px"));
 });
 t("v62 swap validate + quote math + mainnet locked",()=>{
   assert.equal(validateSwap({fromAsset:"USDC",toAsset:"XLM",amount:"5",balance:"20",network:"testnet",slippagePct:1}).ok,true);
@@ -1411,7 +1411,7 @@ t("v66 migration JSONB alias groups, no multidimensional arrays",()=>{
   assert(new Set(inviteGroups.map(g=>g.length)).size>1,"unequal alias group lengths preserved");
   assert(inviteGroups[0].includes("from_wallet")&&inviteGroups[1].includes("to_wallet"));
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
-  assert(html.includes("styles.css?v=70")&&html.includes("app.js?v=70"));
+  assert(html.includes("styles.css?v=71")&&html.includes("app.js?v=71"));
 });
 
 t("v67 per-task asset independent of space budget",()=>{
@@ -1437,7 +1437,7 @@ t("v68 realtime polling no reload",()=>{
   for(const x of ["pullRealtimeState","document.hidden?30000:5000","visibilitychange","accepted your invite","preserveFormState","scheduleRealtimePoll"])assert(app.includes(x),x);
   for(const x of ["workspace_members?select=*","invites?select=*","tasks?select=*","chat_messages?select=*"])assert(back.includes(x),x);
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
-  assert(html.includes("app.js?v=70"));
+  assert(html.includes("app.js?v=71"));
 });
 t("v69 WhatsApp chat + dismissible writeups",()=>{
   const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
@@ -1458,6 +1458,14 @@ t("v70 task visibility roles + merge",()=>{
   assert.equal(again.tasks.length,1);
   const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
   for(const x of ["syncTasksToBackend","mergeBackendWorkspaceRows","unsyncedTasks","Only the space creator/payer can add tasks","Member view:","Members can see it now"])assert(app.includes(x),x);
-  const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");assert(html.includes("app.js?v=70"));
+  const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");assert(html.includes("app.js?v=71"));
+});
+t("v71 backend-only audit",()=>{
+  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const be=fs.readFileSync(new URL("./backend.js",import.meta.url),"utf8");
+  for(const x of ["scheduleBackendSync","syncPreference","pullBackendUserData","postTransactionRecord","saveAddressBookEntry","postSupportTicket","localStorage is cache/session only"])assert(app.includes(x),x);
+  for(const x of ["getUserPreferences","setUserPreference","pullAddressBook","postSupportTicket","pullTransactions","user_preferences","address_book"])assert(be.includes(x),x);
+  const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
+  assert(html.includes("app.js?v=71"));assert(!html.includes("stored <b>in your browser</b>"));
 });
 console.log(n+" tests passed");

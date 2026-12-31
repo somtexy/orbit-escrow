@@ -323,3 +323,8 @@ Invite/member/task/chat/notification status refreshes automatically every 5 seco
 - v69: WhatsApp-style space chat (own right / others left, name only, tiny readable time, live without reload) and dismissible long writeups (×, never shown again per user/wallet).
 
 - v70: creator-only task add/edit/lock, member task visibility, immediate task sync + realtime merge.
+
+
+## v71 backend-only audit
+
+All shared/user data (profiles, spaces, members, invites, tasks, deliverables, chat, appeals, notifications, transactions, address book, support tickets, fee/platform settings, preferences incl. dismissed writeups/network/balance-hide) syncs to Supabase backend and pulls on connect/realtime. localStorage is cache/session/device only (wallet session public address, selected space, price cache, device id, backend config). Run `supabase-migration-v71-backend-only.sql`.

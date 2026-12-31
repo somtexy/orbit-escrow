@@ -253,3 +253,8 @@ No migration. Chat uses existing chat_messages + realtime polling; writeup dismi
 
 ## v70
 No migration. Task rows sync on add; realtime/pull merges tasks into existing workspaces by backend/client id.
+
+
+## v71 backend-only audit
+
+All shared/user data (profiles, spaces, members, invites, tasks, deliverables, chat, appeals, notifications, transactions, address book, support tickets, fee/platform settings, preferences incl. dismissed writeups/network/balance-hide) syncs to Supabase backend and pulls on connect/realtime. localStorage is cache/session/device only (wallet session public address, selected space, price cache, device id, backend config). Run `supabase-migration-v71-backend-only.sql`.

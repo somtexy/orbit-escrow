@@ -3,7 +3,7 @@
 // Supabase URL + anon public key for every phone. The in-app Backend
 // Owner Admin System connection setup can override it in one browser. Normal users never see setup fields.
 // NEVER save a service_role / secret key in the browser.
-import { SUPABASE_URL as DEFAULT_SUPABASE_URL, SUPABASE_ANON_KEY as DEFAULT_SUPABASE_ANON_KEY } from "./config.js?v=70";
+import { SUPABASE_URL as DEFAULT_SUPABASE_URL, SUPABASE_ANON_KEY as DEFAULT_SUPABASE_ANON_KEY } from "./config.js?v=71";
 
 export const BACKEND_CONFIG_KEY = "orbit_backend_config_v43";
 function readSavedBackendConfig(){
@@ -789,3 +789,21 @@ export async function pullRealtimeState(workspaceIds, wallet) {
   if(wallet) out.notifications=await myNotifications(wallet).catch(()=>[]);
   return out;
 }
+
+// ---------- v71 backend-only audit: preferences, address book, tickets, txs ----------
+export const getUserPreferences = wallet =>
+  rest("user_preferences?select=*&wallet_address=eq."+encodeURIComponent(wallet)).then(r=>Object.fromEntries((r||[]).map(x=>[x.key,x.value])));
+export const setUserPreference = (wallet,key,value) =>
+  upsertRow("user_preferences",["wallet_address","key"],{wallet_address:wallet,key,value,updated_at:new Date().toISOString()});
+export const pullAddressBook = wallet =>
+  rest("address_book?select=*&owner_wallet=eq."+encodeURIComponent(wallet)+"&order=created_at.desc");
+export const saveAddressBookEntry = (wallet,name,address) =>
+  upsertRow("address_book",["owner_wallet","address"],{owner_wallet:wallet,name:name||null,address});
+export const deleteAddressBookEntry = (wallet,address) =>
+  restWrite("address_book?owner_wallet=eq."+encodeURIComponent(wallet)+"&address=eq."+encodeURIComponent(address),{method:"DELETE"});
+export const postSupportTicket = t =>
+  upsertRow("support_tickets",["client_id"],t);
+export const pullSupportTickets = wallet =>
+  rest("support_tickets?select=*&wallet_address=eq."+encodeURIComponent(wallet)+"&order=created_at.desc");
+export const pullTransactions = wallet =>
+  rest("transactions?select=*&or=(payer_wallet.eq."+encodeURIComponent(wallet)+",freelancer_wallet.eq."+encodeURIComponent(wallet)+")&order=created_at.desc&limit=100");

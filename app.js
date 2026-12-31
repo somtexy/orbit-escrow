@@ -1,7 +1,7 @@
-import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,memberStatus,acceptedMembers,pendingInvites,declinedInvites,isAcceptedMember,createWalletInvite,respondToInvite,cancelWalletInvite,inviteNotificationsFor,inviteDeliveryStatus,markInviteBackendDelivered,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,SPACE_CREATION_MODES,spaceCreationMode,allocationSummary,validateSpaceTasks,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress,taskRecommendation,tasksForViewer,isSpaceCreator,canManageTasks,taskViewerRole,mergeBackendTasks,aggregateTasks,groupTasksByWorkspace,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary,isOwnerWallet,adminAccessState,adminMetricsFromLocal,adminFilterRows,platformFeeBreakdown,normalizeFeeSettings,DEFAULT_FEE_SETTINGS,inviteExpiresAt,isInviteExpired,renewInvite,canLeaveWorkspace,leaveWorkspace,canCancelTask,cancelDraftTask,splitMilestones,revisionState,budgetAllocation,receiptText,createSupportTicket,deadlineLabel,trustSummary,deletionRequestText,ASSET_ORDER,normalizeAsset,assetOf,feeRevenueByAsset,trustlineState,recommendedAsset,validateSend,validateSwap,swapQuoteMath,networkConfig,bottomNavItems}from"./logic.js?v=70";
-import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,disconnectWallet as kitDisconnect}from"./wallet.js?v=70";
-import{OWNER_WALLETS,PLATFORM_FEE_WALLET,ASSETS,DEFAULT_ASSET,USDC_TESTNET_ISSUER,CIRCLE_FAUCET_URL,NETWORK_CONFIGS,MAINNET_SEND_ENABLED}from"./config.js?v=70";
-import{backendConfigured,getBackendConfig,validateBackendConfig,saveBackendConfig,clearBackendConfig,testBackendConnection,setAccessToken,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,respondInviteBackend,findWorkspaceBackend,myInvites,postNotification,myNotifications,postRating,postDeliverable,postAppealMessage,postChatMessageBackend,pullChatMessages,markChatReadBackend,subscribeChatMessages,syncWorkspaceRecords,ensureWalletProfile,updateWalletProfile,findProfileByWallet,uploadProfilePicture,adminCheck,adminFetchAll,adminUpdateRow,adminUpdateByWallet,adminAudit,adminSaveSetting,fetchPlatformSettings,recordPlatformFee,faucetStatus,pullRealtimeState}from"./backend.js?v=70";
+import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,memberStatus,acceptedMembers,pendingInvites,declinedInvites,isAcceptedMember,createWalletInvite,respondToInvite,cancelWalletInvite,inviteNotificationsFor,inviteDeliveryStatus,markInviteBackendDelivered,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,SPACE_CREATION_MODES,spaceCreationMode,allocationSummary,validateSpaceTasks,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress,taskRecommendation,tasksForViewer,isSpaceCreator,canManageTasks,taskViewerRole,mergeBackendTasks,aggregateTasks,groupTasksByWorkspace,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary,isOwnerWallet,adminAccessState,adminMetricsFromLocal,adminFilterRows,platformFeeBreakdown,normalizeFeeSettings,DEFAULT_FEE_SETTINGS,inviteExpiresAt,isInviteExpired,renewInvite,canLeaveWorkspace,leaveWorkspace,canCancelTask,cancelDraftTask,splitMilestones,revisionState,budgetAllocation,receiptText,createSupportTicket,deadlineLabel,trustSummary,deletionRequestText,ASSET_ORDER,normalizeAsset,assetOf,feeRevenueByAsset,trustlineState,recommendedAsset,validateSend,validateSwap,swapQuoteMath,networkConfig,bottomNavItems}from"./logic.js?v=71";
+import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,disconnectWallet as kitDisconnect}from"./wallet.js?v=71";
+import{OWNER_WALLETS,PLATFORM_FEE_WALLET,ASSETS,DEFAULT_ASSET,USDC_TESTNET_ISSUER,CIRCLE_FAUCET_URL,NETWORK_CONFIGS,MAINNET_SEND_ENABLED}from"./config.js?v=71";
+import{backendConfigured,getBackendConfig,validateBackendConfig,saveBackendConfig,clearBackendConfig,testBackendConnection,setAccessToken,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,respondInviteBackend,findWorkspaceBackend,myInvites,postNotification,myNotifications,postRating,postDeliverable,postAppealMessage,postChatMessageBackend,pullChatMessages,markChatReadBackend,subscribeChatMessages,syncWorkspaceRecords,ensureWalletProfile,updateWalletProfile,findProfileByWallet,uploadProfilePicture,adminCheck,adminFetchAll,adminUpdateRow,adminUpdateByWallet,adminAudit,adminSaveSetting,fetchPlatformSettings,recordPlatformFee,faucetStatus,pullRealtimeState,getUserPreferences,setUserPreference,pullAddressBook,saveAddressBookEntry,deleteAddressBookEntry,postSupportTicket,pullSupportTickets,pullTransactions,postTransactionRecord}from"./backend.js?v=71";
 const $=id=>document.getElementById(id);
 const SDK=window.StellarSdk||null, NET=SDK?SDK.Networks.TESTNET:"Test SDF Network ; September 2015";
 const horizon=SDK?new SDK.Horizon.Server("https://horizon-testnet.stellar.org"):null;
@@ -27,7 +27,16 @@ let selectedWsId=localStorage.getItem("orbit_selected_ws")||null;
   if(old.length&&!workspaces.some(w=>w.id==="ws_imported_v2")){
     workspaces.push({id:"ws_imported_v2",name:"Imported escrows (v2)",description:"Invoices created before the workspace model.",createdAt:Date.now(),members:[],tasks:old.map(i=>({id:i.id,title:i.title,freelancerName:"Freelancer",freelancer:i.freelancer,payer:i.employer,amount:i.amount,deadlineUnix:i.deadlineUnix,description:i.description||"",terms:"",balanceId:i.balanceId,lockTx:i.lockTx,settleTx:i.settleTx,closedAs:i.closedAs,createdAt:i.createdAt,mode:i.mode}))});
   }}catch(e){}})();
-const save=()=>{localStorage.setItem("orbit_workspaces_v3",JSON.stringify(workspaces));localStorage.setItem("orbit_txs_v3",JSON.stringify(txs));if(selectedWsId)localStorage.setItem("orbit_selected_ws",selectedWsId)};
+const save=()=>{try{localStorage.setItem("orbit_workspaces_v3",JSON.stringify(workspaces));localStorage.setItem("orbit_txs_v3",JSON.stringify(txs));if(selectedWsId)localStorage.setItem("orbit_selected_ws",selectedWsId)}catch(e){} scheduleBackendSync()};
+// v71: localStorage is cache/session only. Shared data syncs to backend.
+let _syncTimer=null,_syncing=false;
+function scheduleBackendSync(){if(_syncTimer||typeof signedIn!=="function")return;_syncTimer=setTimeout(async()=>{_syncTimer=null;if(_syncing||!backendConfigured()||!signedIn())return;_syncing=true;try{for(const ws of workspaces){if(ws.demo||ws.id==="ws_demo")continue;try{const r=await syncWorkspaceRecords(ws,myAddr());if(r?.workspaceBackendId)ws.backendId=r.workspaceBackendId}catch(e){toast("Sync failed — will retry. "+(e.message||""),true)}}}finally{_syncing=false}},1200)}
+async function syncPreference(key,value){try{localStorage.setItem(key,typeof value==="string"?value:JSON.stringify(value))}catch(e){} if(backendConfigured()&&signedIn()){try{await setUserPreference(myAddr(),key,value)}catch(e){toast("Preference sync failed — will retry on reconnect",true)}}}
+async function pullBackendUserData(){if(!backendConfigured()||!signedIn())return;const me=myAddr();
+ try{const prefs=await getUserPreferences(me);for(const[k,v]of Object.entries(prefs||{})){try{localStorage.setItem(k,typeof v==="string"?v:JSON.stringify(v))}catch(e){}} if(prefs.orbit_network)walletNet=prefs.orbit_network==="mainnet"?"mainnet":"testnet"}catch(e){}
+ try{const book=await pullAddressBook(me);if(book?.length)localStorage.setItem("orbit_address_book",JSON.stringify(book.map(b=>({name:b.name||"",address:b.address}))))}catch(e){}
+ try{const rows=await pullTransactions(me);if(rows?.length){const seen=new Set(txs.map(t=>t.hash));for(const r of rows)if(r.tx_hash&&!seen.has(r.tx_hash))txs.push({label:r.label||r.kind||"Transaction",hash:r.tx_hash,amount:r.amount,asset:r.asset_code||"XLM",at:Date.parse(r.created_at)||Date.now()});txs.sort((a,b)=>b.at-a.at);txs=txs.slice(0,30)}}catch(e){}
+}
 const esc=s=>String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const icon=(n,cls="ic")=>`<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-${n}"></use></svg>`;
 const uid=p=>p+"_"+Date.now()+"_"+Math.random().toString(36).slice(2,7);
@@ -75,7 +84,7 @@ async function ensureProfileOnConnect(){
     }catch(e){/* local profile already saved; sync retries on connect */}
   }
   render();
-  if(backendConfigured()){autoBackendSync("connect").catch(()=>{});setTimeout(realtimePoll,1200)}
+  if(backendConfigured()){pullBackendUserData().catch(()=>{});autoBackendSync("connect").catch(()=>{});setTimeout(realtimePoll,1200)}
   else maybeShowInvitePopup();
 }
 const sysChat=(ws,text,task)=>{try{postSystemChat(ws,text,{taskId:task?.id,taskTitle:task?.title})}catch(e){}};
@@ -165,7 +174,7 @@ function friendlyError(e){
     return "Sync is temporarily unavailable. Please retry in a moment.";
   return m;
 }
-function recordTx(label,hash,amount,asset){txs.unshift({label,hash,amount,asset:asset||"XLM",at:Date.now()});txs=txs.slice(0,30);save();renderTxs()}
+function recordTx(label,hash,amount,asset){txs.unshift({label,hash,amount,asset:asset||"XLM",at:Date.now()});txs=txs.slice(0,30);save();renderTxs();if(backendConfigured()&&signedIn())postTransactionRecord({client_id:hash,label,tx_hash:hash,amount:Number(amount)||null,asset_code:asset||"XLM",payer_wallet:myAddr()}).catch(()=>toast("Transaction record sync failed — will retry",true))}
 
 /* ---------- v12: XLM/USD price (live, cached, labelled fallback) ---------- */
 let xlmUsd={price:FALLBACK_XLM_USD,at:0,source:"estimate"};
@@ -2173,20 +2182,20 @@ function renderWallet(){
   const pick=$("walletBookPick");if(pick)pick.onchange=()=>{if(pick.value)$("walletSendTo").value=pick.value};
   on("walletBookSave",()=>{const name=$("walletBookName")?.value.trim(),to=($("walletBookAddr")?.value||"").trim();
     if(!name||!isStellarAddress(to))return toast("Name + valid address needed.",true);
-    const rows=addressBook().filter(b=>b.address!==to);rows.unshift({name,address:to});saveAddressBook(rows);toast("Saved.");renderWallet()});
-  el.querySelectorAll("[data-book-del]").forEach(b=>b.onclick=()=>{const rows=addressBook();rows.splice(Number(b.dataset.bookDel),1);saveAddressBook(rows);renderWallet()});
+    const rows=addressBook().filter(b=>b.address!==to);rows.unshift({name,address:to});saveAddressBook(rows);if(backendConfigured()&&signedIn())saveAddressBookEntry(myAddr(),name,to).catch(()=>toast("Address sync failed",true));toast("Saved.");renderWallet()});
+  el.querySelectorAll("[data-book-del]").forEach(b=>b.onclick=()=>{const rows=addressBook();const gone=rows.splice(Number(b.dataset.bookDel),1)[0];saveAddressBook(rows);if(gone&&backendConfigured()&&signedIn())deleteAddressBookEntry(myAddr(),gone.address).catch(()=>{});renderWallet()});
   el.querySelectorAll("[data-book-use]").forEach(b=>b.onclick=()=>{walletTab="send";renderWallet();setTimeout(()=>{if($("walletSendTo"))$("walletSendTo").value=b.dataset.bookUse},0)});
   renderWalletHistory();refreshWalletBalances(false);
 }
 function bindW60Chrome(){
   const el=$("walletPanel");if(!el)return;
   el.querySelectorAll("[data-wallet-quick]").forEach(b=>b.onclick=()=>{walletTab=walletTab===b.dataset.walletQuick?null:b.dataset.walletQuick;renderWallet()});
-  const eye=$("walletEye");if(eye)eye.onclick=()=>{localStorage.setItem("orbit_bal_hide",localStorage.getItem("orbit_bal_hide")==="1"?"0":"1");renderWallet()};
-  const pill=$("walletNetPill");if(pill)pill.onclick=()=>{walletNet=walletNet==="testnet"?"mainnet":"testnet";localStorage.setItem("orbit_network",walletNet);walletBalCache.at=0;toast(walletNet==="mainnet"?"Mainnet — send locked.":"Testnet.");renderWallet()};
+  const eye=$("walletEye");if(eye)eye.onclick=()=>{syncPreference("orbit_bal_hide",localStorage.getItem("orbit_bal_hide")==="1"?"0":"1");renderWallet()};
+  const pill=$("walletNetPill");if(pill)pill.onclick=()=>{walletNet=walletNet==="testnet"?"mainnet":"testnet";syncPreference("orbit_network",walletNet);walletBalCache.at=0;toast(walletNet==="mainnet"?"Mainnet — send locked.":"Testnet.");renderWallet()};
 }
 function bindWalletNetSwitch(){
   document.querySelectorAll("[data-wallet-net]").forEach(b=>b.onclick=()=>{
-    walletNet=b.dataset.walletNet;localStorage.setItem("orbit_network",walletNet);walletBalCache.at=0;
+    walletNet=b.dataset.walletNet;syncPreference("orbit_network",walletNet);walletBalCache.at=0;
     toast(walletNet==="mainnet"?"Mainnet view — balances are real, send locked until testnet proof + owner approval.":"Testnet view — free test funds, no real value.");
     renderWallet()});
 }
@@ -2225,7 +2234,7 @@ function renderOnboarding(){
     </div>
     <p class="onboard-note">Optional guide — it never blocks the app. ${icon('x')} dismisses it forever.</p>`;
   $("onboardMin").onclick=()=>{onboardMinimised=true;renderOnboarding()};
-  $("onboardDismiss").onclick=()=>{localStorage.setItem("orbit_onboard_dismissed","1");card.remove();toast("Guide dismissed You can still use Docs / Guide any time.")};
+  $("onboardDismiss").onclick=()=>{syncPreference("orbit_onboard_dismissed","1");card.remove();toast("Guide dismissed You can still use Docs / Guide any time.")};
   $("onboardSkip").onclick=()=>{onboardSkipped=true;sessionStorage.setItem("orbit_onboard_skipped","1");card.remove()};
   const nx=$("onboardNext");
   if(nx&&p.next?.key==="connect")nx.onclick=e=>{e.preventDefault();location.hash="#app/overview";showConnectModal(nx)};
@@ -2768,7 +2777,7 @@ function renderV48(){
     settings.parentNode.insertBefore(d,settings.nextSibling);
     const renderTickets=()=>{const list=JSON.parse(localStorage.getItem("orbit_tickets_v48")||"[]");document.getElementById("v48Tickets").innerHTML=list.length?list.map(t=>`<div class="tx"><div><b>${esc(t.subject)}</b><br><span>${esc(t.id)} · ${esc(t.status)} · ${new Date(t.createdAt).toLocaleString()}</span></div></div>`).join(""):`<div class="empty">No support tickets yet.</div>`};
     renderTickets();
-    document.getElementById("v48TicketBtn").onclick=()=>{const r=createSupportTicket({subject:document.getElementById("v48TicketSubject").value,message:document.getElementById("v48TicketMsg").value,wallet:myAddr()});if(!r.ok)return toast(r.error,true);const list=JSON.parse(localStorage.getItem("orbit_tickets_v48")||"[]");list.unshift(r.ticket);localStorage.setItem("orbit_tickets_v48",JSON.stringify(list));renderTickets();toast("Support ticket created: "+r.ticket.id+" (open). Keep this ID.")};
+    document.getElementById("v48TicketBtn").onclick=()=>{const r=createSupportTicket({subject:document.getElementById("v48TicketSubject").value,message:document.getElementById("v48TicketMsg").value,wallet:myAddr()});if(!r.ok)return toast(r.error,true);const list=JSON.parse(localStorage.getItem("orbit_tickets_v48")||"[]");list.unshift(r.ticket);localStorage.setItem("orbit_tickets_v48",JSON.stringify(list));renderTickets();if(backendConfigured()&&signedIn())postSupportTicket({client_id:r.ticket.id,wallet_address:myAddr(),subject:r.ticket.subject,message:r.ticket.message,status:"open"}).then(()=>toast("Support ticket created: "+r.ticket.id+" (open). Keep this ID.")).catch(()=>toast("Ticket saved on device — sync failed, will retry",true));else toast("Support ticket created: "+r.ticket.id+" (open). Keep this ID.")};
     document.getElementById("v48ExportBtn").onclick=()=>downloadText("orbiteescrow-my-data.json",JSON.stringify({exportedAt:new Date().toISOString(),wallet:myAddr(),workspaces,txs,tickets:JSON.parse(localStorage.getItem("orbit_tickets_v48")||"[]")},null,2));
     document.getElementById("v48DeleteReqBtn").onclick=()=>downloadText("orbiteescrow-deletion-request.txt",deletionRequestText(myAddr()));
   }
@@ -2816,7 +2825,7 @@ function writeupId(text){
 function dismissWriteup(id){
   const keys=["orbit_dismissed_writeups_v69:anon"];
   const me=myAddr();if(me)keys.push("orbit_dismissed_writeups_v69:"+me);
-  for(const k of keys){try{const a=JSON.parse(localStorage.getItem(k)||"[]");if(!a.includes(id))a.push(id);localStorage.setItem(k,JSON.stringify(a))}catch(e){}}
+  for(const k of keys){try{const a=JSON.parse(localStorage.getItem(k)||"[]");if(!a.includes(id))a.push(id);localStorage.setItem(k,JSON.stringify(a));if(k.includes(":")&&!k.endsWith(":anon"))syncPreference(k,a)}catch(e){}}
 }
 let writeupScanQueued=false;
 function enhanceDismissibleWriteups(){

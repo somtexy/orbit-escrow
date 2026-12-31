@@ -615,3 +615,8 @@ Space chat is compact WhatsApp-style: your messages right (no own profile pictur
 
 ## v70 task visibility/roles
 Creator/payer adds, edits and locks tasks; tasks sync to backend immediately and unsynced creator tasks auto-sync on connect, so existing tasks appear to all accepted members. Members view all space tasks and do their assigned task; they cannot add/edit/lock. Realtime polling merges backend tasks into existing spaces without reload.
+
+
+## v71 backend-only audit
+
+All shared/user data (profiles, spaces, members, invites, tasks, deliverables, chat, appeals, notifications, transactions, address book, support tickets, fee/platform settings, preferences incl. dismissed writeups/network/balance-hide) syncs to Supabase backend and pulls on connect/realtime. localStorage is cache/session/device only (wallet session public address, selected space, price cache, device id, backend config). Run `supabase-migration-v71-backend-only.sql`.
