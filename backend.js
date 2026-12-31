@@ -1,9 +1,9 @@
-// OrbitEscrow v68 backend client (Supabase REST/Auth, no SDK dependency).
-// v44: Backend Mode by default — config.js ships the live orbitescrow
+// OrbitEscrow v76 backend client (2-of-3 escrow sync; v68 base) (Supabase REST/Auth, no SDK dependency).
+// v44: Backend Mode by default — config.js?v=78 ships the live orbitescrow
 // Supabase URL + anon public key for every phone. The in-app Backend
 // Owner Admin System connection setup can override it in one browser. Normal users never see setup fields.
 // NEVER save a service_role / secret key in the browser.
-import { SUPABASE_URL as DEFAULT_SUPABASE_URL, SUPABASE_ANON_KEY as DEFAULT_SUPABASE_ANON_KEY } from "./config.js?v=75";
+import { SUPABASE_URL as DEFAULT_SUPABASE_URL, SUPABASE_ANON_KEY as DEFAULT_SUPABASE_ANON_KEY } from "./config.js?v=78";
 
 export const BACKEND_CONFIG_KEY = "orbit_backend_config_v43";
 function readSavedBackendConfig(){
@@ -620,9 +620,23 @@ export async function syncWorkspaceRecords(ws, ownerWallet) {
       responded_at: inv.respondedAt ? new Date(inv.respondedAt).toISOString() : null }); }
     catch (e) { inviteFailures.push({ inviteeWallet: inv.inviteeWallet, error: e }); }
   }
-  const taskBackendIds = {}; const lockOwners = {}; for (const t of ws.tasks || []) { const k=t.balanceId||t.lockTx; if(!k) continue; const score=(/usdc/i.test(t.title||"")?-4:0)+(/xlm|task\s*1/i.test(t.title||"")?4:0)+(String(t.asset||"XLM").toUpperCase()==="XLM"?2:-2); if(!lockOwners[k]||score>lockOwners[k].score) lockOwners[k]={id:t.id,score}; }
+  const taskBackendIds = {}; const lockOwners = {}; for (const t of ws.tasks || []) { const k=t.escrowAccount||t.balanceId||t.lockTx; if(!k) continue; const score=(/usdc/i.test(t.title||"")?-4:0)+(/xlm|task\s*1/i.test(t.title||"")?4:0)+(String(t.asset||"XLM").toUpperCase()==="XLM"?2:-2); if(!lockOwners[k]||score>lockOwners[k].score) lockOwners[k]={id:t.id,score}; }
   for (const t of ws.tasks || []) {
-    if (!t.freelancer || !t.payer) continue; const lockKey=t.balanceId||t.lockTx; if(lockKey && lockOwners[lockKey] && lockOwners[lockKey].id!==t.id){ if(/usdc/i.test(t.title||"")) t.asset="USDC"; delete t.balanceId; delete t.lockTx; delete t.lockFee; delete t.releaseFee; delete t.totalFee; delete t.fee; delete t.feeRecipient; delete t.lockedAt; if(!t.closedAs) t.backendStatus="draft"; }
+    if (!t.freelancer || !t.payer) continue; const lockKey=t.escrowAccount||t.balanceId||t.lockTx; if(lockKey && lockOwners[lockKey] && lockOwners[lockKey].id!==t.id){ if(/usdc/i.test(t.title||"")) t.asset="USDC"; delete t.balanceId; delete t.escrowAccount; delete t.escrowSeq; delete t.reclaimTxXdr; delete t.releaseTxXdr; delete t.escrowCreateTx; delete t.cosign; delete t.lockTx; delete t.lockFee; delete t.releaseFee; delete t.totalFee; delete t.fee; delete t.feeRecipient; delete t.lockedAt; if(!t.closedAs) t.backendStatus="draft"; }
+    // v76 never downgrade: a stale device must not wipe escrow/release/
+    // co-sign state another device already synced. Adopt backend state
+    // for any escrow field this copy lacks before pushing.
+    try {
+      const existing = (await rest("tasks?select=*&client_id=eq." + encodeURIComponent(t.id) + "&limit=1").catch(() => []))?.[0];
+      if (existing) {
+        if (!t.escrowAccount && existing.escrow_account) { t.escrowAccount = existing.escrow_account; t.escrowSeq = existing.escrow_seq != null ? String(existing.escrow_seq) : t.escrowSeq; t.escrowCreateTx = existing.escrow_create_tx || t.escrowCreateTx; t.escrowCs = existing.escrow_cs || t.escrowCs; t.reclaimTxXdr = existing.reclaim_tx_xdr || t.reclaimTxXdr; t.lockTx = t.lockTx || existing.lock_tx || undefined; }
+        if (!t.balanceId && existing.balance_id && !t.escrowAccount) t.balanceId = existing.balance_id;
+        if (!t.releaseTxXdr && existing.release_tx_xdr) t.releaseTxXdr = existing.release_tx_xdr;
+        if (!t.cosign?.xdr && existing.cosign_tx_xdr) t.cosign = { xdr: existing.cosign_tx_xdr, kind: existing.cosign_kind || "split", signers: Array.isArray(existing.cosign_signers) ? existing.cosign_signers : [], ...(existing.cosign_meta && typeof existing.cosign_meta === "object" ? existing.cosign_meta : {}), status: "awaiting-cosign" };
+        if (!t.closedAs && ["claimed","reclaimed","refunded","cancelled"].includes(existing.status)) { t.closedAs = existing.status; t.settleTx = t.settleTx || existing.settle_tx || undefined; }
+        if (!t.payerConfirmedAt && existing.payer_confirmed_at) t.payerConfirmedAt = Date.parse(existing.payer_confirmed_at);
+      }
+    } catch (e) {}
     let taskRow;
     try { taskRow = await upsertRow("tasks", ["client_id"],
       { client_id: t.id, workspace_id: wid, title: t.title,
@@ -634,19 +648,36 @@ export async function syncWorkspaceRecords(ws, ownerWallet) {
         asset: ["USDC","XLM"].includes(String(t.asset||ws.asset||"").toUpperCase()) ? String(t.asset||ws.asset).toUpperCase() : "XLM",
         asset_issuer: String(t.asset||ws.asset||"").toUpperCase()==="USDC" ? "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5" : null,
         deadline_unix: t.deadlineUnix,
-        status: t.closedAs || (t.balanceId || t.lockTx ? "locked" : "draft"),
+        status: t.closedAs || (t.escrowAccount || t.balanceId || t.lockTx ? "locked" : "draft"),
         balance_id: t.balanceId || null, claimable_balance_id: t.balanceId || null,
+        escrow_account: t.escrowAccount || null,
+        escrow_seq: t.escrowSeq != null ? String(t.escrowSeq) : null,
+        escrow_create_tx: t.escrowCreateTx || null,
+        escrow_cs: t.escrowCs || null,
+        reclaim_tx_xdr: t.reclaimTxXdr || null,
+        release_tx_xdr: t.releaseTxXdr || null,
+        release_tx_expires_at: t.releaseTxExpiresAt ? new Date(Number(t.releaseTxExpiresAt) * 1000).toISOString() : null,
+        payer_confirmed_at: (t.payerConfirmedAt || t.completion?.payerConfirmedAt) ? new Date(t.payerConfirmedAt || t.completion.payerConfirmedAt).toISOString() : null,
+        cosign_tx_xdr: t.cosign?.xdr || null,
+        cosign_kind: t.cosign?.kind || null,
+        cosign_signers: t.cosign?.signers || null,
+        cosign_meta: t.cosign ? { freelancerShare: t.cosign.freelancerShare ?? null, payerShare: t.cosign.payerShare ?? null, releaseFee: t.cosign.releaseFee ?? null, closedAs: t.cosign.closedAs || null, label: t.cosign.label || null, expiresAt: t.cosign.expiresAt || null, createdAt: t.cosign.createdAt || null } : null,
         lock_tx: t.lockTx || null, settle_tx: t.settleTx || null,
         lock_fee: t.lockFee ?? null, release_fee: t.releaseFee ?? null,
         total_fee: t.totalFee ?? null, fee_recipient: t.feeRecipient || null,
         deliverable_status: t.deliverableStatus || null,
+        delivered_at: t.completion?.deliveredAt ? new Date(t.completion.deliveredAt).toISOString() : null,
         is_example: !!t.templateDraft, template_name: t.templateName || null });
     } catch (e) { continue; } // one task row must not block invites
     const tid = taskRow && taskRow.id; if (!tid) continue;
     taskBackendIds[t.id] = tid; t.backendId = tid;
-    if (t.balanceId) { try { await upsertRow("escrows", ["client_id"],
-      { client_id: t.id, workspace_id: wid, task_id: tid, balance_id: t.balanceId,
-        claimable_balance_id: t.balanceId, lock_tx: t.lockTx || null, tx_hash: t.lockTx || null,
+    if (t.balanceId || t.escrowAccount) { try { await upsertRow("escrows", ["client_id"],
+      { client_id: t.id, workspace_id: wid, task_id: tid, balance_id: t.balanceId || null,
+        claimable_balance_id: t.balanceId || null, escrow_account: t.escrowAccount || null,
+        escrow_seq: t.escrowSeq != null ? String(t.escrowSeq) : null,
+        escrow_create_tx: t.escrowCreateTx || null, escrow_cs: t.escrowCs || null,
+        reclaim_tx_xdr: t.reclaimTxXdr || null, release_tx_xdr: t.releaseTxXdr || null,
+        lock_tx: t.lockTx || null, tx_hash: t.lockTx || null,
         amount: Number(t.amount), amount_xlm: String(t.asset||ws.asset||"XLM").toUpperCase()==="XLM" ? Number(t.amount) : null,
         asset_code: String(t.asset||ws.asset||"XLM").toUpperCase(),
         payer_wallet: t.payer, freelancer_wallet: t.freelancer,
@@ -760,10 +791,68 @@ export async function adminFetchAll(){
     }}));
   return{tables:out,errors};
 }
-export const adminUpdateRow=(table,id,fields)=>rest(table+"?id=eq."+encodeURIComponent(id),{method:"PATCH",prefer:"return=representation",body:fields});
-export const adminUpdateByWallet=(table,wallet,fields)=>rest(table+"?wallet_address=eq."+encodeURIComponent(wallet),{method:"PATCH",prefer:"return=representation",body:fields});
+// v77 sync fix: Admin writes go through restWrite like every other
+// write. Root cause of "Sync is temporarily unavailable" on Suspend:
+// adminUpdateRow used raw rest(), so a legacy schema missing one
+// column (e.g. profiles.status / workspaces.suspended) failed the
+// whole PATCH and plainDbError masked it as temporarily unavailable.
+// restWrite strips only the unknown column and retries.
+export const adminUpdateRow=(table,id,fields)=>restWrite(table+"?id=eq."+encodeURIComponent(id),{method:"PATCH",prefer:"return=representation",body:fields});
+export const adminUpdateByWallet=(table,wallet,fields)=>restWrite(table+"?wallet_address=eq."+encodeURIComponent(wallet),{method:"PATCH",prefer:"return=representation",body:fields});
 export const adminAudit=(actorWallet,action,targetType,targetId,detail={})=>
-  rest("admin_audit_log",{method:"POST",prefer:"return=representation",body:{actor_wallet:actorWallet,action,target_type:targetType,target_id:String(targetId||""),detail}});
+  restWrite("admin_audit_log",{method:"POST",prefer:"return=representation",body:{actor_wallet:actorWallet,action,target_type:targetType,target_id:String(targetId||""),detail}});
+const adminMissingTable=e=>e&&(e.code==="42P01"||e.code==="PGRST205"||/does not exist|Could not find the table|schema cache/i.test(e.rawMessage||e.message||""));
+async function adminDeleteWhere(table,col,vals,warnings){
+  const list=[...new Set((vals||[]).filter(v=>v!==null&&v!==undefined&&v!=="").map(String))];
+  if(!list.length)return 0;
+  const q=list.length===1?col+"=eq."+encodeURIComponent(list[0])
+    :col+"=in.("+list.map(v=>'"'+v.replace(/"/g,"")+'"').join(",")+")";
+  try{const rows=await restWrite(table+"?"+q,{method:"DELETE",prefer:"return=representation"});
+    return Array.isArray(rows)?rows.length:0}
+  catch(e){if(adminMissingTable(e)||unknownColumnOf(e)){warnings.push(table+": skipped ("+(e.rawMessage||e.message)+")");return 0}throw e}
+}
+async function adminIdsWhere(table,col,vals){
+  const list=[...new Set((vals||[]).filter(Boolean).map(String))];if(!list.length)return[];
+  const q=list.length===1?col+"=eq."+encodeURIComponent(list[0])
+    :col+"=in.("+list.map(v=>'"'+v.replace(/"/g,"")+'"').join(",")+")";
+  try{const rows=await rest(table+"?select=id&"+q);return(rows||[]).map(r=>r.id).filter(Boolean)}
+  catch(e){return[]}
+}
+// v77 owner Admin delete: cascade child records, workspace last.
+// Transactions, platform fees and the audit log are RETAINED as the
+// financial/audit record. Caller must pass the locked-escrow guard
+// first; this never touches on-chain funds.
+export async function adminDeleteSpace(space,actorWallet,opts={}){
+  const ids=[space?.id,space?.client_id,space?.clientId].filter(Boolean);
+  if(!ids.length)throw new Error("Space id missing — refresh Admin data and retry.");
+  const warnings=[];const deleted={};
+  const audit=await adminAudit(actorWallet,"delete-space","workspaces",ids[0],
+    {name:space.name||null,owner_wallet:space.owner_wallet||space.owner||null,ids,locked:opts.locked||[],network:"testnet",at:new Date().toISOString()})
+    .catch(e=>{warnings.push("audit: "+(e.rawMessage||e.message));return null});
+  const taskIds=await adminIdsWhere("tasks","workspace_id",ids);
+  const appealIds=await adminIdsWhere("appeals","workspace_id",ids);
+  const steps=[
+    ["appeal_messages","appeal_id",appealIds],
+    ["deliverables","task_id",taskIds],
+    ["chat_messages","workspace_id",ids],["escrow_messages","workspace_id",ids],
+    ["deliverables","workspace_id",ids],["appeals","workspace_id",ids],
+    ["escrows","workspace_id",ids],["tasks","workspace_id",ids],
+    ["tasks","workspace_client_id",ids],["invites","workspace_id",ids],
+    ["invites","workspace_client_id",ids],["workspace_members","workspace_id",ids],
+    ["notifications","workspace_id",ids]];
+  for(const[table,col,vals]of steps){
+    const n=await adminDeleteWhere(table,col,vals,warnings);
+    deleted[table]=(deleted[table]||0)+n;
+  }
+  deleted.workspaces=await adminDeleteWhere("workspaces","id",[space.id||ids[0]],warnings);
+  if(!deleted.workspaces&&space.client_id)
+    deleted.workspaces=await adminDeleteWhere("workspaces","client_id",[space.client_id],warnings);
+  if(!deleted.workspaces)throw new Error("Space row was not deleted — refresh Admin data and retry. Child records removed: "+JSON.stringify(deleted));
+  return{deleted,warnings,auditLogged:!!audit};
+}
+export const adminArchiveSpace=(space,actorWallet)=>
+  adminUpdateRow("workspaces",space.id,{archived:true,status:"archived",suspended:false,updated_at:new Date().toISOString()})
+    .then(async rows=>{await adminAudit(actorWallet,"archive-space","workspaces",space.id,{name:space.name||null}).catch(()=>{});return rows});
 export const adminSaveSetting=(key,value,actorWallet)=>
   upsertRow("platform_settings",["key"],{key,value,updated_by:actorWallet,updated_at:new Date().toISOString()});
 

@@ -350,6 +350,30 @@ alter table public.tasks add column if not exists payer_confirmed_at timestamptz
 alter table public.tasks add column if not exists is_example boolean not null default false;
 alter table public.tasks add column if not exists template_name text;
 
+-- v76 approval-enforced 2-of-3 escrow accounts (see
+-- supabase-migration-v76-escrow-2of3.sql). Legacy rows use balance_id.
+alter table public.tasks add column if not exists escrow_account text;
+alter table public.tasks add column if not exists escrow_seq text;
+alter table public.tasks add column if not exists escrow_create_tx text;
+alter table public.tasks add column if not exists escrow_cs text;
+alter table public.tasks add column if not exists reclaim_tx_xdr text;
+alter table public.tasks add column if not exists release_tx_xdr text;
+alter table public.tasks add column if not exists release_tx_expires_at timestamptz;
+alter table public.tasks add column if not exists cosign_tx_xdr text;
+alter table public.tasks add column if not exists cosign_kind text;
+alter table public.tasks add column if not exists cosign_signers jsonb;
+alter table public.tasks add column if not exists cosign_meta jsonb;
+alter table public.escrows add column if not exists escrow_account text;
+alter table public.escrows add column if not exists escrow_seq text;
+alter table public.escrows add column if not exists escrow_create_tx text;
+alter table public.escrows add column if not exists escrow_cs text;
+alter table public.escrows add column if not exists reclaim_tx_xdr text;
+alter table public.escrows add column if not exists release_tx_xdr text;
+create unique index if not exists tasks_escrow_account_uq_v76
+  on public.tasks(escrow_account) where escrow_account is not null and escrow_account<>'';
+create unique index if not exists escrows_escrow_account_uq_v76
+  on public.escrows(escrow_account) where escrow_account is not null and escrow_account<>'';
+
 -- typed deliverables (v35: all submission options) + storage file
 alter table public.deliverables add column if not exists client_id text unique;
 alter table public.deliverables add column if not exists type text not null default 'other'

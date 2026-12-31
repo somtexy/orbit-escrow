@@ -53,7 +53,7 @@ export function statusFor(task,nowUnix){
   if(task.closedAs==="refunded")return"refunded";
   if(task.closedAs==="claimed")return"claimed";
   if(task.closedAs==="reclaimed")return"reclaimed";
-  if(!task.balanceId&&!task.lockTx&&!["locked","reclaimable"].includes(task.backendStatus))return"draft";
+  if(!task.balanceId&&!task.escrowAccount&&!task.lockTx&&!["locked","reclaimable"].includes(task.backendStatus))return"draft";
   return nowUnix<task.deadlineUnix?"locked":"reclaimable";
 }
 export function statusLabel(s){return{draft:"Agreed — not funded yet",locked:"Payment locked",reclaimable:"Deadline passed · payer can reclaim",claimed:"Claimed by freelancer",reclaimed:"Reclaimed by payer",refunded:"Released back to payer"}[s]||s}
@@ -126,8 +126,9 @@ export function feeBreakdown(amount,percent=PLATFORM_FEE_PERCENT){
 }
 export function lockedTasks(ws,nowUnix){return(ws?.tasks||[]).filter(x=>["locked","reclaimable"].includes(statusFor(x,nowUnix)))}
 // A workspace can only be silently deleted when no escrow is locked on-chain.
-// Locked claimable balances cannot be cancelled by the payer before the
-// deadline — that is the non-custodial guarantee, not a bug.
+// Locked 2-of-3 escrow accounts cannot be cancelled by one party alone:
+// release needs any 2 of payer/freelancer/CS; deadline reclaim is
+// pre-authorized at lock time. That is the non-custodial guarantee.
 // Mutual-agreement close: NOBODY can unilaterally delete a workspace that
 // other people have agreed/locked tasks in. Required approvers = every
 // freelancer with an agreed/locked task + every payer of such a task.
@@ -153,33 +154,33 @@ export function canDeleteWorkspace(ws,nowUnix){
   return{ok:true,lockedTasks:[],reason:""};
 }
 export function canEditTask(task){ // amount/terms editable only before locking
-  if(task?.balanceId||task?.closedAs)return{ok:false,error:"This task is already locked on-chain — its amount cannot be edited. Create a new task/milestone for any change."};
+  if(task?.balanceId||task?.escrowAccount||task?.lockTx||task?.closedAs)return{ok:false,error:"This task is already locked on-chain — its amount cannot be edited. Create a new task/milestone for any change."};
   return{ok:true};
 }
 export function memberRemovalImpact(ws,address,nowUnix){
   const tasks=(ws?.tasks||[]).filter(x=>x.freelancer===address);
   return{tasks:tasks.length,locked:tasks.filter(x=>["locked","reclaimable"].includes(statusFor(x,nowUnix))).length,
-    note:"Removing a member only removes them from this workspace view. Any locked escrow for them stays claimable by their address until its deadline — on-chain rules do not change."};
+    note:"Removing a member only removes them from this workspace view. Any locked 2-of-3 escrow for them stays in its escrow account until release, split or deadline reclaim — on-chain rules do not change."};
 }
 export function refundState(task,nowUnix){
-  if(!task?.balanceId)return"not-locked";
+  if(!task?.balanceId&&!task?.escrowAccount)return"not-locked";
   if(task.closedAs==="refunded")return"refunded";
   if(task.refundOwed)return"refund-payment-owed";
   if(task.closedAs)return"closed";
   if(nowUnix>=task.deadlineUnix)return"payer-can-reclaim";
-  return task.refundRequested?"release-requested":"freelancer-release-only";
+  return task.refundRequested?"release-requested":task.escrowAccount?"two-of-three-release":"freelancer-release-only";
 }
 
 // ---- v5: Appeal to Customer Support (CS) ----
 // If parties are not agreeing (close blocked, dispute, refund refused,
 // claim dispute), either party appeals to CS. CS chats with BOTH parties
 // in the workspace support thread and records a resolution.
-// HONESTY: in this MVP CS cannot unilaterally move claimable-balance
-// funds — nobody can, that is the non-custodial guarantee. A CS
-// resolution is an agreement the parties then execute themselves
-// (freelancer claims / releases back, payer reclaims after deadline,
-// split/extend via new tasks). Roadmap: Soroban arbitration escrow
-// where CS/arbitrator is a co-signer who can enforce a decision.
+// v76 HONESTY: CS is a real 2-of-3 co-signer on every new task escrow
+// account, but CS alone still cannot move funds (threshold 2). A CS
+// resolution executes when CS co-signs with the freelancer or the payer
+// (stored partial-XDR co-sign flow), or the parties co-sign between
+// themselves. Legacy claimable-balance tasks keep the old party-executed
+// path and are labelled legacy.
 export const SUPPORT_CONTACT=""; // <-- set support email/handle e.g. "support@orbitescrow.example"; empty = export appeal pack and send it to support
 export const APPEAL_CATEGORIES={
   "close-blocked":"Workspace close blocked — parties won't agree",
@@ -219,10 +220,17 @@ export function appealForTask(ws,taskId){return(ws?.appeals||[]).find(a=>a.taskI
 // What executing a recorded CS resolution actually requires, honestly.
 export function resolutionExecution(action,task){
   const amt=task?task.amount+" XLM":"the task amount";
+  if(task?.escrowAccount)return{
+    "release-freelancer":"Co-sign release: any 2 of payer, freelancer and CS sign the release transaction (CS co-sign step is labelled in the task). One signature alone cannot move the escrow.",
+    "release-payer":"Co-sign refund: any 2 of payer, freelancer and CS sign the refund transaction returning "+amt+" to the payer, or the pre-authorized deadline reclaim runs after the deadline. CS cannot move "+amt+" unilaterally.",
+    "split":"Co-sign split: any 2 of payer, freelancer and CS sign one split transaction from the escrow account — freelancer share, platform fee and payer share settle together, no claim-then-pay.",
+    "extend":"A new task with the extended deadline is created to lock separately; the original escrow still follows its original deadline reclaim rule.",
+    "close-workspace":"CS decision substitutes for close approvals, but locked escrows still block deletion until released, split, or reclaimed after deadline. Archive remains local-only.",
+  }[action]||"Any 2 of payer, freelancer and CS co-sign to execute the recorded agreement.";
   return{
-    "release-freelancer":"After payer confirms work, freelancer presses 'Claim payment' and signs — CS cannot claim for them in this MVP.",
-    "release-payer":"Freelancer presses 'Release back to payer' (claim + payment back, two signed steps), or payer reclaims after the deadline. CS cannot move "+amt+" unilaterally.",
-    "split":"Parties execute the split: freelancer claims/releases as agreed, and new milestone tasks are created for the split amounts to lock separately. CS records the split; parties sign.",
+    "release-freelancer":"Legacy escrow: after payer confirms work, freelancer presses 'Claim payment' and signs — CS cannot claim for them.",
+    "release-payer":"Legacy escrow: freelancer presses 'Release back to payer' (claim + payment back, two signed steps), or payer reclaims after the deadline. CS cannot move "+amt+" unilaterally.",
+    "split":"Legacy escrow: parties execute the split by claim/release as agreed, and new milestone tasks are created for the split amounts to lock separately. CS records the split; parties sign.",
     "extend":"A new task with the extended deadline is created to lock separately; the original escrow still follows its original deadline rule.",
     "close-workspace":"CS decision substitutes for close approvals, but locked escrows still block deletion until claimed, reclaimed after deadline, or released back. Archive remains local-only.",
   }[action]||"Parties execute the recorded agreement with their own signatures.";
@@ -252,7 +260,7 @@ export function appealPackText(ws,appeal){
   ];
   if(appeal.resolution)lines.push("","CS resolution: "+(RESOLUTION_ACTIONS[appeal.resolution.action]||appeal.resolution.action)+" — "+appeal.resolution.note,
     "Execution: "+resolutionExecution(appeal.resolution.action,null));
-  lines.push("","Note: OrbitEscrow is non-custodial. CS cannot unilaterally move claimable-balance funds in this MVP; resolutions are executed by the parties' own signatures. Soroban arbitration escrow (CS/arbitrator co-signer) is the roadmap.");
+  lines.push("","Note: OrbitEscrow is non-custodial. New task escrows are 2-of-3 escrow accounts (payer + freelancer + CS, threshold 2): CS cannot move funds unilaterally, but CS co-signing with either party executes a resolution. Deadline reclaim is pre-authorized at lock time.");
   return lines.join("\n");
 }
 // Freighter CDN ESM wrappers (jsdelivr +esm / esm.sh) may expose the API
@@ -559,8 +567,8 @@ export function isSpaceCreator(ws,addr){return !!addr&&!!ws&&(ws.owner===addr||w
 export function canManageTasks(ws,addr){return isSpaceCreator(ws,addr)||!!ws?.demo}
 export function taskViewerRole(ws,addr,task){if(isSpaceCreator(ws,addr))return"creator";if(task&&addr&&task.freelancer===addr)return"assigned-member";if(addr&&(ws?.members||[]).some(m=>m.address===addr&&(m.status==="accepted"||m.status==="active")))return"member";return"viewer"}
 export function taskIdentityMatch(local,row){if(!local||!row)return false;const clientOk=!row.client_id||!local.id||String(local.id)===String(row.client_id);const backendOk=!row.id||!local.backendId||String(local.backendId)===String(row.id);const exact=(row.client_id&&local.id&&String(local.id)===String(row.client_id))||(row.id&&local.backendId&&String(local.backendId)===String(row.id));return !!(exact&&clientOk&&backendOk)}
-export function repairDuplicateTaskLocks(tasks=[]){let repaired=0;const groups=new Map();for(const t of tasks||[]){const key=t.balanceId||t.lockTx;if(!key)continue;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(t)}for(const group of groups.values()){if(group.length<2)continue;const score=t=>(/usdc/i.test(t.title||"")?-4:0)+(/xlm|task\s*1/i.test(t.title||"")?4:0)+(normalizeAsset(t.asset,"XLM")==="XLM"?2:-2);const owner=[...group].sort((a,b)=>score(b)-score(a)||(a.createdAt||0)-(b.createdAt||0))[0];for(const t of group){if(t===owner)continue;if(/usdc/i.test(t.title||""))t.asset="USDC";delete t.balanceId;delete t.lockTx;delete t.lockFee;delete t.releaseFee;delete t.totalFee;delete t.fee;delete t.feeRecipient;delete t.lockedAt;if(!t.closedAs)t.backendStatus="draft";repaired++}}return{tasks,repaired}}
-export function mergeBackendTasks(localTasks=[],rows=[],wsAsset="XLM"){const out=[...(localTasks||[])];let added=0,updated=0;for(const r of rows||[]){const bal=r.balance_id||r.claimable_balance_id||r.escrow_balance_id||undefined;const t={id:r.client_id||r.id,backendId:r.id,title:r.title,asset:normalizeAsset(r.asset_code||r.asset||wsAsset,"XLM"),freelancerName:r.freelancer_name||"Freelancer",freelancer:r.freelancer_wallet,payer:r.payer_wallet,amount:String(r.amount??r.amount_xlm??0),deadlineUnix:Number(r.deadline_unix||0),description:r.description||"",terms:r.terms||"",deliverableStatus:r.deliverable_status||undefined,balanceId:bal,lockTx:r.lock_tx||r.locked_tx||undefined,settleTx:r.settle_tx||undefined,lockFee:r.lock_fee??undefined,releaseFee:r.release_fee??undefined,totalFee:r.total_fee??undefined,fee:r.lock_fee??undefined,feeRecipient:r.fee_recipient||r.fee_wallet||undefined,backendStatus:r.status||undefined,closedAs:["claimed","reclaimed","cancelled","refunded"].includes(r.status)?r.status:undefined};const i=out.findIndex(x=>taskIdentityMatch(x,r));if(i<0){out.push(t);added++}else{const before=JSON.stringify(out[i]);const merged={...out[i],...Object.fromEntries(Object.entries(t).filter(([,v])=>v!==undefined&&v!==""&&v!==null))};if(r.status==="draft"&&!bal&&!t.lockTx){delete merged.balanceId;delete merged.lockTx;delete merged.lockFee;delete merged.releaseFee;delete merged.totalFee;delete merged.fee;delete merged.feeRecipient;merged.backendStatus="draft"}else{if(out[i].balanceId&&!merged.balanceId)merged.balanceId=out[i].balanceId;if(out[i].lockTx&&!merged.lockTx)merged.lockTx=out[i].lockTx}out[i]=merged;if(JSON.stringify(out[i])!==before)updated++}}const rep=repairDuplicateTaskLocks(out);return{tasks:rep.tasks,added,updated,repaired:rep.repaired}}
+export function repairDuplicateTaskLocks(tasks=[]){let repaired=0;const groups=new Map();for(const t of tasks||[]){const key=t.escrowAccount||t.balanceId||t.lockTx;if(!key)continue;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(t)}for(const group of groups.values()){if(group.length<2)continue;const score=t=>(/usdc/i.test(t.title||"")?-4:0)+(/xlm|task\s*1/i.test(t.title||"")?4:0)+(normalizeAsset(t.asset,"XLM")==="XLM"?2:-2);const owner=[...group].sort((a,b)=>score(b)-score(a)||(a.createdAt||0)-(b.createdAt||0))[0];for(const t of group){if(t===owner)continue;if(/usdc/i.test(t.title||""))t.asset="USDC";delete t.balanceId;delete t.escrowAccount;delete t.escrowSeq;delete t.reclaimTxXdr;delete t.releaseTxXdr;delete t.escrowCreateTx;delete t.cosign;delete t.lockTx;delete t.lockFee;delete t.releaseFee;delete t.totalFee;delete t.fee;delete t.feeRecipient;delete t.lockedAt;if(!t.closedAs)t.backendStatus="draft";repaired++}}return{tasks,repaired}}
+export function mergeBackendTasks(localTasks=[],rows=[],wsAsset="XLM"){const out=[...(localTasks||[])];let added=0,updated=0;for(const r of rows||[]){const bal=r.balance_id||r.claimable_balance_id||r.escrow_balance_id||undefined;const t={id:r.client_id||r.id,backendId:r.id,title:r.title,asset:normalizeAsset(r.asset_code||r.asset||wsAsset,"XLM"),freelancerName:r.freelancer_name||"Freelancer",freelancer:r.freelancer_wallet,payer:r.payer_wallet,amount:String(r.amount??r.amount_xlm??0),deadlineUnix:Number(r.deadline_unix||0),description:r.description||"",terms:r.terms||"",deliverableStatus:r.deliverable_status||undefined,balanceId:bal,lockTx:r.lock_tx||r.locked_tx||undefined,settleTx:r.settle_tx||undefined,lockFee:r.lock_fee??undefined,releaseFee:r.release_fee??undefined,totalFee:r.total_fee??undefined,fee:r.lock_fee??undefined,feeRecipient:r.fee_recipient||r.fee_wallet||undefined,backendStatus:r.status||undefined,closedAs:["claimed","reclaimed","cancelled","refunded"].includes(r.status)?r.status:undefined,escrowAccount:r.escrow_account||undefined,escrowSeq:r.escrow_seq!=null?String(r.escrow_seq):undefined,escrowCreateTx:r.escrow_create_tx||undefined,escrowCs:r.escrow_cs||undefined,reclaimTxXdr:r.reclaim_tx_xdr||undefined,releaseTxXdr:r.release_tx_xdr||undefined,releaseTxExpiresAt:r.release_tx_expires_at?Math.floor(Date.parse(r.release_tx_expires_at)/1000):undefined,payerConfirmedAt:r.payer_confirmed_at?Date.parse(r.payer_confirmed_at):undefined,cosign:r.cosign_tx_xdr?{xdr:r.cosign_tx_xdr,kind:r.cosign_kind||"split",signers:Array.isArray(r.cosign_signers)?r.cosign_signers:[],...(r.cosign_meta&&typeof r.cosign_meta==="object"?r.cosign_meta:{}),status:"awaiting-cosign"}:undefined};const i=out.findIndex(x=>taskIdentityMatch(x,r));if(i<0){out.push(t);added++}else{const before=JSON.stringify(out[i]);const merged={...out[i],...Object.fromEntries(Object.entries(t).filter(([,v])=>v!==undefined&&v!==""&&v!==null))};if(r.status==="draft"&&!bal&&!t.lockTx&&!t.escrowAccount&&!out[i].escrowAccount&&!out[i].balanceId){delete merged.balanceId;delete merged.lockTx;delete merged.lockFee;delete merged.releaseFee;delete merged.totalFee;delete merged.fee;delete merged.feeRecipient;merged.backendStatus="draft"}else{for(const k of["balanceId","lockTx","escrowAccount","escrowSeq","escrowCreateTx","escrowCs","reclaimTxXdr","releaseTxXdr","releaseTxExpiresAt","payerConfirmedAt","cosign","closedAs","settleTx"])if(out[i][k]&&!merged[k])merged[k]=out[i][k]}out[i]=merged;if(JSON.stringify(out[i])!==before)updated++}}const rep=repairDuplicateTaskLocks(out);return{tasks:rep.tasks,added,updated,repaired:rep.repaired}}
 export function tasksForViewer(ws,viewerAddress){
   const tasks=ws?.tasks||[];
   return{all:tasks,
@@ -677,7 +685,8 @@ export function shouldShowOnboarding({dismissed=false,skipped=false,complete=fal
 /* ---------- v13: settlement negotiation (split before CS) ---------- */
 // Parties first try to settle between themselves: propose a split %,
 // counter-propose, accept/reject — full status history kept on the task.
-// HONESTY: a locked claimable balance cannot be split directly on-chain
+// HONESTY: legacy claimable balances cannot be split directly on-chain;
+// v76 2-of-3 escrow accounts split in one co-signed transaction.
 // in this MVP. An accepted split is executed by the parties: freelancer
 // claims the escrow, then pays the payer's share back (signed payment);
 // 100% payer = release back; 0% payer = claim and keep. On a draft
@@ -744,11 +753,16 @@ export function settlementExecution(task,settlement,nowUnix){
   if(!a.ok)return"";
   const s=statusFor(task,nowUnix);
   if(settlement.status==="executed")return"Settlement executed: freelancer kept "+a.freelancerAmount+" XLM ("+a.freelancerPercent+"%), payer received "+a.payerAmount+" XLM ("+a.payerPercent+"%).";
+  if(task?.escrowAccount){
+    if(a.payerPercent===0)return"Co-sign release of the full "+a.amount+" XLM to the freelancer — any 2 of payer, freelancer and CS sign; payer share is 0%.";
+    if(a.freelancerPercent===0)return"Co-sign refund of the full "+a.amount+" XLM back to the payer — any 2 of payer, freelancer and CS sign, or deadline reclaim after the deadline.";
+    return"Execute with one co-signed split transaction from the 2-of-3 escrow account: freelancer "+a.freelancerAmount+" XLM, payer "+a.payerAmount+" XLM back (release fee deducted from the freelancer share). Any 2 of payer, freelancer and CS sign — no claim-then-pay.";
+  }
   if(a.payerPercent===0)return"Freelancer claims the full "+a.amount+" XLM and keeps it — payer share is 0%, nothing to pay back.";
   if(a.freelancerPercent===0)return"Freelancer releases the full "+a.amount+" XLM back to the payer ('Release back to payer'), or payer reclaims after the deadline.";
   if(s==="draft")return"Nothing is locked yet, so the agreed amount is reduced to the freelancer's share ("+a.freelancerAmount+" XLM) before locking. The payer's "+a.payerAmount+" XLM share is simply never locked.";
   if(task?.closedAs==="claimed"||task?.refundOwed)return"Escrow claimed. Freelancer now pays the payer's share ("+a.payerAmount+" XLM) back with the 'Pay payer share' button — one signed payment.";
-  return"A locked claimable balance cannot be split directly on-chain in this MVP. Execute in two signed steps: 1) freelancer claims the "+a.amount+" XLM escrow, 2) freelancer pays the payer's share ("+a.payerAmount+" XLM) back. Freelancer keeps "+a.freelancerAmount+" XLM.";
+  return"Legacy escrow: a locked claimable balance cannot be split directly on-chain. Execute in two signed steps: 1) freelancer claims the "+a.amount+" XLM escrow, 2) freelancer pays the payer's share ("+a.payerAmount+" XLM) back. Freelancer keeps "+a.freelancerAmount+" XLM.";
 }
 
 /* ---------- v13: persistent wallet session (never stores keys) ---------- */
@@ -1048,7 +1062,7 @@ export function proofData(ws,task,nowUnix){
   if(!ws||!task)return null;
   return{workspace:ws.name,task:task.title,amount:task.amount,status:statusLabel(statusFor(task,nowUnix)),
     payer:task.payer,freelancer:task.freelancer,freelancerName:task.freelancerName||"Freelancer",
-    deadlineUnix:task.deadlineUnix,balanceId:task.balanceId||null,
+    deadlineUnix:task.deadlineUnix,balanceId:task.balanceId||null,escrowAccount:task.escrowAccount||null,escrowKind:escrowKind(task),escrowCreateTx:task.escrowCreateTx||null,
     lockTx:task.lockTx||null,settleTx:task.settleTx||null,fee:task.fee||null,
     deliverableStatus:deliverableStatus(task),deliverables:(task.deliverables||[]).map(d=>({label:d.label,url:d.url,type:d.type||"other",typeLabel:d.typeLabel||deliverableType(d.type).label,icon:d.icon||deliverableType(d.type).icon,notes:d.notes||"",version:d.version||"",at:d.at||null})),
     reputation:reputationSummary(task.ratings||[])};
@@ -1254,19 +1268,19 @@ export const INVITE_EXPIRY_DAYS=7;
 export function inviteExpiresAt(member){const at=Number(member?.invitedAt??member?.createdAt??0);return (member?.invitedAt!=null||member?.createdAt!=null)?at+INVITE_EXPIRY_DAYS*86400000:null}
 export function isInviteExpired(member,nowMs=Date.now()){return memberStatus(member)==="pending"&&!!inviteExpiresAt(member)&&nowMs>inviteExpiresAt(member)}
 export function renewInvite(ws,address,nowMs=Date.now()){const m=(ws?.members||[]).find(x=>x.address===address);if(!m)return{ok:false,error:"Invite not found."};if(memberStatus(m)!=="pending")return{ok:false,error:"Only a pending invite can be renewed."};m.invitedAt=nowMs;m.renewedAt=nowMs;return{ok:true,member:m,expiresAt:inviteExpiresAt(m)}}
-export function canLeaveWorkspace(ws,address,nowUnix){if(!ws||!address)return{ok:false,error:"Connect your wallet first."};if(ws.creator===address||ws.owner===address)return{ok:false,error:"Workspace creator cannot leave — use mutual-agreement close, or transfer ownership (roadmap)."};const locked=(ws.tasks||[]).filter(t=>t.freelancer===address&&t.balanceId&&!t.closedAs);if(locked.length)return{ok:false,error:"You have "+locked.length+" locked escrow task(s). Claim, settle, or appeal before leaving so payment is not stranded.",locked:locked.length};return{ok:true}}
+export function canLeaveWorkspace(ws,address,nowUnix){if(!ws||!address)return{ok:false,error:"Connect your wallet first."};if(ws.creator===address||ws.owner===address)return{ok:false,error:"Workspace creator cannot leave — use mutual-agreement close, or transfer ownership (roadmap)."};const locked=(ws.tasks||[]).filter(t=>t.freelancer===address&&(t.balanceId||t.escrowAccount)&&!t.closedAs);if(locked.length)return{ok:false,error:"You have "+locked.length+" locked escrow task(s). Claim, settle, or appeal before leaving so payment is not stranded.",locked:locked.length};return{ok:true}}
 export function leaveWorkspace(ws,address,nowUnix){const c=canLeaveWorkspace(ws,address,nowUnix);if(!c.ok)return c;ws.members=(ws.members||[]).filter(m=>m.address!==address);ws.leftMembers=[...(ws.leftMembers||[]),{address,at:Date.now()}];return{ok:true}}
-export function canCancelTask(task){if(!task)return{ok:false,error:"Task not found."};if(task.balanceId)return{ok:false,error:"Locked escrow cannot be cancelled here — request refund, settle, reclaim after deadline, or appeal."};if(task.closedAs)return{ok:false,error:"Task is already closed."};return{ok:true}}
+export function canCancelTask(task){if(!task)return{ok:false,error:"Task not found."};if(task.balanceId||task.escrowAccount)return{ok:false,error:"Locked escrow cannot be cancelled here — request refund, settle, reclaim after deadline, or appeal."};if(task.closedAs)return{ok:false,error:"Task is already closed."};return{ok:true}}
 export function cancelDraftTask(ws,taskId){const t=(ws?.tasks||[]).find(x=>x.id===taskId);const c=canCancelTask(t);if(!c.ok)return c;t.cancelledAt=Date.now();t.closedAs="cancelled";return{ok:true,task:t}}
 export function splitMilestones(amount,parts){const n=Number(amount),p=Math.floor(Number(parts));if(!(n>0)||!(p>=2&&p<=12))return{ok:false,error:"Split into 2–12 milestones with amount above 0."};const each=Math.floor((n/p)*1e7)/1e7;const arr=Array(p).fill(each);arr[p-1]=Math.round((n-each*(p-1))*1e7)/1e7;return{ok:true,milestones:arr,total:Math.round(arr.reduce((a,b)=>a+b,0)*1e7)/1e7}}
 export const MAX_REVISIONS=3;
 export function revisionState(task){const count=(task?.deliverables||[]).filter(d=>d.status==="revision-requested").length+(task?.revisionCount||0);return{count,max:MAX_REVISIONS,remaining:Math.max(0,MAX_REVISIONS-count),exhausted:count>=MAX_REVISIONS,note:count>=MAX_REVISIONS?"Revision limit reached — accept, settle a split, or appeal to Support with evidence.":"Revision "+(count+1)+" of "+MAX_REVISIONS+" available. Be specific so the freelancer can fix it once."}}
-export function budgetAllocation(ws){const budgetAsset=normalizeAsset(ws?.asset,"XLM");const budget=Number(ws?.budget)||0;const active=(ws?.tasks||[]).filter(t=>t.closedAs!=="cancelled");const byAsset={};for(const asset of ASSET_ORDER){const list=active.filter(t=>assetOf(ws,t)===asset);byAsset[asset]={asset,allocated:Math.round(list.reduce((s,t)=>s+(Number(t.amount)||0),0)*1e7)/1e7,locked:list.filter(t=>t.balanceId&&!t.closedAs).reduce((s,t)=>s+(Number(t.amount)||0),0),claimed:list.filter(t=>t.closedAs==="claimed").reduce((s,t)=>s+(Number(t.amount)||0),0)};}const a=byAsset[budgetAsset];return{budget,budgetAsset,allocated:a.allocated,locked:a.locked,claimed:a.claimed,remaining:budget?Math.round((budget-a.allocated)*1e7)/1e7:null,overBudget:budget>0&&a.allocated>budget,percent:budget?Math.min(999,Math.round(a.allocated/budget*100)):null,byAsset,note:"Budget reserve is in "+budgetAsset+" only. "+budgetAsset+" tasks allocate against it; tasks in the other asset lock separately from the payer wallet and are not blocked by this budget. Each task locks its own escrow."}}
-export function receiptText({workspace,task,tx}={}){const lines=["OrbitEscrow receipt (Stellar Testnet — no real funds)","Workspace: "+(workspace?.name||tx?.workspace||"—"),"Task: "+(task?.title||tx?.label||"—"),"Asset: "+(task?.asset||workspace?.asset||tx?.asset||"XLM")+" (verify issuer, not code only)","Amount: "+(task?.amount||tx?.amount||"—")+" "+(task?.asset||workspace?.asset||tx?.asset||"XLM"),"Lock fee: "+(task?.lockFee??"—")+" "+(task?.asset||workspace?.asset||tx?.asset||"XLM"),"Release fee: "+(task?.releaseFee??"—")+" "+(task?.asset||workspace?.asset||tx?.asset||"XLM"),"Platform fee destination (admin wallet): "+(task?.feeRecipient||tx?.feeRecipient||FEE_RECIPIENT)+" — fees allocate to the platform admin wallet, shown before signing","Freelancer net: "+(task?.netReceived??"—")+" "+(task?.asset||workspace?.asset||tx?.asset||"XLM"),"Payer: "+(task?.payer||"—"),"Freelancer: "+(task?.freelancer||"—"),"Balance ID: "+(task?.balanceId||"—"),"Transaction: "+(tx?.hash||task?.lockTx||task?.settleTx||"—"),"Deadline: "+(task?.deadlineUnix?new Date(task.deadlineUnix*1000).toISOString():"—"),"Generated: "+new Date().toISOString()];return lines.join("\n")}
+export function budgetAllocation(ws){const budgetAsset=normalizeAsset(ws?.asset,"XLM");const budget=Number(ws?.budget)||0;const active=(ws?.tasks||[]).filter(t=>t.closedAs!=="cancelled");const byAsset={};for(const asset of ASSET_ORDER){const list=active.filter(t=>assetOf(ws,t)===asset);byAsset[asset]={asset,allocated:Math.round(list.reduce((s,t)=>s+(Number(t.amount)||0),0)*1e7)/1e7,locked:list.filter(t=>(t.balanceId||t.escrowAccount)&&!t.closedAs).reduce((s,t)=>s+(Number(t.amount)||0),0),claimed:list.filter(t=>t.closedAs==="claimed").reduce((s,t)=>s+(Number(t.amount)||0),0)};}const a=byAsset[budgetAsset];return{budget,budgetAsset,allocated:a.allocated,locked:a.locked,claimed:a.claimed,remaining:budget?Math.round((budget-a.allocated)*1e7)/1e7:null,overBudget:budget>0&&a.allocated>budget,percent:budget?Math.min(999,Math.round(a.allocated/budget*100)):null,byAsset,note:"Budget reserve is in "+budgetAsset+" only. "+budgetAsset+" tasks allocate against it; tasks in the other asset lock separately from the payer wallet and are not blocked by this budget. Each task locks its own escrow."}}
+export function receiptText({workspace,task,tx}={}){const lines=["OrbitEscrow receipt (Stellar Testnet — no real funds)","Workspace: "+(workspace?.name||tx?.workspace||"—"),"Task: "+(task?.title||tx?.label||"—"),"Asset: "+(task?.asset||workspace?.asset||tx?.asset||"XLM")+" (verify issuer, not code only)","Amount: "+(task?.amount||tx?.amount||"—")+" "+(task?.asset||workspace?.asset||tx?.asset||"XLM"),"Lock fee: "+(task?.lockFee??"—")+" "+(task?.asset||workspace?.asset||tx?.asset||"XLM"),"Release fee: "+(task?.releaseFee??"—")+" "+(task?.asset||workspace?.asset||tx?.asset||"XLM"),"Platform fee destination (admin wallet): "+(task?.feeRecipient||tx?.feeRecipient||FEE_RECIPIENT)+" — fees allocate to the platform admin wallet, shown before signing","Freelancer net: "+(task?.netReceived??"—")+" "+(task?.asset||workspace?.asset||tx?.asset||"XLM"),"Payer: "+(task?.payer||"—"),"Freelancer: "+(task?.freelancer||"—"),"Escrow account (2-of-3): "+(task?.escrowAccount||"—"),"Legacy balance ID: "+(task?.balanceId||"—"),"Transaction: "+(tx?.hash||task?.lockTx||task?.settleTx||"—"),"Deadline: "+(task?.deadlineUnix?new Date(task.deadlineUnix*1000).toISOString():"—"),"Generated: "+new Date().toISOString()];return lines.join("\n")}
 export function validateSupportTicket({subject,message}={}){if(!String(subject||"").trim())return{ok:false,error:"Add a short subject."};if(String(message||"").trim().length<10)return{ok:false,error:"Describe the issue in at least 10 characters."};return{ok:true}}
 export function createSupportTicket(input,at=Date.now()){const v=validateSupportTicket(input);if(!v.ok)return v;return{ok:true,ticket:{id:"ticket_"+at,subject:String(input.subject).trim().slice(0,120),message:String(input.message).trim().slice(0,2000),wallet:input.wallet||null,status:"open",createdAt:at}}}
 export function deadlineLabel(unix){if(!unix)return"—";const d=new Date(unix*1000);return d.toLocaleString()+" local · "+d.toISOString().replace("T"," ").slice(0,16)+" UTC"}
-export function trustSummary(workspaces,address){let completed=0,locked=0,disputes=0;for(const ws of workspaces||[])for(const t of ws.tasks||[]){if(t.freelancer!==address&&t.payer!==address)continue;if(t.closedAs==="claimed")completed++;if(t.balanceId&&!t.closedAs)locked++;if(t.disputed)disputes++}return{completed,locked,disputes,label:completed?completed+" completed escrow task(s)":"New wallet — no completed escrow yet. Start with a small task."}}
+export function trustSummary(workspaces,address){let completed=0,locked=0,disputes=0;for(const ws of workspaces||[])for(const t of ws.tasks||[]){if(t.freelancer!==address&&t.payer!==address)continue;if(t.closedAs==="claimed")completed++;if((t.balanceId||t.escrowAccount)&&!t.closedAs)locked++;if(t.disputed)disputes++}return{completed,locked,disputes,label:completed?completed+" completed escrow task(s)":"New wallet — no completed escrow yet. Start with a small task."}}
 export function deletionRequestText(wallet){return "OrbitEscrow data deletion request\nWallet: "+(wallet||"—")+"\nPlease delete my synced profile, chat and workspace records. I understand Stellar on-chain transactions are public and cannot be deleted, and locked escrows follow network rules."}
 
 /* ---------- v51 profile cleanup · v50 USDC/XLM only ---------- */
@@ -1327,11 +1341,11 @@ export function txRecordClientId(hash,label){return String(hash||"")+":"+String(
 export function recoverLockedTask(task,proof){if(!task||!proof?.balanceId||!proof?.lockTx)return{ok:false};if(task.balanceId&&task.balanceId!==proof.balanceId)return{ok:false,error:"different-balance"};if(proof.taskClientId&&String(task.id)!==String(proof.taskClientId))return{ok:false,error:"task-identity-mismatch"};if(proof.titleIncludes&&!String(task.title||"").toLowerCase().includes(String(proof.titleIncludes).toLowerCase()))return{ok:false,error:"title-mismatch"};if(normalizeAsset(task.asset,"XLM")!==normalizeAsset(proof.asset,"XLM"))return{ok:false,error:"asset-mismatch"};const amt=Number(task.amount),pamt=Number(proof.amount);if(!pamt||!amt||Math.abs(pamt-amt)>1e-7)return{ok:false,error:"amount-mismatch"};if(!proof.payer||task.payer!==proof.payer)return{ok:false,error:"payer-mismatch"};if(!proof.freelancer||task.freelancer!==proof.freelancer)return{ok:false,error:"freelancer-mismatch"};return{ok:true,task:{...task,balanceId:proof.balanceId,lockTx:proof.lockTx,backendStatus:"locked",asset:normalizeAsset(proof.asset,"XLM"),lockFee:proof.lockFee??task.lockFee,fee:proof.lockFee??task.fee}}}
 export const KNOWN_LOCK_RECOVERIES=[{titleIncludes:"Task 1",lockTx:"52af0666bdf3a13851fa61179263fa112c9fb66a4e532b8c1c741621133ca225",balanceId:"000000002f5653bb1148151ba99c3bfb8b081988a30f5b5f2302876c83e98a325bbc4b79",amount:"1",asset:"XLM",payer:"GA2JWGHNRGZV7ANDKAJ2WUJQT4HEELCVKXU35TWR6T3U2C67KPBZHZV6",freelancer:"GAI32G4X6OLEZBLKOLL2ITMNLYHTOKT4ZTOHQAIXYOWTKTPNBSLPFIWE",lockFee:0.005}];
 
-/* ---------- v75 role/state task actions ----------
+/* ---------- v76 role/state task actions ----------
    One primary next step per person. Secondary remedies appear only
-   contextually in More / Help. UI gate only: claimable balances are
-   time-locked on-chain, Soroban approval escrow is the enforcement
-   roadmap (docs/Admin note, not user-facing writeup). */
+   contextually in More / Help. Enforcement is on-chain: new tasks lock
+   into a 2-of-3 escrow account, so Claim exists only after the payer
+   has signed the release transaction; legacy tasks keep the old path. */
 export function taskActionMatrix(ws,task,viewer,nowUnix=Math.floor(Date.now()/1000),opts={}){
   const s=statusFor(task,nowUnix), ds=deliverableStatus(task).key;
   const payer=!!opts.demo||(!!viewer&&(task?.payer===viewer||isSpaceCreator(ws,viewer)));
@@ -1367,9 +1381,16 @@ export function taskActionMatrix(ws,task,viewer,nowUnix=Math.floor(Date.now()/10
     else if(freelancer)waiting="Submitted — waiting for payer review.";
     else waiting="Work submitted for review.";
   }else if(s==="locked"&&ds==="accepted"){
-    if(freelancer)primary.push("claim-payment");
-    else if(payer)waiting="Work confirmed — waiting for freelancer to claim.";
-    else waiting="Payment released for claim.";
+    const rel=releaseTxState(task,nowUnix);
+    if(rel==="awaiting-payer-signature"||rel==="expired"){
+      if(payer)primary.push("confirm-release");
+      else if(freelancer)waiting=rel==="expired"?"Release signature expired — waiting for payer to sign again.":"Work confirmed — waiting for payer to sign the release.";
+      else waiting="Waiting for payer release signature.";
+    }else{
+      if(freelancer)primary.push("claim-payment");
+      else if(payer)waiting="Work confirmed — waiting for freelancer to claim.";
+      else waiting="Payment released for claim.";
+    }
   }else if(s==="reclaimable"){
     if(payer)primary.push("reclaim");
     else if(freelancer)waiting="Deadline passed — payer can reclaim.";
@@ -1384,8 +1405,147 @@ export function taskActionMatrix(ws,task,viewer,nowUnix=Math.floor(Date.now()/10
     if(payer&&s==="locked"&&!task.refundRequested)help.push("request-refund");
     if(freelancer&&task.refundRequested&&s==="locked")help.push("release-back");
     if(party&&s!=="draft")help.push(task.disputed?"clear-dispute":"dispute","settlement","appeal");
-    if(party&&task.balanceId)help.push("copy-balance");
+    if(party&&task.escrowAccount)help.push("copy-escrow");
+    if(party&&task.balanceId&&!task.escrowAccount)help.push("copy-balance");
   }
-  if(admin&&task?.balanceId)help.push("copy-balance");
+  if(task?.cosign?.xdr&&!task.closedAs&&(party||admin||opts.demo))help.push("cosign");
+  if(admin&&task?.escrowAccount)help.push("copy-escrow");
+  if(admin&&task?.balanceId&&!task?.escrowAccount)help.push("copy-balance");
   return{role,state:s,deliverable:ds,primary:[...new Set(primary)],help:[...new Set(help)],waiting,deadlinePassed,reviewDelay:!!reviewDelay,claimDelay:!!claimDelay,helpEligible:!!helpEligible};
 }
+
+/* ---------- v76 approval-enforced 2-of-3 escrow accounts ----------
+   New task locks create a dedicated Stellar escrow account per task.
+   Signers: payer, freelancer, CS/admin — weight 1 each, thresholds
+   low/med/high = 2, master weight 0. A pre-authorized deadline reclaim
+   transaction (preauth_tx signer, weight 2) is stored at lock time and
+   can be submitted by anyone after the deadline with no signatures.
+   Release needs payer signature first (Confirm work & release stores the
+   partially signed release XDR), then freelancer co-signs (Claim).
+   Neither party alone can move the funds — proven on testnet
+   (freelancer-alone and payer-alone both tx_bad_auth; early reclaim
+   tx_too_early). Legacy claimable-balance tasks (balanceId, no
+   escrowAccount) keep the old settle path and are labelled legacy. */
+export const ESCROW_COPY="2-of-3 escrow account: payer + freelancer must both sign release; deadline reclaim pre-authorized.";
+export const ESCROW_TX_FEE_STROOPS=1000;
+export function isMultisigEscrow(task){return !!task?.escrowAccount}
+export function isLegacyEscrow(task){return !!task?.balanceId&&!task?.escrowAccount}
+export function escrowKind(task){return task?.escrowAccount?"multisig-2of3":task?.balanceId?"legacy-claimable":"none"}
+export function taskIsLocked(task){return !!(task?.escrowAccount||task?.balanceId||task?.lockTx||["locked","reclaimable"].includes(task?.backendStatus))}
+// Reserve: base reserve 0.5 XLM x (2 + subentries). Subentries = 4 signers
+// (payer, freelancer, CS, preauth_tx) + 1 trustline for issued assets.
+// +0.01 XLM buffer covers the escrow-source transaction fee. The reserve
+// returns to the payer via accountMerge on release/reclaim/split.
+export function escrowReserve(asset){
+  const code=normalizeAsset(asset,"XLM");
+  const subentries=4+(code==="XLM"?0:1);
+  const reserve=r7((2+subentries)*0.5);
+  return{asset:code,subentries,reserve,startingBalance:r7(reserve+0.01)};
+}
+// Operation shapes (pure descriptors; app.js builds real SDK operations
+// in exactly this order — tests pin the shapes).
+export function lockOpShape({asset,amount,lockFee=0}={}){
+  const code=normalizeAsset(asset,"XLM");const ops=[
+    {type:"setOptions",source:"escrow",signer:"payer",weight:1},
+    {type:"setOptions",source:"escrow",signer:"freelancer",weight:1},
+    {type:"setOptions",source:"escrow",signer:"cs",weight:1},
+    {type:"setOptions",source:"escrow",signer:"preauth-reclaim",weight:2}];
+  if(code!=="XLM")ops.push({type:"changeTrust",source:"escrow",asset:code});
+  ops.push({type:"payment",source:"payer",destination:"escrow",asset:code,amount:r7(Number(amount))});
+  ops.push({type:"setOptions",source:"escrow",masterWeight:0,lowThreshold:2,medThreshold:2,highThreshold:2});
+  if(Number(lockFee)>0)ops.push({type:"payment",source:"payer",destination:"feeRecipient",asset:code,amount:r7(Number(lockFee))});
+  return ops;
+}
+export function reclaimOpShape({asset,amount}={}){
+  const code=normalizeAsset(asset,"XLM");const ops=[
+    {type:"payment",source:"escrow",destination:"payer",asset:code,amount:r7(Number(amount))}];
+  if(code!=="XLM")ops.push({type:"changeTrust",source:"escrow",asset:code,limit:"0"});
+  ops.push({type:"accountMerge",source:"escrow",destination:"payer"});
+  return ops;
+}
+export function releaseOpShape({asset,amount,releaseFee=0}={}){
+  const code=normalizeAsset(asset,"XLM");const fee=r7(Math.min(Number(releaseFee)||0,Number(amount)||0));
+  const net=r7((Number(amount)||0)-fee);const ops=[];
+  if(net>0)ops.push({type:"payment",source:"escrow",destination:"freelancer",asset:code,amount:net});
+  if(fee>0)ops.push({type:"payment",source:"escrow",destination:"feeRecipient",asset:code,amount:fee});
+  if(code!=="XLM")ops.push({type:"changeTrust",source:"escrow",asset:code,limit:"0"});
+  ops.push({type:"accountMerge",source:"escrow",destination:"payer"});
+  return ops;
+}
+// Split/refund: freelancerShare is the gross share; release fee comes out
+// of it. XLM payer share returns via accountMerge remainder (+reserve);
+// USDC payer share is paid explicitly before trustline removal + merge.
+export function splitOpShape({asset,amount,freelancerShare,releaseFee=0}={}){
+  const code=normalizeAsset(asset,"XLM");const total=r7(Number(amount)||0);
+  const share=r7(Math.max(0,Math.min(Number(freelancerShare)||0,total)));
+  const fee=r7(Math.min(Number(releaseFee)||0,share));
+  const net=r7(share-fee),payerShare=r7(total-share);const ops=[];
+  if(net>0)ops.push({type:"payment",source:"escrow",destination:"freelancer",asset:code,amount:net});
+  if(fee>0)ops.push({type:"payment",source:"escrow",destination:"feeRecipient",asset:code,amount:fee});
+  if(code!=="XLM"&&payerShare>0)ops.push({type:"payment",source:"escrow",destination:"payer",asset:code,amount:payerShare});
+  if(code!=="XLM")ops.push({type:"changeTrust",source:"escrow",asset:code,limit:"0"});
+  ops.push({type:"accountMerge",source:"escrow",destination:"payer"});
+  return{ops,freelancerShare:share,freelancerNet:net,releaseFee:fee,payerShare};
+}
+// Merge decorated signatures by hint (wallet may strip the first signer's
+// signature when adding the second). Pure: [{hint,signature}] in/out.
+export function mergeSignatureHints(existing=[],incoming=[]){
+  const seen=new Map();
+  for(const s of[...(existing||[]),...(incoming||[])])
+    if(s&&s.hint&&!seen.has(String(s.hint)))seen.set(String(s.hint),s);
+  return[...seen.values()];
+}
+export function releaseTxState(task,nowUnix=Math.floor(Date.now()/1000)){
+  if(isLegacyEscrow(task))return"legacy";
+  if(!isMultisigEscrow(task))return"none";
+  if(!task.releaseTxXdr)return"awaiting-payer-signature";
+  if(task.releaseTxExpiresAt&&nowUnix>=Number(task.releaseTxExpiresAt))return"expired";
+  return"ready-to-claim";
+}
+export function escrowSigners(task,csWallet){
+  return[...new Set([task?.payer,task?.freelancer,task?.escrowCs||csWallet].filter(Boolean))];
+}
+export function cosignState(task,viewer,csWallet){
+  const c=task?.cosign||null;
+  const signers=escrowSigners(task,csWallet);
+  const signed=c?.signers||[];
+  return{pending:!!(c&&c.xdr&&!task?.closedAs),kind:c?.kind||null,signed,
+    eligible:!!viewer&&signers.includes(viewer)&&!signed.includes(viewer),
+    signers,needed:2};
+}
+/* ---------- v77 owner Admin space delete guard ---------- */
+// Hard delete is blocked on MAINNET while escrow/budget is locked;
+// testnet owner delete is allowed with warning (test funds only). Deleting backend rows can never cancel a Stellar
+// claimable balance, so locked spaces archive/suspend instead.
+export function adminSpaceDeleteGuard(space={},tasks=[],escrows=[],opts={}){
+  const ids=[space.id,space.client_id,space.clientId,space.backendId].filter(Boolean).map(String);
+  const mine=r=>!ids.length||[r.workspace_id,r.workspace_client_id,r.space_id,r.workspaceId].filter(Boolean).some(v=>ids.includes(String(v)));
+  const closed=s=>["claimed","reclaimed","refunded","closed","settled","cancelled"].includes(String(s||"").toLowerCase());
+  const locked=[];
+  for(const t of (tasks||[]).filter(mine)){
+    const st=String(t.status||"").toLowerCase();
+    const bal=t.balance_id||t.claimable_balance_id||t.balanceId;
+    if(["locked","reclaimable"].includes(st)||(bal&&!closed(st)&&!t.closedAs&&!t.settle_tx&&!t.settleTx))
+      locked.push({kind:"task",id:t.id||t.client_id||null,title:t.title||"Task",amount:t.amount??t.amount_xlm??null,asset:t.asset_code||t.asset||"XLM",status:st||"locked",balanceId:bal||null});
+  }
+  for(const e of (escrows||[]).filter(mine)){
+    const st=String(e.status||"").toLowerCase();
+    if(["locked","reclaimable","active","funded"].includes(st)&&!locked.some(x=>x.balanceId&&(x.balanceId===e.balance_id||x.balanceId===e.claimable_balance_id||x.balanceId===e.id)))
+      locked.push({kind:"escrow",id:e.id||null,title:e.title||"Escrow",amount:e.amount??e.amount_xlm??null,asset:e.asset_code||e.asset||"XLM",status:st,balanceId:e.balance_id||e.claimable_balance_id||e.id||null});
+  }
+  const budgetBal=space.budget_balance_id||space.budgetBalanceId||space.claimable_balance_id;
+  if(budgetBal&&!space.budget_reclaimed_tx&&!space.budgetReclaimedTx&&!closed(space.budget_status))
+    locked.push({kind:"budget",id:space.id||null,title:"Workspace budget",amount:space.budget??null,asset:space.asset_code||space.asset||"XLM",status:"locked",balanceId:budgetBal});
+  const network=String(opts.network||space.network||"testnet").toLowerCase();
+  const mainnet=network==="mainnet"||network==="public";
+  // Chinonso correction 2026-12-31: locked funds are undeletable on
+  // MAINNET only. On testnet the owner Admin may delete any space,
+  // even with locked test funds, after a clear warning. Deleting
+  // records never cancels the on-chain claimable balance either way.
+  return{ok:!mainnet||locked.length===0,locked,lockedCount:locked.length,network:mainnet?"mainnet":"testnet",
+    warning:locked.length?(mainnet
+      ?locked.length+" escrow(s) still locked on-chain. Delete is blocked on mainnet — archive or suspend instead. Locked funds stay claimable/reclaimable under Stellar rules; deleting records cannot cancel them."
+      :"WARNING: "+locked.length+" escrow(s) still locked with TEST funds. Deleting removes the space records; the on-chain testnet claimable balance itself is NOT cancelled and stays claimable by the freelancer / reclaimable by the payer after deadline, but OrbitEscrow proof/task records for it will be gone."):"",
+    reason:mainnet&&locked.length?locked.length+" escrow(s) still locked on-chain. Delete is blocked on mainnet.":""};
+}
+export const ADMIN_DELETE_CASCADE_TABLES=["appeal_messages","chat_messages","escrow_messages","deliverables","appeals","escrows","tasks","invites","workspace_members","notifications"];

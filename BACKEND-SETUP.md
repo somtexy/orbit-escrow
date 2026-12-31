@@ -1,3 +1,71 @@
+## v78 final (current)
+
+Combined release: v76 approval-enforced 2-of-3 escrow + v77 owner Admin
+Delete/sync fix, cache `?v=78`. Run BOTH migrations before deploy:
+`supabase-migration-v76-escrow-2of3.sql` then
+`supabase-migration-v77-admin-delete.sql`. No feature loss; 158 tests.
+
+## v76 approval-enforced 2-of-3 escrow (current)
+
+New task locks are **approval-enforced on-chain**, not UI-gated. Each task
+gets a dedicated Stellar **2-of-3 escrow account**: signers payer,
+freelancer and CS/admin (`OWNER_WALLETS[0]`) weight 1 each, thresholds
+low/med/high = 2, master weight 0, plus a **pre-authorized deadline
+reclaim** transaction (`preauth_tx` signer, weight 2) stored at lock time.
+
+- **Lock (payer signs twice):** Tx1 creates the escrow account with reserve
+  only (~3.01 XLM for XLM tasks, ~3.51 XLM for USDC tasks — returned to the
+  payer when the escrow closes). The escrow keypair is generated in the
+  payer's browser and its secret lives only in memory between Tx1/Tx2 —
+  never stored, sent or logged. Tx2 (payer wallet signature + escrow master
+  signature added locally) adds the 2-of-3 signers + pre-authorized reclaim,
+  trustline (USDC), funds the amount, disables the master key, and pays the
+  lock fee — atomically. If Tx2 fails, the reserve is merged back to the
+  payer before the key leaves memory.
+- **Release:** payer **Confirm work & release payment** signs the release
+  transaction first; the partially signed XDR is stored on the task +
+  backend (`release_tx_xdr`, 1-hour expiry). Freelancer **Claim payment**
+  co-signs (signatures merged by hint if the wallet strips the first) and
+  submits. Claim before payer confirmation is impossible on-chain.
+- **Deadline reclaim:** anyone submits the stored pre-authorized reclaim
+  XDR as-is after the deadline — no signatures. Early submission is
+  rejected `tx_too_early`.
+- **Settlement / dispute / refund:** one co-signed split transaction from
+  the escrow account (freelancer share net of release fee, payer share,
+  trustline removal, merge reserve back). Any 2 of payer/freelancer/CS
+  sign via the stored partial-XDR co-sign flow; CS co-sign step is labelled
+  in the appeal card. No claim-then-pay for new escrows.
+- **Legacy:** tasks locked before v76 (claimable balance, no escrow
+  account) keep the old claim/reclaim/release-back path and are labelled
+  **Legacy escrow**. New locks are multisig only. The workspace **budget
+  reserve stays a payer-only claimable balance for now**; each task locks
+  separately into its 2-of-3 account.
+- **Sequence safety:** before submitting any stored XDR the app checks the
+  escrow sequence, balance and trustline. A failed included transaction
+  consumes the sequence and invalidates the pre-authorized reclaim; on
+  mismatch the app says so and routes to a fresh 2-of-3 co-sign instead of
+  failing silently.
+- **Backend:** run `supabase-migration-v76-escrow-2of3.sql` **before**
+  deploying v76 so `escrow_account`, `escrow_seq`, `reclaim_tx_xdr`,
+  `release_tx_xdr`, `payer_confirmed_at` and co-sign columns sync across
+  phones. Sync/merge never downgrades escrow state from a stale device.
+- **Demo Mode:** demo keypairs sign both steps locally (payer, freelancer,
+  demo CS = platform-fees account), so lock → submit → confirm/sign →
+  claim works end-to-end in demo.
+
+**Testnet proof (31 Dec 2026):**
+- Escrow setup + fund: `1857ce5002873b93af8f9e3fbdd27734d2c26ce4415269af2e04f0c879d84132`
+- Freelancer-alone claim (no submission/payer signature): rejected `tx_bad_auth`
+- Payer-alone early take-back: rejected `tx_bad_auth`
+- Early reclaim (pre-authorized, no signatures): rejected `tx_too_early`
+- Payer-confirm + freelancer-claim release: `93c4c3aef005fa9b902f16e3848e691b7e07415384ded71951bc2c6b3e3a18d7`
+- Deadline reclaim after deadline (no signatures, anyone submits): `943aa2bb20496c8b2d74d7299dbacb3e08fe0e51edf1840adfc053ecdf2747c3`
+- Issued-asset (USDC mechanics) release: `5a9b7d903be6ba79cefe35b4d7f5183862cba07ed5aea82b8fe36b4ed0f721ca`
+- Dispute split CS + freelancer (payer refused): `116a9d4ffbd20a99f7cfe7b1976a869f16f06087450d355b1bbe2488def51bb1`
+
+Earlier claimable-balance custody descriptions below are history for
+legacy tasks, superseded by v76 for new locks.
+
 ## v56 connect-wallet-only (current)
 
 Chinonso decision 2026-12-31: no separate sign-in message for now.
@@ -272,3 +340,7 @@ Deliverable type selector is compact icon chips (no giant radio circles — glob
 
 ## v75 role/state task actions
 No migration. Task action matrix is client logic over existing backend task/deliverable/completion fields.
+
+## v77 Admin delete migration
+
+Run `supabase-migration-v77-admin-delete.sql` in the Supabase SQL Editor. It adds `suspended/status/archived` columns, ensures `admin_audit_log`, and re-applies connect-only policies/grants including DELETE for cascade tables. Idempotent.

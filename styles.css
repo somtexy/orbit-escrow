@@ -1494,3 +1494,12 @@ input[type=radio],input[type=checkbox]{width:18px!important;height:18px;min-heig
 .task-more>summary::-webkit-details-marker{display:none}.task-more .actions{margin-top:4px}
 .receipt-link{font-size:12px;padding:6px 10px}.receipt-line{font-size:12px}
 @media(max-width:560px){.task-actions .btn.primary{width:100%;justify-content:center}.task-more .btn{flex:1 1 42%}}
+/* v76 co-sign note: compact on mobile */
+.note.cosign{margin-top:10px;padding:10px 12px;font-size:13px;line-height:1.5}
+.note.cosign p{margin:4px 0}
+.note.cosign .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+@media(max-width:560px){.note.cosign .btn{flex:1 1 42%;justify-content:center}}
+
+/* v77 Admin Delete beside Suspend */
+.admin-row-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:640px){.admin-row-actions{justify-content:stretch}.admin-row-actions .btn{flex:1 1 0;width:auto}}

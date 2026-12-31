@@ -1,7 +1,7 @@
 import assert from "node:assert";
 import fs from "node:fs";
-import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,workspaceTotals,countdown,memberStatus,acceptedMembers,pendingInvites,declinedInvites,isAcceptedMember,createWalletInvite,respondToInvite,cancelWalletInvite,inviteNotificationsFor,inviteDeliveryStatus,markInviteBackendDelivered,feeBreakdown,PLATFORM_FEE_PERCENT,canDeleteWorkspace,closeApprovalState,requiredApprovers,canEditTask,memberRemovalImpact,refundState,validateAppeal,appealStatusLabel,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,APPEAL_CATEGORIES,RESOLUTION_ACTIONS,normalizeFreighterApi,freighterUnavailableMessage,detectVarialEnvironment,varialDiagnostics,adaptWalletProvider,raceTimeout,VARIAL_DETECT_DELAYS,detectWalletEnvironments,walletDiagnostics,WALLETS,platformOf,walletAction,detectWallets,walletConnectDeepLink,androidIntentUrl,normalizeAlbedoApi,signedXdrFrom,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,PAGE_IDS,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,APP_VERSION,TX_STATES,txStateLabel,isUserRejection,txErrorState,txStateSteps,FALLBACK_XLM_USD,usdEquivalent,formatUsd,xlmUsdLabel,ONBOARDING_STEPS,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,reconnectPlan,RECONNECTABLE_WALLETS,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary,profileInitials,SPACE_CREATION_MODES,spaceCreationMode,allocationSummary,validateSpaceTasks,deadlineReminders,proofData,proofHash,notificationList,taskRecommendation,tasksForViewer,canManageTasks,taskViewerRole,mergeBackendTasks,snapshotFormFields,txRecordClientId,recoverLockedTask,KNOWN_LOCK_RECOVERIES,taskIdentityMatch,repairDuplicateTaskLocks,aggregateTasks,groupTasksByWorkspace,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,WALLET_KIT_WALLETS,kitWalletLabel,isKitLoadFailure,normalizeKitAddress,isOwnerWallet,adminAccessState,adminMetricsFromLocal,adminFilterRows,platformFeeBreakdown,normalizeFeeSettings,isInviteExpired,renewInvite,canLeaveWorkspace,leaveWorkspace,cancelDraftTask,splitMilestones,revisionState,budgetAllocation,receiptText,createSupportTicket,deadlineLabel,trustSummary,deletionRequestText,ASSET_ORDER,normalizeAsset,assetOf,feeRevenueByAsset,trustlineState,recommendedAsset,validateSend,validateSwap,swapQuoteMath,faucetClaimState,networkConfig,bottomNavItems,FEE_RECIPIENT,taskActionMatrix}from"./logic.js";
-import{validateBackendConfig,getBackendConfig,saveBackendConfig,clearBackendConfig,testBackendConnection,backendConfigured,hasSession,setAccessToken}from"./backend.js";
+import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,workspaceTotals,countdown,memberStatus,acceptedMembers,pendingInvites,declinedInvites,isAcceptedMember,createWalletInvite,respondToInvite,cancelWalletInvite,inviteNotificationsFor,inviteDeliveryStatus,markInviteBackendDelivered,feeBreakdown,PLATFORM_FEE_PERCENT,canDeleteWorkspace,closeApprovalState,requiredApprovers,canEditTask,memberRemovalImpact,refundState,validateAppeal,appealStatusLabel,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,APPEAL_CATEGORIES,RESOLUTION_ACTIONS,normalizeFreighterApi,freighterUnavailableMessage,detectVarialEnvironment,varialDiagnostics,adaptWalletProvider,raceTimeout,VARIAL_DETECT_DELAYS,detectWalletEnvironments,walletDiagnostics,WALLETS,platformOf,walletAction,detectWallets,walletConnectDeepLink,androidIntentUrl,normalizeAlbedoApi,signedXdrFrom,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,PAGE_IDS,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,APP_VERSION,TX_STATES,txStateLabel,isUserRejection,txErrorState,txStateSteps,FALLBACK_XLM_USD,usdEquivalent,formatUsd,xlmUsdLabel,ONBOARDING_STEPS,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,reconnectPlan,RECONNECTABLE_WALLETS,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary,profileInitials,SPACE_CREATION_MODES,spaceCreationMode,allocationSummary,validateSpaceTasks,deadlineReminders,proofData,proofHash,notificationList,taskRecommendation,tasksForViewer,canManageTasks,taskViewerRole,mergeBackendTasks,snapshotFormFields,txRecordClientId,recoverLockedTask,KNOWN_LOCK_RECOVERIES,taskIdentityMatch,repairDuplicateTaskLocks,aggregateTasks,groupTasksByWorkspace,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,WALLET_KIT_WALLETS,kitWalletLabel,isKitLoadFailure,normalizeKitAddress,isOwnerWallet,adminAccessState,adminMetricsFromLocal,adminFilterRows,platformFeeBreakdown,normalizeFeeSettings,isInviteExpired,renewInvite,canLeaveWorkspace,leaveWorkspace,cancelDraftTask,splitMilestones,revisionState,budgetAllocation,receiptText,createSupportTicket,deadlineLabel,trustSummary,deletionRequestText,ASSET_ORDER,normalizeAsset,assetOf,feeRevenueByAsset,trustlineState,recommendedAsset,validateSend,validateSwap,swapQuoteMath,faucetClaimState,networkConfig,bottomNavItems,FEE_RECIPIENT,taskActionMatrix,ESCROW_COPY,escrowReserve,isMultisigEscrow,isLegacyEscrow,escrowKind,taskIsLocked,lockOpShape,reclaimOpShape,releaseOpShape,splitOpShape,mergeSignatureHints,releaseTxState,escrowSigners,cosignState,adminSpaceDeleteGuard,ADMIN_DELETE_CASCADE_TABLES}from"./logic.js?v=78";
+import{validateBackendConfig,getBackendConfig,saveBackendConfig,clearBackendConfig,testBackendConnection,backendConfigured,hasSession,setAccessToken}from"./backend.js?v=78";
 let n=0;const t=(name,fn)=>{fn();n++;console.log("ok -",name)};
 const G1="GBL6QMARNCLQ4TVO5RCMDKN746PHKPCKIKETFB37JSSR4PJ5DIHU5YDE";
 const G2="GDQZKGOX6WW4M75XP5YAFGMLS5ENLWRXVUSBSLVT6PLOHI5W6QLUTIV4";
@@ -112,7 +112,7 @@ t("appeal pack export contains thread + honesty note",()=>{
   const pack=appealPackText(ws,appeal);
   assert.match(pack,/Appeal to Customer Support/);assert.match(pack,/CS reviewing/);
   assert.match(pack,/Hearing both parties/);assert.match(pack,/Split via new tasks/);
-  assert.match(pack,/CS cannot unilaterally move claimable-balance funds/)});
+  assert.match(pack,/CS cannot move funds unilaterally, but CS co-signing/)});
 t("freighter api normalize named exports",()=>{const api={isConnected:async()=>({isConnected:true}),requestAccess:async()=>({}),signTransaction:async()=>({})};assert.equal(normalizeFreighterApi(api),api)});
 t("freighter api normalize default wrapper (CDN +esm bug)",()=>{const api={isConnected:async()=>({isConnected:true}),requestAccess:async()=>({}),signTransaction:async()=>({})};assert.equal(normalizeFreighterApi({default:api}),api);assert.equal(normalizeFreighterApi({default:{default:api}}),api)});
 t("freighter missing/invalid shape -> null, clean message",()=>{assert.equal(normalizeFreighterApi({}),null);assert.equal(normalizeFreighterApi(null),null);assert.equal(normalizeFreighterApi({default:{}}),null);assert.match(freighterUnavailableMessage(true),/Demo Mode/);assert.match(freighterUnavailableMessage(false),/Install Varial/)});
@@ -384,10 +384,10 @@ t("v22/v23 wallets kit session logic",()=>{
 
 
 t("v27 Albedo-only picker, final overlay sweep, connected-state fix",()=>{
-  const wallet=fs.readFileSync(new URL("./wallet.js",import.meta.url),"utf8");
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const wallet=fs.readFileSync(new URL("./wallet.js?v=78",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
-  const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
+  const css=fs.readFileSync(new URL("./styles.css?v=78",import.meta.url),"utf8");
   assert(wallet.includes('import("./wallet-kit.bundle.js?v=36")'),"kit bundled locally");
   assert(wallet.includes("new AlbedoModule()"),"Albedo registered");
   for(const m of["xBullModule","WalletConnectModule","FreighterModule","LobstrModule","HanaModule","RabetModule"])
@@ -401,13 +401,13 @@ t("v27 Albedo-only picker, final overlay sweep, connected-state fix",()=>{
     assert(!html.includes(legacy),"old stacked homepage deleted, not hidden: "+legacy);
   assert(html.includes('id="homeView"')&&html.includes('id="explore"')&&html.includes('id="faucet"'),"clean homepage hero/stats/explore/faucet");
   assert(!app.includes('location.hash="#app";\n    render(); // v29')&&app.includes("stay on current page"),"connect does not swap homepage for dashboard");
-  assert(html.includes("claimable balances)"),"docs claimable-balance mechanics");
+  assert(html.includes("2-of-3 escrow accounts)"),"docs 2-of-3 escrow mechanics");
   assert(css.includes("v26 mobile responsive sweep"),"mobile sweep present");
   assert(css.includes(".dashlayout>*")&&css.includes("min-width:0"),"grid min-content overflow fix");
   assert(css.includes("flex-wrap:wrap")&&css.includes(".sidenav a"),"mobile nav wraps, no overflow");
   assert(html.includes("Try Demo — no wallet, test data")&&html.includes("demoBanner"),"demo clearly separated entry+banner");
   assert(app.includes("visibleWorkspaces")&&app.includes("demo:true"),"demo data filtered from main product");
-  assert(html.includes("styles.css?v=75")&&html.includes("app.js?v=75"),"v37 cache bust");
+  assert(html.includes("styles.css?v=78")&&html.includes("app.js?v=78"),"v37 cache bust");
   assert(css.includes("v27 FINAL mobile overlay sweep"),"v27 overlay sweep present");
   assert(css.includes("overflow-x:clip"),"page overflow clipped");
   assert(css.includes("calc(100vw - 20px)"),"picker sheet equal margins");
@@ -431,7 +431,7 @@ t("v28 chosen workspace budget",()=>{
   assert(!html.includes("Sign budget &amp; create workspace"),"v30: sign-budget button not in static markup");
   assert(html.includes('id="createWorkspaceMount"'),"v30: dashboard-only mount present");
   assert(html.includes('id="explore"'),"home highlights link to separate pages");
-  const app2=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const app2=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
   assert(app2.includes("Sign budget")||html.includes("Sign budget"),"signed budget creation label");
   assert(app2.includes("workspace NOT created"),"cancel signing = no workspace");
   assert(app2.includes("budgetBalanceId"),"funded budget balance ID recorded");
@@ -450,7 +450,7 @@ t("v28 completion + 2-of-3 agreement state",()=>{
 });
 t("v30 budget form dashboard-only, deleted from homepage",()=>{
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
   const home=html.split('id="homeView"')[1].split('id="appView"')[0];
   for(const bad of ["wsBudget","Sign budget","total project budget","Create workspace / project","485"])
     assert(!home.includes(bad),"homepage must not contain: "+bad);
@@ -460,7 +460,7 @@ t("v30 budget form dashboard-only, deleted from homepage",()=>{
 });
 t("v30 full IA: every section own screen",()=>{
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
   for(const pg of ["features","how-it-works","pricing","security","use-cases","docs","faq","about","roadmap","support","terms","privacy"])
     assert(html.includes('data-page="'+pg+'"'),pg+" separate site page");
   for(const sec of DASH_SECTIONS){
@@ -481,11 +481,11 @@ t("v30 full IA: every section own screen",()=>{
 
 t("v31 professional SVG icons, no emoji UI, visible disconnect",()=>{
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
-  const logic=fs.readFileSync(new URL("./logic.js",import.meta.url),"utf8");
-  const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
+  const logic=fs.readFileSync(new URL("./logic.js?v=78",import.meta.url),"utf8");
+  const css=fs.readFileSync(new URL("./styles.css?v=78",import.meta.url),"utf8");
   const emoji=/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
-  for(const [name,src] of [["index.html",html],["app.js",app],["logic.js",logic]])
+  for(const [name,src] of [["index.html",html],["app.js?v=78",app],["logic.js?v=78",logic]])
     assert(!emoji.test(src),name+" has no emoji/unicode placeholder icons");
   assert(html.includes('id="i-power"')&&html.includes('id="i-droplet"')&&html.includes('class="icon-sprite"'),"SVG sprite with power+faucet icons");
   assert(app.includes('icon("power")')&&app.includes('title="${esc(st.actionLabel)}"'),"disconnect power SVG + tooltip");
@@ -496,7 +496,7 @@ t("v31 professional SVG icons, no emoji UI, visible disconnect",()=>{
 });
 t("v31 homepage faucet prominent + findable",()=>{
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
   const home=html.split('id="homeView"')[1].split('id="appView"')[0];
   assert(home.indexOf('id="faucet"')>home.indexOf('class="hero')&&home.indexOf('id="faucet"')<home.indexOf('id="explore"'),"faucet directly under hero, before Explore");
   assert(home.includes("Get test USDC/XLM")&&home.includes('href="#faucet"'),"hero Get test USDC/XLM faucet button");
@@ -507,8 +507,8 @@ t("v31 homepage faucet prominent + findable",()=>{
 });
 
 t("v32 sign-budget button bound + no silent tap",()=>{
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
-  const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
+  const css=fs.readFileSync(new URL("./styles.css?v=78",import.meta.url),"utf8");
   assert(app.includes("function bindCreateWorkspaceBtn()"),"binder exists");
   assert(app.includes('btn.addEventListener("click"'),"click handler attached");
   assert(app.includes("bindCreateWorkspaceBtn();"),"bound on render");
@@ -522,7 +522,7 @@ t("v32 sign-budget button bound + no silent tap",()=>{
 });
 
 t("v32 no raw icon template leaks + assign clarity",()=>{
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
   assert(!app.includes('"${icon'),"no ${icon inside double-quoted strings");
   assert(!app.includes('join(" ${icon'),"no raw arrow join leak");
   assert(app.includes("No freelancer assigned yet")&&app.includes("Assign freelancer"),"assign next step clear");
@@ -531,10 +531,10 @@ t("v32 no raw icon template leaks + assign clarity",()=>{
 });
 
 t("v50 two-option create, no templates, private tasks clarity",()=>{
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
-  const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
+  const css=fs.readFileSync(new URL("./styles.css?v=78",import.meta.url),"utf8");
   assert(!app.includes("wsTemplate")&&!app.includes("Example template:"),"0/3-task template options removed");
-  const logic=fs.readFileSync(new URL("./logic.js",import.meta.url),"utf8");for(const x of ["Create space without specific tasks","Create space with tasks","No funds allocation or division yet"])assert(logic.includes(x),x);for(const x of ["Divide the budget into tasks","Each task chooses USDC or XLM","allocSummary","allocationDraft:true"])assert(app.includes(x),x);
+  const logic=fs.readFileSync(new URL("./logic.js?v=78",import.meta.url),"utf8");for(const x of ["Create space without specific tasks","Create space with tasks","No funds allocation or division yet"])assert(logic.includes(x),x);for(const x of ["Divide the budget into tasks","Each task chooses USDC or XLM","allocSummary","allocationDraft:true"])assert(app.includes(x),x);
   assert(app.includes("Private tasks — ${esc(ws.name)}"),"private model on tasks screen");
   assert(app.includes("No tasks yet in")&&app.includes('id="emptyAddTaskBtn"'),"empty state + Add task");
   assert(css.includes(".create-mode-card")&&css.includes(".alloc-panel")&&css.includes("place-items:center"),"designed mode/allocation styles");
@@ -545,8 +545,8 @@ t("v50 two-option create, no templates, private tasks clarity",()=>{
   assert.equal(allocationSummary([{title:"A",amount:125}],500).percent,25);
 });
 t("v34 tasks optional, space name per task, freelancer visibility",()=>{
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
-  const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
+  const css=fs.readFileSync(new URL("./styles.css?v=78",import.meta.url),"utf8");
   const zero={name:"Alpha Space",budget:"100",members:[{name:"Ada",address:G2}],tasks:[]};
   const rec=taskRecommendation(zero);
   assert.equal(rec.optional,true);assert.equal(rec.blocking,false);assert.equal(rec.hasTasks,false);
@@ -569,7 +569,7 @@ t("v34 tasks optional, space name per task, freelancer visibility",()=>{
 });
 
 t("v34 deliverables through platform: submit, revision, accept",()=>{
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
   const task={id:"t1",title:"Logo",freelancer:G2,payer:G1,amount:"25",deadlineUnix:2000};
   assert.equal(deliverableStatus(task).key,"none");
   assert(!acceptDeliverable(task).ok,"cannot accept before deliverable received");
@@ -593,9 +593,9 @@ t("v34 deliverables through platform: submit, revision, accept",()=>{
 });
 
 t("v35 deliverable types: all options, validation, multiple per task",()=>{
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
-  const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
+  const css=fs.readFileSync(new URL("./styles.css?v=78",import.meta.url),"utf8");
   assert.deepEqual(DELIVERABLE_TYPES.map(t=>t.id),["figma","drive","github","preview","document","image","final-file","other"]);
   for(const t of DELIVERABLE_TYPES){assert(t.label&&t.icon&&t.hint&&t.placeholder,t.id+" complete");
     assert(html.includes(`id="i-${t.icon}"`),t.id+" icon in sprite "+t.icon)}
@@ -615,9 +615,9 @@ t("v35 deliverable types: all options, validation, multiple per task",()=>{
   assert(css.includes(".deltype-grid")&&css.includes(".deltype:has(input:checked)"),"v35 type styles");
 });
 t("v35 workspace mini chat: send, system messages, unread, honest MVP",()=>{
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
-  const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
+  const css=fs.readFileSync(new URL("./styles.css?v=78",import.meta.url),"utf8");
   assert(DASH_SECTIONS.includes("chat"),"chat is own dashboard section");
   assert.equal(parseRoute("#app/chat").section,"chat");
   assert.equal(parseRoute("#workspace/ws1/chat").section,"chat");
@@ -639,11 +639,11 @@ t("v35 workspace mini chat: send, system messages, unread, honest MVP",()=>{
 
 t("v35 backend build: schema, RLS, realtime, storage, client fallback",()=>{
   const sql=fs.readFileSync(new URL("./supabase-schema.sql",import.meta.url),"utf8");
-  const backend=fs.readFileSync(new URL("./backend.js",import.meta.url),"utf8");
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const backend=fs.readFileSync(new URL("./backend.js?v=78",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
   const edge=fs.readFileSync(new URL("./supabase-functions-verify-wallet.ts",import.meta.url),"utf8");
   const setup=fs.readFileSync(new URL("./BACKEND-SETUP.md",import.meta.url),"utf8");
-  const config=fs.readFileSync(new URL("./config.js",import.meta.url),"utf8");
+  const config=fs.readFileSync(new URL("./config.js?v=78",import.meta.url),"utf8");
   for(const tbl of ["profiles","workspaces","workspace_members","tasks","escrows","deliverables","chat_messages","chat_reads","appeals","appeal_messages","notifications","transactions","login_nonces"])
     assert(sql.includes("create table if not exists public."+tbl),tbl+" table");
   for(const col of ["budget_xlm","budget_balance_id","type text","storage_path","deliverable_status"])
@@ -667,7 +667,7 @@ t("v35 backend build: schema, RLS, realtime, storage, client fallback",()=>{
 });
 
 t("v35 wallet identity: Albedo password enough, no extra password/KYC",()=>{
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
   const setup=fs.readFileSync(new URL("./BACKEND-SETUP.md",import.meta.url),"utf8");
   assert(html.includes("Your wallet is your identity")&&html.includes("no extra password, KYC"),"identity explained on site");
@@ -677,8 +677,8 @@ t("v35 wallet identity: Albedo password enough, no extra password/KYC",()=>{
 });
 
 t("v35 wallet profile: create/load/edit, identity across spaces",()=>{
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
-  const backend=fs.readFileSync(new URL("./backend.js",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
+  const backend=fs.readFileSync(new URL("./backend.js?v=78",import.meta.url),"utf8");
   const sql=fs.readFileSync(new URL("./supabase-schema.sql",import.meta.url),"utf8");
   const prof=normalizeProfile({wallet_address:G2,username:"ada_designs",display_name:"Ada Designer",avatar_url:"https://example.com/a.png",bio:"Brand designer",role:"freelancer",created_at:"2026-12-30T00:00:00Z",last_seen_at:"2026-12-30T01:00:00Z"},G2);
   assert.equal(prof.wallet,G2);assert.equal(prof.displayName,"Ada Designer");assert.equal(prof.role,"freelancer");
@@ -701,7 +701,7 @@ t("v35 wallet profile: create/load/edit, identity across spaces",()=>{
 });
 t("v36 professional landing page positioning and structure",()=>{
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
-  const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
+  const css=fs.readFileSync(new URL("./styles.css?v=78",import.meta.url),"utf8");
   const home=html.split('id="homeView"')[1].split('id="appView"')[0];
   for(const phrase of ["already agreed to work together","Private workspace escrow on Stellar","Agree the work","Lock payment first","Deliver with confidence","Payment trust should not depend on blind faith","From agreement to claimed payment","Deliverables through the platform","Workspace chat","2-of-3 agreement","Nobody holds the money","Nigerian &amp; African freelancers","Free to explore","not a public job marketplace","Get test USDC/XLM in three steps","Your next project deserves"])
     assert(home.includes(phrase),"v36 homepage states: "+phrase);
@@ -713,7 +713,7 @@ t("v36 professional landing page positioning and structure",()=>{
     assert(!home.toLowerCase().includes(bad.toLowerCase()),"homepage no dashboard/funding form: "+bad);
   for(const pg of ["features","how-it-works","pricing","security","use-cases","docs","faq","support"])
     assert(home.includes('href="#'+pg+'"'),"homepage previews link separate page "+pg);
-  assert(html.includes("styles.css?v=75")&&html.includes("app.js?v=75"),"v37 cache bust");
+  assert(html.includes("styles.css?v=78")&&html.includes("app.js?v=78"),"v37 cache bust");
   assert(css.includes("v36 professional landing page"),"v36 design system present");
 });
 t("v37 wallet invite: profile locate, pending, Agree joins, creator notified",()=>{
@@ -757,10 +757,10 @@ t("v37 wallet invite: no profile pending, Cancel declines, creator cancels pendi
   assert.equal(memberStatus({address:G2}),"accepted","legacy member = accepted");
 });
 t("v37 invite links deleted everywhere; backend invites schema/client",()=>{
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
-  const logic=fs.readFileSync(new URL("./logic.js",import.meta.url),"utf8");
-  const backend=fs.readFileSync(new URL("./backend.js",import.meta.url),"utf8");
+  const logic=fs.readFileSync(new URL("./logic.js?v=78",import.meta.url),"utf8");
+  const backend=fs.readFileSync(new URL("./backend.js?v=78",import.meta.url),"utf8");
   const sql=fs.readFileSync(new URL("./supabase-schema.sql",import.meta.url),"utf8");
   for(const bad of ["inviteLink","data-invite-task","inviteWsBtn","inviteToken","?invite=","#invite/","send them the link","Send them the invite"])
     assert(!app.includes(bad)&&!html.includes(bad),"deleted: "+bad);
@@ -779,9 +779,9 @@ t("v37 invite links deleted everywhere; backend invites schema/client",()=>{
   assert(!sql.includes("token text unique not null"),"no invite token required");
 });
 t("v38 profile name/picture, invite popup, slim nav, space chat/appeals",()=>{
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
-  const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
+  const css=fs.readFileSync(new URL("./styles.css?v=78",import.meta.url),"utf8");
   for(const phrase of ["Your display name","Upload profile picture","profAvatarFile","profPreview","Picture ready — tap Save profile"])
     assert(app.includes(phrase),"profile: "+phrase);
   assert(validateProfileEdit({displayName:"Ada",avatarUrl:"data:image/jpeg;base64,abc",bio:"Designer",role:"freelancer"}).ok,"uploaded picture validates");
@@ -794,12 +794,12 @@ t("v38 profile name/picture, invite popup, slim nav, space chat/appeals",()=>{
   assert(!html.includes('data-dash="chat"')&&!html.includes('data-dash="appeals"'),"no global chat/appeals nav");
   for(const phrase of ["spaceTabsHTML","Inside this space","Everything for this space lives here",'spaceTabsHTML(ws,"Chat")','spaceTabsHTML(ws,"Appeals")'])
     assert(app.includes(phrase),"space tabs: "+phrase);
-  assert(html.includes("styles.css?v=75")&&html.includes("app.js?v=75"),"v40 cache bust");
+  assert(html.includes("styles.css?v=78")&&html.includes("app.js?v=78"),"v40 cache bust");
   assert(css.includes("v38 profile, invite popup, slim nav, space tabs"));
 });
 t("v39 profile picture upload only, backend bucket",()=>{
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
-  const backend=fs.readFileSync(new URL("./backend.js",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
+  const backend=fs.readFileSync(new URL("./backend.js?v=78",import.meta.url),"utf8");
   const sql=fs.readFileSync(new URL("./supabase-schema.sql",import.meta.url),"utf8");
   for(const phrase of ["Upload profile picture","profAvatarFile","upload-avatar-btn","pendingAvatarBlob","uploadProfilePicture"])
     assert(app.includes(phrase),"upload UI: "+phrase);
@@ -810,10 +810,10 @@ t("v39 profile picture upload only, backend bucket",()=>{
   assert(app.includes("avatarHTML(m.address")||app.includes("avatarHTML("),"picture displays members/chat/invites");
 });
 t("v40 clean space arrangement, spacious not compact",()=>{
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
-  const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
-  const logic=fs.readFileSync(new URL("./logic.js",import.meta.url),"utf8");
+  const css=fs.readFileSync(new URL("./styles.css?v=78",import.meta.url),"utf8");
+  const logic=fs.readFileSync(new URL("./logic.js?v=78",import.meta.url),"utf8");
   for(const phrase of ["space-meta","Your role","space-tab","Deliverables in","wsDeliverables",'spaceTabsHTML(ws,"Deliverables")'])
     assert(app.includes(phrase),"space layout: "+phrase);
   assert(html.includes('data-dash-screen="deliverables"')&&html.includes('id="wsDeliverables"'),"deliverables own screen");
@@ -822,9 +822,9 @@ t("v40 clean space arrangement, spacious not compact",()=>{
     assert(css.includes(phrase),"spacious css: "+phrase);
 });
 t("v41 dashboard 8 boxes redesign, no attribute leaks",()=>{
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
-  const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
+  const css=fs.readFileSync(new URL("./styles.css?v=78",import.meta.url),"utf8");
   for(const phrase of ["Money in escrow","Workspace activity","Locked now","Claimed","Reclaimable","Fees paid","Workspaces","Members","Tasks","Open appeals","Nothing locked yet","No open disputes","ov-grid","ov-num","ov-note"])
     assert(app.includes(phrase)||css.includes(phrase),"8 boxes: "+phrase);
   assert(!app.includes('title="Open ${label} screen"'),"icon HTML must never enter title attribute");
@@ -833,18 +833,18 @@ t("v41 dashboard 8 boxes redesign, no attribute leaks",()=>{
   for(const sec of ['sec:"transactions"','sec:"workspaces"','sec:"members"','sec:"tasks"','sec:"appeals"'])
     assert(app.includes(sec),"card navigates "+sec);
   assert(css.includes("v41 dashboard 8 boxes")&&css.includes("grid-template-columns:repeat(4,1fr)")&&css.includes("min-height:150px"),"spacious 4col/2col css");
-  assert(html.includes("styles.css?v=75")&&html.includes("app.js?v=75"),"v42 cache bust");
+  assert(html.includes("styles.css?v=78")&&html.includes("app.js?v=78"),"v42 cache bust");
 });
 t("v42 icon placement centred in every square",()=>{
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
-  const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
+  const css=fs.readFileSync(new URL("./styles.css?v=78",import.meta.url),"utf8");
   assert(css.includes("v42 icon placement"),"v42 css section");
   for(const phrase of [".ovcard .ov-ic","place-items:center","line-height:0",".ovcard .ov-ic .ic","display:block;margin:0 auto",".space-tab>.ic",".bottomnav a .ic",".deliv-ic",".icon-tile",".menubtn .ic",".disconnect-btn .disc-icon",".deltype .ic",".btn .ic"])
     assert(css.includes(phrase),"centring rule: "+phrase);
   assert(app.includes('viewBox="0 0 24 24"'),"icon() emits viewBox");
   assert(!/<svg class="ic[^"]*"(?![^>]*viewBox)/.test(html),"every static ic svg has viewBox");
-  assert(html.includes("styles.css?v=75")&&html.includes("app.js?v=75"),"v42 cache bust");
+  assert(html.includes("styles.css?v=78")&&html.includes("app.js?v=78"),"v42 cache bust");
 });
 t("v43 invite honesty + backend wizard",()=>{
   const ws={id:"ws43",name:"Alpha Website Space",owner:G1,members:[],invites:[],tasks:[]};
@@ -863,10 +863,10 @@ t("v43 invite honesty + backend wizard",()=>{
   const r2=createWalletInvite(ws2,{address:G3,invitedBy:G1});
   const declined=respondToInvite(ws2,G3,false,125);
   assert.equal(inviteDeliveryStatus(declined.member,declined.invite).key,"declined");
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
-  const backend=fs.readFileSync(new URL("./backend.js",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
+  const backend=fs.readFileSync(new URL("./backend.js?v=78",import.meta.url),"utf8");
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
-  const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
+  const css=fs.readFileSync(new URL("./styles.css?v=78",import.meta.url),"utf8");
   for(const phrase of ["Backend Connection wizard","Supabase Project URL","Supabase anon public key","Test connection","Save backend connection","Backend connected","Never paste the service_role","BACKEND-SETUP.md","backendUrlInput","backendAnonInput","backendWizardStatus"])
     assert(app.includes(phrase),"wizard: "+phrase);
   for(const bad of ["Notification sent to that wallet","Invite sent to that wallet"])
@@ -874,7 +874,7 @@ t("v43 invite honesty + backend wizard",()=>{
   assert(app.includes("Invite sent — pending Agree"),"delivery labels in app");
   assert(backend.includes("orbit_backend_config_v43")&&backend.includes("testBackendConnection"),"wizard config saved local");
   assert(css.includes("v43 invite honesty"),"v43 css");
-  assert(html.includes("styles.css?v=75")&&html.includes("app.js?v=75"),"v43 cache bust");
+  assert(html.includes("styles.css?v=78")&&html.includes("app.js?v=78"),"v43 cache bust");
   const jwt=role=>"x."+Buffer.from(JSON.stringify({role})).toString("base64url")+".y";
   assert(validateBackendConfig("https://orbit-test.supabase.co",jwt("anon")).ok,"anon key accepted");
   assert(!validateBackendConfig("https://orbit-test.supabase.co",jwt("service_role")).ok,"service role JWT rejected");
@@ -895,9 +895,9 @@ t("v43 invite honesty + backend wizard",()=>{
 }
 
 t("v44 live backend default, migration alignment, no silent local pending",()=>{
-  const config=fs.readFileSync(new URL("./config.js",import.meta.url),"utf8");
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
-  const backend=fs.readFileSync(new URL("./backend.js",import.meta.url),"utf8");
+  const config=fs.readFileSync(new URL("./config.js?v=78",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
+  const backend=fs.readFileSync(new URL("./backend.js?v=78",import.meta.url),"utf8");
   const mig=fs.readFileSync(new URL("./supabase-migration-v44.sql",import.meta.url),"utf8");
   const edge=fs.readFileSync(new URL("./supabase-functions-verify-wallet.ts",import.meta.url),"utf8");
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
@@ -913,7 +913,7 @@ t("v44 live backend default, migration alignment, no silent local pending",()=>{
   assert(backend.includes("profiles?select=wallet_address")&&backend.includes("service_role-only"),"connection probe fixed");
   const d=inviteDeliveryStatus({status:"pending",deliveryStatus:"backend-error"});
   assert.equal(d.key,"backend-error");assert.match(d.label,/retry/);
-  assert(html.includes("styles.css?v=75")&&html.includes("app.js?v=75"),"v44 cache bust");
+  assert(html.includes("styles.css?v=78")&&html.includes("app.js?v=78"),"v44 cache bust");
 });
 
 t("v45 migration matches live wallet-text schema, no text=uuid",()=>{
@@ -930,7 +930,7 @@ t("v45 migration matches live wallet-text schema, no text=uuid",()=>{
 });
 
 t("v46 space overflow fix: shrink-safe grids, no right-edge clipping",()=>{
-  const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
+  const css=fs.readFileSync(new URL("./styles.css?v=78",import.meta.url),"utf8");
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
   assert(css.includes("v46 space overflow fix"),"v46 css block present");
   for(const phrase of ["overflow-x:clip",
@@ -944,7 +944,7 @@ t("v46 space overflow fix: shrink-safe grids, no right-edge clipping",()=>{
     assert(css.includes(phrase),"v46 css: "+phrase);
   // the v46 block must come after the old plain-1fr space rules so it wins
   assert(css.lastIndexOf(".space-tabs{grid-template-columns:repeat(2,minmax(0,1fr))")>css.indexOf(".space-tabs{grid-template-columns:1fr 1fr}"),"v46 rules override old plain 1fr tracks");
-  assert(html.includes("styles.css?v=75")&&html.includes("app.js?v=75"),"v46 cache bust");
+  assert(html.includes("styles.css?v=78")&&html.includes("app.js?v=78"),"v46 cache bust");
 });
 
 t("v47 owner Admin Dashboard: owner-only, metrics, RLS migration",()=>{
@@ -958,18 +958,18 @@ t("v47 owner Admin Dashboard: owner-only, metrics, RLS migration",()=>{
   assert.equal(m.spaces,1);assert.equal(m.membersPending,1);assert.equal(m.appealsOpen,1);assert.equal(m.chatMessages,1);
   assert.equal(adminFilterRows([{title:"Alpha",status:"open"},{title:"Beta",status:"closed"}],"alp","all").length,1);
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
-  const backend=fs.readFileSync(new URL("./backend.js",import.meta.url),"utf8");
-  const config=fs.readFileSync(new URL("./config.js",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
+  const backend=fs.readFileSync(new URL("./backend.js?v=78",import.meta.url),"utf8");
+  const config=fs.readFileSync(new URL("./config.js?v=78",import.meta.url),"utf8");
   const mig=fs.readFileSync(new URL("./supabase-migration-v47-admin.sql",import.meta.url),"utf8");
-  const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
+  const css=fs.readFileSync(new URL("./styles.css?v=78",import.meta.url),"utf8");
   for(const p of ["Owner Admin Dashboard","data-admin-nav","adminPanel"])assert(html.includes(p),"html "+p);
   for(const p of ["renderAdmin","Access denied — owner only","Load live platform data","Record 2-of-3 resolution","Admin audit log","Platform settings & fees","suspend-user","adminSaveSettings"])assert(app.includes(p),"app "+p);
   for(const p of ["adminFetchAll","adminCheck","adminAudit","adminSaveSetting","RLS protected"])assert(backend.includes(p),"backend "+p);
   assert(config.includes("OWNER_WALLETS")&&config.includes(owner)&&config.includes("NOT the security boundary"));
   for(const p of ["create table if not exists public.admin_users","create or replace function public.is_admin()","admin_audit_log","platform_settings","admin_all_","revoke all on public.admin_users"])assert(mig.includes(p),"mig "+p);
   assert(css.includes("v47 owner Admin Dashboard")&&css.includes(".admin-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}"));
-  assert(html.includes("styles.css?v=75")&&html.includes("app.js?v=75"),"v48 cache bust");
+  assert(html.includes("styles.css?v=78")&&html.includes("app.js?v=78"),"v48 cache bust");
 });
 
 t("v47 platform fees: 0.5% lock + 0.5% release, 500 XLM example",()=>{
@@ -981,7 +981,7 @@ t("v47 platform fees: 0.5% lock + 0.5% release, 500 XLM example",()=>{
   assert.equal(platformFeeBreakdown(10000,{maxFee:10}).releaseFee,10);
   assert.equal(normalizeFeeSettings({feeWallet:"bad"}).feeWallet,"GAI32G4X6OLEZBLKOLL2ITMNLYHTOKT4ZTOHQAIXYOWTKTPNBSLPFIWE");
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
   const mig=fs.readFileSync(new URL("./supabase-migration-v47-admin.sql",import.meta.url),"utf8");
   for(const p of ["0.5% lock + 0.5% release","502.50","497.50","no hidden fees"])assert(html.includes(p),"pricing "+p);
   for(const p of ["Lock fee (","Release fee (","You receive net","adminLockFee","adminReleaseFee","adminFeeWallet","Fee revenue","recordPlatformFee"])assert(app.includes(p),"app fee "+p);
@@ -1004,21 +1004,21 @@ t("v48 audit: receipts, tickets, revisions, trust, privacy honesty",()=>{
   assert(trustSummary([{tasks:[{freelancer:G2,closedAs:"claimed"}]}],G2).completed===1);
   assert(deletionRequestText(G1).includes("cannot be deleted"));
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
   const mig=fs.readFileSync(new URL("./supabase-migration-v48-audit.sql",import.meta.url),"utf8");
   for(const p of ["General support ticket","synced backend","Invites expire after 7 days","revision requests (up to 3"])assert(html.includes(p),"html "+p);
   for(const p of ["renderV48","Budget allocation check","Leave this space","Create support ticket","Export my data","Cancel draft","Split milestones","You are offline"])assert(app.includes(p),"app "+p);
   for(const p of ["support_tickets","expires_at","revision_count","is_admin()"])assert(mig.includes(p),"mig "+p);
-  assert(html.includes("styles.css?v=75")&&html.includes("app.js?v=75"));
+  assert(html.includes("styles.css?v=78")&&html.includes("app.js?v=78"));
 });
 
 t("v50 USDC/XLM only + 500 USDC fee 5 same asset",()=>{assert.deepEqual(ASSET_ORDER,["USDC","XLM"]);assert.equal(normalizeAsset("usdc"),"USDC");assert.equal(normalizeAsset("xlm"),"XLM");assert.equal(assetOf({asset:"USDC"},{}),"USDC");assert.equal(assetOf({},{}),"XLM");const f=platformFeeBreakdown(500,{asset:"USDC"});assert.equal(f.lockFee,2.5);assert.equal(f.releaseFee,2.5);assert.equal(f.totalFee,5);assert.equal(f.payerPaysAtLock,502.5);assert.equal(f.freelancerReceives,497.5);assert.match(f.example,/USDC/)});
 t("v50 recommended held asset + trustline + fee revenue + receipt",()=>{const iss="GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5";assert.equal(recommendedAsset({USDC:{balance:0},XLM:{balance:9000}}).asset,"XLM");assert.equal(recommendedAsset({USDC:{balance:20},XLM:{balance:9000}}).asset,"USDC");assert(trustlineState([{asset_code:"USDC",asset_issuer:iss,balance:"10"}],"USDC",iss).has);assert(!trustlineState([{asset_code:"USDC",asset_issuer:G1,balance:"10"}],"USDC",iss).has);const r=feeRevenueByAsset([{kind:"lock",amount:2.5,asset_code:"USDC"},{kind:"release",amount:2.5,asset_code:"USDC"},{kind:"lock",amount:1,asset_code:"XLM"}]);assert.equal(r.USDC.total,5);assert.equal(r.XLM.lock,1);assert.match(receiptText({workspace:{name:"W",asset:"USDC"},task:{title:"T",amount:500,asset:"USDC",lockFee:2.5,releaseFee:2.5,netReceived:497.5}}),/500 USDC/)});
-t("v50 config + selector balances + USDC faucet + no removed options",()=>{const cfg=fs.readFileSync(new URL("./config.js",import.meta.url),"utf8");const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");const mig=fs.readFileSync(new URL("./supabase-migration-v50-clean.sql",import.meta.url),"utf8");for(const x of["GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN","GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5","https://faucet.circle.com",'DEFAULT_ASSET="USDC"'])assert(cfg.includes(x),x);for(const x of["data-create-asset","data-asset-balance","Recommended:","Insufficient","No USDC trustline yet","addUsdcTrustline","changeTrust","Circle USDC faucet","Friendbot — free test XLM","requireTrustline","feeRevenueByAsset"])assert(app.includes(x),x);for(const x of["Lock payment first","USDC or XLM — whichever you hold","Get test USDC","https://faucet.circle.com","Add USDC trustline","500 USDC"])assert(html.includes(x),x);for(const src of[cfg,app,html])assert(!src.includes("USDT"+"0"),"removed asset gone");assert(!app.includes("wsTemplate")&&!html.includes("wsTemplate"));assert(css.includes(".asset-choice-card")&&css.includes(".usdc-faucet-panel"));assert(mig.includes("create table if not exists public.platform_fees")&&mig.includes("asset_code in ('USDC','XLM')")&&mig.includes("creation_mode"))});
+t("v50 config + selector balances + USDC faucet + no removed options",()=>{const cfg=fs.readFileSync(new URL("./config.js?v=78",import.meta.url),"utf8");const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");const css=fs.readFileSync(new URL("./styles.css?v=78",import.meta.url),"utf8");const mig=fs.readFileSync(new URL("./supabase-migration-v50-clean.sql",import.meta.url),"utf8");for(const x of["GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN","GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5","https://faucet.circle.com",'DEFAULT_ASSET="USDC"'])assert(cfg.includes(x),x);for(const x of["data-create-asset","data-asset-balance","Recommended:","Insufficient","No USDC trustline yet","addUsdcTrustline","changeTrust","Circle USDC faucet","Friendbot — free test XLM","requireTrustline","feeRevenueByAsset"])assert(app.includes(x),x);for(const x of["Lock payment first","USDC or XLM — whichever you hold","Get test USDC","https://faucet.circle.com","Add USDC trustline","500 USDC"])assert(html.includes(x),x);for(const src of[cfg,app,html])assert(!src.includes("USDT"+"0"),"removed asset gone");assert(!app.includes("wsTemplate")&&!html.includes("wsTemplate"));assert(css.includes(".asset-choice-card")&&css.includes(".usdc-faucet-panel"));assert(mig.includes("create table if not exists public.platform_fees")&&mig.includes("asset_code in ('USDC','XLM')")&&mig.includes("creation_mode"))});
 console.log(`\n${n}/${n} tests passed`);
 
 t("v51 profile no backend wizard, admin system owner setup",()=>{
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
   const profile=app.slice(app.indexOf("function renderBackend"),app.indexOf("function isOwnerNow"));
   for(const bad of ["Backend Connection wizard","Supabase Project URL","Supabase anon public key","backendUrlInput","backendAnonInput","service_role","BACKEND-SETUP.md","Save backend connection"])
@@ -1029,26 +1029,26 @@ t("v51 profile no backend wizard, admin system owner setup",()=>{
   for(const good of ["Backend Connection wizard (owner only)","Supabase Project URL","Supabase anon public key","Backend health","Never paste the service_role"])
     assert(admin.includes(good),"admin system has "+good);
   assert(!html.includes("Backend Connection wizard")&&!html.includes("Supabase Project URL"));
-  assert(html.includes("styles.css?v=75")&&html.includes("app.js?v=75"));
+  assert(html.includes("styles.css?v=78")&&html.includes("app.js?v=78"));
 });
 
 t("v51 user-facing wording clean, backend only admin",()=>{
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
-  const logic=fs.readFileSync(new URL("./logic.js",import.meta.url),"utf8");
+  const logic=fs.readFileSync(new URL("./logic.js?v=78",import.meta.url),"utf8");
   const userApp=app.slice(0,app.indexOf("function renderAdmin"))+app.slice(app.indexOf("async function saveProfileFlow"));
   for(const bad of ["Backend sign-in","Backend Mode","Local Mode","Local pending","Live backend","Backend delivered","backend save failed","Sync workspaces to backend"])
     assert(!userApp.includes(bad)&&!html.includes(bad)&&!logic.includes(bad),"clean wording: "+bad);
   for(const good of ["Connect your wallet first","Connect your wallet to send invite across phones","retryPendingInvite","Account sync","Invite not sent yet"])
     assert(app.includes(good)||logic.includes(good),"good wording: "+good);
-  const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
+  const css=fs.readFileSync(new URL("./styles.css?v=78",import.meta.url),"utf8");
   assert(css.includes("v51 clean toast")&&css.includes("max-width:min(92vw,420px)"));
 });
 
 t("v56 connect wallet only, no separate sign-in",()=>{
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
-  const wallet=fs.readFileSync(new URL("./wallet.js",import.meta.url),"utf8");
+  const wallet=fs.readFileSync(new URL("./wallet.js?v=78",import.meta.url),"utf8");
   for(const bad of ["showCompleteSignInModal","secureSignIn","prefetchSignInNonce","wallet-login","Complete sign-in","Sign in securely","signInBanner"])
     assert(!app.includes(bad)&&!html.includes(bad),"removed "+bad);
   assert(wallet.includes('albedoIntent("public_key", {}, opts)'),"public_key no token");
@@ -1058,8 +1058,8 @@ t("v56 connect wallet only, no separate sign-in",()=>{
 
 t("v52 USDC faucet impossible to miss",()=>{
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
-  const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
+  const css=fs.readFileSync(new URL("./styles.css?v=78",import.meta.url),"utf8");
   // hero secondary + nav/footer exact label
   assert(html.includes('class="btn faucet-cta big" href="#faucet" data-faucet-link'));
   assert((html.match(/Get test USDC\/XLM/g)||[]).length>=5,"faucet label repeated");
@@ -1080,12 +1080,12 @@ t("v52 USDC faucet impossible to miss",()=>{
   assert(html.includes("faucet-first-card")&&html.includes("Get test USDC/XLM — Faucet"));
   assert(html.indexOf('id="dash-tools"')<html.indexOf('id="exportCsvBtn"'),"tools faucet before exports");
   assert(css.includes("v52 USDC faucet visibility")&&css.includes(".dash-faucet-banner")&&css.includes(".faucet-steps"));
-  assert(html.includes("styles.css?v=75")&&html.includes("app.js?v=75")&&app.includes("logic.js?v=75"));
+  assert(html.includes("styles.css?v=78")&&html.includes("app.js?v=78")&&app.includes("logic.js?v=78"));
 });
 
 t("v52 USDC 0 balance explains missing trustline, refresh + auto-refresh",()=>{
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
-  const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
+  const css=fs.readFileSync(new URL("./styles.css?v=78",import.meta.url),"utf8");
   for(const x of ["No USDC trustline yet","Circle faucet cannot arrive yet","Add USDC trustline first","Refresh balance","renderUsdcStatusSteps","refreshUsdcBalance","startUsdcFaucetPolling","visibilitychange","step 2 completed","USDC balance: ${usdc.balance} USDC","Completed","Pending"])
     assert(app.includes(x),"usdc status "+x);
   assert(app.includes('data-circle-faucet')&&app.includes('Add USDC trustline first — Circle faucet cannot arrive'));
@@ -1094,8 +1094,8 @@ t("v52 USDC 0 balance explains missing trustline, refresh + auto-refresh",()=>{
 
 t("v52 header Connect Wallet short, Albedo modal explanation",()=>{
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
-  const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
+  const css=fs.readFileSync(new URL("./styles.css?v=78",import.meta.url),"utf8");
   const header=html.slice(html.indexOf('<header class="nav">'),html.indexOf('</header>'));
   assert(header.includes("Connect Wallet")&&!header.includes("Connect &amp; sign in securely"),"header short only");
   assert(app.includes("header-connect")&&app.includes("Connect Wallet"));
@@ -1105,7 +1105,7 @@ t("v52 header Connect Wallet short, Albedo modal explanation",()=>{
 });
 
 t("v53 Albedo sign_message direct intent, kit signMessage bypassed",()=>{
-  const wallet=fs.readFileSync(new URL("./wallet.js",import.meta.url),"utf8");
+  const wallet=fs.readFileSync(new URL("./wallet.js?v=78",import.meta.url),"utf8");
   assert(!wallet.includes("kit.signMessage"),"kit Albedo signMessage throws unsupported — must not be used");
   for(const x of ['albedoIntent("public_key", {}, opts)',"https://albedo.link/confirm","__albedo_intent_version: 3","message_signature","popup_blocked","user_closed","ev.origin !== \"https://albedo.link\""])
     assert(wallet.includes(x),"albedo intent "+x);
@@ -1130,13 +1130,13 @@ t("v53 session expiry + wallet binding, no silent skip",()=>{
 });
 
 t("v56 no mandatory sign-in gates, connected wallet unlocks actions",()=>{
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
   for(const x of ["showCompleteSignInModal","Complete sign-in","pendingSignInAction","prefetchSignInNonce","showSignInFirstModal",'id="signInBanner"'])
     assert(!app.includes(x)&&!html.includes(x),"removed gate "+x);
   assert(app.includes('const signedIn=()=>mode==="wallet"&&!!walletAddr'));
   assert(app.includes("JSON.stringify(serializeWalletSession"),"wallet session persisted as JSON, reconnect restores");
-  const wal=fs.readFileSync(new URL("./wallet.js",import.meta.url),"utf8");
+  const wal=fs.readFileSync(new URL("./wallet.js?v=78",import.meta.url),"utf8");
   assert(wal.includes("fall back to the saved")&&wal.slice(wal.indexOf("export async function restoreWallet")).indexOf("orbit_albedo_addr")>wal.slice(wal.indexOf("export async function restoreWallet")).indexOf("kit.getAddress"),"restore falls back to saved Albedo address on empty kit session");
   assert(app.includes('requireSignedIn("create a workspace"'));
   assert(app.includes('requireSignedIn("send chat messages"'));
@@ -1144,7 +1144,7 @@ t("v56 no mandatory sign-in gates, connected wallet unlocks actions",()=>{
 });
 
 t("v54 Albedo confirm handshake hardened, official params only",()=>{
-  const wallet=fs.readFileSync(new URL("./wallet.js",import.meta.url),"utf8");
+  const wallet=fs.readFileSync(new URL("./wallet.js?v=78",import.meta.url),"utf8");
   const fn=wallet.slice(wallet.indexOf("export function albedoIntent"));
   assert(!fn.includes("binary"),"non-official binary field removed");
   assert(fn.indexOf('window.addEventListener("message", onMsg')<fn.indexOf("window.open"),"listener before open, no missed handshake");
@@ -1154,20 +1154,20 @@ t("v54 Albedo confirm handshake hardened, official params only",()=>{
 });
 
 t("v54 Opening Albedo loading screen, Retry + same-tab fallback, pending preserved",()=>{
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
-  const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
+  const css=fs.readFileSync(new URL("./styles.css?v=78",import.meta.url),"utf8");
   for(const x of ["Opening Albedo…","Retry","Blank Albedo tab","albedo_not_loading","showAlbedoLoadingModal","Wallet = identity"])
     assert(app.includes(x),"v54 app "+x);
   assert(!app.includes('location.href="https://albedo.link/"'),"no same-tab detour in v55");
   assert(css.includes("v54 Opening Albedo")&&css.includes(".albedo-spinner"));
-  assert(html.includes("styles.css?v=75")&&html.includes("app.js?v=75")&&app.includes("wallet.js?v=75"));
+  assert(html.includes("styles.css?v=78")&&html.includes("app.js?v=78")&&app.includes("wallet.js?v=78"));
 });
 
 t("v56 public_key no token, anon migration, admin owner visibility",()=>{
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
-  const wallet=fs.readFileSync(new URL("./wallet.js",import.meta.url),"utf8");
-  const be=fs.readFileSync(new URL("./backend.js",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
+  const wallet=fs.readFileSync(new URL("./wallet.js?v=78",import.meta.url),"utf8");
+  const be=fs.readFileSync(new URL("./backend.js?v=78",import.meta.url),"utf8");
   const mig=fs.readFileSync(new URL("./supabase-migration-v56-connect-only.sql",import.meta.url),"utf8");
   assert(wallet.includes('albedoIntent("public_key", {}, opts)'));
   assert(!app.includes("requestLoginChallenge")&&!app.includes("verifyWalletSignature"));
@@ -1195,7 +1195,7 @@ t("v56 public_key no token, anon migration, admin owner visibility",()=>{
   globalThis.document={documentElement:{clientWidth:390,clientHeight:800}};
   globalThis.screen={width:390,height:800};
   globalThis.localStorage={_:{},getItem(k){return this._[k]??null},setItem(k,v){this._[k]=String(v)},removeItem(k){delete this._[k]}};
-  const {connectWallet}=await import("./wallet.js");
+  const {connectWallet}=await import("./wallet.js?v=78");
   const r=await connectWallet();
   assert.equal(sent.intent,"public_key");assert.equal(sent.token,undefined);
   assert.equal(r.address,G1);assert.equal(r.signature,undefined);
@@ -1207,13 +1207,13 @@ t("v56 public_key no token, anon migration, admin owner visibility",()=>{
   n++;console.log("ok - v56 public_key decline simulated");
 }
 t("v57 direct Albedo tx signing, no kit setWallet needed",()=>{
-  const wallet=fs.readFileSync(new URL("./wallet.js",import.meta.url),"utf8");
+  const wallet=fs.readFileSync(new URL("./wallet.js?v=78",import.meta.url),"utf8");
   assert(wallet.includes('albedoIntent("tx"')&&wallet.includes("signed_envelope_xdr")&&wallet.includes("submit: false"));
   assert(!wallet.includes("await kit.signTransaction"),"kit signing removed");
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
   assert(app.includes("set the wallet first")&&app.includes("disconnect and Connect Wallet again"));
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
-  assert(html.includes("app.js?v=75")&&app.includes("wallet.js?v=75"));
+  assert(html.includes("app.js?v=78")&&app.includes("wallet.js?v=78"));
 });
  // v57 simulate connected direct-Albedo trustline tx sign success + decline
 {
@@ -1229,7 +1229,7 @@ t("v57 direct Albedo tx signing, no kit setWallet needed",()=>{
     open:()=>{queueMicrotask(()=>emit({albedo:true}));return dialog;}};
   globalThis.document={documentElement:{clientWidth:390,clientHeight:800}};
   globalThis.screen={width:390,height:800};
-  const {signTransaction}=await import("./wallet.js?v57test");
+  const {signTransaction}=await import("./wallet.js?v=78?v57test");
   const signed=await signTransaction("UNSIGNED_XDR",G1,"Test SDF Network ; September 2015");
   assert.equal(sent.intent,"tx");assert.equal(sent.xdr,"UNSIGNED_XDR");
   assert.equal(sent.pubkey,G1);assert.equal(sent.network,"testnet");
@@ -1249,7 +1249,7 @@ t("v58 faucet claim rules",()=>{assert(faucetClaimState({connected:true,hasTrust
 t("v58 fees allocate admin wallet + receipt",()=>{assert.equal(FEE_RECIPIENT,"GAI32G4X6OLEZBLKOLL2ITMNLYHTOKT4ZTOHQAIXYOWTKTPNBSLPFIWE");const r=receiptText({workspace:{name:"W"},task:{title:"T",amount:500,lockFee:2.5,releaseFee:2.5}});assert(r.includes("Platform fee destination (admin wallet): "+FEE_RECIPIENT))});
 t("v58 wallet page + faucet backend files honest",()=>{
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
   assert(html.includes('data-dash-screen="wallet"')&&html.includes('data-dash="wallet"'));
   assert(app.includes("OrbitEscrow holds no funds")&&app.includes("Confirm &amp; sign in Albedo")||app.includes("Confirm & sign"));
   assert(!app.includes("orbitFaucetClaimBtn")&&app.includes("Circle faucet"));
@@ -1257,18 +1257,18 @@ t("v58 wallet page + faucet backend files honest",()=>{
   assert(edge.includes("FAUCET_TREASURY_SECRET")&&edge.includes("daily")&&!edge.includes("S"+ "A".repeat(10)));
   const mig=fs.readFileSync(new URL("./supabase-migration-v58-wallet-faucet.sql",import.meta.url),"utf8");
   assert(mig.includes("faucet_claims")&&mig.includes(FEE_RECIPIENT));
-  const cfg=fs.readFileSync(new URL("./config.js",import.meta.url),"utf8");
+  const cfg=fs.readFileSync(new URL("./config.js?v=78",import.meta.url),"utf8");
   assert(cfg.includes("MAINNET_SEND_ENABLED=false")&&cfg.includes("NETWORK_CONFIGS"));
 });
 t("v62 wallet inspiration design minimal words",()=>{
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
-  const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
+  const css=fs.readFileSync(new URL("./styles.css?v=78",import.meta.url),"utf8");
   for(const x of ["w60-card","w60-total","w60-graph","w60-actions","Deposit","Faucet","My assets","walletEye","walletNetPill","data-wallet-close","Review &amp; sign"])assert(app.includes(x)||css.includes(x),x);
   assert(app.includes("<h2>Main</h2>")&&app.includes('let walletTab=null'));
   assert(!app.includes("wallet-custody-line")&&!app.includes("Non-custodial · OrbitEscrow holds no funds · You sign in Albedo</p>"));
   assert(!app.includes("3.8%")&&!app.includes("24H"));
-  assert(html.includes("app.js?v=75")&&css.includes("v62 Wallet")&&css.includes("linear-gradient(165deg,#101a34")&&css.includes(".w60-action-ic{width:44px"));
+  assert(html.includes("app.js?v=78")&&css.includes("v62 Wallet")&&css.includes("linear-gradient(165deg,#101a34")&&css.includes(".w60-action-ic{width:44px"));
 });
 t("v62 swap validate + quote math + mainnet locked",()=>{
   assert.equal(validateSwap({fromAsset:"USDC",toAsset:"XLM",amount:"5",balance:"20",network:"testnet",slippagePct:1}).ok,true);
@@ -1278,22 +1278,22 @@ t("v62 swap validate + quote math + mainnet locked",()=>{
   const m=swapQuoteMath({sendAmount:"5",estimatedReceive:"45",slippagePct:1});
   assert.equal(m.minReceive,"44.5500000");assert.equal(m.rate,"9.0000000");
   assert.equal(swapQuoteMath({sendAmount:"5",estimatedReceive:"0"}).ok,false);
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
   for(const x of ["Deposit","Swap","Send","paths/strict-send","pathPaymentStrictSend","No liquidity","Mainnet swap locked","Get quote"])assert(app.includes(x),x);
 });
 t("v62 no OrbitEscrow faucet claim UI; Circle/Friendbot only",()=>{
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
   const readme=fs.readFileSync(new URL("./README.md",import.meta.url),"utf8");
   const submission=fs.readFileSync(new URL("./SUBMISSION.md",import.meta.url),"utf8");
   for(const x of ["orbitFaucetClaimBtn","data-faucet-amount","orbitFaucetAmount","Claim 1–5","Setting up — use Circle"])assert(!app.includes(x),x);
   for(const x of ["walletFriendbotBtn","walletTrustlineBtn2","Circle faucet","Trustline first, then Circle: USDC + Stellar Testnet","walletRefreshBtn2"])assert(app.includes(x),x);
   assert(readme.includes("v66")&&submission.includes("v66"));
 });
-t("v62 wallet platform colours compact no overlap",()=>{const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");assert(css.includes("v62 Wallet — platform colour match"));assert(css.includes(".w60-asset strong{font-size:16px;flex:none"));assert(!css.includes(".w60{background:#000;color:#fff;border-radius:28px;padding:22px 18px 26px;max-width:760px")||css.indexOf("v62 Wallet")>css.indexOf(".w60{background:#000"));});
+t("v62 wallet platform colours compact no overlap",()=>{const css=fs.readFileSync(new URL("./styles.css?v=78",import.meta.url),"utf8");assert(css.includes("v62 Wallet — platform colour match"));assert(css.includes(".w60-asset strong{font-size:16px;flex:none"));assert(!css.includes(".w60{background:#000;color:#fff;border-radius:28px;padding:22px 18px 26px;max-width:760px")||css.indexOf("v62 Wallet")>css.indexOf(".w60{background:#000"));});
 
 t("v63 invite ON CONFLICT fallback + duplicate pending + plain error",()=>{
-  const backend=fs.readFileSync(new URL("./backend.js",import.meta.url),"utf8");
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const backend=fs.readFileSync(new URL("./backend.js?v=78",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
   assert(backend.includes("upsertRow")&&backend.includes("isOnConflictError")&&backend.includes("42P10"));
   assert(!/rest\("[a-z_]+\?on_conflict=/.test(backend),"no fragile direct on_conflict rest calls");
   for(const x of ['upsertRow("invites"','pushWorkspace','upsertRow("workspace_members"','upsertRow("profiles"','upsertRow("tasks"','upsertRow("chat_messages"','upsertRow("notifications"'.slice(0,0)||'upsertRow("transactions"'])assert(backend.includes(x),x);
@@ -1311,8 +1311,8 @@ t("v63 invite ON CONFLICT fallback + duplicate pending + plain error",()=>{
 });
 
 t("v64 workspace id null invite sweep + plain errors",()=>{
-  const backend=fs.readFileSync(new URL("./backend.js",import.meta.url),"utf8");
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const backend=fs.readFileSync(new URL("./backend.js?v=78",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
   for(const x of ["findWorkspaceBackend","newRowId","isNotNullIdError","name=eq.","owner_wallet=eq.","id: newRowId()","never move a PK","one task row must not block invites"])assert(backend.includes(x),x);
   for(const x of ["full re-sync must not block the invite","findWorkspaceBackend(ws,myAddr())","pushWorkspace(ws,myAddr())","violates not-null constraint","Space sync hit a record problem"])assert(app.includes(x),x);
   const mig=fs.readFileSync(new URL("./supabase-migration-v64-workspace-id-default.sql",import.meta.url),"utf8");
@@ -1321,18 +1321,18 @@ t("v64 workspace id null invite sweep + plain errors",()=>{
 
 
 t("v65 legacy alias payloads + plain db errors",()=>{
-  const backend=fs.readFileSync(new URL("./backend.js",import.meta.url),"utf8");
+  const backend=fs.readFileSync(new URL("./backend.js?v=78",import.meta.url),"utf8");
   for(const x of ["invitePayload","workspacePayload","memberPayload","notificationPayload","profilePayload","from_wallet","to_wallet","inviter_wallet","restWrite","unknownColumnOf","plainDbError","inviteFailures"])
     assert(backend.includes(x),x);
   const mig=fs.readFileSync(new URL("./supabase-migration-v66-invite-legacy-schema.sql",import.meta.url),"utf8");
   for(const x of ["from_wallet","trg_sync_","drop not null","PRIMARY KEY","expires_at","sync_"])
     assert(mig.includes(x),x);
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
   assert(app.includes("workspace_client_id:ws.id")&&app.includes("inviteFailures"));
 });
 // v65 mock: exact from_wallet NOT NULL failure, then success; full sweep
 {
-  const be=await import("./backend.js?v65test");
+  const be=await import("./backend.js?v=78?v65test");
   const inv=be.invitePayload({workspace_id:"ws1",workspace_client_id:"local1",workspace_name:"Somtexy team",
     invitee_wallet:G2,invited_by:G1,invited_by_name:"Christian",status:"pending"});
   for(const c of ["invited_by","from_wallet","inviter_wallet","sender_wallet","creator_wallet","created_by"])
@@ -1411,7 +1411,7 @@ t("v66 migration JSONB alias groups, no multidimensional arrays",()=>{
   assert(new Set(inviteGroups.map(g=>g.length)).size>1,"unequal alias group lengths preserved");
   assert(inviteGroups[0].includes("from_wallet")&&inviteGroups[1].includes("to_wallet"));
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
-  assert(html.includes("styles.css?v=75")&&html.includes("app.js?v=75"));
+  assert(html.includes("styles.css?v=78")&&html.includes("app.js?v=78"));
 });
 
 t("v67 per-task asset independent of space budget",()=>{
@@ -1424,7 +1424,7 @@ t("v67 per-task asset independent of space budget",()=>{
   assert.equal(alloc.over,false);assert.equal(alloc.allocatedByAsset.USDC,10);
   assert.equal(validateSpaceTasks("with-tasks",[{title:"A",amount:100,asset:"XLM"},{title:"B",amount:10,asset:"USDC"}],100,"XLM").ok,true);
   assert.equal(budgetAllocation(mixed).byAsset.USDC.allocated,10);
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
   for(const x of ["data-task-asset","tAsset","alloc-asset","Independent of space budget","asset:x.asset"])assert(app.includes(x),x);
   const mig=fs.readFileSync(new URL("./supabase-migration-v67-task-assets.sql",import.meta.url),"utf8");
   assert(mig.includes("tasks")&&mig.includes("asset_code"));
@@ -1432,16 +1432,16 @@ t("v67 per-task asset independent of space budget",()=>{
 
 
 t("v68 realtime polling no reload",()=>{
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
-  const back=fs.readFileSync(new URL("./backend.js",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
+  const back=fs.readFileSync(new URL("./backend.js?v=78",import.meta.url),"utf8");
   for(const x of ["pullRealtimeState","document.hidden?30000:5000","visibilitychange","accepted your invite","preserveFormState","scheduleRealtimePoll"])assert(app.includes(x),x);
   for(const x of ["workspace_members?select=*","invites?select=*","tasks?select=*","chat_messages?select=*"])assert(back.includes(x),x);
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
-  assert(html.includes("app.js?v=75"));
+  assert(html.includes("app.js?v=78"));
 });
 t("v69 WhatsApp chat + dismissible writeups",()=>{
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
-  const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
+  const css=fs.readFileSync(new URL("./styles.css?v=78",import.meta.url),"utf8");
   for(const x of ["wa-chat","chatmsg ${mine?\"mine\":\"theirs\"}","chat-time","chatTime","mine?\"\":avatarHTML","orbit_dismissed_writeups_v69","enhanceDismissibleWriteups","writeup-x","chatAtBottom"])assert(app.includes(x),x);
   // no wallet address inside chat bubbles / members line
   const chat=app.slice(app.indexOf("function chatSection"),app.indexOf("let chatSubWsId"));
@@ -1456,17 +1456,17 @@ t("v70 task visibility roles + merge",()=>{
   assert.equal(m.added,1);assert.equal(m.tasks[0].title.includes("Task 1"),true);assert.equal(m.tasks[0].amount,"1");
   const again=mergeBackendTasks(m.tasks,[{id:"t1",client_id:"task1",title:"Task 1 - XLM escrow test",amount:1,asset_code:"XLM",payer_wallet:G1,freelancer_wallet:G2,deadline_unix:2000}],"XLM");
   assert.equal(again.tasks.length,1);
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
   for(const x of ["syncTasksToBackend","mergeBackendWorkspaceRows","unsyncedTasks","Only the space creator/payer can add tasks","Member view:","Members can see it now"])assert(app.includes(x),x);
-  const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");assert(html.includes("app.js?v=75"));
+  const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");assert(html.includes("app.js?v=78"));
 });
 t("v71 backend-only audit",()=>{
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
-  const be=fs.readFileSync(new URL("./backend.js",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
+  const be=fs.readFileSync(new URL("./backend.js?v=78",import.meta.url),"utf8");
   for(const x of ["scheduleBackendSync","syncPreference","pullBackendUserData","postTransactionRecord","saveAddressBookEntry","postSupportTicket","localStorage is cache/session only"])assert(app.includes(x),x);
   for(const x of ["getUserPreferences","setUserPreference","pullAddressBook","postSupportTicket","pullTransactions","user_preferences","address_book"])assert(be.includes(x),x);
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
-  assert(html.includes("app.js?v=75"));assert(!html.includes("stored <b>in your browser</b>"));
+  assert(html.includes("app.js?v=78"));assert(!html.includes("stored <b>in your browser</b>"));
 });
 
 t("v72 form persistence + locked sync",()=>{
@@ -1480,13 +1480,13 @@ t("v72 form persistence + locked sync",()=>{
   const merged=mergeBackendTasks([task],[{id:"b1",client_id:undefined,title:"Task 1",amount:1,asset_code:"XLM",payer_wallet:proof.payer,freelancer_wallet:proof.freelancer,deadline_unix:9999999999,status:"locked",balance_id:proof.balanceId,lock_tx:proof.lockTx}],"XLM");
   // strict identity: no client_id match = separate row, never merged into local task
   assert(merged.tasks.some(x=>x.balanceId===proof.balanceId&&statusFor(x,1000)==="locked"));
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
   for(const x of ["snapshotFormFields(fields)","renderPreserving","recoverKnownLocks","flushTxSyncQueue","orbit_tx_sync_queue_v72","syncTasksToBackend(ws)","do not lock again"])assert(app.includes(x),x);
-  const be=fs.readFileSync(new URL("./backend.js",import.meta.url),"utf8");
+  const be=fs.readFileSync(new URL("./backend.js?v=78",import.meta.url),"utf8");
   for(const x of ["balance_id: t.balanceId","lock_tx: t.lockTx","upsertRow(\"escrows\""])assert(be.includes(x),x);
   const mig=fs.readFileSync(new URL("./supabase-migration-v72-locked-sync.sql",import.meta.url),"utf8");
   assert(mig.includes(proof.lockTx)&&mig.includes(proof.balanceId));
-  const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");assert(html.includes("app.js?v=75"));
+  const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");assert(html.includes("app.js?v=78"));
 });
 
 t("v73 per-task lock isolation",()=>{
@@ -1516,19 +1516,19 @@ t("v73 per-task lock isolation",()=>{
     {id:"b2",client_id:"task_b",title:t2.title,amount:1,asset_code:"USDC",payer_wallet:proof.payer,freelancer_wallet:proof.freelancer,deadline_unix:9999999999,status:"draft"}], "XLM");
   const m2=merged.tasks.find(x=>x.id==="task_b");
   assert.equal(m2.asset,"USDC");assert.equal(m2.balanceId,undefined);assert.equal(statusFor(m2,1000),"draft");
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
   for(const x of ["repairDuplicateTaskLocks","taskIdentityMatch(x,r)","candidates.length!==1"])assert(app.includes(x),x);
   assert(app.includes('data-lock="${task.id}"')); // unfunded draft shows Lock button
   const mig=fs.readFileSync(new URL("./supabase-migration-v73-task-lock-isolation.sql",import.meta.url),"utf8");
   for(const x of ["status='draft'","asset_code='USDC'","tasks_balance_id_uq_v73","tasks_client_id_uq_v73"])assert(mig.includes(x),x);
-  const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");assert(html.includes("app.js?v=75"));
+  const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");assert(html.includes("app.js?v=78"));
 });
 t("v74 compact deliverables + less writeup",()=>{
   assert.deepEqual(DELIVERABLE_TYPES.map(x=>x.short),["Figma","Drive","GitHub","Preview","Document","Image","Final file","Other"]);
   for(const x of DELIVERABLE_TYPES)assert(x.hint.length<60,x.id+" short hint");
-  const css=fs.readFileSync(new URL("./styles.css",import.meta.url),"utf8");
+  const css=fs.readFileSync(new URL("./styles.css?v=78",import.meta.url),"utf8");
   for(const x of ["input[type=radio],input[type=checkbox]{width:18px!important",".deltype input{position:absolute;opacity:0","grid-template-columns:repeat(4,minmax(0,1fr))"])assert(css.includes(x),x);
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
   assert(app.includes("t.short||t.label"));
   assert(!app.includes("Honest storage note"));
   assert(!app.includes("Private mini chat for people in"));
@@ -1566,10 +1566,152 @@ t("v75 role/state task actions",()=>{
   // demo follows state flow
   assert.deepEqual(mx(locked,null,1000,{demo:true}).primary,["submit-work"]);
   assert.deepEqual(mx(conf,null,1000,{demo:true}).primary,["claim-payment"]);
-  const app=fs.readFileSync(new URL("./app.js",import.meta.url),"utf8");
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
   for(const x of ["Submit work","Confirm work &amp; release payment","Claim payment","More / Help","Receipt / proof","taskActionMatrix(ws,task,myAddr()"])assert(app.includes(x),x);
   for(const x of ["Freelancer claims","Payer reclaims","Submit deliverable","Public proof link","Job completion:"])assert(!app.includes(x),x);
   const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
-  assert(html.includes("app.js?v=75")&&html.includes("Confirm, then claim"));
+  assert(html.includes("app.js?v=78")&&html.includes("Confirm, then claim"));
+});
+t("v76 escrow reserve math",()=>{
+  assert.deepEqual(escrowReserve("XLM"),{asset:"XLM",subentries:4,reserve:3,startingBalance:3.01});
+  assert.deepEqual(escrowReserve("USDC"),{asset:"USDC",subentries:5,reserve:3.5,startingBalance:3.51});
+  assert.match(ESCROW_COPY,/payer \+ freelancer must both sign release; deadline reclaim pre-authorized/);
+});
+t("v76 lock/reclaim/release/split op shapes",()=>{
+  const lock=lockOpShape({asset:"USDC",amount:10,lockFee:0.05});
+  assert.deepEqual(lock.map(o=>o.type),["setOptions","setOptions","setOptions","setOptions","changeTrust","payment","setOptions","payment"]);
+  assert.deepEqual(lock.slice(0,4).map(o=>[o.signer,o.weight]),[["payer",1],["freelancer",1],["cs",1],["preauth-reclaim",2]]);
+  assert.equal(lock[5].destination,"escrow");assert.equal(lock[5].amount,10);
+  assert.deepEqual([lock[6].masterWeight,lock[6].lowThreshold,lock[6].medThreshold,lock[6].highThreshold],[0,2,2,2]);
+  assert.equal(lock[7].destination,"feeRecipient");
+  const lockX=lockOpShape({asset:"XLM",amount:10,lockFee:0});
+  assert(!lockX.some(o=>o.type==="changeTrust"));assert.equal(lockX.length,6);
+  assert.deepEqual(reclaimOpShape({asset:"XLM",amount:10}).map(o=>o.type),["payment","accountMerge"]);
+  assert.deepEqual(reclaimOpShape({asset:"USDC",amount:10}).map(o=>o.type),["payment","changeTrust","accountMerge"]);
+  const rel=releaseOpShape({asset:"USDC",amount:10,releaseFee:0.05});
+  assert.deepEqual(rel.map(o=>[o.type,o.destination||o.limit,o.amount||null]),
+    [["payment","freelancer",9.95],["payment","feeRecipient",0.05],["changeTrust","0",null],["accountMerge","payer",null]]);
+  const split=splitOpShape({asset:"USDC",amount:10,freelancerShare:7,releaseFee:0.05});
+  assert.equal(split.freelancerNet,6.95);assert.equal(split.payerShare,3);
+  assert.deepEqual(split.ops.map(o=>o.type),["payment","payment","payment","changeTrust","accountMerge"]);
+  assert.equal(split.ops[2].destination,"payer");assert.equal(split.ops[2].amount,3);
+  const splitX=splitOpShape({asset:"XLM",amount:10,freelancerShare:7,releaseFee:0.05});
+  assert(!splitX.ops.some(o=>o.destination==="payer"&&o.type==="payment"),"XLM payer share returns via merge remainder");
+  const refund=splitOpShape({asset:"USDC",amount:10,freelancerShare:0,releaseFee:0});
+  assert.deepEqual(refund.ops.map(o=>o.type),["payment","changeTrust","accountMerge"]);
+  assert.equal(refund.ops[0].destination,"payer");assert.equal(refund.ops[0].amount,10);
+});
+t("v76 signature merge by hint + legacy detection",()=>{
+  const merged=mergeSignatureHints([{hint:"aa",signature:"1"},{hint:"bb",signature:"2"}],
+    [{hint:"bb",signature:"2"},{hint:"cc",signature:"3"}]);
+  assert.deepEqual(merged.map(x=>x.hint),["aa","bb","cc"]);
+  assert(isMultisigEscrow({escrowAccount:"GESC"}));assert(!isLegacyEscrow({escrowAccount:"GESC",balanceId:"b"}));
+  assert(isLegacyEscrow({balanceId:"b"}));assert.equal(escrowKind({balanceId:"b"}),"legacy-claimable");
+  assert.equal(escrowKind({escrowAccount:"GESC"}),"multisig-2of3");assert.equal(escrowKind({}),"none");
+  assert(taskIsLocked({escrowAccount:"GESC"}));assert(!taskIsLocked({}));
+  assert.equal(statusFor({escrowAccount:"GESC",deadlineUnix:2000},1000),"locked");
+  assert.equal(statusFor({escrowAccount:"GESC",deadlineUnix:2000},3000),"reclaimable");
+});
+t("v76 matrix: claim only after payer-signed release",()=>{
+  const P="G"+"A".repeat(55),F="G"+"B".repeat(55),CS="G"+"D".repeat(55);
+  const ws={owner:P,members:[{address:F,status:"accepted"}]};
+  const base={id:"t",title:"Job",amount:"10",payer:P,freelancer:F,escrowAccount:"GESC",escrowCs:CS,deadlineUnix:9999999999,deliverables:[{label:"x",url:"https://x.co",at:Date.now()}],deliverableStatus:"submitted",completion:{deliveredAt:Date.now()}};
+  const mx=(task,viewer,opts={})=>taskActionMatrix(ws,task,viewer,1000,{owners:[CS],...opts});
+  // submitted, no payer signature: freelancer cannot claim
+  assert.deepEqual(mx(base,P).primary,["confirm-release","request-revision"]);
+  assert.deepEqual(mx(base,F).primary,[]);assert.ok(!mx(base,F).help.includes("claim-payment"));
+  // accepted in UI but release XDR missing: payer must sign, freelancer waits
+  const acc={...base,deliverableStatus:"accepted",completion:{deliveredAt:Date.now(),payerConfirmedAt:Date.now()}};
+  assert.equal(releaseTxState(acc,1000),"awaiting-payer-signature");
+  assert.deepEqual(mx(acc,P).primary,["confirm-release"]);assert.deepEqual(mx(acc,F).primary,[]);
+  // payer-signed release ready: freelancer claims, payer waits
+  const ready={...acc,releaseTxXdr:"AAAA",releaseTxExpiresAt:2000};
+  assert.equal(releaseTxState(ready,1000),"ready-to-claim");
+  assert.deepEqual(mx(ready,F).primary,["claim-payment"]);assert.deepEqual(mx(ready,P).primary,[]);
+  // expired release: back to payer re-sign
+  assert.equal(releaseTxState(ready,3000),"expired");
+  assert.deepEqual(mx({...ready,releaseTxExpiresAt:500},P).primary,["confirm-release"]);
+  // legacy accepted still claims directly
+  const legacy={...acc,escrowAccount:undefined,balanceId:"bal"};
+  assert.equal(releaseTxState(legacy,1000),"legacy");
+  assert.deepEqual(mx(legacy,F).primary,["claim-payment"]);
+  // demo follows the same gate
+  assert.deepEqual(mx(acc,null,{demo:true}).primary,["confirm-release"]);
+  assert.deepEqual(mx(ready,null,{demo:true}).primary,["claim-payment"]);
+  // cosign state
+  const csTask={...base,cosign:{xdr:"AAAA",kind:"settlement",signers:[P]}};
+  assert(cosignState(csTask,F,CS).eligible);assert(!cosignState(csTask,P,CS).eligible);
+  assert(cosignState(csTask,CS,CS).eligible);
+  assert.deepEqual(escrowSigners(base,CS),[P,F,CS]);
+  assert.ok(mx(csTask,F).help.includes("cosign"));
+});
+t("v76 merge never downgrades escrow state",()=>{
+  const local=[{id:"t1",title:"Job",amount:"10",asset:"XLM",payer:G1,freelancer:G2,deadlineUnix:9999999999,
+    escrowAccount:"GESC",escrowSeq:"123",reclaimTxXdr:"RECLAIM",releaseTxXdr:"RELEASE",lockTx:"abc",backendStatus:"locked"}];
+  // stale backend draft row must not wipe local escrow
+  const m=mergeBackendTasks(local,[{id:"b1",client_id:"t1",title:"Job",amount:10,asset_code:"XLM",
+    payer_wallet:G1,freelancer_wallet:G2,deadline_unix:9999999999,status:"draft"}],"XLM");
+  assert.equal(m.tasks[0].escrowAccount,"GESC");assert.equal(m.tasks[0].releaseTxXdr,"RELEASE");
+  assert.equal(statusFor(m.tasks[0],1000),"locked");
+  // backend escrow fields land on a fresh local copy
+  const m2=mergeBackendTasks([{...local[0],escrowAccount:undefined,releaseTxXdr:undefined,reclaimTxXdr:undefined}],
+    [{id:"b1",client_id:"t1",title:"Job",amount:10,asset_code:"XLM",payer_wallet:G1,freelancer_wallet:G2,
+      deadline_unix:9999999999,status:"locked",escrow_account:"GESC",escrow_seq:"123",
+      reclaim_tx_xdr:"RECLAIM",release_tx_xdr:"RELEASE",payer_confirmed_at:"2026-12-31T00:00:00.000Z"}],"XLM");
+  assert.equal(m2.tasks[0].escrowAccount,"GESC");assert.equal(m2.tasks[0].escrowSeq,"123");
+  assert.equal(m2.tasks[0].releaseTxXdr,"RELEASE");assert(m2.tasks[0].payerConfirmedAt>0);
+});
+t("v76 settlement/appeal execution copy is co-sign for escrow, legacy otherwise",()=>{
+  const acc=pct=>({status:"accepted",current:{freelancerPercent:pct}});
+  assert.match(settlementExecution({amount:"10",escrowAccount:"GESC",deadlineUnix:9999999999},acc(70),1000),/co-signed split transaction/);
+  assert.match(settlementExecution({amount:"10",balanceId:"b",deadlineUnix:9999999999},acc(70),1000),/Legacy escrow/);
+  assert.match(resolutionExecution("split",{amount:"10",escrowAccount:"GESC"}),/Co-sign split/);
+  assert.match(resolutionExecution("release-payer",{amount:"10",escrowAccount:"GESC"}),/CS cannot move 10 XLM unilaterally/);
+});
+t("v76 app/backend/migration wiring + copy sweep",()=>{
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
+  const be=fs.readFileSync(new URL("./backend.js?v=78",import.meta.url),"utf8");
+  const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
+  for(const x of ["SDK.Keypair.random()","preAuthTx","masterWeight:op.masterWeight","mergeSignedTx","signTxOnly",
+    "checkEscrowState","startCosign","executeCosign","releaseTxXdr","reclaimTxXdr","escrowReserve",
+    "Legacy escrow","data-settle-cosign","data-ap-cosign","data-cosign-exec","CS co-sign"])
+    assert(app.includes(x),"app includes "+x);
+  assert(!app.includes("createClaimableBalance({asset:sdkAsset(assetOf(ws,task))"),"task lock no longer claimable balance");
+  for(const x of ["escrow_account: t.escrowAccount","reclaim_tx_xdr: t.reclaimTxXdr","release_tx_xdr: t.releaseTxXdr",
+    "cosign_tx_xdr: t.cosign?.xdr","payer_confirmed_at:","never downgrade"])
+    assert(be.includes(x),"backend includes "+x);
+  const mig=fs.readFileSync(new URL("./supabase-migration-v76-escrow-2of3.sql",import.meta.url),"utf8");
+  for(const col of ["escrow_account","escrow_seq","reclaim_tx_xdr","release_tx_xdr","payer_confirmed_at","cosign_tx_xdr"])
+    assert(mig.includes("add column if not exists "+col),"migration "+col);
+  assert(html.includes("app.js?v=78")&&html.includes("styles.css?v=78"));
+  assert(html.includes("tx_bad_auth")&&html.includes("1857ce5002873b93af8f9e3fbdd27734d2c26ce4415269af2e04f0c879d84132"));
+  assert(!html.includes("time-locked escrow, not approval escrow"),"old limitation copy removed");
+  assert(!html.includes("can claim any time before"),"old claim-anytime copy removed");
+  assert(html.includes("app.js?v=78")&&html.includes("Confirm, then claim"));
+});
+t("v77 owner Admin delete beside Suspend + sync fix",()=>{
+  const space={id:"ws1",client_id:"c1",name:"Somtexy team"};
+  const lockedTask={id:"t1",workspace_id:"ws1",title:"Logo",amount:1,asset_code:"USDC",status:"locked",balance_id:"bal1"};
+  // testnet: owner may delete even locked test funds, with warning
+  const g=adminSpaceDeleteGuard(space,[lockedTask],[],{network:"testnet"});
+  assert.equal(g.ok,true);assert.equal(g.lockedCount,1);assert.match(g.warning,/TEST funds/);assert.match(g.warning,/NOT cancelled/);
+  // mainnet: locked funds undeletable
+  const gm=adminSpaceDeleteGuard(space,[lockedTask],[],{network:"mainnet"});
+  assert.equal(gm.ok,false);assert.match(gm.reason,/mainnet/);
+  // claimed / other-space tasks do not count
+  assert.equal(adminSpaceDeleteGuard(space,[{...lockedTask,status:"claimed",settle_tx:"x"}],[],{network:"mainnet"}).ok,true);
+  assert.equal(adminSpaceDeleteGuard(space,[{...lockedTask,workspace_id:"other"}],[],{network:"mainnet"}).lockedCount,0);
+  // funded budget counts as locked
+  assert.equal(adminSpaceDeleteGuard({...space,budget_balance_id:"bb",budget:5},[],[],{network:"mainnet"}).ok,false);
+  assert.ok(ADMIN_DELETE_CASCADE_TABLES.includes("workspace_members")&&ADMIN_DELETE_CASCADE_TABLES.includes("chat_messages"));
+  const app=fs.readFileSync(new URL("./app.js?v=78",import.meta.url),"utf8");
+  const backend=fs.readFileSync(new URL("./backend.js?v=78",import.meta.url),"utf8");
+  const html=fs.readFileSync(new URL("./index.html",import.meta.url),"utf8");
+  assert(app.includes("delete-space|workspaces|")&&app.includes("Delete space permanently?")&&app.includes("adminDeleteSpaceFlow"));
+  assert(app.includes('network:"testnet"')&&html.includes("app.js?v=78")&&html.includes('id="i-trash"'));
+  // sync root-cause fix: admin writes strip unknown legacy columns
+  assert(backend.includes("adminUpdateRow=(table,id,fields)=>restWrite"));
+  assert(backend.includes("adminDeleteSpace")&&backend.includes("admin_audit_log"));
+  assert(!app.includes('{suspended:true,status:"suspended"},"User suspended"'));
 });
 console.log(n+" tests passed");

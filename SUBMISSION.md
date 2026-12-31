@@ -1,3 +1,71 @@
+## v78 final (current)
+
+Combined release: v76 approval-enforced 2-of-3 escrow + v77 owner Admin
+Delete/sync fix, cache `?v=78`. Run BOTH migrations before deploy:
+`supabase-migration-v76-escrow-2of3.sql` then
+`supabase-migration-v77-admin-delete.sql`. No feature loss; 158 tests.
+
+## v76 approval-enforced 2-of-3 escrow (current)
+
+New task locks are **approval-enforced on-chain**, not UI-gated. Each task
+gets a dedicated Stellar **2-of-3 escrow account**: signers payer,
+freelancer and CS/admin (`OWNER_WALLETS[0]`) weight 1 each, thresholds
+low/med/high = 2, master weight 0, plus a **pre-authorized deadline
+reclaim** transaction (`preauth_tx` signer, weight 2) stored at lock time.
+
+- **Lock (payer signs twice):** Tx1 creates the escrow account with reserve
+  only (~3.01 XLM for XLM tasks, ~3.51 XLM for USDC tasks — returned to the
+  payer when the escrow closes). The escrow keypair is generated in the
+  payer's browser and its secret lives only in memory between Tx1/Tx2 —
+  never stored, sent or logged. Tx2 (payer wallet signature + escrow master
+  signature added locally) adds the 2-of-3 signers + pre-authorized reclaim,
+  trustline (USDC), funds the amount, disables the master key, and pays the
+  lock fee — atomically. If Tx2 fails, the reserve is merged back to the
+  payer before the key leaves memory.
+- **Release:** payer **Confirm work & release payment** signs the release
+  transaction first; the partially signed XDR is stored on the task +
+  backend (`release_tx_xdr`, 1-hour expiry). Freelancer **Claim payment**
+  co-signs (signatures merged by hint if the wallet strips the first) and
+  submits. Claim before payer confirmation is impossible on-chain.
+- **Deadline reclaim:** anyone submits the stored pre-authorized reclaim
+  XDR as-is after the deadline — no signatures. Early submission is
+  rejected `tx_too_early`.
+- **Settlement / dispute / refund:** one co-signed split transaction from
+  the escrow account (freelancer share net of release fee, payer share,
+  trustline removal, merge reserve back). Any 2 of payer/freelancer/CS
+  sign via the stored partial-XDR co-sign flow; CS co-sign step is labelled
+  in the appeal card. No claim-then-pay for new escrows.
+- **Legacy:** tasks locked before v76 (claimable balance, no escrow
+  account) keep the old claim/reclaim/release-back path and are labelled
+  **Legacy escrow**. New locks are multisig only. The workspace **budget
+  reserve stays a payer-only claimable balance for now**; each task locks
+  separately into its 2-of-3 account.
+- **Sequence safety:** before submitting any stored XDR the app checks the
+  escrow sequence, balance and trustline. A failed included transaction
+  consumes the sequence and invalidates the pre-authorized reclaim; on
+  mismatch the app says so and routes to a fresh 2-of-3 co-sign instead of
+  failing silently.
+- **Backend:** run `supabase-migration-v76-escrow-2of3.sql` **before**
+  deploying v76 so `escrow_account`, `escrow_seq`, `reclaim_tx_xdr`,
+  `release_tx_xdr`, `payer_confirmed_at` and co-sign columns sync across
+  phones. Sync/merge never downgrades escrow state from a stale device.
+- **Demo Mode:** demo keypairs sign both steps locally (payer, freelancer,
+  demo CS = platform-fees account), so lock → submit → confirm/sign →
+  claim works end-to-end in demo.
+
+**Testnet proof (31 Dec 2026):**
+- Escrow setup + fund: `1857ce5002873b93af8f9e3fbdd27734d2c26ce4415269af2e04f0c879d84132`
+- Freelancer-alone claim (no submission/payer signature): rejected `tx_bad_auth`
+- Payer-alone early take-back: rejected `tx_bad_auth`
+- Early reclaim (pre-authorized, no signatures): rejected `tx_too_early`
+- Payer-confirm + freelancer-claim release: `93c4c3aef005fa9b902f16e3848e691b7e07415384ded71951bc2c6b3e3a18d7`
+- Deadline reclaim after deadline (no signatures, anyone submits): `943aa2bb20496c8b2d74d7299dbacb3e08fe0e51edf1840adfc053ecdf2747c3`
+- Issued-asset (USDC mechanics) release: `5a9b7d903be6ba79cefe35b4d7f5183862cba07ed5aea82b8fe36b4ed0f721ca`
+- Dispute split CS + freelancer (payer refused): `116a9d4ffbd20a99f7cfe7b1976a869f16f06087450d355b1bbe2488def51bb1`
+
+Earlier claimable-balance custody descriptions below are history for
+legacy tasks, superseded by v76 for new locks.
+
 # Stellar Hacks submission — OrbitEscrow (Workspace v5 — appeal to CS)
 
 ## v56 connect-wallet-only (current)
@@ -41,22 +109,25 @@ per task, and locks each payment on-chain before work starts.
 Freelancers in Nigeria and across Africa lose work to a trust problem:
 clients fear paying before delivery, freelancers fear delivering without
 payment — and PayPal/Wise escrow isn't available to everyone. OrbitEscrow
-is a workspace product on Stellar's native claimable balances. There are
+is a workspace product with approval-enforced 2-of-3 escrow accounts on Stellar (native multisig + pre-authorized deadline reclaim). There are
 no fixed roles: anyone creates a project workspace, invites multiple
 freelancers into the space by wallet address (invitee Agrees or Cancels), and agrees
 amount, deadline and terms per task inside it. Each task gets its own
-escrow — locked before work starts, verified on-chain by the freelancer,
-claimed in ~5 seconds after delivery, reclaimable by the payer only if
-the deadline passes. It includes a full professional site — Home, Features, How It Works, Pricing & Fees, Security & Trust, Use Cases, Docs/Guide, FAQ, About, Roadmap, Support, Terms, Privacy — plus a separate Dashboard (sidebar desktop, bottom nav mobile, overview cards, search/filter, #app hash routing), animated landing numbers/scroll reveal respecting prefers-reduced-motion, Connect Wallet picker (Albedo only, real logo, web signer — keys never touch the app), home-page Stellar Testnet faucet (Friendbot API, free test XLM), clearly separated Demo Mode (labelled entry, DEMO banner, Exit Demo, demo data never mixed with wallet workspaces), mobile + laptop responsive, workspace/member/task management
+escrow account — locked before work starts, verified on-chain by the
+freelancer, released only when payer signs confirmation and freelancer
+co-signs to claim (~5 seconds), reclaimable by the payer via the
+pre-authorized transaction only if the deadline passes. Neither side can
+take the funds alone (proven: tx_bad_auth). It includes a full professional site — Home, Features, How It Works, Pricing & Fees, Security & Trust, Use Cases, Docs/Guide, FAQ, About, Roadmap, Support, Terms, Privacy — plus a separate Dashboard (sidebar desktop, bottom nav mobile, overview cards, search/filter, #app hash routing), animated landing numbers/scroll reveal respecting prefers-reduced-motion, Connect Wallet picker (Albedo only, real logo, web signer — keys never touch the app), home-page Stellar Testnet faucet (Friendbot API, free test XLM), clearly separated Demo Mode (labelled entry, DEMO banner, Exit Demo, demo data never mixed with wallet workspaces), mobile + laptop responsive, workspace/member/task management
 with totals, wallet-address invites with Agree/Cancel notifications, import-by-balance-ID, live escrow status with
 countdowns, and transaction history with explorer links. No wallet? Demo
 Mode creates a sample workspace with two demo freelancers, Friendbot-funded,
 so anyone can run the full flow in a minute.
 
 How to test: open the demo → Start Demo Mode → sample workspace → Lock
-25 XLM on Ada's design task → Freelancer claims. Lock with a 1-minute
-deadline to watch payer reclaim get rejected by Stellar before the
-deadline and succeed after it. Or tap Connect Wallet and approve in Albedo on testnet (fund first via the home-page faucet if needed), create
+25 XLM on Ada's design task → Submit work → Confirm work & release
+(payer signs) → Claim payment (freelancer co-signs). Lock with a
+1-minute deadline to watch early reclaim get rejected (tx_too_early)
+and succeed after it with no signatures. Or tap Connect Wallet and approve in Albedo on testnet (fund first via the home-page faucet if needed), create
 your own workspace, invite a freelancer, and sign real transactions.
 Connected state: header shows your shortened address pill + Disconnect;
 network selector shows Stellar Testnet active (Mainnet coming soon).
@@ -342,3 +413,7 @@ Deliverable type selector is compact icon chips (no giant radio circles — glob
 
 ## v75 role/state task actions
 Submit work → payer confirms/releases → freelancer claims → small receipt/proof. Secondary remedies contextual in More / Help only. Claimable-balance time-lock limit and Soroban approval roadmap stated honestly.
+
+## v77 Admin delete
+
+Owner Admin can delete a space (confirm modal, cascade, audit log; transactions/fees retained). Testnet locked test funds warn but do not block owner delete; mainnet locked funds block delete. Admin Suspend sync error fixed (legacy-column retry).

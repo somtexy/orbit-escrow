@@ -1,7 +1,7 @@
-import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,memberStatus,acceptedMembers,pendingInvites,declinedInvites,isAcceptedMember,createWalletInvite,respondToInvite,cancelWalletInvite,inviteNotificationsFor,inviteDeliveryStatus,markInviteBackendDelivered,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,SPACE_CREATION_MODES,spaceCreationMode,allocationSummary,validateSpaceTasks,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress,taskRecommendation,tasksForViewer,isSpaceCreator,canManageTasks,taskViewerRole,mergeBackendTasks,taskIdentityMatch,repairDuplicateTaskLocks,aggregateTasks,groupTasksByWorkspace,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary,isOwnerWallet,adminAccessState,adminMetricsFromLocal,adminFilterRows,platformFeeBreakdown,normalizeFeeSettings,DEFAULT_FEE_SETTINGS,inviteExpiresAt,isInviteExpired,renewInvite,canLeaveWorkspace,leaveWorkspace,canCancelTask,cancelDraftTask,splitMilestones,revisionState,budgetAllocation,receiptText,createSupportTicket,deadlineLabel,trustSummary,deletionRequestText,ASSET_ORDER,normalizeAsset,assetOf,feeRevenueByAsset,trustlineState,recommendedAsset,validateSend,validateSwap,swapQuoteMath,networkConfig,bottomNavItems,snapshotFormFields,formFieldKey,txRecordClientId,recoverLockedTask,KNOWN_LOCK_RECOVERIES,taskActionMatrix}from"./logic.js?v=75";
-import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,disconnectWallet as kitDisconnect}from"./wallet.js?v=75";
-import{OWNER_WALLETS,PLATFORM_FEE_WALLET,ASSETS,DEFAULT_ASSET,USDC_TESTNET_ISSUER,CIRCLE_FAUCET_URL,NETWORK_CONFIGS,MAINNET_SEND_ENABLED}from"./config.js?v=75";
-import{backendConfigured,getBackendConfig,validateBackendConfig,saveBackendConfig,clearBackendConfig,testBackendConnection,setAccessToken,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,respondInviteBackend,findWorkspaceBackend,myInvites,postNotification,myNotifications,postRating,postDeliverable,postAppealMessage,postChatMessageBackend,pullChatMessages,markChatReadBackend,subscribeChatMessages,syncWorkspaceRecords,ensureWalletProfile,updateWalletProfile,findProfileByWallet,uploadProfilePicture,adminCheck,adminFetchAll,adminUpdateRow,adminUpdateByWallet,adminAudit,adminSaveSetting,fetchPlatformSettings,recordPlatformFee,faucetStatus,pullRealtimeState,getUserPreferences,setUserPreference,pullAddressBook,saveAddressBookEntry,deleteAddressBookEntry,postSupportTicket,pullSupportTickets,pullTransactions,postTransactionRecord}from"./backend.js?v=75";
+import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,memberStatus,acceptedMembers,pendingInvites,declinedInvites,isAcceptedMember,createWalletInvite,respondToInvite,cancelWalletInvite,inviteNotificationsFor,inviteDeliveryStatus,markInviteBackendDelivered,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,SPACE_CREATION_MODES,spaceCreationMode,allocationSummary,validateSpaceTasks,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress,taskRecommendation,tasksForViewer,isSpaceCreator,canManageTasks,taskViewerRole,mergeBackendTasks,taskIdentityMatch,repairDuplicateTaskLocks,aggregateTasks,groupTasksByWorkspace,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary,isOwnerWallet,adminAccessState,adminMetricsFromLocal,adminFilterRows,platformFeeBreakdown,normalizeFeeSettings,DEFAULT_FEE_SETTINGS,inviteExpiresAt,isInviteExpired,renewInvite,canLeaveWorkspace,leaveWorkspace,canCancelTask,cancelDraftTask,splitMilestones,revisionState,budgetAllocation,receiptText,createSupportTicket,deadlineLabel,trustSummary,deletionRequestText,ASSET_ORDER,normalizeAsset,assetOf,feeRevenueByAsset,trustlineState,recommendedAsset,validateSend,validateSwap,swapQuoteMath,networkConfig,bottomNavItems,snapshotFormFields,formFieldKey,txRecordClientId,recoverLockedTask,KNOWN_LOCK_RECOVERIES,taskActionMatrix,ESCROW_COPY,escrowReserve,isMultisigEscrow,isLegacyEscrow,escrowKind,taskIsLocked,lockOpShape,reclaimOpShape,releaseOpShape,splitOpShape,mergeSignatureHints,releaseTxState,escrowSigners,cosignState,adminSpaceDeleteGuard}from"./logic.js?v=78";
+import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,disconnectWallet as kitDisconnect}from"./wallet.js?v=78";
+import{OWNER_WALLETS,PLATFORM_FEE_WALLET,ASSETS,DEFAULT_ASSET,USDC_TESTNET_ISSUER,CIRCLE_FAUCET_URL,NETWORK_CONFIGS,MAINNET_SEND_ENABLED}from"./config.js?v=78";
+import{backendConfigured,getBackendConfig,validateBackendConfig,saveBackendConfig,clearBackendConfig,testBackendConnection,setAccessToken,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,respondInviteBackend,findWorkspaceBackend,myInvites,postNotification,myNotifications,postRating,postDeliverable,postAppealMessage,postChatMessageBackend,pullChatMessages,markChatReadBackend,subscribeChatMessages,syncWorkspaceRecords,ensureWalletProfile,updateWalletProfile,findProfileByWallet,uploadProfilePicture,adminCheck,adminFetchAll,adminUpdateRow,adminUpdateByWallet,adminAudit,adminSaveSetting,fetchPlatformSettings,recordPlatformFee,faucetStatus,pullRealtimeState,getUserPreferences,setUserPreference,pullAddressBook,saveAddressBookEntry,deleteAddressBookEntry,postSupportTicket,pullSupportTickets,pullTransactions,postTransactionRecord,adminDeleteSpace,adminArchiveSpace}from"./backend.js?v=78";
 const $=id=>document.getElementById(id);
 const SDK=window.StellarSdk||null, NET=SDK?SDK.Networks.TESTNET:"Test SDF Network ; September 2015";
 const horizon=SDK?new SDK.Horizon.Server("https://horizon-testnet.stellar.org"):null;
@@ -139,22 +139,130 @@ async function accountBalances(addr){try{const r=await fetch("https://horizon-te
 async function assetBalance(addr,c){const bs=await accountBalances(addr);if(!bs)return null;return trustlineState(bs,normalizeAsset(c),assetIssuer(c)).balance}
 async function requireTrustline(addr,c,who){c=normalizeAsset(c);if(c==="XLM"||mode==="demo")return{ok:true};const bs=await accountBalances(addr);if(!bs)return{ok:false,error:"Could not check "+who+" trustline/balance. Check connection and retry."};const t=trustlineState(bs,c,assetIssuer(c));return t.has?{ok:true,...t}:{ok:false,error:who+" has no "+c+" trustline for issuer "+assetIssuer(c)+". Add trustline in wallet first (verify issuer, not code only), then retry."}}
 const feeRecipient=()=>mode==="demo"?(demoAccounts[3]?.kp.publicKey()||null):(feeSettings.enabled&&isStellarAddress(feeSettings.feeWallet)?feeSettings.feeWallet:null);
-async function signAndSubmit(tx,signerPub,label){
+async function signAndSubmit(tx,signerPub,label,opts={}){
   if(label)txProgressLabel=label;
   showTxProgress(txProgressLabel,"awaiting",mode==="demo"?"Demo Mode is signing with the throwaway demo account…":"Check the amount and address in your wallet popup, then approve.");
   try{
   if(mode==="demo"){
     const acct=demoAccounts.find(a=>a.kp.publicKey()===signerPub);
     if(!acct)throw new Error("Demo Mode can only sign for its demo accounts ("+demoAccounts.map(a=>a.name).join(", ")+"). Connect that wallet to sign as "+shortAddr(signerPub)+".");
-    tx.sign(acct.kp);showTxProgress(txProgressLabel,"pending","Submitted to Stellar testnet — waiting for confirmation (~5s)…");const r=await horizon.submitTransaction(tx);showTxProgress(txProgressLabel,"confirmed","Confirmed on Stellar testnet",r.hash);return r;
+    tx.sign(acct.kp,...(opts.extraLocalSigners||[]));showTxProgress(txProgressLabel,"pending","Submitted to Stellar testnet — waiting for confirmation (~5s)…");const r=await horizon.submitTransaction(tx);showTxProgress(txProgressLabel,"confirmed","Confirmed on Stellar testnet",r.hash);return r;
   }
   const signed=await kitSignTx(tx.toXDR(),signerPub,NET);
   if(!signed)throw new Error("Wallet did not return a signed transaction.");
-  showTxProgress(txProgressLabel,"pending","Signed Submitted to Stellar testnet — waiting for confirmation (~5s)…");
-  const r=await horizon.submitTransaction(SDK.TransactionBuilder.fromXDR(signed,NET));
+  let finalTx=SDK.TransactionBuilder.fromXDR(signed,NET);
+  // v76 lock Tx2: payer signed in wallet; app adds the escrow master
+  // signature locally (secret lives only in memory for this call).
+  if(opts.extraLocalSigners?.length){finalTx=mergeSignedTx(tx.toXDR(),signed);finalTx.sign(...opts.extraLocalSigners)}
+  showTxProgress(txProgressLabel,"pending","Signed. Submitted to Stellar testnet — waiting for confirmation (~5s)…");
+  const r=await horizon.submitTransaction(finalTx);
   showTxProgress(txProgressLabel,"confirmed","Confirmed on Stellar testnet",r.hash);
   return r;
   }catch(e){txFailed(e);throw e}
+}
+/* ---------- v76 2-of-3 escrow helpers ----------
+   New task locks: dedicated escrow account, signers payer/freelancer/CS
+   weight 1, thresholds 2, master weight 0, pre-authorized deadline
+   reclaim (weight 2). Release = payer signs first (stored partial XDR),
+   freelancer co-signs to claim. Legacy claimable-balance tasks keep the
+   old settle path. Workspace budget reserve stays a payer-only
+   claimable balance for now. */
+const csWallet=()=>mode==="demo"?(demoAccounts[3]?.kp.publicKey()||null):OWNER_WALLETS[0];
+const demoKpFor=addr=>demoAccounts.find(a=>a.kp.publicKey()===addr)?.kp||null;
+function sigHintHex(sig){
+  const raw=typeof sig?.hint==="function"?sig.hint():(sig?.hint?.value||sig?.hint);
+  return raw?[...raw].map(b=>b.toString(16).padStart(2,"0")).join(""):"";
+}
+// Merge decorated signatures from two XDRs of the same transaction by
+// hint — a wallet may strip the first signer's signature when the second
+// signer approves. Returns a Transaction ready to submit.
+function mergeSignedTx(baseXdr,otherXdr){
+  const base=SDK.TransactionBuilder.fromXDR(baseXdr,NET);
+  if(!otherXdr||otherXdr===baseXdr)return base;
+  const other=SDK.TransactionBuilder.fromXDR(otherXdr,NET);
+  const merged=mergeSignatureHints(
+    (base.signatures||[]).map(sig=>({hint:sigHintHex(sig),sig})),
+    (other.signatures||[]).map(sig=>({hint:sigHintHex(sig),sig})));
+  const have=new Set((base.signatures||[]).map(sigHintHex));
+  for(const m of merged)if(!have.has(m.hint)){base.addDecoratedSignature(m.sig);have.add(m.hint)}
+  return base;
+}
+// Sign only (no submit): returns signed XDR. Demo signs locally with the
+// matching demo keypair; wallet mode returns the wallet's signed XDR.
+async function signTxOnly(tx,signerPub,label){
+  if(label)txProgressLabel=label;
+  showTxProgress(txProgressLabel,"awaiting",mode==="demo"?"Demo Mode is signing with the throwaway demo account…":"Check the amount and address in your wallet popup, then approve.");
+  try{
+    if(mode==="demo"){
+      const kp=demoKpFor(signerPub);
+      if(!kp)throw new Error("Demo Mode can only sign for its demo accounts. Connect that wallet to sign as "+shortAddr(signerPub)+".");
+      tx.sign(kp);showTxProgress(txProgressLabel,"confirmed","Signed — waiting for the second signature (2-of-3). Nothing submitted yet.");return tx.toXDR();
+    }
+    if(mode!=="wallet"||walletAddr!==signerPub)throw new Error("This step must be signed by "+shortAddr(signerPub)+". Connect that wallet first.");
+    const signed=await kitSignTx(tx.toXDR(),signerPub,NET);
+    if(!signed)throw new Error("Wallet did not return a signed transaction.");
+    const merged=mergeSignedTx(tx.toXDR(),signed);
+    showTxProgress(txProgressLabel,"confirmed","Signed — waiting for the second signature (2-of-3). Nothing submitted yet.");
+    return merged.toXDR();
+  }catch(e){txFailed(e);throw e}
+}
+async function submitTxObject(tx,label){
+  if(label)txProgressLabel=label;
+  showTxProgress(txProgressLabel,"pending","Submitted to Stellar testnet — waiting for confirmation (~5s)…");
+  try{const r=await horizon.submitTransaction(tx);showTxProgress(txProgressLabel,"confirmed","Confirmed on Stellar testnet",r.hash);return r}
+  catch(e){txFailed(e);throw e}
+}
+async function fetchEscrowAccount(task){
+  if(!task?.escrowAccount)return null;
+  try{const r=await fetch("https://horizon-testnet.stellar.org/accounts/"+task.escrowAccount);
+    if(!r.ok)return null;return await r.json()}catch{return null}
+}
+function escrowAssetBalance(acct,asset){
+  const bs=acct?.balances||[];
+  if(asset==="XLM")return Number(bs.find(b=>b.asset_type==="native")?.balance)||0;
+  return trustlineState(bs,asset,assetIssuer(asset)).balance;
+}
+// Pre-submit simulation/check: a failed included transaction consumes the
+// escrow sequence and invalidates the pre-authorized reclaim, so verify
+// sequence + balances + trustline before submitting any stored XDR.
+async function checkEscrowState(ws,task,{expectStoredSeq=false}={}){
+  const asset=assetOf(ws,task);
+  const acct=await fetchEscrowAccount(task);
+  if(!acct)return{ok:false,error:"Escrow account "+shortAddr(task.escrowAccount)+" was not found on testnet — it may already be settled and merged. Refresh/sync before retrying; do not lock again."};
+  if(expectStoredSeq&&task.escrowSeq!=null&&String(acct.sequence)!==String(task.escrowSeq))
+    return{ok:false,seqMismatch:true,acct,error:"Escrow sequence changed — an earlier transaction already used it, so the stored release/reclaim transaction is stale and the pre-authorized reclaim no longer applies. Recovery: co-sign a fresh transaction (settlement split or appeal co-sign in More / Help) with any 2 of payer, freelancer and CS. Nothing was submitted."};
+  const bal=escrowAssetBalance(acct,asset);
+  if(bal+1e-9<Number(task.amount))
+    return{ok:false,acct,error:"Escrow balance check failed: escrow holds "+bal+" "+asset+", task amount is "+task.amount+" "+asset+". Nothing was submitted — appeal to Support with the escrow account address."};
+  if(asset!=="XLM"&&!trustlineState(acct.balances||[],asset,assetIssuer(asset)).has)
+    return{ok:false,acct,error:"Escrow has no "+asset+" trustline — nothing was submitted. Appeal to Support with the escrow account address."};
+  return{ok:true,acct,asset};
+}
+// Translate a pure op-shape descriptor (logic.js?v=78) into an SDK operation.
+function sdkOpFromShape(op,ctx){
+  const addr={escrow:ctx.escrow,payer:ctx.payer,freelancer:ctx.freelancer,cs:ctx.cs,feeRecipient:ctx.feeRecipient};
+  const source=op.source&&addr[op.source]?{source:addr[op.source]}:{};
+  if(op.type==="payment")return SDK.Operation.payment({...source,destination:addr[op.destination],asset:ctx.assetSdk,amount:String(op.amount)});
+  if(op.type==="changeTrust")return SDK.Operation.changeTrust({...source,asset:ctx.assetSdk,...(op.limit!=null?{limit:String(op.limit)}:{})});
+  if(op.type==="accountMerge")return SDK.Operation.accountMerge({...source,destination:addr[op.destination]});
+  if(op.type==="setOptions"&&op.signer){
+    const signer=op.signer==="preauth-reclaim"?{preAuthTx:ctx.preauthHash,weight:op.weight}:{ed25519PublicKey:addr[op.signer],weight:op.weight};
+    return SDK.Operation.setOptions({...source,signer});
+  }
+  if(op.type==="setOptions")return SDK.Operation.setOptions({...source,masterWeight:op.masterWeight,lowThreshold:op.lowThreshold,medThreshold:op.medThreshold,highThreshold:op.highThreshold});
+  throw new Error("Unknown escrow operation "+op.type);
+}
+function buildEscrowSourceTx(task,ops,{timeout=3600,timeBounds=null}={}){
+  const b=new SDK.TransactionBuilder(new SDK.Account(task.escrowAccount,String(task.escrowSeq)),{fee:"1000",networkPassphrase:NET});
+  ops.forEach(op=>b.addOperation(op));
+  if(timeBounds)b.setTimebounds(timeBounds.minTime,timeBounds.maxTime);else b.setTimeout(timeout);
+  return b.build();
+}
+function escrowCtx(ws,task,escrowPub){
+  const asset=assetOf(ws,task);
+  return{asset,assetSdk:sdkAsset(asset),escrow:escrowPub||task.escrowAccount,payer:task.payer,
+    freelancer:task.freelancer,cs:task.escrowCs||csWallet(),
+    feeRecipient:task.feeRecipient||feeRecipient()};
 }
 function friendlyError(e){
   const codes=e?.response?.data?.extras?.result_codes;
@@ -647,7 +755,7 @@ window.addEventListener("hashchange",applyRoute);
 async function startDemo(btn){
   const done=busy(btn,"Creating demo workspace…");
   try{
-    demoAccounts=[{name:"You (demo)",kp:SDK.Keypair.random()},{name:"Ada — Designer (demo)",kp:SDK.Keypair.random()},{name:"Bola — Copywriter (demo)",kp:SDK.Keypair.random()},{name:"Platform fees (demo)",kp:SDK.Keypair.random()}];
+    demoAccounts=[{name:"You (demo)",kp:SDK.Keypair.random()},{name:"Ada — Designer (demo)",kp:SDK.Keypair.random()},{name:"Bola — Copywriter (demo)",kp:SDK.Keypair.random()},{name:"Platform fees + CS (demo)",kp:SDK.Keypair.random()}];
     for(const a of demoAccounts){
       const r=await fetch(`https://friendbot.stellar.org?addr=${a.kp.publicKey()}`);
       if(!r.ok)throw new Error("Friendbot failed ("+r.status+"). Try again in a minute.");
@@ -658,10 +766,10 @@ async function startDemo(btn){
     const ws={id:uid("ws"),demo:true,budget:"100",budgetFunded:true,budgetDemo:true,name:"Website Redesign Project (demo)",description:"DEMO SAMPLE workspace — sample tasks with test data, not real job posts. Two demo freelancers, agreed terms, lock each task to see escrow work.",createdAt:Date.now(),owner:demoAccounts[0].kp.publicKey(),
       members:demoAccounts.slice(1).map(a=>({name:a.name,address:a.kp.publicKey(),addedAt:Date.now(),status:"accepted"})),
       tasks:[
-        {id:uid("task"),title:"Logo + landing page design",freelancerName:demoAccounts[1].name,freelancer:demoAccounts[1].kp.publicKey(),payer:demoAccounts[0].kp.publicKey(),amount:"25",deadlineUnix:nowUnix()+3600,description:"Final design files",terms:"Deliver Figma + PNG exports. Claim after delivery.",createdAt:Date.now(),mode:"demo"},
+        {id:uid("task"),title:"Logo + landing page design",freelancerName:demoAccounts[1].name,freelancer:demoAccounts[1].kp.publicKey(),payer:demoAccounts[0].kp.publicKey(),amount:"25",deadlineUnix:nowUnix()+3600,description:"Final design files",terms:"Deliver Figma + PNG exports. Claim after payer confirms and signs release.",createdAt:Date.now(),mode:"demo"},
         {id:uid("task"),title:"Website copywriting",freelancerName:demoAccounts[2].name,freelancer:demoAccounts[2].kp.publicKey(),payer:demoAccounts[0].kp.publicKey(),amount:"10",deadlineUnix:nowUnix()+7200,description:"Homepage + about page copy",terms:"Two revision rounds included.",createdAt:Date.now(),mode:"demo"}]};
     workspaces.unshift(ws);selectedWsId=ws.id;save();location.hash=routeHash("app",ws.id);
-    toast("Demo workspace ready — you + Ada + Bola funded (1% demo fee goes to the demo platform account). Lock a task escrow below.");
+    toast("Demo workspace ready — you + Ada + Bola funded. Lock a task to see the 2-of-3 escrow: payer signs release, freelancer co-signs to claim.");
   }catch(e){toast(friendlyError(e),true)}finally{done();render()}
 }
 async function fundWallet(btn){
@@ -714,7 +822,7 @@ async function createWorkspace(btn){
     const needBal=Number(bv.budget)+(asset==="XLM"?1:0);if(bal!==null&&bal<needBal)return fail(`Insufficient ${asset} balance: you have ${bal} ${asset}, need ${bv.budget} ${asset} budget${asset==="XLM"?" plus about 1 XLM account reserve":" plus a small XLM network fee"}. Fund first (Friendbot XLM, USDC trustline + Circle faucet) or choose the asset you hold. Workspace NOT created.`,"wsBudget");
     if(bal===null)createWsStatus("Could not check balance (network slow) \u2014 opening confirmation anyway. Signing will fail clearly if funds are short.");
     done(); // restore label before modal; re-busy on confirm
-    const ok=await confirmTx("Confirm: fund workspace budget",[["Workspace",v.name],["Budget to lock",bv.budget+" "+asset+(asset==="XLM"?usdSuffix(bv.budget):" ~ $"+bv.budget)],["From your wallet",shortAddr(payer)],["Where it goes","Stellar claimable balance (workspace budget escrow) \u2014 removed from your wallet, never a platform wallet"],["Platform fees","No platform fee on the workspace budget reserve (avoids double-charging). Per task: "+feeSettings.lockFeePercent+"% lock fee + "+feeSettings.releaseFeePercent+"% release fee, shown before signing each step."],["Custody","Non-custodial. You can reclaim the unspent budget; tasks allocate against it and lock separately."],["Network","Stellar Testnet"],["Space type",modeChoice.name],["Tasks",modeChoice.id==="no-tasks"?"None yet — no funds allocation or division. Add tasks later only if you want them.":taskCheck.tasks.map(x=>x.title+" ("+x.amount+" "+x.asset+")").join(", ")+" · "+asset+" allocated "+taskCheck.allocated+" of "+taskCheck.budget+" "+asset+", remaining "+taskCheck.remaining+" "+asset+"; other-asset tasks lock separately. Tasks are not funded until each escrow is locked."],["Note","Workspace is created only after this transaction confirms. Cancel = no workspace, no funds moved."]]);
+    const ok=await confirmTx("Confirm: fund workspace budget",[["Workspace",v.name],["Budget to lock",bv.budget+" "+asset+(asset==="XLM"?usdSuffix(bv.budget):" ~ $"+bv.budget)],["From your wallet",shortAddr(payer)],["Where it goes","Workspace budget reserve (payer-only claimable balance for now) \u2014 removed from your wallet, never a platform wallet. Each task then locks into its own 2-of-3 escrow account."],["Platform fees","No platform fee on the workspace budget reserve (avoids double-charging). Per task: "+feeSettings.lockFeePercent+"% lock fee + "+feeSettings.releaseFeePercent+"% release fee, shown before signing each step."],["Custody","Non-custodial. You can reclaim the unspent budget reserve; tasks allocate against it and lock separately into 2-of-3 escrow accounts (payer + freelancer must both sign release)."],["Network","Stellar Testnet"],["Space type",modeChoice.name],["Tasks",modeChoice.id==="no-tasks"?"None yet — no funds allocation or division. Add tasks later only if you want them.":taskCheck.tasks.map(x=>x.title+" ("+x.amount+" "+x.asset+")").join(", ")+" · "+asset+" allocated "+taskCheck.allocated+" of "+taskCheck.budget+" "+asset+", remaining "+taskCheck.remaining+" "+asset+"; other-asset tasks lock separately. Tasks are not funded until each escrow is locked."],["Note","Workspace is created only after this transaction confirms. Cancel = no workspace, no funds moved."]]);
     if(!ok)return fail("Cancelled \u2014 workspace NOT created, no funds moved. Tap Sign budget again when ready.");
     const done2=busy(btn,"Signing budget\u2026");
     try{
@@ -872,9 +980,9 @@ async function realtimePoll(){
     for(const r of state.tasks||[]){
       const ws=byBackend.get(String(r.workspace_id));if(!ws)continue;
       let t=(ws.tasks||[]).find(x=>taskIdentityMatch(x,r));
-      if(!t){t={id:r.client_id||uid("task"),backendId:r.id,title:r.title,asset:normalizeAsset(r.asset_code||ws.asset,"XLM"),freelancer:r.freelancer_wallet,freelancerName:r.freelancer_name||"Freelancer",payer:r.payer_wallet,amount:String(r.amount??r.amount_xlm??0),deadlineUnix:Number(r.deadline_unix||0),description:r.description||"",terms:r.terms||"",balanceId:r.balance_id||r.claimable_balance_id||undefined,lockTx:r.lock_tx||undefined,settleTx:r.settle_tx||undefined,backendStatus:r.status,closedAs:["claimed","reclaimed","cancelled","refunded"].includes(r.status)?r.status:undefined};ws.tasks=[...(ws.tasks||[]),t];changed=true;toasts.push("New task in "+ws.name+": "+t.title)}
+      if(!t){t={id:r.client_id||uid("task"),backendId:r.id,title:r.title,asset:normalizeAsset(r.asset_code||ws.asset,"XLM"),freelancer:r.freelancer_wallet,freelancerName:r.freelancer_name||"Freelancer",payer:r.payer_wallet,amount:String(r.amount??r.amount_xlm??0),deadlineUnix:Number(r.deadline_unix||0),description:r.description||"",terms:r.terms||"",deliverableStatus:r.deliverable_status||undefined,balanceId:r.balance_id||r.claimable_balance_id||undefined,escrowAccount:r.escrow_account||undefined,escrowSeq:r.escrow_seq!=null?String(r.escrow_seq):undefined,escrowCreateTx:r.escrow_create_tx||undefined,escrowCs:r.escrow_cs||undefined,reclaimTxXdr:r.reclaim_tx_xdr||undefined,releaseTxXdr:r.release_tx_xdr||undefined,releaseTxExpiresAt:r.release_tx_expires_at?Math.floor(Date.parse(r.release_tx_expires_at)/1000):undefined,payerConfirmedAt:r.payer_confirmed_at?Date.parse(r.payer_confirmed_at):undefined,cosign:r.cosign_tx_xdr?{xdr:r.cosign_tx_xdr,kind:r.cosign_kind||"split",signers:Array.isArray(r.cosign_signers)?r.cosign_signers:[],...(r.cosign_meta&&typeof r.cosign_meta==="object"?r.cosign_meta:{}),status:"awaiting-cosign"}:undefined,lockTx:r.lock_tx||undefined,settleTx:r.settle_tx||undefined,backendStatus:r.status,closedAs:["claimed","reclaimed","cancelled","refunded"].includes(r.status)?r.status:undefined};ws.tasks=[...(ws.tasks||[]),t];changed=true;toasts.push("New task in "+ws.name+": "+t.title)}
       else{
-        const patch={title:r.title,amount:String(r.amount??r.amount_xlm??t.amount),asset:normalizeAsset(r.asset_code||r.asset||t.asset,"XLM"),deliverableStatus:r.deliverable_status||t.deliverableStatus,balanceId:r.status==="draft"?undefined:(r.balance_id||r.claimable_balance_id||t.balanceId),lockTx:r.status==="draft"?undefined:(r.lock_tx||t.lockTx),settleTx:r.settle_tx||t.settleTx,backendStatus:r.status||t.backendStatus,closedAs:["claimed","reclaimed","cancelled","refunded"].includes(r.status)?r.status:t.closedAs};if(r.status==="draft"&&!r.balance_id&&!r.lock_tx){for(const k of["balanceId","lockTx","lockFee","releaseFee","totalFee","fee","feeRecipient","lockedAt"])if(t[k]!==undefined){delete t[k];changed=true}}
+        const patch={title:r.title,amount:String(r.amount??r.amount_xlm??t.amount),asset:normalizeAsset(r.asset_code||r.asset||t.asset,"XLM"),deliverableStatus:r.deliverable_status||t.deliverableStatus,balanceId:(r.balance_id||r.claimable_balance_id||t.balanceId),escrowAccount:r.escrow_account||t.escrowAccount,escrowSeq:r.escrow_seq!=null?String(r.escrow_seq):t.escrowSeq,escrowCreateTx:r.escrow_create_tx||t.escrowCreateTx,escrowCs:r.escrow_cs||t.escrowCs,reclaimTxXdr:r.reclaim_tx_xdr||t.reclaimTxXdr,releaseTxXdr:r.release_tx_xdr||t.releaseTxXdr,releaseTxExpiresAt:r.release_tx_expires_at?Math.floor(Date.parse(r.release_tx_expires_at)/1000):t.releaseTxExpiresAt,payerConfirmedAt:r.payer_confirmed_at?Date.parse(r.payer_confirmed_at):t.payerConfirmedAt,cosign:r.cosign_tx_xdr?{xdr:r.cosign_tx_xdr,kind:r.cosign_kind||"split",signers:Array.isArray(r.cosign_signers)?r.cosign_signers:[],...(r.cosign_meta&&typeof r.cosign_meta==="object"?r.cosign_meta:{}),status:"awaiting-cosign"}:t.cosign,lockTx:r.lock_tx||t.lockTx,settleTx:r.settle_tx||t.settleTx,backendStatus:r.status||t.backendStatus,closedAs:["claimed","reclaimed","cancelled","refunded"].includes(r.status)?r.status:t.closedAs};if(r.status==="draft"&&!r.balance_id&&!r.lock_tx&&!r.escrow_account&&!t.escrowAccount&&!t.balanceId){for(const k of["balanceId","lockTx","lockFee","releaseFee","totalFee","fee","feeRecipient","lockedAt"])if(t[k]!==undefined){delete t[k];changed=true}}if(patch.payerConfirmedAt&&!t.completion?.payerConfirmedAt){t.completion={...(t.completion||{}),payerConfirmedAt:patch.payerConfirmedAt};if(!patch.deliverableStatus)patch.deliverableStatus="accepted";changed=true}
         for(const[k,v]of Object.entries(patch))if(v!==undefined&&t[k]!==v){t[k]=v;changed=true}
       }
     }
@@ -1027,62 +1135,162 @@ async function addTask(ws){
 function importEscrow(ws){
   if(!canManageWsTasks(ws))return toast("Only the space creator/payer can add tasks/escrows.",true);
   const id=$("impId").value.trim(),payer=$("impPayer").value.trim(),freelancer=$("impFreelancer").value.trim()||myAddr();
-  if(id.length<20)return toast("Paste the full claimable balance ID.",true);
+  if(id.length<20)return toast("Paste the full legacy claimable balance ID.",true);
   if(!isStellarAddress(payer))return toast("Enter the payer's valid Stellar address.",true);
   if(!isStellarAddress(freelancer||""))return toast("Enter the freelancer's valid Stellar address.",true);
   ws.tasks.unshift({id:uid("task"),asset:normalizeAsset($("impAsset")?.value||assetOf(ws),"XLM"),title:$("impTitle").value.trim()||"Imported escrow",freelancerName:"Freelancer",freelancer,payer,
     amount:$("impAmount").value||"0",deadlineUnix:Math.floor(new Date($("impDeadline").value).getTime()/1000),
-    description:"Imported by claimable balance ID — on-chain escrow is the source of truth.",terms:"",balanceId:id,createdAt:Date.now(),mode});
-  save();toast("Escrow imported into workspace");render();
+    description:"Imported legacy escrow by claimable balance ID — on-chain escrow is the source of truth.",terms:"",balanceId:id,createdAt:Date.now(),mode});
+  save();toast("Legacy escrow imported into workspace");render();
 }
 
 /* ---------- Escrow actions (per task) ---------- */
 async function lockTask(ws,task,btn){
   if(!canManageWsTasks(ws)&&myAddr()!==task.payer)return toast("Only the space creator/payer can lock this task escrow.",true);
   if(!mode)return toast("Connect a wallet or start Demo Mode to lock funds.",true);
-  if(task.balanceId||task.lockTx||["locked","reclaimable"].includes(task.backendStatus))return toast("Already locked — double-lock prevented. Balance ID is on the task card.",true);
+  if(taskIsLocked(task)||["locked","reclaimable"].includes(task.backendStatus))return toast("Already locked — double-lock prevented. Escrow account is on the task card.",true);
   const taskMember=(ws.members||[]).find(m=>m.address===task.freelancer);
   if(taskMember&&memberStatus(taskMember)==="pending")return toast("Freelancer invite is still pending — they must Agree to join "+ws.name+" in Notifications before you lock this escrow.",true);
   if(taskMember&&memberStatus(taskMember)==="declined")return toast("That freelancer declined the invite to "+ws.name+". Invite another wallet address in Members.",true);
   const payer=myAddr();
   const v=validateTask({amount:task.amount,freelancer:task.freelancer,payer,deadlineUnix:task.deadlineUnix,nowUnix:nowUnix()});
   if(!v.ok)return toast(v.error,true);
-  const asset=assetOf(ws,task);const fb=platformFeeBreakdown(v.amount,{...feeSettings,asset});const recip=feeRecipient();if(!sdkAsset(asset))return toast(assetWarn(asset),true);const tl1=await requireTrustline(payer,asset,"Payer wallet");if(!tl1.ok)return toast(tl1.error,true);const tl2=await requireTrustline(task.freelancer,asset,"Freelancer wallet");if(!tl2.ok)return toast(tl2.error,true);if(recip){const tl3=await requireTrustline(recip,asset,"Platform fee wallet");if(!tl3.ok)return toast(tl3.error,true)}
+  const asset=assetOf(ws,task);const fb=platformFeeBreakdown(v.amount,{...feeSettings,asset});const recip=feeRecipient();
+  const reserve=escrowReserve(asset);const cs=csWallet();
+  if(!sdkAsset(asset))return toast(assetWarn(asset),true);
+  if(!isStellarAddress(cs||""))return toast("CS co-signer wallet is not configured — escrow cannot lock safely.",true);
+  const tl1=await requireTrustline(payer,asset,"Payer wallet");if(!tl1.ok)return toast(tl1.error,true);
+  const tl2=await requireTrustline(task.freelancer,asset,"Freelancer wallet");if(!tl2.ok)return toast(tl2.error,true);
+  if(recip&&fb.lockFee>0){const tl3=await requireTrustline(recip,asset,"Platform fee wallet");if(!tl3.ok)return toast(tl3.error,true)}
   const bal=mode==="demo"?await balanceOf(payer):await assetBalance(payer,asset);
-  if(bal!==null&&bal<fb.payerPaysAtLock+(asset==="XLM"?1:0))return toast(`Insufficient ${asset} balance: you have ${bal} ${asset}, need ${fb.payerPaysAtLock} ${asset} (amount + ${fb.lockFeePercent}% lock fee). Fund/trustline first.`,true);
-  const ok=await confirmTx("Confirm: lock task escrow",[["Workspace",ws.name],["Task",task.title],["Agreed amount",fb.amount+" "+asset],["Lock fee ("+fb.lockFeePercent+"%)",fb.lockFee+" "+asset+" to platform fee wallet "+shortAddr(recip||fb.feeWallet)],["Total you pay now",fb.payerPaysAtLock+" "+asset],["Escrow locked for freelancer",fb.escrowLocked+" "+asset],["Release fee later ("+fb.releaseFeePercent+"%)",fb.releaseFee+" "+asset+" deducted at claim — freelancer net "+fb.freelancerReceives+" "+asset],["Total platform fee",fb.totalFee+" "+asset+" ("+fb.totalPercent+"%) — no hidden fees"],["Payer (you)",shortAddr(payer)],["Freelancer",task.freelancerName+" · "+shortAddr(task.freelancer)],["Claim deadline",new Date(task.deadlineUnix*1000).toLocaleString()],["Network","Stellar Testnet"],["Custody","None — escrow goes to a claimable balance, never a platform wallet"]]);
+  const assetNeed=fb.payerPaysAtLock+(asset==="XLM"?reserve.startingBalance:0);
+  if(bal!==null&&bal<assetNeed)return toast(`Insufficient ${asset} balance: you have ${bal} ${asset}, need ${assetNeed} ${asset} (amount + ${fb.lockFeePercent}% lock fee${asset==="XLM"?" + "+reserve.startingBalance+" XLM escrow reserve":""}). Fund/trustline first.`,true);
+  if(asset!=="XLM"){const xlm=await balanceOf(payer);if(xlm!==null&&xlm<reserve.startingBalance+0.02)return toast(`Insufficient XLM for the escrow reserve: you have ${xlm} XLM, need about ${reserve.startingBalance} XLM reserve (returned to you when the escrow closes) plus network fees. Fund XLM first.`,true)}
+  const ok=await confirmTx("Confirm: lock task escrow",[["Workspace",ws.name],["Task",task.title],["Agreed amount",fb.amount+" "+asset],["Lock fee ("+fb.lockFeePercent+"%)",fb.lockFee+" "+asset+" to platform fee wallet "+shortAddr(recip||fb.feeWallet)],["Escrow reserve","~"+reserve.startingBalance+" XLM — returned to you (payer) when the escrow closes on release/reclaim"],["Total you pay now",fb.payerPaysAtLock+" "+asset+(asset==="XLM"?" + "+reserve.startingBalance+" XLM reserve":" + "+reserve.startingBalance+" XLM reserve")],["Escrow locked for freelancer",fb.escrowLocked+" "+asset],["Release fee later ("+fb.releaseFeePercent+"%)",fb.releaseFee+" "+asset+" deducted at claim — freelancer net "+fb.freelancerReceives+" "+asset],["Total platform fee",fb.totalFee+" "+asset+" ("+fb.totalPercent+"%) — no hidden fees"],["Payer (you)",shortAddr(payer)],["Freelancer",task.freelancerName+" · "+shortAddr(task.freelancer)],["CS co-signer",shortAddr(cs)],["Claim deadline",new Date(task.deadlineUnix*1000).toLocaleString()],["Network","Stellar Testnet"],["Custody",ESCROW_COPY+" Neither side can take the funds alone. You will sign twice: create the escrow account, then set it up and fund it."]]);
   if(!ok)return;
   const done=busy(btn,"Locking on Stellar…");
+  // Escrow keypair exists only in this function's memory between Tx1/Tx2.
+  // Its secret is never stored, sent, or logged; master weight becomes 0.
+  const escrowKp=SDK.Keypair.random();const escrowPub=escrowKp.publicKey();
+  let createTx=null,escrowSeq=null;
   try{
-    const before=SDK.Claimant.predicateBeforeAbsoluteTime(String(task.deadlineUnix));
-    const ops=[SDK.Operation.createClaimableBalance({asset:sdkAsset(assetOf(ws,task)),amount:String(fb.amount),claimants:[
-      new SDK.Claimant(task.freelancer,before),
-      new SDK.Claimant(payer,SDK.Claimant.predicateNot(before))]})];
-    if(recip&&fb.lockFee>0)ops.push(SDK.Operation.payment({destination:recip,asset:sdkAsset(assetOf(ws,task)),amount:String(fb.lockFee)}));
-    const tx=await buildTx(payer,ops);
-    const result=await signAndSubmit(tx,payer,"Locking task escrow");
-    task.payer=payer;task.balanceId=balanceIdFrom(result);task.lockTx=result.hash;
-    task.asset=asset;task.lockFee=recip?fb.lockFee:0;task.releaseFee=fb.releaseFee;task.totalFee=fb.totalFee;task.fee=task.lockFee;task.lockFeePercent=fb.lockFeePercent;task.releaseFeePercent=fb.releaseFeePercent;task.feeRecipient=recip||fb.feeWallet;save();recordPlatformFee({workspace_id:ws.id,task_id:task.id,kind:"lock",amount:fb.lockFee,amount_xlm:asset==="XLM"?fb.lockFee:null,asset_code:asset,asset_issuer:assetIssuer(asset),percent:fb.lockFeePercent,fee_wallet:recip||fb.feeWallet,tx_hash:result.hash,payer_wallet:payer}).catch(()=>{});
-    task.backendStatus="locked";task.lockedAt=Date.now();save();
+    const payerAcct1=await loadAccount(payer);
+    const tx1=new SDK.TransactionBuilder(payerAcct1,{fee:"1000",networkPassphrase:NET})
+      .addOperation(SDK.Operation.createAccount({destination:escrowPub,startingBalance:String(reserve.startingBalance)}))
+      .setTimeout(180).build();
+    const r1=await signAndSubmit(tx1,payer,"Lock step 1 of 2: create escrow account");
+    createTx=r1.hash;
+    recordTx("Escrow account created · "+task.title,r1.hash,reserve.startingBalance,"XLM",{payer,freelancer:task.freelancer,workspaceBackendId:ws.backendId,taskBackendId:task.backendId,kind:"escrow-create"});
+    const escrowAcct=await loadAccount(escrowPub);
+    escrowSeq=String(escrowAcct.sequence);
+    const ctx={asset,assetSdk:sdkAsset(asset),escrow:escrowPub,payer,freelancer:task.freelancer,cs,feeRecipient:recip};
+    const reclaimTx=buildEscrowSourceTx({escrowAccount:escrowPub,escrowSeq},
+      reclaimOpShape({asset,amount:fb.amount}).map(op=>sdkOpFromShape(op,ctx)),
+      {timeBounds:{minTime:task.deadlineUnix,maxTime:0}});
+    ctx.preauthHash=reclaimTx.hash();
+    const payerAcct2=await loadAccount(payer);
+    const b2=new SDK.TransactionBuilder(payerAcct2,{fee:"10000",networkPassphrase:NET});
+    lockOpShape({asset,amount:fb.amount,lockFee:recip?fb.lockFee:0}).forEach(op=>b2.addOperation(sdkOpFromShape(op,ctx)));
+    const tx2=b2.setTimeout(180).build();
+    let result;
+    try{
+      result=await signAndSubmit(tx2,payer,"Lock step 2 of 2: set up 2-of-3 escrow + fund",{extraLocalSigners:[escrowKp]});
+    }catch(e2){
+      // Tx2 may have landed despite a lost response: check the escrow.
+      const acct=await fetchEscrowAccount({escrowAccount:escrowPub});
+      const funded=acct&&Number(acct.thresholds?.med_threshold)===2&&escrowAssetBalance(acct,asset)+1e-9>=fb.amount;
+      if(funded){result={hash:[...tx2.hash()].map(x=>x.toString(16).padStart(2,"0")).join("")}}
+      else{
+        // Nothing locked: merge the reserve back to the payer with the
+        // escrow master key (still weight 1) before it leaves memory.
+        let returned=false;
+        try{
+          const cur=await loadAccount(escrowPub);
+          const mergeTx=new SDK.TransactionBuilder(new SDK.Account(escrowPub,String(cur.sequence)),{fee:"1000",networkPassphrase:NET})
+            .addOperation(SDK.Operation.accountMerge({destination:payer})).setTimeout(180).build();
+          mergeTx.sign(escrowKp);await horizon.submitTransaction(mergeTx);returned=true;
+        }catch(e3){}
+        throw new Error((isUserRejection(e2)?"Cancelled in wallet at step 2 — nothing was locked.":"Lock step 2 failed — nothing was locked. "+friendlyError(e2))+(returned?" The "+reserve.startingBalance+" XLM reserve was returned to your wallet. Tap Lock to try again.":" Reserve return could not be confirmed for escrow account "+escrowPub+" — check it on the explorer before retrying."));
+      }
+    }
+    task.payer=payer;task.escrowAccount=escrowPub;task.escrowSeq=escrowSeq;task.escrowCreateTx=createTx;
+    task.escrowCs=cs;task.reclaimTxXdr=reclaimTx.toXDR();task.lockTx=result.hash;delete task.balanceId;
+    task.asset=asset;task.lockFee=recip?fb.lockFee:0;task.releaseFee=fb.releaseFee;task.totalFee=fb.totalFee;task.fee=task.lockFee;
+    task.lockFeePercent=fb.lockFeePercent;task.releaseFeePercent=fb.releaseFeePercent;task.feeRecipient=recip||fb.feeWallet;
+    task.escrowReserveXlm=reserve.startingBalance;task.backendStatus="locked";task.lockedAt=Date.now();save();
+    recordPlatformFee({workspace_id:ws.id,task_id:task.id,kind:"lock",amount:fb.lockFee,amount_xlm:asset==="XLM"?fb.lockFee:null,asset_code:asset,asset_issuer:assetIssuer(asset),percent:fb.lockFeePercent,fee_wallet:recip||fb.feeWallet,tx_hash:result.hash,payer_wallet:payer}).catch(()=>{});
     try{await syncTasksToBackend(ws)}catch(e){toast("Escrow locked on Stellar. Task sync will retry automatically — do not lock again.",true)}
     recordTx("Locked · "+ws.name+" · "+task.title,result.hash,fb.amount,asset,{payer,freelancer:task.freelancer,workspaceBackendId:ws.backendId,taskBackendId:task.backendId,kind:"lock"});
     if(recip&&fb.lockFee>0)recordTx("Platform lock fee · "+task.title,result.hash,fb.lockFee,asset,{payer,freelancer:recip,workspaceBackendId:ws.backendId,taskBackendId:task.backendId,kind:"lock-fee"});
-    toast("Task escrow locked "+task.freelancerName+" can now submit work.");
-  }catch(e){toast(isUserRejection(e)?"Cancelled in wallet — nothing was locked, no funds moved.":friendlyError(e),!isUserRejection(e))}finally{done();render()}
+    toast("Task escrow locked in a 2-of-3 account. "+task.freelancerName+" can now submit work; release needs both signatures.");
+  }catch(e){toast(friendlyError(e),!isUserRejection(e))}finally{done();render()}
 }
 async function settle(ws,task,kind,btn){
   const mx=taskActionMatrix(ws,task,myAddr(),nowUnix(),{owners:OWNER_WALLETS,demo:mode==="demo"});
-  if(kind==="claim"&&!mx.primary.includes("claim-payment"))return toast("Claim opens after payer confirms the submitted work.",true);
+  if(kind==="claim"&&!mx.primary.includes("claim-payment"))return toast("Claim opens after the payer confirms the submitted work and signs the release.",true);
   if(kind!=="claim"&&!mx.primary.includes("reclaim")&&!mx.help.includes("reclaim"))return toast("Reclaim opens for the payer after the deadline.",true);
   if(task.closedAs)return toast("Already settled ("+task.closedAs+") — double claim/reclaim prevented.",true);
-  if(!task.balanceId)return toast("Not locked yet — nothing to settle.",true);
+  if(!taskIsLocked(task))return toast("Not locked yet — nothing to settle.",true);
+  if(isLegacyEscrow(task))return settleLegacy(ws,task,kind,btn);
+  if(!mode)return toast("Connect a wallet or start Demo Mode first.",true);
+  const asset=assetOf(ws,task);const fb=platformFeeBreakdown(task.amount,{...feeSettings,asset});
+  const isClaim=kind==="claim";
+  if(isClaim){
+    if(mode==="wallet"&&walletAddr!==task.freelancer)
+      return toast("Claim must be co-signed by the freelancer "+shortAddr(task.freelancer)+". Connect that wallet.",true);
+    const rel=releaseTxState(task,nowUnix());
+    if(rel!=="ready-to-claim"||!task.releaseTxXdr)
+      return toast(rel==="expired"?"The payer's release signature expired. Ask the payer to tap Confirm work & release payment again — then claim.":"Waiting for the payer to sign the release first. Claim opens after that signature.",true);
+    const ok=await confirmTx("Confirm: claim payment",[["Workspace",ws.name],["Task",task.title],["Escrow amount",fb.amount+" "+asset],["Release fee ("+fb.releaseFeePercent+"%)",fb.releaseFee+" "+asset+" to platform fee wallet "+shortAddr(task.feeRecipient||feeRecipient()||fb.feeWallet)],["You receive net",fb.freelancerReceives+" "+asset],["Escrow reserve","Returns to the payer when the escrow account closes"],["Signing as",shortAddr(task.freelancer)+" (second signature — payer already signed)"],["Network","Stellar Testnet"]]);
+    if(!ok)return;
+    const done=busy(btn,"Claiming…");
+    try{
+      const chk=await checkEscrowState(ws,task,{expectStoredSeq:true});
+      if(!chk.ok){if(chk.seqMismatch){task.releaseTxXdr=null;task.releaseTxExpiresAt=null;save()}throw new Error(chk.error)}
+      const tx=SDK.TransactionBuilder.fromXDR(task.releaseTxXdr,NET);
+      let finalTx;
+      if(mode==="demo"){const kp=demoKpFor(task.freelancer);if(!kp)throw new Error("Demo freelancer account not found in this session.");tx.sign(kp);finalTx=tx}
+      else{const signed=await kitSignTx(task.releaseTxXdr,task.freelancer,NET);finalTx=mergeSignedTx(task.releaseTxXdr,signed)}
+      const result=await submitTxObject(finalTx,"Claiming payment");
+      task.closedAs="claimed";task.settleTx=result.hash;task.releaseFeePaid=fb.releaseFee;task.netReceived=fb.freelancerReceives;
+      task.releaseTxXdr=null;task.cosign=null;task.backendStatus="claimed";save();
+      recordPlatformFee({workspace_id:ws.id,task_id:task.id,kind:"release",amount:fb.releaseFee,amount_xlm:asset==="XLM"?fb.releaseFee:null,asset_code:asset,asset_issuer:assetIssuer(asset),percent:fb.releaseFeePercent,fee_wallet:task.feeRecipient||fb.feeWallet,tx_hash:result.hash,payer_wallet:task.payer}).catch(()=>{});
+      try{await syncTasksToBackend(ws)}catch(e){}
+      recordTx("Claimed · "+ws.name+" · "+task.title,result.hash,fb.freelancerReceives,asset,{payer:task.payer,freelancer:task.freelancer,workspaceBackendId:ws.backendId,taskBackendId:task.backendId,kind:"claimed"});
+      if(fb.releaseFee>0)recordTx("Platform release fee · "+task.title,result.hash,fb.releaseFee,asset);
+      toast("Payment claimed — both signatures complete, escrow closed.");
+    }catch(e){toast(isUserRejection(e)?"Cancelled in wallet — nothing was sent.":friendlyError(e),!isUserRejection(e))}
+    finally{done();render()}
+    return;
+  }
+  // Deadline reclaim: pre-authorized at lock time, anyone can submit the
+  // stored transaction as-is after the deadline. No signatures needed.
+  if(nowUnix()<task.deadlineUnix)return toast("Deadline has not passed yet — the pre-authorized reclaim opens after "+new Date(task.deadlineUnix*1000).toLocaleString()+".",true);
+  if(!task.reclaimTxXdr)return toast("Deadline reclaim transaction is missing from this copy of the task (sync gap). Recovery: co-sign a refund split in More / Help with any 2 of payer, freelancer and CS.",true);
+  const ok=await confirmTx("Confirm: reclaim funds",[["Workspace",ws.name],["Task",task.title],["Amount reclaimed",task.amount+" "+asset+" + escrow reserve"],["Release fee","None on payer reclaim"],["How","Pre-authorized at lock time — submitting it now, no signature needed"],["Network","Stellar Testnet"]]);
+  if(!ok)return;
+  const done=busy(btn,"Reclaiming…");
+  try{
+    const chk=await checkEscrowState(ws,task,{expectStoredSeq:true});
+    if(!chk.ok)throw new Error(chk.error);
+    const tx=SDK.TransactionBuilder.fromXDR(task.reclaimTxXdr,NET);
+    const result=await submitTxObject(tx,"Reclaiming funds");
+    task.closedAs="reclaimed";task.settleTx=result.hash;task.releaseTxXdr=null;task.cosign=null;task.backendStatus="reclaimed";save();
+    try{await syncTasksToBackend(ws)}catch(e){}
+    recordTx("Reclaimed · "+ws.name+" · "+task.title,result.hash,task.amount,asset,{payer:task.payer,freelancer:task.freelancer,workspaceBackendId:ws.backendId,taskBackendId:task.backendId,kind:"reclaimed"});
+    toast("Funds reclaimed — escrow closed, reserve returned.");
+  }catch(e){toast(friendlyError(e),true)}
+  finally{done();render()}
+}
+async function settleLegacy(ws,task,kind,btn){
+  // Legacy claimable-balance task (locked before v76): old settle path.
   const isClaim=kind==="claim";
   const signer=isClaim?task.freelancer:task.payer;
   if(mode==="wallet"&&walletAddr!==signer)
     return toast(`This ${isClaim?"claim":"reclaim"} must be signed by ${shortAddr(signer)}. Connect that wallet.`,true);
   if(!mode)return toast("Connect a wallet or start Demo Mode first.",true);
   const asset=assetOf(ws,task);const fb=platformFeeBreakdown(task.amount,{...feeSettings,asset});const recip=feeRecipient();if(!sdkAsset(asset))return toast(assetWarn(asset),true);
-  const ok=await confirmTx(isClaim?"Confirm: claim payment":"Confirm: reclaim funds",
+  const ok=await confirmTx(isClaim?"Confirm: claim payment (legacy escrow)":"Confirm: reclaim funds (legacy escrow)",
     isClaim?[["Workspace",ws.name],["Task",task.title],["Escrow amount",fb.amount+" "+asset],["Release fee ("+fb.releaseFeePercent+"%)",fb.releaseFee+" "+asset+" to platform fee wallet "+shortAddr(recip||fb.feeWallet)],["You receive net",fb.freelancerReceives+" "+asset],["Lock fee already paid",(task.lockFee||0)+" "+asset],["Total platform fee",fb.totalFee+" "+asset+" ("+fb.totalPercent+"%) — shown before signing, no hidden fees"],["Signing as",shortAddr(signer)],["Network","Stellar Testnet"]]
     :[["Workspace",ws.name],["Task",task.title],["Amount reclaimed",task.amount+" "+asset],["Release fee","None on payer reclaim"],["Signing as",shortAddr(signer)],["Network","Stellar Testnet"]]);
   if(!ok)return;
@@ -1103,23 +1311,123 @@ async function settle(ws,task,kind,btn){
     toast(isUserRejection(e)?"Cancelled in wallet — nothing was sent.":friendlyError(e)+(isClaim&&now>=task.deadlineUnix?" (Deadline passed — only the payer can reclaim now.)":!isClaim&&now<task.deadlineUnix?" (Expected: payer cannot reclaim before the deadline.)":""),!isUserRejection(e));
   }finally{done();render()}
 }
-
+/* Generic 2-of-3 co-sign flow (settlement split, appeal resolution,
+   refund release): first signer signs a split transaction from the
+   escrow account and the partial XDR is stored on the task + backend;
+   any second signer (payer / freelancer / CS) co-signs and submits. */
+async function startCosign(ws,task,{kind,freelancerShare,releaseFee=0,closedAs,label,firstSigner},btn){
+  if(!isMultisigEscrow(task))return toast("Co-sign applies to 2-of-3 escrow tasks. This is a legacy escrow.",true);
+  if(task.closedAs)return toast("Already settled ("+task.closedAs+").",true);
+  if(task.cosign?.xdr)return toast("A co-sign request is already waiting for a second signature on this task.",true);
+  const signers=escrowSigners(task,csWallet());
+  if(!signers.includes(firstSigner))return toast("First signer must be the payer, freelancer or CS co-signer.",true);
+  if(mode==="wallet"&&walletAddr!==firstSigner)return toast("Connect "+shortAddr(firstSigner)+" to sign first.",true);
+  const asset=assetOf(ws,task);
+  const shape=splitOpShape({asset,amount:task.amount,freelancerShare,releaseFee});
+  const ok=await confirmTx("Confirm: sign "+label,[["Workspace",ws.name],["Task",task.title],["Freelancer receives net",shape.freelancerNet+" "+asset],["Release fee",shape.releaseFee+" "+asset],["Payer receives back",shape.payerShare+" "+asset+" + escrow reserve"],["Signing as",shortAddr(firstSigner)+" (1 of 2 signatures)"],["Next","Any second signer — payer, freelancer or CS — co-signs to execute. One signature alone cannot move funds."],["Network","Stellar Testnet"]]);
+  if(!ok)return false;
+  const done=busy(btn,"Signing…");
+  try{
+    const chk=await checkEscrowState(ws,task);
+    if(!chk.ok)throw new Error(chk.error);
+    task.escrowSeq=String(chk.acct.sequence); // fresh tx uses current seq
+    const ctx=escrowCtx(ws,task);
+    if(shape.releaseFee>0&&!ctx.feeRecipient)throw new Error("Platform fee wallet is missing — cannot build the split transaction.");
+    if(shape.freelancerNet>0){const tl=await requireTrustline(task.freelancer,asset,"Freelancer wallet");if(!tl.ok)throw new Error(tl.error)}
+    if(shape.releaseFee>0){const tl=await requireTrustline(ctx.feeRecipient,asset,"Platform fee wallet");if(!tl.ok)throw new Error(tl.error)}
+    const tx=buildEscrowSourceTx(task,shape.ops.map(op=>sdkOpFromShape(op,ctx)),{timeout:3600});
+    const xdr=await signTxOnly(tx,firstSigner,"Signing "+label+" (1 of 2)");
+    task.cosign={xdr,kind,signers:[firstSigner],freelancerShare:shape.freelancerShare,payerShare:shape.payerShare,
+      releaseFee:shape.releaseFee,closedAs:closedAs||(shape.freelancerShare<=0?"refunded":"claimed"),
+      label,createdAt:Date.now(),expiresAt:nowUnix()+3600,status:"awaiting-cosign"};
+    save();try{await syncTasksToBackend(ws)}catch(e){toast("Signed. Sync will retry — the second signer needs this task synced or this device.",true)}
+    sysChat(ws,`Co-sign started for "${task.title}" (${label}) — waiting for a second signature (payer, freelancer or CS).`,task);save();
+    toast("Signed (1 of 2). Waiting for a second signature to execute.");
+    return true;
+  }catch(e){toast(isUserRejection(e)?"Cancelled in wallet — nothing was signed.":friendlyError(e),!isUserRejection(e));return false}
+  finally{done();render()}
+}
+async function executeCosign(ws,task,btn){
+  const c=task.cosign;
+  if(!c?.xdr||task.closedAs)return toast("No co-sign request waiting on this task.",true);
+  if(c.expiresAt&&nowUnix()>=c.expiresAt){task.cosign=null;save();render();return toast("That co-sign request expired (1 hour). Start it again to sign a fresh transaction.",true)}
+  const signers=escrowSigners(task,csWallet());
+  let signer=null;
+  if(mode==="demo"){
+    const pref=[task.freelancer,task.payer,csWallet()];
+    signer=pref.find(a=>signers.includes(a)&&!c.signers.includes(a)&&demoKpFor(a))||null;
+    if(!signer)return toast("No demo co-signer available for the second signature.",true);
+  }else{
+    signer=myAddr();
+    if(!signer||!signers.includes(signer))return toast("Second signature must come from the payer, freelancer or CS co-signer. Connect one of those wallets.",true);
+    if(c.signers.includes(signer))return toast("You already signed — a different second signer (payer, freelancer or CS) must co-sign.",true);
+  }
+  const asset=assetOf(ws,task);
+  const ok=await confirmTx("Confirm: co-sign & execute",[["Workspace",ws.name],["Task",task.title],["Action",c.label||c.kind],["Freelancer receives net",Math.max(0,(c.freelancerShare||0)-(c.releaseFee||0))+" "+asset],["Payer receives back",(c.payerShare||0)+" "+asset+" + escrow reserve"],["Already signed by",c.signers.map(shortAddr).join(", ")],["You sign as",shortAddr(signer)+" (2 of 2 — executes now)"],["Network","Stellar Testnet"]]);
+  if(!ok)return;
+  const done=busy(btn,"Co-signing…");
+  try{
+    const chk=await checkEscrowState(ws,task,{expectStoredSeq:true});
+    if(!chk.ok){if(chk.seqMismatch){task.cosign=null;save()}throw new Error(chk.error)}
+    const tx=SDK.TransactionBuilder.fromXDR(c.xdr,NET);
+    let finalTx;
+    if(mode==="demo"){tx.sign(demoKpFor(signer));finalTx=tx}
+    else{const signed=await kitSignTx(c.xdr,signer,NET);finalTx=mergeSignedTx(c.xdr,signed)}
+    const result=await submitTxObject(finalTx,"Executing co-signed escrow transaction");
+    task.closedAs=c.closedAs||"claimed";task.settleTx=result.hash;task.backendStatus=task.closedAs;
+    task.netReceived=Math.max(0,(c.freelancerShare||0)-(c.releaseFee||0));task.releaseFeePaid=c.releaseFee||0;
+    if(c.kind==="settlement"&&task.settlement){task.settlement.status="executed";task.settlement.paidTx=result.hash;task.settlement.paidAt=Date.now()}
+    task.cosign=null;task.releaseTxXdr=null;save();
+    if(c.releaseFee>0)recordPlatformFee({workspace_id:ws.id,task_id:task.id,kind:"release",amount:c.releaseFee,amount_xlm:asset==="XLM"?c.releaseFee:null,asset_code:asset,asset_issuer:assetIssuer(asset),percent:task.releaseFeePercent||0,fee_wallet:task.feeRecipient||fbFeeWallet(),tx_hash:result.hash,payer_wallet:task.payer}).catch(()=>{});
+    try{await syncTasksToBackend(ws)}catch(e){}
+    recordTx("Co-signed · "+(c.label||c.kind)+" · "+task.title,result.hash,task.netReceived,asset,{payer:task.payer,freelancer:task.freelancer,workspaceBackendId:ws.backendId,taskBackendId:task.backendId,kind:task.closedAs});
+    sysChat(ws,`Escrow executed for "${task.title}" with two signatures — closed as ${task.closedAs}.`,task);save();
+    toast("Executed with two signatures — escrow closed.");
+  }catch(e){toast(isUserRejection(e)?"Cancelled in wallet — nothing was sent.":friendlyError(e),!isUserRejection(e))}
+  finally{done();render()}
+}
+const fbFeeWallet=()=>feeRecipient()||PLATFORM_FEE_WALLET;
+function cancelCosign(ws,task){
+  if(!task.cosign)return;
+  task.cosign=null;save();syncTasksToBackend(ws).catch(()=>{});render();
+  toast("Co-sign request cancelled here. Start a fresh one when both sides are ready.");
+}
+function cosignSection(ws,task){
+  const c=task.cosign;if(!c?.xdr||task.closedAs)return"";
+  const st=cosignState(task,myAddr(),csWallet());
+  const asset=assetOf(ws,task);
+  const canExec=mode==="demo"||st.eligible;
+  return`<div class="note cosign"><b>${icon('scale')} Co-sign waiting (2-of-3): ${esc(c.label||c.kind)}</b>
+    <p>Freelancer net ${esc(Math.max(0,(c.freelancerShare||0)-(c.releaseFee||0)))} ${esc(asset)} · payer back ${esc(c.payerShare||0)} ${esc(asset)} + reserve. Signed by ${c.signers.map(a=>esc(shortAddr(a))).join(", ")} — one more signature from payer, freelancer or CS executes it.</p>
+    <div class="actions">${canExec?`<button class="btn primary small" data-cosign-exec="${task.id}">${icon('check')} Co-sign &amp; execute${mode==="demo"?" (demo second signer)":""}</button>`:`<span class="formnote">Connect the payer, freelancer or CS wallet to co-sign.</span>`}
+    <button class="btn ghost small" data-cosign-cancel="${task.id}">Cancel request</button></div></div>`;
+}
 
 /* ---------- v4 scenarios: refund release, dispute, delete/archive ---------- */
 function requestRefund(ws,task){
   const mx=taskActionMatrix(ws,task,myAddr(),nowUnix(),{owners:OWNER_WALLETS,demo:mode==="demo"});
   if(!mx.help.includes("request-refund"))return toast("Refund help opens after submission, delay or deadline.",true);
   task.refundRequested=true;save();render();
-  toast("Refund requested. Honest rule: payer cannot cancel a locked escrow before the deadline. "+task.freelancerName+" can press 'Release back to payer', or you reclaim after the deadline.");
+  toast(isMultisigEscrow(task)
+    ?"Refund requested. Honest rule: nobody can cancel a 2-of-3 escrow alone. "+task.freelancerName+" can start 'Release back to payer' (co-sign), or you reclaim after the deadline."
+    :"Refund requested. Honest rule: payer cannot cancel a locked legacy escrow before the deadline. "+task.freelancerName+" can press 'Release back to payer', or you reclaim after the deadline.");
 }
 async function releaseBack(ws,task,btn){
   const mx=taskActionMatrix(ws,task,myAddr(),nowUnix(),{owners:OWNER_WALLETS,demo:mode==="demo"});
   if(!mx.help.includes("release-back")&&!mx.primary.includes("retry-refund"))return toast("Release back opens only if payer requested a refund.",true);
-  // Freelancer claim step, then pays the payer back. Two signed steps, never
-  // platform custody. If step 2 fails, refundOwed keeps a retry button.
-  if(mode==="wallet"&&walletAddr!==task.freelancer)return toast("Release must be signed by the freelancer "+shortAddr(task.freelancer)+". Connect that wallet.",true);
   if(!mode)return toast("Connect a wallet or start Demo Mode first.",true);
-  const ok=await confirmTx("Confirm: release escrow back to payer",[["Workspace",ws.name],["Task",task.title],["Amount returned",task.amount+" "+asset],["From (freelancer)",shortAddr(task.freelancer)],["To (payer)",shortAddr(task.payer)],["How","Step 1 claim escrow · Step 2 payment to payer"]]);
+  if(isMultisigEscrow(task)){
+    // 2-of-3 refund: freelancer signs first, payer (or CS) co-signs.
+    if(mode==="wallet"&&walletAddr!==task.freelancer)return toast("Release back starts with the freelancer signature "+shortAddr(task.freelancer)+". Connect that wallet.",true);
+    await startCosign(ws,task,{kind:"refund",freelancerShare:0,releaseFee:0,closedAs:"refunded",
+      label:"refund release back to payer",firstSigner:task.freelancer},btn);
+    return;
+  }
+  // Legacy: freelancer claims, then pays the payer back. Two signed
+  // steps, never platform custody. refundOwed keeps a retry button.
+  if(mode==="wallet"&&walletAddr!==task.freelancer)return toast("Release must be signed by the freelancer "+shortAddr(task.freelancer)+". Connect that wallet.",true);
+  const asset=assetOf(ws,task);
+  const ok=await confirmTx("Confirm: release legacy escrow back to payer",[["Workspace",ws.name],["Task",task.title],["Amount returned",task.amount+" "+asset],["From (freelancer)",shortAddr(task.freelancer)],["To (payer)",shortAddr(task.payer)],["How","Step 1 claim escrow · Step 2 payment to payer"]]);
   if(!ok)return;
   const done=busy(btn,"Releasing…");
   try{
@@ -1129,7 +1437,7 @@ async function releaseBack(ws,task,btn){
       task.closedAs="claimed";task.settleTx=r1.hash;task.refundOwed=true;save();
       recordTx("Claimed for refund · "+task.title,r1.hash,task.amount);
     }
-    const tx2=await buildTx(task.freelancer,SDK.Operation.payment({destination:task.payer,asset:sdkAsset(assetOf(ws,task)),amount:String(task.amount)}));
+    const tx2=await buildTx(task.freelancer,SDK.Operation.payment({destination:task.payer,asset:sdkAsset(asset),amount:String(task.amount)}));
     const r2=await signAndSubmit(tx2,task.freelancer,"Release back · step 2 payment");
     task.closedAs="refunded";task.refundOwed=false;task.refundTx=r2.hash;save();
     recordTx("Released back to payer · "+task.title,r2.hash,task.amount);
@@ -1151,7 +1459,7 @@ async function deleteWorkspace(ws){
     const ok=await confirmTx("Delete blocked — mutual agreement required",[["Workspace",ws.name],...rows,
       ["Why",chk.reason],
       ["Approvals",st.required.length?st.approvals.length+"/"+st.required.length+" approved":"No affected members"],
-      ["Archive instead?","Confirm = archive (hide locally only). Archive does NOT delete anything on-chain; escrows stay claimable/reclaimable and importable by balance ID."]]);
+      ["Archive instead?","Confirm = archive (hide locally only). Archive does NOT delete anything on-chain; 2-of-3 escrow accounts stay locked until release, split or deadline reclaim; legacy escrows stay importable by balance ID."]]);
     if(ok){ws.archived=true;save();toast("Workspace archived locally. On-chain escrows untouched.");render()}
     return;
   }
@@ -1209,7 +1517,7 @@ function duplicateTask(ws,task){
   if(!canManageWsTasks(ws))return toast("Only the space creator/payer can add or edit tasks. Members view and do their assigned task.",true);
   const bc=budgetCheck(ws,task.amount,null,assetOf(ws,task));
   if(!bc.ok)return toast(bc.error,true);
-  const copy={...task,id:uid("task"),title:task.title+" (milestone)",backendId:undefined,backendStatus:"draft",balanceId:undefined,lockTx:undefined,settleTx:undefined,closedAs:undefined,fee:undefined,lockFee:undefined,releaseFee:undefined,totalFee:undefined,feeRecipient:undefined,lockedAt:undefined,deliverables:[],completion:undefined,ratings:[],refundRequested:false,refundOwed:false,disputed:false,deadlineUnix:Math.max(task.deadlineUnix,nowUnix()+3600),createdAt:Date.now()};
+  const copy={...task,id:uid("task"),title:task.title+" (milestone)",backendId:undefined,backendStatus:"draft",balanceId:undefined,escrowAccount:undefined,escrowSeq:undefined,escrowCreateTx:undefined,escrowCs:undefined,reclaimTxXdr:undefined,releaseTxXdr:undefined,cosign:undefined,lockTx:undefined,settleTx:undefined,closedAs:undefined,fee:undefined,lockFee:undefined,releaseFee:undefined,totalFee:undefined,feeRecipient:undefined,lockedAt:undefined,deliverables:[],completion:undefined,ratings:[],refundRequested:false,refundOwed:false,disputed:false,settlement:undefined,deadlineUnix:Math.max(task.deadlineUnix,nowUnix()+3600),createdAt:Date.now()};
   ws.tasks.unshift(copy);save();toast("Milestone copy created — edit amount/deadline, then lock separately. Partial payments = multiple milestone tasks.");render();
 }
 
@@ -1217,8 +1525,9 @@ function duplicateTask(ws,task){
 /* ---------- v13: settlement negotiation (split before CS) ---------- */
 // Propose a split %, other party accepts / rejects / counter-proposes,
 // full history on the task. Accepted split executes honestly: draft =
-// agreed amount reduced before locking; locked = freelancer claims then
-// pays payer share back (claimable balances cannot split directly).
+// agreed amount reduced before locking; v76 locked = one co-signed
+// split transaction from the 2-of-3 escrow account; legacy locked =
+// freelancer claims then pays payer share back.
 function partyName(ws,task,addr){
   if(addr===task.freelancer)return task.freelancerName||"Freelancer";
   if(addr===task.payer)return "Payer";
@@ -1273,6 +1582,7 @@ function respondSettlement(ws,task,action,simulatedAddr){
   save();render();
 }
 async function payPayerShare(ws,task,btn){
+  if(isMultisigEscrow(task))return toast("This 2-of-3 escrow splits with one co-signed transaction — use 'Co-sign split' on the task, not claim-then-pay.",true);
   const a=settlementAmounts(task.originalAmount||task.amount,task.settlement.current.freelancerPercent);
   if(!a.ok||a.payerAmount<=0)return toast("No payer share to pay on this settlement.",true);
   if(mode==="wallet"&&walletAddr!==task.freelancer)return toast("Payer share must be paid by the freelancer "+shortAddr(task.freelancer)+". Connect that wallet.",true);
@@ -1288,6 +1598,17 @@ async function payPayerShare(ws,task,btn){
     toast("Settlement executed Payer received "+a.payerAmount+" XLM, freelancer kept "+a.freelancerAmount+" XLM.");
   }catch(e){toast(isUserRejection(e)?"Cancelled in wallet — payer share not sent.":friendlyError(e),!isUserRejection(e))}
   finally{done();render()}
+}
+async function startSettlementCosign(ws,task,btn){
+  const a=settlementAmounts(task.originalAmount||task.amount,task.settlement?.current?.freelancerPercent);
+  if(!a.ok)return toast("No accepted settlement split on this task.",true);
+  const asset=assetOf(ws,task);const fb=platformFeeBreakdown(task.amount,{...feeSettings,asset});
+  const firstSigner=mode==="demo"?task.payer:myAddr();
+  await startCosign(ws,task,{kind:"settlement",freelancerShare:a.freelancerAmount,
+    releaseFee:a.freelancerAmount>0?fb.releaseFee:0,
+    closedAs:a.freelancerAmount<=0?"refunded":"claimed",
+    label:"settlement split "+a.freelancerPercent+"% freelancer / "+a.payerPercent+"% payer",
+    firstSigner},btn);
 }
 function settlementSection(ws,task,now){
   const st=task.settlement,s=statusFor(task,now);
@@ -1313,8 +1634,10 @@ function settlementSection(ws,task,now){
       ${st.status==="pending"&&mode!=="demo"&&canRespond?`<button class="btn primary small" data-settle-accept="${task.id}">${icon('check')} Accept split</button><button class="btn ghost small" data-settle-reject="${task.id}">Reject</button><button class="btn ghost small" data-settle-counter="${task.id}">${icon('refresh')} Counter-propose</button>`:""}
       ${st.status==="pending"&&mode==="demo"?`<button class="btn primary small" data-settle-accept-sim="${task.id}">${icon('check')} Simulate ${esc(partyName(ws,task,otherAddr))} accepts (demo)</button><button class="btn ghost small" data-settle-reject-sim="${task.id}">Simulate reject (demo)</button><button class="btn ghost small" data-settle-counter="${task.id}">${icon('refresh')} Counter-propose</button>`:""}
       ${st.status==="pending"&&mode==="wallet"&&!canRespond?`<span class="formnote">Waiting on the other party — they accept, reject, or counter-propose from their wallet.</span>`:""}
-      ${st.status==="accepted"&&a.payerAmount>0&&(task.closedAs==="claimed"||task.refundOwed)?`<button class="btn primary small" data-settle-pay="${task.id}">${icon('banknote')} Pay payer share (${a.payerAmount} XLM)</button>`:""}
-      ${st.status==="accepted"&&a.payerAmount>0&&s==="locked"?`<span class="formnote">Execute: freelancer claims above, then “Pay payer share” appears here.</span>`:""}
+      ${st.status==="accepted"&&isMultisigEscrow(task)&&!task.closedAs&&!task.cosign?.xdr?`<button class="btn primary small" data-settle-cosign="${task.id}">${icon('scale')} Co-sign split (2-of-3)</button>`:""}
+      ${st.status==="accepted"&&isMultisigEscrow(task)&&task.cosign?.xdr?`<span class="formnote">Co-sign split waiting for a second signature on the task card.</span>`:""}
+      ${st.status==="accepted"&&!isMultisigEscrow(task)&&a.payerAmount>0&&(task.closedAs==="claimed"||task.refundOwed)?`<button class="btn primary small" data-settle-pay="${task.id}">${icon('banknote')} Pay payer share (${a.payerAmount} XLM)</button>`:""}
+      ${st.status==="accepted"&&!isMultisigEscrow(task)&&a.payerAmount>0&&s==="locked"?`<span class="formnote">Legacy escrow: freelancer claims above, then “Pay payer share” appears here.</span>`:""}
       ${st.status==="rejected"?`<button class="btn ghost small" data-settle-open="${task.id}">Propose a new split</button>`:""}
       </div></div>`;
   }
@@ -1338,8 +1661,8 @@ function settlementSection(ws,task,now){
 /* ---------- v5: Appeal to Customer Support ---------- */
 // Parties not agreeing -> appeal to CS -> CS chats with BOTH parties in the
 // workspace support thread -> resolution recorded -> parties execute it
-// with their own signatures. CS cannot unilaterally move claimable-balance
-// funds in this MVP (non-custodial). Demo Mode has a labelled demo CS
+// with 2-of-3 signatures: CS is a real co-signer on new escrow accounts
+// but cannot move funds alone (threshold 2). Demo Mode has a labelled demo CS
 // responder; wallet mode records locally + export appeal pack for support.
 let appealDraftTaskId=null;
 function appealButtonLabel(ws,task){const a=task?appealForTask(ws,task.id):null;return a?icon('scale')+" Appeal open ("+appealStatusLabel(a.status)+")":icon('scale')+" Appeal to Support"}
@@ -1383,10 +1706,10 @@ function demoCsReply(ws,appeal){
   // parties via the support channel; decisions recorded back in-app.
   const task=appeal.taskId?ws.tasks.find(x=>x.id===appeal.taskId):null;
   const replies={
-    "open":"Hello, this is OrbitEscrow Support (DEMO CS — simulated for the hackathon demo). We have your appeal"+(task?" about '"+task.title+"' ("+task.amount+" XLM)":"")+". We will chat with BOTH parties here. Other party: please reply with your side and any delivery proof. Honest note: we cannot move escrowed funds ourselves — once we agree a resolution, you execute it with your own signatures.",
+    "open":"Hello, this is OrbitEscrow Support (DEMO CS — simulated for the hackathon demo). We have your appeal"+(task?" about '"+task.title+"' ("+task.amount+" XLM)":"")+". We will chat with BOTH parties here. Other party: please reply with your side and any delivery proof. Honest note: CS is a 2-of-3 co-signer but cannot move escrowed funds alone — once we agree a resolution, CS co-signs with one party to execute it.",
     "reviewing":"Thanks for the details (DEMO CS). Reviewing both sides against the agreed terms"+(task&&task.terms?": \""+task.terms+"\"":"")+". If you can agree between yourselves, tell us and we will record it. Otherwise we will propose a resolution below.",
     "waiting":"Still waiting on the other party to reply (DEMO CS). Parties: add anything else in this thread.",
-    "resolved":"This appeal is resolved (DEMO CS). Execute the recorded resolution with your own signatures — see the execution note.",
+    "resolved":"This appeal is resolved (DEMO CS). Execute the recorded resolution with the co-sign step — see the execution note.",
   };
   appeal.messages.push({id:uid("msg"),from:"cs",author:"OrbitEscrow Support (demo)",text:replies[appeal.status]||replies.open,at:Date.now(),demo:true});
   if(appeal.status==="open")appeal.status="reviewing";
@@ -1401,17 +1724,19 @@ function setAppealStatus(ws,appeal,next){
 function recordResolution(ws,appeal){
   const action=$("apResAction-"+appeal.id).value;
   const note=$("apResNote-"+appeal.id).value;
+  const pctEl=$("apResPct-"+appeal.id);const freelancerPercent=pctEl?Math.max(0,Math.min(100,Number(pctEl.value)||50)):50;
   const v=validateResolution({action,note});
   if(!v.ok)return toast(v.error,true);
   const task=appeal.taskId?ws.tasks.find(x=>x.id===appeal.taskId):null;
-  appeal.resolution={action:v.action,note:v.note,by:mode==="demo"?"CS (demo decision)":"CS decision recorded from support chat",at:Date.now()};
+  appeal.resolution={action:v.action,note:v.note,freelancerPercent,by:mode==="demo"?"CS (demo decision)":"CS decision recorded from support chat",at:Date.now()};
   appeal.status="resolved";appeal.updatedAt=Date.now();
   appeal.messages.push({id:uid("msg"),from:"cs",author:mode==="demo"?"OrbitEscrow Support (demo)":"OrbitEscrow Support (recorded)",
     text:"Resolution recorded: "+RESOLUTION_ACTIONS[v.action]+". "+v.note+" Execution: "+resolutionExecution(v.action,task),at:Date.now(),demo:mode==="demo"});
-  // Split / extend create follow-up draft tasks to lock separately.
-  if((v.action==="split"||v.action==="extend")&&task){
+  // Extend (and legacy split) create follow-up draft tasks to lock
+  // separately. v76 escrow split executes by co-sign, no copy task.
+  if(((v.action==="split"&&!isMultisigEscrow(task))||v.action==="extend")&&task){
     const copy={...task,id:uid("task"),title:task.title+(v.action==="split"?" (split — CS resolution)":" (extended — CS resolution)"),
-      backendId:undefined,backendStatus:"draft",balanceId:undefined,lockTx:undefined,settleTx:undefined,closedAs:undefined,fee:undefined,lockFee:undefined,releaseFee:undefined,totalFee:undefined,feeRecipient:undefined,lockedAt:undefined,deliverables:[],completion:undefined,ratings:[],refundRequested:false,refundOwed:false,disputed:false,
+      backendId:undefined,backendStatus:"draft",balanceId:undefined,escrowAccount:undefined,escrowSeq:undefined,escrowCreateTx:undefined,escrowCs:undefined,reclaimTxXdr:undefined,releaseTxXdr:undefined,cosign:undefined,lockTx:undefined,settleTx:undefined,closedAs:undefined,fee:undefined,lockFee:undefined,releaseFee:undefined,totalFee:undefined,feeRecipient:undefined,lockedAt:undefined,deliverables:[],completion:undefined,ratings:[],refundRequested:false,refundOwed:false,disputed:false,settlement:undefined,
       deadlineUnix:nowUnix()+(v.action==="extend"?7*86400:3600),createdAt:Date.now(),
       terms:(task.terms?task.terms+" ":"")+"CS resolution: "+v.note};
     ws.tasks.unshift(copy);
@@ -1420,7 +1745,25 @@ function recordResolution(ws,appeal){
     ws.csCloseDecision={appealId:appeal.id,note:v.note,at:Date.now()};
   }
   save();render();
-  toast("CS resolution recorded Parties now execute it: "+resolutionExecution(v.action,task));
+  toast("CS resolution recorded. Execute it: "+resolutionExecution(v.action,task));
+}
+async function startAppealCosign(ws,appeal,btn){
+  const task=appeal?.taskId?ws.tasks.find(x=>x.id===appeal.taskId):null;
+  if(!task||!appeal.resolution)return toast("No task resolution to execute.",true);
+  if(!isMultisigEscrow(task))return toast("Legacy escrow: parties execute the resolution with claim / release-back / deadline reclaim.",true);
+  const asset=assetOf(ws,task);const fb=platformFeeBreakdown(task.amount,{...feeSettings,asset});
+  const pct=appeal.resolution.action==="release-freelancer"?100:appeal.resolution.action==="release-payer"?0:(appeal.resolution.freelancerPercent??50);
+  const a=settlementAmounts(task.amount,pct);if(!a.ok)return toast(a.error,true);
+  const firstSigner=mode==="demo"?csWallet():myAddr();
+  const signers=escrowSigners(task,csWallet());
+  if(mode!=="demo"&&!signers.includes(firstSigner))
+    return toast("CS co-sign step: connect the CS wallet, payer or freelancer wallet to sign first. Any 2 of the 3 execute.",true);
+  const started=await startCosign(ws,task,{kind:"appeal",freelancerShare:a.freelancerAmount,
+    releaseFee:a.freelancerAmount>0?fb.releaseFee:0,
+    closedAs:a.freelancerAmount<=0?"refunded":"claimed",
+    label:"CS resolution: "+(RESOLUTION_ACTIONS[appeal.resolution.action]||appeal.resolution.action)+" ("+pct+"% freelancer)",
+    firstSigner},btn);
+  if(started)toast("CS co-sign started (1 of 2). The other party co-signs on the task card to execute.");
 }
 function appealCard(ws,appeal){
   const task=appeal.taskId?ws.tasks.find(x=>x.id===appeal.taskId):null;
@@ -1430,7 +1773,7 @@ function appealCard(ws,appeal){
     <p>Desired outcome: ${esc(APPEAL_OUTCOMES[appeal.desiredOutcome]||appeal.desiredOutcome)}</p></div>
     <span class="badge appeal-${appeal.status}">${appealStatusLabel(appeal.status)}</span></div>
     <div class="thread">${appeal.messages.map(m=>`<div class="msg ${m.from}"><b>${icon(m.from==="cs"?"lifebuoy":"user")} ${esc(m.author||"")}</b><span>${new Date(m.at).toLocaleString()}</span><p>${esc(m.text)}</p></div>`).join("")}</div>
-    ${appeal.resolution?`<div class="note" style="margin-top:10px"><b>CS resolution:</b> ${esc(RESOLUTION_ACTIONS[appeal.resolution.action]||appeal.resolution.action)} — ${esc(appeal.resolution.note)}<br><b>Execute it:</b> ${esc(resolutionExecution(appeal.resolution.action,task))}</div>`:""}
+    ${appeal.resolution?`<div class="note" style="margin-top:10px"><b>CS resolution:</b> ${esc(RESOLUTION_ACTIONS[appeal.resolution.action]||appeal.resolution.action)}${appeal.resolution.action==="split"?" ("+esc(appeal.resolution.freelancerPercent??50)+"% freelancer)":""} — ${esc(appeal.resolution.note)}<br><b>Execute it:</b> ${esc(resolutionExecution(appeal.resolution.action,task))}${task&&isMultisigEscrow(task)&&!task.closedAs&&["release-freelancer","release-payer","split"].includes(appeal.resolution.action)?`<div class="actions"><button class="btn primary small" data-ap-cosign="${appeal.id}">${icon('scale')} Start CS co-sign execution</button><span class="formnote">CS co-sign step: CS signs with the payer or freelancer — any 2 of 3. CS alone cannot move funds.</span></div>`:""}</div>`:""}
     <label>Message CS / both parties</label>
     <textarea id="apMsg-${appeal.id}" rows="2" placeholder="Reply in the support thread — CS chats with both parties here."></textarea>
     <div class="actions">
@@ -1446,7 +1789,8 @@ function appealCard(ws,appeal){
     <label>Record CS resolution ${mode==="demo"?"(demo decision)":"(after CS chats with both parties)"}</label>
     <select id="apResAction-${appeal.id}">${Object.entries(RESOLUTION_ACTIONS).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join("")}</select>
     <textarea id="apResNote-${appeal.id}" rows="2" placeholder="What did CS decide after hearing both parties? e.g. Both agreed: freelancer releases 10 XLM back, keeps 15 for work done."></textarea>
-    <p class="formnote">CS records the decision; parties sign to execute.</p>
+    <label>Split only: freelancer share %</label><input id="apResPct-${appeal.id}" type="number" min="0" max="100" step="any" value="50">
+    <p class="formnote">CS records the decision; execution is a 2-of-3 co-sign (CS + one party, or both parties).</p>
     <button class="btn primary formbtn" data-ap-resolve="${appeal.id}">Record CS resolution</button>`:""}
   </div>`;
 }
@@ -1659,7 +2003,9 @@ function taskActionButtons(ws,task,now){
     "clear-dispute":`<button class="btn ghost small" data-dispute="${task.id}">Clear dispute</button>`,
     "settlement":`<button class="btn ghost small" data-settle-open="${task.id}">Propose settlement split</button>`,
     "appeal":`<button class="btn ghost small" data-appeal-task="${task.id}">${appealButtonLabel(ws,task)}</button>`,
-    "copy-balance":task.balanceId?`<button class="btn ghost small" data-copy="${esc(task.balanceId)}">Copy balance ID</button>`:"",
+    "copy-balance":task.balanceId?`<button class="btn ghost small" data-copy="${esc(task.balanceId)}">Copy legacy balance ID</button>`:"",
+    "copy-escrow":task.escrowAccount?`<button class="btn ghost small" data-copy="${esc(task.escrowAccount)}">Copy escrow account</button>`:"",
+    "cosign":task.cosign?.xdr?`<button class="btn primary small" data-cosign-exec="${task.id}">${icon('scale')} Co-sign &amp; execute</button>`:"",
     "rate":`<button class="btn ghost small" data-rate="${task.id}">Rate freelancer</button>`};
   const primary=mx.primary.map(k=>btn[k]||"").join("");
   const help=mx.help.map(k=>btn[k]||"").join("");
@@ -1677,6 +2023,8 @@ function taskCard(ws,task,now){
     ${ws.demo?`<p><span class="badge example">Demo sample</span> Sample task with test data — not a real job post.</p>`:""}
     ${task.freelancer?`<p>${icon('user')} Freelancer: ${esc(task.freelancerName)} · ${esc(shortAddr(task.freelancer))} &nbsp;·&nbsp; Payer ${esc(shortAddr(task.payer))}</p>`:`<p>${icon('user')} <b>No freelancer assigned yet.</b> Next step: assign a freelancer in Members, then come back here to lock this task escrow. Payer ${esc(shortAddr(task.payer))}</p><div class="note">Invite → agree → lock → deliver → claim.</div>`}
     <p>Deadline: ${new Date(task.deadlineUnix*1000).toLocaleString()} · <b>${countdown(task.deadlineUnix,now)}</b></p>
+    ${isMultisigEscrow(task)?`<p><span class="badge locked">2-of-3 escrow</span> <code>${esc(shortAddr(task.escrowAccount))}</code> · ${esc(ESCROW_COPY)}${task.releaseTxXdr&&!task.closedAs?" Payer signed release — freelancer co-signs to claim.":""}</p>`:isLegacyEscrow(task)?`<p><span class="badge example">Legacy escrow</span> Claimable balance <code>${esc(String(task.balanceId).slice(0,18))}…</code> — locked before v76, old claim/reclaim rules.</p>`:""}
+    ${cosignSection(ws,task)}
     ${task.description?`<p>${esc(task.description)}</p>`:""}
     ${task.terms?`<p>${icon('file')} Agreed terms: ${esc(task.terms)}</p>`:""}
     ${task.closedAs&&task.settleTx?`<p class="receipt-line">Receipt: <a href="${explorerTx(task.settleTx)}" target="_blank" rel="noopener">${task.settleTx.slice(0,16)}… ${icon('external')}</a></p>`:""}
@@ -1702,16 +2050,51 @@ function taskCard(ws,task,now){
         <button class="btn ghost small" data-cancel-deliverable="${task.id}">Cancel</button></div>`:""}
     </div>`})()}
     ${(task.ratings||[]).length?`<p>${esc(reputationSummary(task.ratings).label)} — ${(task.ratings).map(r=>esc(r.review||"")).filter(Boolean).join(" · ")}</p>`:""}
-    ${(()=>{const ds=deliverableStatus(task).key;const step=task.closedAs?"Done":ds==="accepted"?"Confirmed — claim payment":ds==="submitted"?"Submitted — payer review":ds==="revision-requested"?"Revision requested":s==="locked"?"Payment locked — submit work":s==="reclaimable"?"Deadline passed":"Not locked yet";return`<p class="task-step"><b>Next:</b> ${esc(step)}</p>`})()}
+    ${(()=>{const ds=deliverableStatus(task).key;const step=task.closedAs?"Done":ds==="accepted"?(isMultisigEscrow(task)&&releaseTxState(task,now)!=="ready-to-claim"?"Confirmed — payer signs release":"Confirmed — claim payment"):ds==="submitted"?"Submitted — payer review":ds==="revision-requested"?"Revision requested":s==="locked"?"Payment locked — submit work":s==="reclaimable"?"Deadline passed":"Not locked yet";return`<p class="task-step"><b>Next:</b> ${esc(step)}</p>`})()}
     ${taskActionButtons(ws,task,now)}</div>`;
 }
 function markDelivered(ws,task){deliverableDraftTaskId=task.id;render();
   toast("Submit work inside the task.");}
-function confirmCompletion(ws,task){
+async function confirmCompletion(ws,task,btn){
   const mx=taskActionMatrix(ws,task,myAddr(),nowUnix(),{owners:OWNER_WALLETS,demo:mode==="demo"});
   if(!mx.primary.includes("confirm-release"))return toast("Only the payer can confirm submitted work.",true);
-  const r=acceptDeliverable(task);if(!r.ok)return toast(r.error,true);
-  sysChat(ws,`Work confirmed for "${task.title}" in ${ws.name} — completion confirmed. Freelancer can now claim payment.`,task);save();toast("Work confirmed in "+ws.name+". Freelancer can now claim payment.");render();
+  if(isLegacyEscrow(task)||!isMultisigEscrow(task)){
+    const r=acceptDeliverable(task);if(!r.ok)return toast(r.error,true);
+    task.payerConfirmedAt=task.completion?.payerConfirmedAt||Date.now();
+    sysChat(ws,`Work confirmed for "${task.title}" in ${ws.name} — completion confirmed. Freelancer can now claim payment.`,task);save();syncTasksToBackend(ws).catch(()=>{});
+    toast("Work confirmed in "+ws.name+". Freelancer can now claim payment.");render();return;
+  }
+  // v76: confirming = signing the release transaction (1 of 2). The
+  // partially signed XDR is stored; freelancer co-signs to claim. The
+  // escrow cannot move on the payer signature alone.
+  if(mode==="wallet"&&walletAddr!==task.payer)return toast("Release must be signed by the payer "+shortAddr(task.payer)+". Connect that wallet.",true);
+  if(!mode)return toast("Connect a wallet or start Demo Mode first.",true);
+  const asset=assetOf(ws,task);const fb=platformFeeBreakdown(task.amount,{...feeSettings,asset});
+  const ok=await confirmTx("Confirm work & sign release",[["Workspace",ws.name],["Task",task.title],["Freelancer receives net",fb.freelancerReceives+" "+asset],["Release fee ("+fb.releaseFeePercent+"%)",fb.releaseFee+" "+asset+" to platform fee wallet "+shortAddr(task.feeRecipient||feeRecipient()||fb.feeWallet)],["Escrow reserve","Returns to you (payer) when the escrow closes"],["Signing as",shortAddr(task.payer)+" (1 of 2 signatures)"],["Next","Freelancer co-signs with Claim payment within 1 hour. Your signature alone cannot move the funds."],["Network","Stellar Testnet"]]);
+  if(!ok)return;
+  const done=busy(btn,"Signing release…");
+  try{
+    const chk=await checkEscrowState(ws,task);
+    if(!chk.ok)throw new Error(chk.error);
+    task.escrowSeq=String(chk.acct.sequence);
+    const ctx=escrowCtx(ws,task);
+    if(fb.releaseFee>0&&!ctx.feeRecipient)throw new Error("Platform fee wallet is missing — cannot build the release transaction.");
+    const tl=await requireTrustline(task.freelancer,asset,"Freelancer wallet");if(!tl.ok)throw new Error(tl.error);
+    if(fb.releaseFee>0){const tl2=await requireTrustline(ctx.feeRecipient,asset,"Platform fee wallet");if(!tl2.ok)throw new Error(tl2.error)}
+    const shape=releaseOpShape({asset,amount:task.amount,releaseFee:fb.releaseFee});
+    const tx=buildEscrowSourceTx(task,shape.map(op=>sdkOpFromShape(op,ctx)),{timeout:3600});
+    const xdr=await signTxOnly(tx,task.payer,"Signing release (1 of 2)");
+    const r=acceptDeliverable(task);
+    if(!r.ok&&(task.deliverables||[]).length===0)throw new Error(r.error);
+    task.releaseTxXdr=xdr;task.releaseTxExpiresAt=nowUnix()+3600;
+    task.payerConfirmedAt=Date.now();task.deliverableStatus="accepted";
+    task.completion={...(task.completion||{}),payerConfirmedAt:task.payerConfirmedAt};
+    save();
+    sysChat(ws,`Work confirmed for "${task.title}" in ${ws.name} — payer signed the release. Freelancer: tap Claim payment to co-sign and receive ${fb.freelancerReceives} ${asset}.`,task);save();
+    try{await syncTasksToBackend(ws)}catch(e){toast("Release signed. Sync will retry — freelancer needs this task synced or this device to claim.",true)}
+    toast("Work confirmed and release signed. Freelancer can now claim payment (co-sign within 1 hour).");
+  }catch(e){toast(isUserRejection(e)?"Cancelled in wallet — release not signed, work not confirmed.":friendlyError(e),!isUserRejection(e))}
+  finally{done();render()}
 }
 function requestTaskRevision(ws,task){
   const mx=taskActionMatrix(ws,task,myAddr(),nowUnix(),{owners:OWNER_WALLETS,demo:mode==="demo"});
@@ -1811,8 +2194,8 @@ function renderDetail(){
     <p class="formnote"><b>${esc(assetOf(ws))} budget</b> locked on Stellar. We hold nothing.</p>
     <label>Total workspace budget (${esc(assetOf(ws))})</label><input id="wsBudgetEdit" type="number" min="0.0000001" step="any" value="${esc(t.budget)}">
     <button class="btn ghost formbtn" id="saveBudgetBtn">Save workspace budget</button>
-    <p class="formnote">${ws.budgetBalanceId?`${icon('check')} <b>Budget funded on-chain:</b> ${esc(ws.budget)} ${esc(assetOf(ws))} locked in claimable balance <code>${esc(String(ws.budgetBalanceId).slice(0,18))}…</code>${ws.budgetTx?` · <a href="${explorerTx(ws.budgetTx)}" target="_blank" rel="noopener">funding tx ${icon('external')}</a>`:""}`:ws.budgetDemo?icon('flask')+" Demo budget (test data) — in the main product the budget is signed and locked from your wallet before creation.":t.budgetSet?"Budget chosen. Funded budget escrow appears here when created with signed funding.":""}</p>
-    <p class="formnote">Budget = reclaimable reserve. Each task locks separately.</p>
+    <p class="formnote">${ws.budgetBalanceId?`${icon('check')} <b>Budget funded on-chain:</b> ${esc(ws.budget)} ${esc(assetOf(ws))} locked as budget reserve (claimable balance) <code>${esc(String(ws.budgetBalanceId).slice(0,18))}…</code>${ws.budgetTx?` · <a href="${explorerTx(ws.budgetTx)}" target="_blank" rel="noopener">funding tx ${icon('external')}</a>`:""}`:ws.budgetDemo?icon('flask')+" Demo budget (test data) — in the main product the budget is signed and locked from your wallet before creation.":t.budgetSet?"Budget chosen. Funded budget escrow appears here when created with signed funding.":""}</p>
+    <p class="formnote">Budget = reclaimable reserve (payer-only claimable balance). Each task locks separately into a 2-of-3 escrow account.</p>
     ${ws.budgetBalanceId?`<button class="btn ghost formbtn" id="reclaimBudgetBtn">${icon('undo')} Reclaim unspent budget to my wallet</button>`:""}
     <div class="asset-totals">${ASSETS.map(a=>{const x=t.byAsset[a.code];return`<div class="asset-total"><b>${a.code} tasks</b><span>Allocated ${x.allocated} ${a.code} · Locked ${x.locked} ${a.code} · Claimed ${x.claimed} ${a.code} · Fees ${x.fees} ${a.code}</span></div>`}).join("")}</div>
     <div class="totals">
@@ -1905,15 +2288,15 @@ function renderDetail(){
     <button class="btn primary formbtn" id="addTaskBtn">Agree task in workspace</button>
     <p class="formnote">Agreeing a task records the deal in the space. Locking its escrow (button on the task card) is the on-chain step — you review, then sign ${mode==="wallet"?"in Albedo":"with the demo account"}.</p>
 
-    <h3 class="txh">Import an escrow by balance ID</h3>
-    <label>Claimable balance ID</label><input id="impId" placeholder="00000000…">
+    <h3 class="txh">Import a legacy escrow by balance ID</h3>
+    <label>Legacy claimable balance ID</label><input id="impId" placeholder="00000000…">
     <label>Task title</label><input id="impTitle" placeholder="Imported escrow">
     <label>Asset</label><select id="impAsset">${ASSETS.map(a=>`<option value="${a.code}"${a.code===assetOf(ws)?" selected":""}>${a.code}</option>`).join("")}</select><label>Amount</label><input id="impAmount" type="number" step="any" value="25">
     <label>Payer address</label><input id="impPayer" placeholder="G...">
     <label>Freelancer address</label><input id="impFreelancer" placeholder="G...">
     <label>Claim deadline</label><input id="impDeadline" type="datetime-local" value="${defaultDeadline(60)}">
     <button class="btn ghost formbtn" id="impBtn">Add escrow to this workspace</button>
-    <p class="formnote">Workspace records are saved on this device until you connect your wallet to sync. The on-chain claimable balance is the source of truth — import by ID on any device.</p>`:`<p class="formnote"><b>Member view:</b> tasks are added by the space creator/payer. You can see every task in this space, open the one assigned to you, submit work, chat, and claim after payer confirms. You cannot add, edit or lock tasks unless you created this space.</p>`}`;
+    <p class="formnote">Workspace records are saved on this device until you connect your wallet to sync. Legacy escrows only: the on-chain claimable balance is the source of truth — import by ID on any device. New locks create 2-of-3 escrow accounts automatically.</p>`:`<p class="formnote"><b>Member view:</b> tasks are added by the space creator/payer. You can see every task in this space, open the one assigned to you, submit work, chat, and claim after payer confirms. You cannot add, edit or lock tasks unless you created this space.</p>`}`;
   $("wsDetail").innerHTML=spaceTabsHTML(ws,"Overview")+summaryHTML;$("wsMembers").innerHTML=spaceTabsHTML(ws,"Members")+membersHTML;$("wsTasks").innerHTML=spaceTabsHTML(ws,"Tasks")+tasksHTML;const wd=$("wsDeliverables");if(wd)wd.innerHTML=spaceTabsHTML(ws,"Deliverables")+deliverablesHTML;$("wsAppeals").innerHTML=spaceTabsHTML(ws,"Appeals")+appealsHTML;const wc=$("wsChat");if(wc)wc.innerHTML=spaceTabsHTML(ws,"Chat")+chatHTML;bindChat(ws);updateChatBadges(ws);
   const feePrev=()=>{if(!$("tAmount"))return;const asset=normalizeAsset($("tAsset")?.value||assetOf(ws),"XLM");$("tAmountLabel").textContent="Agreed amount ("+asset+")";document.querySelectorAll("[data-task-asset]").forEach(b=>{const on=b.dataset.taskAsset===asset;b.classList.toggle("primary",on);b.classList.toggle("ghost",!on);b.setAttribute("aria-pressed",on)});const fb=platformFeeBreakdown($("tAmount").value,{...feeSettings,asset});const bc=budgetCheck(ws,$("tAmount").value,null,asset);$("tAssetNote").textContent=bc.independent?bc.note:"This "+asset+" task counts against the "+asset+" space budget.";$("feePreview").textContent=!bc.ok?(""+bc.error):fb.ok?`${bc.independent?"Independent of space budget. ":"Budget remaining after this task: "+bc.remaining+" "+asset+". "}Fee preview: agreed ${fb.amount} ${asset} + ${fb.lockFeePercent}% lock fee ${fb.lockFee} ${asset} to admin wallet = payer pays ${fb.payerPaysAtLock} ${asset} at lock; at claim ${fb.releaseFeePercent}% release fee ${fb.releaseFee} ${asset} to admin wallet, freelancer net ${fb.freelancerReceives} ${asset}. Total platform fee ${fb.totalFee} ${asset}. Balance/trustline checked before locking.`:""};
   if($("tAmount"))$("tAmount").oninput=feePrev;document.querySelectorAll("[data-task-asset]").forEach(b=>b.onclick=()=>{$("tAsset").value=b.dataset.taskAsset;feePrev();toast(b.dataset.taskAsset+" selected for this task.")});if($("tAmount"))feePrev();
@@ -1951,6 +2334,10 @@ function renderDetail(){
   el.querySelectorAll("[data-settle-accept-sim]").forEach(b=>b.onclick=()=>{const t=ws.tasks.find(x=>x.id===b.dataset.settleAcceptSim);respondSettlement(ws,t,"accept",t.settlement.current.by===t.freelancer?t.payer:t.freelancer)});
   el.querySelectorAll("[data-settle-reject-sim]").forEach(b=>b.onclick=()=>{const t=ws.tasks.find(x=>x.id===b.dataset.settleRejectSim);respondSettlement(ws,t,"reject",t.settlement.current.by===t.freelancer?t.payer:t.freelancer)});
   el.querySelectorAll("[data-settle-pay]").forEach(b=>b.onclick=()=>payPayerShare(ws,ws.tasks.find(x=>x.id===b.dataset.settlePay),b));
+  el.querySelectorAll("[data-settle-cosign]").forEach(b=>b.onclick=()=>startSettlementCosign(ws,ws.tasks.find(x=>x.id===b.dataset.settleCosign),b));
+  el.querySelectorAll("[data-cosign-exec]").forEach(b=>b.onclick=()=>executeCosign(ws,ws.tasks.find(x=>x.id===b.dataset.cosignExec),b));
+  el.querySelectorAll("[data-cosign-cancel]").forEach(b=>b.onclick=()=>cancelCosign(ws,ws.tasks.find(x=>x.id===b.dataset.cosignCancel)));
+  el.querySelectorAll("[data-ap-cosign]").forEach(b=>b.onclick=()=>startAppealCosign(ws,(ws.appeals||[]).find(x=>x.id===b.dataset.apCosign),b));
   // settlement slider/number/preview sync
   ws.tasks.forEach(t=>{
     const range=$("settleRange-"+t.id),num=$("settlePct-"+t.id);if(!range||!num)return;
@@ -1980,7 +2367,7 @@ function renderDetail(){
   el.querySelectorAll("[data-task-space]").forEach(b=>b.onclick=()=>{selectedWsId=b.dataset.taskSpace;save();location.hash="#app/tasks";render()});
   if($("impBtn"))$("impBtn").onclick=()=>importEscrow(ws);
   el.querySelectorAll("[data-delivered]").forEach(b=>b.onclick=()=>markDelivered(ws,ws.tasks.find(x=>x.id===b.dataset.delivered)));
-  el.querySelectorAll("[data-confirm-done]").forEach(b=>b.onclick=()=>confirmCompletion(ws,ws.tasks.find(x=>x.id===b.dataset.confirmDone)));
+  el.querySelectorAll("[data-confirm-done]").forEach(b=>b.onclick=()=>confirmCompletion(ws,ws.tasks.find(x=>x.id===b.dataset.confirmDone),b));
   el.querySelectorAll("[data-request-revision]").forEach(b=>b.onclick=()=>requestTaskRevision(ws,ws.tasks.find(x=>x.id===b.dataset.requestRevision)));
   el.querySelectorAll("[data-deliverable]").forEach(b=>b.onclick=()=>{deliverableDraftTaskId=b.dataset.deliverable;renderDetail();
     setTimeout(()=>$("delLabel-"+b.dataset.deliverable)?.focus(),60)});
@@ -2001,7 +2388,7 @@ function renderDetail(){
   el.querySelectorAll("[data-lock-unassigned]").forEach(b=>b.onclick=()=>toast("Assign a freelancer first: open Members, invite them by Stellar address, add them to this task, then Lock escrow here. Escrow locks to the freelancer address, so it cannot lock before assignment.",true));
   el.querySelectorAll("[data-claim]").forEach(b=>b.onclick=()=>settle(ws,ws.tasks.find(x=>x.id===b.dataset.claim),"claim",b));
   el.querySelectorAll("[data-reclaim]").forEach(b=>b.onclick=()=>settle(ws,ws.tasks.find(x=>x.id===b.dataset.reclaim),"reclaim",b));
-  el.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>copyText(b.dataset.copy,"Balance ID copied"));
+  el.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>copyText(b.dataset.copy,"Copied"));
 }
 
 /* ---------- v62 Wallet page: Albedo frontend inside OrbitEscrow ----------
@@ -2444,7 +2831,7 @@ function adminLocalTables(){
     workspace_members:workspaces.flatMap(w=>(w.members||[]).map(m=>({id:w.id+"-"+m.address,workspace_id:w.id,wallet_address:m.address,status:memberStatus(m)}))),
     invites:workspaces.flatMap(w=>(w.members||[]).map(m=>({id:w.id+"-inv-"+m.address,workspace_id:w.id,invitee_wallet:m.address,status:memberStatus(m)}))),
     tasks:workspaces.flatMap(w=>(w.tasks||[]).map(t=>({id:t.id,workspace_id:w.id,workspace_name:w.name,title:t.title,amount_xlm:t.amount,status:statusFor(t),freelancer_wallet:t.freelancer,payer_wallet:t.payer}))),
-    escrows:workspaces.flatMap(w=>(w.tasks||[]).filter(t=>t.balanceId).map(t=>({id:t.balanceId,workspace_id:w.id,task_id:t.id,amount_xlm:t.amount,status:statusFor(t)}))),
+    escrows:workspaces.flatMap(w=>(w.tasks||[]).filter(t=>t.balanceId||t.escrowAccount).map(t=>({id:t.escrowAccount||t.balanceId,escrow_account:t.escrowAccount||null,balance_id:t.balanceId||null,workspace_id:w.id,task_id:t.id,amount_xlm:t.amount,status:statusFor(t)}))),
     deliverables:workspaces.flatMap(w=>(w.tasks||[]).flatMap(t=>(t.deliverables||[]).map(d=>({id:d.id||t.id+"-"+d.label,workspace_name:w.name,task_title:t.title,label:d.label,type:d.type,status:d.status||"submitted",url:d.url})))),
     appeals:workspaces.flatMap(w=>(w.appeals||[]).map(a=>({id:a.id,workspace_id:w.id,workspace_name:w.name,category:a.category,status:a.status,created_at:a.createdAt?new Date(a.createdAt).toISOString():null}))),
     appeal_messages:[],chat_messages:workspaces.flatMap(w=>(w.chat||[]).map(m=>({id:m.id,workspace_id:w.id,sender_wallet:m.sender,body:m.body,status:"sent"}))),
@@ -2480,9 +2867,41 @@ async function adminAction(action,table,id,fields,label){
   if(!isOwnerNow()&&adminState.backendAdmin!==true)return toast("Owner wallet required. Run admin migration, Connect Wallet as owner, then refresh Admin data.",true);
   try{
     if(table==="profiles")await adminUpdateByWallet(table,id,fields);else await adminUpdateRow(table,id,fields);
-    await adminAudit(myAddr(),action,table,id,fields).catch(()=>{});
+    await adminAudit(myAddr(),action,table,id,fields).catch(()=>adminLocalAudit(action,table,id,fields));
     toast(label+" saved and audit-logged.");adminState.data=null;await loadAdminData();
-  }catch(e){toast("Admin action failed: "+e.message,true)}
+  }catch(e){toast("Admin action failed: "+friendlyError(e),true)}
+}
+function adminLocalAudit(action,targetType,targetId,detail={}){
+  try{const log=JSON.parse(localStorage.getItem("orbit_admin_audit_local")||"[]");
+    log.unshift({id:"local-"+Date.now(),actor_wallet:myAddr(),action,target_type:targetType,target_id:String(targetId||""),detail,created_at:new Date().toISOString()});
+    localStorage.setItem("orbit_admin_audit_local",JSON.stringify(log.slice(0,200)))}catch(e){}
+}
+async function adminDeleteSpaceFlow(spaceId){
+  if(!isOwnerNow()&&adminState.backendAdmin!==true)return toast("Owner wallet required to delete a space.",true);
+  const t=adminTables();const space=(t.workspaces||[]).find(r=>String(r.id)===String(spaceId));
+  if(!space)return toast("Space not found — tap Refresh and retry.",true);
+  // App is a testnet build; guard blocks only on mainnet.
+  const guard=adminSpaceDeleteGuard(space,t.tasks||[],t.escrows||[],{network:"testnet"});
+  const ids=[space.id,space.client_id].filter(Boolean).map(String);
+  const members=(t.workspace_members||[]).filter(r=>ids.includes(String(r.workspace_id))).length;
+  const taskCount=(t.tasks||[]).filter(r=>ids.includes(String(r.workspace_id||r.workspace_client_id))).length;
+  if(!guard.ok)return toast(guard.reason,true);
+  const ok=await confirmTx("Delete space permanently?",[["Space",space.name||space.id],
+    ["Owner",shortAddr(space.owner_wallet||space.owner||"")],["Members",String(members)],["Tasks",String(taskCount)],
+    ["Locked escrows",guard.lockedCount?guard.locked.map(x=>x.title+" · "+(x.amount??"")+" "+x.asset+" (test funds)").join("; "):"None"],
+    ...(guard.warning?[["Warning",guard.warning]]:[]),
+    ["Effect","Deletes space, members, invites, tasks, deliverables, chat and appeals from the backend. Transactions, platform fees and audit log are kept. This cannot be undone."]]);
+  if(!ok)return;
+  try{
+    let note="";
+    if(adminState.data){const r=await adminDeleteSpace(space,myAddr(),{locked:guard.locked});
+      if(!r.auditLogged)adminLocalAudit("delete-space","workspaces",space.id,{name:space.name,locked:guard.locked,warnings:r.warnings});
+      if(r.warnings.length)note=" ("+r.warnings.length+" legacy table(s) skipped)";}
+    else adminLocalAudit("delete-space","workspaces",space.id,{name:space.name,locked:guard.locked,localPreview:true});
+    workspaces=workspaces.filter(w=>!ids.includes(String(w.id))&&String(w.backendId||"")!==String(space.id));
+    if(selectedWsId&&!workspaces.some(w=>w.id===selectedWsId))selectedWsId=workspaces[0]?.id||null;
+    save();toast("Space deleted and audit-logged."+note);adminState.data=null;await loadAdminData();
+  }catch(e){toast("Delete failed: "+friendlyError(e),true)}
 }
 function renderAdmin(){
   const el=$("adminPanel");if(!el)return;updateAdminNav();ensureAdminChecked();
@@ -2565,10 +2984,11 @@ function renderAdmin(){
   const st=$("adminStatus");if(st)st.onchange=()=>{adminState.status=st.value;renderAdmin()};
   el.querySelectorAll("[data-admin-action]").forEach(b=>b.onclick=()=>{
     const [action,table,id]=b.dataset.adminAction.split("|");
-    if(action==="suspend-user")adminAction(action,table,id,{suspended:true,status:"suspended"},"User suspended");
-    if(action==="reactivate-user")adminAction(action,table,id,{suspended:false,status:"active"},"User reactivated");
+    if(action==="suspend-user")adminAction(action,table,id,{suspended:true},"User suspended");
+    if(action==="reactivate-user")adminAction(action,table,id,{suspended:false},"User reactivated");
     if(action==="suspend-space")adminAction(action,table,id,{suspended:true,status:"suspended"},"Space suspended");
-    if(action==="reactivate-space")adminAction(action,table,id,{suspended:false,status:"active"},"Space reactivated");
+    if(action==="reactivate-space")adminAction(action,table,id,{suspended:false,status:"active",archived:false},"Space reactivated");
+    if(action==="delete-space")adminDeleteSpaceFlow(id);
     if(action==="resolve-appeal"){
       const note=prompt("2-of-3 Support resolution record — outcome/note (parties execute on-chain):","Support decision recorded");
       if(note)adminAction(action,table,id,{status:"resolved",resolution:note,resolved_at:new Date().toISOString(),resolved_by:myAddr()},"Appeal resolution recorded");
@@ -2593,7 +3013,8 @@ function adminList(tab,rows){
     const id=r.wallet_address||r.id;const suspended=r.suspended||r.status==="suspended";
     let actions="";
     if(tab==="users")actions=suspended?`<button class="btn ghost small" data-admin-action="reactivate-user|profiles|${esc(id)}">Reactivate</button>`:`<button class="btn danger-ghost small" data-admin-action="suspend-user|profiles|${esc(id)}">Suspend</button>`;
-    if(tab==="spaces")actions=suspended?`<button class="btn ghost small" data-admin-action="reactivate-space|workspaces|${esc(r.id)}">Reactivate</button>`:`<button class="btn danger-ghost small" data-admin-action="suspend-space|workspaces|${esc(r.id)}">Suspend</button>`;
+    if(tab==="spaces")actions=(suspended?`<button class="btn ghost small" data-admin-action="reactivate-space|workspaces|${esc(r.id)}">Reactivate</button>`:`<button class="btn danger-ghost small" data-admin-action="suspend-space|workspaces|${esc(r.id)}">Suspend</button>`)
+      +`<button class="btn danger-ghost small" data-admin-action="delete-space|workspaces|${esc(r.id)}">${icon('trash')} Delete</button>`;
     if(tab==="appeals"&&!["resolved","closed"].includes(r.status))actions=`<button class="btn primary small" data-admin-action="resolve-appeal|appeals|${esc(r.id)}">${icon('scale')} Record 2-of-3 resolution</button>`;
     return`<article class="admin-row"><div class="admin-row-main"><b>${esc(adminRowTitle(tab,r))}</b>${r.status?`<span class="badge ${r.status==="suspended"?"danger":"draft"}">${esc(r.status)}</span>`:""}<br><span>${esc(adminRowMeta(tab,r))}</span>${r.body?`<br><span>${esc(String(r.body).slice(0,160))}</span>`:""}${r.url?`<br><a href="${esc(r.url)}" target="_blank" rel="noopener">Open deliverable ${icon('external')}</a>`:""}</div><div class="admin-row-actions">${actions}</div></article>`}).join("")}</div>`;
 }
@@ -2622,7 +3043,9 @@ function renderProof(wsId,taskId){
     <div class="kv"><span>Payer</span><b>${esc(shortAddr(p.payer))}</b></div>
     <div class="kv"><span>Freelancer</span><b>${esc(p.freelancerName)} · ${esc(shortAddr(p.freelancer))}</b></div>
     <div class="kv"><span>Deadline</span><b>${new Date(p.deadlineUnix*1000).toLocaleString()}</b></div>
-    ${p.balanceId?`<div class="kv"><span>Balance ID</span><b>${esc(p.balanceId.slice(0,20))}…</b></div>`:""}
+    ${p.escrowAccount?`<div class="kv"><span>Escrow account (2-of-3)</span><b>${esc(shortAddr(p.escrowAccount))}</b></div><p class="formnote">${esc(ESCROW_COPY)}</p>`:""}
+    ${p.balanceId?`<div class="kv"><span>Legacy balance ID</span><b>${esc(p.balanceId.slice(0,20))}…</b></div>`:""}
+    ${p.escrowCreateTx?`<p>Escrow create tx: <a href="${explorerTx(p.escrowCreateTx)}" target="_blank" rel="noopener">${esc(p.escrowCreateTx.slice(0,20))}… ${icon('external')}</a></p>`:""}
     ${p.lockTx?`<p>Lock tx: <a href="${explorerTx(p.lockTx)}" target="_blank" rel="noopener">${esc(p.lockTx.slice(0,20))}… ${icon('external')}</a></p>`:""}
     ${p.settleTx?`<p>Settlement tx: <a href="${explorerTx(p.settleTx)}" target="_blank" rel="noopener">${esc(p.settleTx.slice(0,20))}… ${icon('external')}</a></p>`:""}
     ${p.deliverables.length?`<p>${icon('package')} ${p.deliverables.map(d=>`${icon(d.icon||'link')} <a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.label)} (${esc(d.typeLabel||"Link")}) ${icon('external')}</a>`).join(" · ")}</p>`:""}
@@ -2660,7 +3083,7 @@ async function backendSaveFlow(btn){
   finally{done()}
 }
 function backendClearFlow(){
-  clearBackendConfig();toast("Wizard override cleared. OrbitEscrow is back on the live default backend (config.js) for every phone; local records were not deleted.");render();
+  clearBackendConfig();toast("Wizard override cleared. OrbitEscrow is back on the live default backend (config.js?v=78) for every phone; local records were not deleted.");render();
 }
 async function saveProfileFlow(btn){
   if(mode==="wallet"&&!requireSignedIn("save your profile",()=>saveProfileFlow(btn)))return;
