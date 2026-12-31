@@ -1,4 +1,4 @@
-// OrbitEscrow verify-wallet Edge Function (Supabase / Deno) — v44
+// OrbitEscrow verify-wallet Edge Function (Supabase / Deno) — v53 (Albedo sign_message sha256(pubkey:message) verification; REDEPLOY this file)
 // Deploy as function name: verify-wallet with JWT verification OFF
 // (dashboard: Verify JWT = off / --no-verify-jwt): this function does
 // its own Stellar-signature auth, and the legacy anon JWT is rejected
@@ -67,7 +67,11 @@ Deno.serve(async (req) => {
     const sep53 = StellarSdk.hash(Buffer.concat([
       Buffer.from("Stellar Signed Message:\n"), Buffer.from(message),
     ]));
-    const ok = kp.verify(sep53, sig) || kp.verify(Buffer.from(message), sig)
+    // Albedo sign_message signs sha256("<pubkey>:<message>") — see
+    // @albedo-link/signature-verification verifyMessageSignature.
+    const albedo = StellarSdk.hash(Buffer.from(wallet_address + ":" + message));
+    const ok = kp.verify(albedo, sig) || kp.verify(sep53, sig)
+      || kp.verify(Buffer.from(message), sig)
       || kp.verify(StellarSdk.hash(Buffer.from(message)), sig);
     if (!ok) return json({ error: "Signature does not match this wallet." }, 401);
 

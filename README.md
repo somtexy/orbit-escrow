@@ -536,3 +536,6 @@ USDC balance area now explains a 0 balance honestly: if the wallet has XLM but n
 
 
 Header button is short “Connect Wallet” only (no long sign-in text overlapping the logo on mobile). Tapping it opens a connect modal explaining under the Albedo option: connect Albedo, then approve one sign-in message to sync invites/chat, no extra password.
+
+## v53 mandatory sign-in trigger fix
+Root cause: Stellar Wallets Kit's Albedo module throws `Albedo does not support the "signMessage" function` (not SEP-43 compatible), so the sign-in approval popup never opened; expired/other-wallet saved tokens also made connect skip sign-in. v53 uses Albedo's native `sign_message` intent directly (popup opened inside the tap gesture, nonce prefetched), validates session expiry + wallet binding, shows a persistent Complete sign-in banner/modal for connected-but-not-signed-in wallets (including restored sessions), and gates Invite/Create/Chat/Profile save until signed in. Public pages remain viewable. **Redeploy `supabase-functions-verify-wallet.ts`** — it now verifies Albedo's `sha256(pubkey:message)` signature.

@@ -3,7 +3,7 @@
 // Supabase URL + anon public key for every phone. The in-app Backend
 // Owner Admin System connection setup can override it in one browser. Normal users never see setup fields.
 // NEVER save a service_role / secret key in the browser.
-import { SUPABASE_URL as DEFAULT_SUPABASE_URL, SUPABASE_ANON_KEY as DEFAULT_SUPABASE_ANON_KEY } from "./config.js?v=49";
+import { SUPABASE_URL as DEFAULT_SUPABASE_URL, SUPABASE_ANON_KEY as DEFAULT_SUPABASE_ANON_KEY } from "./config.js?v=53";
 
 export const BACKEND_CONFIG_KEY = "orbit_backend_config_v43";
 function readSavedBackendConfig(){
@@ -83,12 +83,40 @@ export const backendMode = () => backendConfigured() ? "backend" : "local";
 
 let accessToken = null;
 try { accessToken = localStorage.getItem("orbit_supabase_token") || null; } catch (e) {}
-export const setAccessToken = t => {
+export const setAccessToken = (t, wallet) => {
   accessToken = t || null;
-  try { t ? localStorage.setItem("orbit_supabase_token", t)
-          : localStorage.removeItem("orbit_supabase_token"); } catch (e) {}
+  try {
+    if (t) { localStorage.setItem("orbit_supabase_token", t);
+      if (wallet) localStorage.setItem("orbit_session_wallet", wallet); }
+    else { localStorage.removeItem("orbit_supabase_token"); localStorage.removeItem("orbit_session_wallet"); }
+  } catch (e) {}
 };
-export const hasSession = () => !!accessToken;
+// v53: a saved token alone is NOT a session. Expired tokens (Supabase
+// access tokens live ~1h) and tokens minted for a different wallet made
+// connectWallet skip the sign-in approval entirely while claiming
+// "signed in securely" — Chinonso's bug. Validate exp + wallet binding.
+export function sessionInfo() {
+  if (!accessToken) return null;
+  try {
+    const part = accessToken.split(".")[1]; if (!part) return null;
+    const b64 = part.replace(/-/g, "+").replace(/_/g, "/");
+    const claims = JSON.parse(atob(b64 + "=".repeat((4 - b64.length % 4) % 4)));
+    const emailWallet = typeof claims.email === "string" && claims.email.endsWith("@wallet.orbitescrow.local")
+      ? claims.email.split("@")[0].toUpperCase() : null;
+    let storedWallet = null;
+    try { storedWallet = localStorage.getItem("orbit_session_wallet"); } catch (e) {}
+    return { exp: claims.exp || 0, wallet: claims.user_metadata?.wallet_address || emailWallet || storedWallet || null };
+  } catch (e) { return null; }
+}
+export const hasSession = (wallet) => {
+  const info = sessionInfo();
+  if (!info || !info.exp || info.exp * 1000 < Date.now() + 30000) {
+    if (accessToken) setAccessToken(null); // expired/malformed: clear, force fresh approval
+    return false;
+  }
+  if (wallet && info.wallet && info.wallet !== wallet) return false;
+  return true;
+};
 
 async function rest(path, { method = "GET", body, prefer } = {}) {
   if (!backendConfigured()) throw new Error("Backend not configured (Local Mode). See BACKEND-SETUP.md.");
@@ -131,7 +159,7 @@ export async function verifyWalletSignature(walletAddress, nonce, signature) {
   });
   const j = await r.json().catch(() => ({}));
   if (!r.ok || !j.access_token) throw new Error(j.error || "Signature verification failed.");
-  setAccessToken(j.access_token);
+  setAccessToken(j.access_token, walletAddress);
   return j;
 }
 
