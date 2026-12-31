@@ -1,7 +1,7 @@
-import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,memberStatus,acceptedMembers,pendingInvites,declinedInvites,isAcceptedMember,createWalletInvite,respondToInvite,cancelWalletInvite,inviteNotificationsFor,inviteDeliveryStatus,markInviteBackendDelivered,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,SPACE_CREATION_MODES,spaceCreationMode,allocationSummary,validateSpaceTasks,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress,taskRecommendation,tasksForViewer,isSpaceCreator,canManageTasks,taskViewerRole,mergeBackendTasks,taskIdentityMatch,repairDuplicateTaskLocks,aggregateTasks,groupTasksByWorkspace,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary,isOwnerWallet,adminAccessState,adminMetricsFromLocal,adminFilterRows,platformFeeBreakdown,normalizeFeeSettings,DEFAULT_FEE_SETTINGS,inviteExpiresAt,isInviteExpired,renewInvite,canLeaveWorkspace,leaveWorkspace,canCancelTask,cancelDraftTask,splitMilestones,revisionState,budgetAllocation,receiptText,createSupportTicket,deadlineLabel,trustSummary,deletionRequestText,ASSET_ORDER,normalizeAsset,assetOf,feeRevenueByAsset,trustlineState,recommendedAsset,validateSend,validateSwap,swapQuoteMath,networkConfig,bottomNavItems,snapshotFormFields,formFieldKey,txRecordClientId,recoverLockedTask,KNOWN_LOCK_RECOVERIES}from"./logic.js?v=73";
-import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,disconnectWallet as kitDisconnect}from"./wallet.js?v=73";
-import{OWNER_WALLETS,PLATFORM_FEE_WALLET,ASSETS,DEFAULT_ASSET,USDC_TESTNET_ISSUER,CIRCLE_FAUCET_URL,NETWORK_CONFIGS,MAINNET_SEND_ENABLED}from"./config.js?v=73";
-import{backendConfigured,getBackendConfig,validateBackendConfig,saveBackendConfig,clearBackendConfig,testBackendConnection,setAccessToken,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,respondInviteBackend,findWorkspaceBackend,myInvites,postNotification,myNotifications,postRating,postDeliverable,postAppealMessage,postChatMessageBackend,pullChatMessages,markChatReadBackend,subscribeChatMessages,syncWorkspaceRecords,ensureWalletProfile,updateWalletProfile,findProfileByWallet,uploadProfilePicture,adminCheck,adminFetchAll,adminUpdateRow,adminUpdateByWallet,adminAudit,adminSaveSetting,fetchPlatformSettings,recordPlatformFee,faucetStatus,pullRealtimeState,getUserPreferences,setUserPreference,pullAddressBook,saveAddressBookEntry,deleteAddressBookEntry,postSupportTicket,pullSupportTickets,pullTransactions,postTransactionRecord}from"./backend.js?v=73";
+import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,memberStatus,acceptedMembers,pendingInvites,declinedInvites,isAcceptedMember,createWalletInvite,respondToInvite,cancelWalletInvite,inviteNotificationsFor,inviteDeliveryStatus,markInviteBackendDelivered,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,SPACE_CREATION_MODES,spaceCreationMode,allocationSummary,validateSpaceTasks,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress,taskRecommendation,tasksForViewer,isSpaceCreator,canManageTasks,taskViewerRole,mergeBackendTasks,taskIdentityMatch,repairDuplicateTaskLocks,aggregateTasks,groupTasksByWorkspace,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary,isOwnerWallet,adminAccessState,adminMetricsFromLocal,adminFilterRows,platformFeeBreakdown,normalizeFeeSettings,DEFAULT_FEE_SETTINGS,inviteExpiresAt,isInviteExpired,renewInvite,canLeaveWorkspace,leaveWorkspace,canCancelTask,cancelDraftTask,splitMilestones,revisionState,budgetAllocation,receiptText,createSupportTicket,deadlineLabel,trustSummary,deletionRequestText,ASSET_ORDER,normalizeAsset,assetOf,feeRevenueByAsset,trustlineState,recommendedAsset,validateSend,validateSwap,swapQuoteMath,networkConfig,bottomNavItems,snapshotFormFields,formFieldKey,txRecordClientId,recoverLockedTask,KNOWN_LOCK_RECOVERIES}from"./logic.js?v=74";
+import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,disconnectWallet as kitDisconnect}from"./wallet.js?v=74";
+import{OWNER_WALLETS,PLATFORM_FEE_WALLET,ASSETS,DEFAULT_ASSET,USDC_TESTNET_ISSUER,CIRCLE_FAUCET_URL,NETWORK_CONFIGS,MAINNET_SEND_ENABLED}from"./config.js?v=74";
+import{backendConfigured,getBackendConfig,validateBackendConfig,saveBackendConfig,clearBackendConfig,testBackendConnection,setAccessToken,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,respondInviteBackend,findWorkspaceBackend,myInvites,postNotification,myNotifications,postRating,postDeliverable,postAppealMessage,postChatMessageBackend,pullChatMessages,markChatReadBackend,subscribeChatMessages,syncWorkspaceRecords,ensureWalletProfile,updateWalletProfile,findProfileByWallet,uploadProfilePicture,adminCheck,adminFetchAll,adminUpdateRow,adminUpdateByWallet,adminAudit,adminSaveSetting,fetchPlatformSettings,recordPlatformFee,faucetStatus,pullRealtimeState,getUserPreferences,setUserPreference,pullAddressBook,saveAddressBookEntry,deleteAddressBookEntry,postSupportTicket,pullSupportTickets,pullTransactions,postTransactionRecord}from"./backend.js?v=74";
 const $=id=>document.getElementById(id);
 const SDK=window.StellarSdk||null, NET=SDK?SDK.Networks.TESTNET:"Test SDF Network ; September 2015";
 const horizon=SDK?new SDK.Horizon.Server("https://horizon-testnet.stellar.org"):null;
@@ -271,7 +271,7 @@ function showAlbedoLoadingModal(statusText,errorText,retryFn){
   $("modalBody").innerHTML=`<div class="albedo-loading">${errorText?"":'<span class="spinner albedo-spinner" aria-hidden="true"></span>'}
     <p class="lead" id="albedoLoadingStatus">${esc(statusText||"Opening Albedo…")}</p>
     ${errorText?`<p class="albedo-error">${esc(errorText)}</p>`:""}
-    <p class="formnote">Albedo opens in a new tab for wallet connection. If that tab stays blank, <b>do not keep reloading it</b> — close it, come back here and tap <b>Retry</b>. Connecting your wallet is enough; there is no second approval.</p>
+    <p class="formnote">Blank Albedo tab? Close it, tap <b>Retry</b> here.</p>
 </div>`;
   const modal=$("modal");modal.classList.remove("hidden");modal.classList.add("orbit-open");modal.style.setProperty("display","grid","important");
   const confirm=$("modalConfirm"),cancel=$("modalCancel");
@@ -294,7 +294,7 @@ function showConnectModal(btn){
       <span class="albedo-option-icon" aria-hidden="true">${icon("wallet","ic ic-lg")}</span>
       <div><b>Albedo</b><p>Connect Albedo and approve wallet connection. Your connected wallet address is your identity for spaces, invites, chat and profile — no second approval.</p></div>
     </div>
-    <p class="formnote">Albedo is a web signer — nothing to install. Connecting does not move funds. Locking or claiming money always asks for a separate transaction approval.</p>`;
+    <p class="formnote">Connecting moves no funds. Money actions ask approval.</p>`;
   const modal=$("modal");modal.classList.remove("hidden");modal.classList.add("orbit-open");modal.style.setProperty("display","grid","important");
   const confirm=$("modalConfirm"),cancel=$("modalCancel");
   confirm.textContent="Continue with Albedo";cancel.textContent="Cancel";confirm.disabled=false;
@@ -588,7 +588,7 @@ function renderCreateWorkspaceForm(isApp){
         <p class="formnote">Circle faucet: choose <b>USDC</b> and <b>Stellar Testnet</b>, paste your wallet address. Verified testnet issuer: <span class="issuer">${USDC_TESTNET_ISSUER}</span></p>
       </div>
       <label>Total workspace budget (<span id="wsBudgetUnit">${DEFAULT_ASSET}</span>)</label><input id="wsBudget" type="number" min="0.0000001" step="any" placeholder="e.g. 500">
-      <p class="formnote">Before the workspace is created, you sign a transaction that removes this amount from your wallet into a Stellar claimable-balance budget escrow (non-custodial, never a platform wallet). Cancel signing = workspace is not created.</p>
+      <p class="formnote">You sign first — budget locks on Stellar, never with us.</p>
       <div id="createWsStatus" class="formstatus hidden" role="alert" aria-live="assertive"></div>
       <button type="button" class="btn primary formbtn" id="createWsBtn">Sign budget &amp; create workspace</button>
       <p class="formnote">Anyone can create a space — then invite freelancers in and agree each task's amount and terms.</p>`;
@@ -1436,7 +1436,7 @@ function appealCard(ws,appeal){
     <label>Record CS resolution ${mode==="demo"?"(demo decision)":"(after CS chats with both parties)"}</label>
     <select id="apResAction-${appeal.id}">${Object.entries(RESOLUTION_ACTIONS).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join("")}</select>
     <textarea id="apResNote-${appeal.id}" rows="2" placeholder="What did CS decide after hearing both parties? e.g. Both agreed: freelancer releases 10 XLM back, keeps 15 for work done."></textarea>
-    <p class="formnote">Honest limit: CS cannot unilaterally move claimable-balance funds in this MVP. The resolution is recorded here and executed by the parties' own signatures. Soroban arbitration escrow (CS/arbitrator co-signer) is the roadmap.</p>
+    <p class="formnote">CS records the decision; parties sign to execute.</p>
     <button class="btn primary formbtn" data-ap-resolve="${appeal.id}">Record CS resolution</button>`:""}
   </div>`;
 }
@@ -1448,7 +1448,7 @@ function appealsSection(ws){
       <div class="actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
       <button class="btn primary small" id="settleReminderBtn">Propose a split</button>
       <span class="formnote" style="align-self:center">…or appeal to CS below — your choice, appeal is never blocked.</span></div></div>
-    <p class="formnote">Parties not agreeing — close blocked, dispute, refund refused, claim dispute? <b>Appeal to Customer Support.</b> CS chats with <b>both parties</b> in the support thread and records a resolution. ${mode==="demo"?"Demo Mode includes a clearly labelled demo CS responder so judges can see the full flow.":"Messages are recorded here; export the appeal pack and send it to support"+(SUPPORT_CONTACT?" ("+esc(SUPPORT_CONTACT)+")":"")+", then record CS replies/decisions back in the thread."} CS cannot unilaterally move escrowed funds in this MVP — resolutions are executed by the parties' signatures (Soroban arbitration co-signer is roadmap).</p>
+    <p class="formnote">Disagree? <b>Appeal</b> — CS decides with both sides.</p>
     ${appeals.length?`<div class="escrows">${appeals.map(a=>appealCard(ws,a)).join("")}</div>`:`<div class="empty">No appeals in this workspace. If parties cannot agree, open one below.</div>`}
     <h3 class="txh">${icon('plus')} Appeal to Support</h3>
     <label>About</label>
@@ -1633,7 +1633,7 @@ function taskCard(ws,task,now){
   return`<div class="escrow"><div class="escrow-top"><div><h4>${esc(task.title)}</h4><p class="space-line">${icon('folder')} Space: <b>${esc(ws.name)}</b>${mine?' <span class="badge example">Assigned to you</span>':""}</p><div class="amt">${esc(task.amount)} ${esc(assetOf(ws,task))}</div></div><span class="badge ${s}">${statusLabel(s)}</span></div>
     ${task.templateDraft?`<p><span class="badge example">Example / template task</span> <b>Not funded.</b> This came from the ${esc(task.templateName||"example")} template when the space was created — you did not outline it yourself. Delete it, or edit/assign it if you want to keep it.</p>`:""}
     ${ws.demo?`<p><span class="badge example">Demo sample</span> Sample task with test data — not a real job post.</p>`:""}
-    ${task.freelancer?`<p>${icon('user')} Freelancer: ${esc(task.freelancerName)} · ${esc(shortAddr(task.freelancer))} &nbsp;·&nbsp; Payer ${esc(shortAddr(task.payer))}</p>`:`<p>${icon('user')} <b>No freelancer assigned yet.</b> Next step: assign a freelancer in Members, then come back here to lock this task escrow. Payer ${esc(shortAddr(task.payer))}</p><div class="note"><b>How this works:</b> 1) Invite/assign the freelancer (Members screen) ${icon('arrow')} 2) Agree amount + terms ${icon('arrow')} 3) Lock escrow here before work starts ${icon('arrow')} 4) Freelancer delivers, payer confirms, freelancer claims.</div>`}
+    ${task.freelancer?`<p>${icon('user')} Freelancer: ${esc(task.freelancerName)} · ${esc(shortAddr(task.freelancer))} &nbsp;·&nbsp; Payer ${esc(shortAddr(task.payer))}</p>`:`<p>${icon('user')} <b>No freelancer assigned yet.</b> Next step: assign a freelancer in Members, then come back here to lock this task escrow. Payer ${esc(shortAddr(task.payer))}</p><div class="note">Invite → agree → lock → deliver → claim.</div>`}
     <p>Deadline: ${new Date(task.deadlineUnix*1000).toLocaleString()} · <b>${countdown(task.deadlineUnix,now)}</b></p>
     ${task.description?`<p>${esc(task.description)}</p>`:""}
     ${task.terms?`<p>${icon('file')} Agreed terms: ${esc(task.terms)}</p>`:""}
@@ -1644,27 +1644,27 @@ function taskCard(ws,task,now){
     ${task.disputed?`<p>${icon('scale')} Disputed — funds follow the deadline rule; Soroban approval/arbitration is roadmap, no fake resolution.</p>`:""}
     ${task.refundOwed?`<p>${icon('alert')} Escrow claimed, refund payment still owed to payer.</p>`:""}
     ${(()=>{const ds=deliverableStatus(task);return`<div class="note deliverables"><b>${icon('package')} Deliverables — ${esc(ws.name)} · ${esc(task.title)}</b> <span class="badge ${ds.key==="accepted"?"locked":ds.key==="submitted"?"example":"draft"}">${esc(ds.label)}</span>
-      ${(task.deliverables||[]).length?task.deliverables.map(d=>{const dt=deliverableType(d.type);return`<p class="deliverable-entry">${icon(dt.icon)} <b>${esc(d.label)}</b> <span class="badge draft">${icon(dt.icon)} ${esc(d.typeLabel||dt.label)}</span> ${esc(d.version||"")} · ${d.at?new Date(d.at).toLocaleString():""}<br><span>${esc(ws.name)} · ${esc(task.title)} · submitted by ${esc(profileFor(d.by,task.freelancerName).name)} ${d.by?esc(shortAddr(d.by)):""}</span>${d.notes?`<br>${esc(d.notes)}`:""}<br><a class="btn ghost small" href="${esc(d.url)}" target="_blank" rel="noopener">${icon('external')} Open / download deliverable</a></p>`}).join(""):`<p>No deliverable submitted yet. The freelancer submits the work here inside the task — Figma, Google Drive, GitHub, live preview, document, image or final file — so the payer receives what they paid for through OrbitEscrow. Multiple deliverables per task are allowed.</p>`}
+      ${(task.deliverables||[]).length?task.deliverables.map(d=>{const dt=deliverableType(d.type);return`<p class="deliverable-entry">${icon(dt.icon)} <b>${esc(d.label)}</b> <span class="badge draft">${icon(dt.icon)} ${esc(d.typeLabel||dt.label)}</span> ${esc(d.version||"")} · ${d.at?new Date(d.at).toLocaleString():""}<br><span>${esc(ws.name)} · ${esc(task.title)} · submitted by ${esc(profileFor(d.by,task.freelancerName).name)} ${d.by?esc(shortAddr(d.by)):""}</span>${d.notes?`<br>${esc(d.notes)}`:""}<br><a class="btn ghost small" href="${esc(d.url)}" target="_blank" rel="noopener">${icon('external')} Open</a></p>`}).join(""):`<p class="muted-sm">No deliverable yet.</p>`}
       ${task.revisionRequest&&ds.key==="revision-requested"?`<p>${icon('edit')} <b>Revision requested:</b> ${esc(task.revisionRequest.note||"Please revise and resubmit.")}</p>`:""}
-      <p class="formnote">Honest storage note: this MVP stores deliverable links and records in the workspace; the files stay hosted at the freelancer's link. File upload/storage is roadmap — we do not fake cloud storage.</p>
+      
       ${deliverableDraftTaskId===task.id?`<div class="deliverable-form">
-        <label>Deliverable type — choose what you are submitting</label>
+        <label>Type</label>
         <div class="deltype-grid" role="radiogroup" aria-label="Deliverable type">
-        ${DELIVERABLE_TYPES.map((t,i)=>`<label class="deltype"><input type="radio" name="delType-${task.id}" value="${t.id}" ${i===0?"checked":""} data-deltype="${task.id}"><span>${icon(t.icon)} ${esc(t.label)}</span></label>`).join("")}
+        ${DELIVERABLE_TYPES.map((t,i)=>`<label class="deltype"><input type="radio" name="delType-${task.id}" value="${t.id}" ${i===0?"checked":""} data-deltype="${task.id}"><span>${icon(t.icon)}<b>${esc(t.short||t.label)}</b></span></label>`).join("")}
         </div>
         <p class="formnote" id="delHint-${task.id}">${icon(DELIVERABLE_TYPES[0].icon)} ${esc(DELIVERABLE_TYPES[0].hint)}</p>
         <label>Deliverable label</label><input id="delLabel-${task.id}" placeholder="e.g. Final Figma file">
         <label>Deliverable link</label><input id="delUrl-${task.id}" placeholder="${esc(DELIVERABLE_TYPES[0].placeholder)}">
-        <label>Version (optional — auto v1, v2…)</label><input id="delVersion-${task.id}" placeholder="auto">
-        <label>Notes for the payer (optional)</label><textarea id="delNotes-${task.id}" rows="2" placeholder="What is included, how to review it…"></textarea>
-        <button class="btn primary small" data-submit-deliverable="${task.id}">${icon('package')} Submit deliverable to payer</button>
+        <label>Version (optional)</label><input id="delVersion-${task.id}" placeholder="auto">
+        <label>Notes (optional)</label><textarea id="delNotes-${task.id}" rows="2" placeholder="What is included, how to review it…"></textarea>
+        <button class="btn primary small" data-submit-deliverable="${task.id}">${icon('package')} Submit</button>
         <button class="btn ghost small" data-cancel-deliverable="${task.id}">Cancel</button></div>`:""}
     </div>`})()}
     ${(task.ratings||[]).length?`<p>${esc(reputationSummary(task.ratings).label)} — ${(task.ratings).map(r=>esc(r.review||"")).filter(Boolean).join(" · ")}</p>`:""}
-    ${(()=>{const cs=completionState(task,now);const steps=[["funded/locked",!!task.balanceId],["in progress",!!task.balanceId&&!task.completion?.deliveredAt&&!task.closedAs],["delivered",!!task.completion?.deliveredAt],["payer confirmed",!!task.completion?.payerConfirmedAt],["claimed",task.closedAs==="claimed"]];return`<div class="note"><b>Job completion:</b> ${steps.map(([n,on])=>`${icon(on?"check":"circle")} ${n}`).join(" "+icon('arrow')+" ")}${task.disputed?" · "+icon('scale')+" <b>Disputed "+icon('arrow')+" 2-of-3 agreement / CS appeal</b>":""}<br><span>2-of-3 agreement (payer + freelancer + CS/arbitrator — any 2 decide release, refund or split): <b>${cs.agreement}</b>${cs.twoOfThree?" — agreement reached, freelancer can claim / parties execute resolution.":""}</span><br><span>Honest MVP: approvals are recorded here and CS appeal is live in-app; on-chain Soroban 2-of-3 arbitration escrow enforcement is roadmap, not faked. Claimable-balance deadline rules still govern funds.</span>${task.completion?.evidence?`<br>${icon('package')} Delivery evidence: <a href="${esc(task.completion.evidence)}" target="_blank" rel="noopener">${esc(task.completion.evidence)} ${icon('external')}</a>`:""}</div>`})()}
+    ${(()=>{const cs=completionState(task,now);const steps=[["funded/locked",!!task.balanceId],["in progress",!!task.balanceId&&!task.completion?.deliveredAt&&!task.closedAs],["delivered",!!task.completion?.deliveredAt],["payer confirmed",!!task.completion?.payerConfirmedAt],["claimed",task.closedAs==="claimed"]];return`<div class="note"><b>Job completion:</b> ${steps.map(([n,on])=>`${icon(on?"check":"circle")} ${n}`).join(" "+icon('arrow')+" ")}${task.disputed?" · "+icon('scale')+" <b>Disputed "+icon('arrow')+" 2-of-3 agreement / CS appeal</b>":""}<br><span>2-of-3: <b>${cs.agreement}</b>${cs.twoOfThree?" — agreement reached, freelancer can claim / parties execute resolution.":""}</span>${task.completion?.evidence?`<br>${icon('package')} Delivery evidence: <a href="${esc(task.completion.evidence)}" target="_blank" rel="noopener">${esc(task.completion.evidence)} ${icon('external')}</a>`:""}</div>`})()}
     <div class="actions">
-      ${!task.completion?.payerConfirmedAt?`<button class="btn primary small" data-deliverable="${task.id}">${icon('package')} Freelancer: submit deliverable</button>`:""}
-      ${deliverableStatus(task).key==="submitted"?`<button class="btn primary small" data-confirm-done="${task.id}">${icon('check')} Payer: accept deliverable &amp; confirm completion</button><button class="btn ghost small" data-request-revision="${task.id}">${icon('edit')} Payer: request revision</button>`:""}
+      ${!task.completion?.payerConfirmedAt?`<button class="btn primary small" data-deliverable="${task.id}">${icon('package')} Submit deliverable</button>`:""}
+      ${deliverableStatus(task).key==="submitted"?`<button class="btn primary small" data-confirm-done="${task.id}">${icon('check')} Accept &amp; confirm</button><button class="btn ghost small" data-request-revision="${task.id}">${icon('edit')} Request revision</button>`:""}
       ${manager&&s==="draft"&&task.freelancer?`<button class="btn primary small" data-lock="${task.id}">${icon('lock')} Lock ${esc(task.amount)} ${esc(assetOf(ws,task))} escrow</button>`:""}
       ${manager&&s==="draft"&&!task.freelancer?`<a class="btn primary small" href="#app/members">${icon('users')} Assign freelancer first</a><button class="btn ghost small" data-lock-unassigned="${task.id}">${icon('lock')} Why can't I lock yet?</button>`:""}
       ${s==="locked"?`<button class="btn primary small" data-claim="${task.id}">${icon('banknote')} Freelancer claims${task.completion?.payerConfirmedAt?" (confirmed)":""}</button>`:""}
@@ -1701,7 +1701,7 @@ function chatSection(ws){
   const mePending=me&&pendingInvites(ws).some(m=>m.address===me);
   const canChat=!me||isAcceptedMember(ws,me)||mode==="demo";
   return`<h3 class="txh">${icon('chat')} Chat — ${esc(ws.name)}</h3>
-  <p class="formnote">Private mini chat for people in <b>${esc(ws.name)}</b> only. Discuss the work, deliverables and revisions here. Deliverable submissions, revision requests and acceptances appear here as system messages. Support appeal chat is separate, in Appeals.</p>
+  <p class="formnote">Private chat — <b>${esc(ws.name)}</b> members only.</p>
   ${backendConfigured()&&signedIn()&&ws.backendId
     ?`<p class="formnote">${icon('check')} <b>Synced account:</b> chat syncs with realtime updates for members of this space — new messages appear here without reloading the page.</p>`
     :`<p class="formnote">${icon('alert')} <b>Chat sync:</b> connect your wallet and sync this space so messages sync across devices in realtime. No fake realtime.</p>`}
@@ -1781,11 +1781,11 @@ function renderDetail(){
     <div class="panelhead"><h3>${icon(ws.archived?'package':'folder')} ${esc(ws.name)}${ws.archived?" (archived)":""}</h3><span><a class="btn ghost small" href="#app/members">${icon('users')} Invite by wallet address</a> <button class="btn ghost small" id="archiveWsBtn">${ws.archived?"Unarchive":"Archive"}</button> <button class="btn danger-ghost small" id="deleteWsBtn">Delete workspace</button></span></div>
     ${ws.description?`<p class="formnote" style="font-size:15px">${esc(ws.description)}</p>`:""}
     <h3 class="txh">${icon('coins')} Workspace budget — non-custodial space vault</h3>
-    <p class="formnote">This <b>${esc(assetOf(ws))} budget reserve</b> was signed and locked from the creator wallet into a claimable-balance escrow before the workspace was created — <b>no platform/space wallet holds your money</b>. ${esc(assetOf(ws))} tasks allocate against it; tasks in the other asset lock separately from the payer wallet.</p>
+    <p class="formnote"><b>${esc(assetOf(ws))} budget</b> locked on Stellar. We hold nothing.</p>
     <label>Total workspace budget (${esc(assetOf(ws))})</label><input id="wsBudgetEdit" type="number" min="0.0000001" step="any" value="${esc(t.budget)}">
     <button class="btn ghost formbtn" id="saveBudgetBtn">Save workspace budget</button>
     <p class="formnote">${ws.budgetBalanceId?`${icon('check')} <b>Budget funded on-chain:</b> ${esc(ws.budget)} ${esc(assetOf(ws))} locked in claimable balance <code>${esc(String(ws.budgetBalanceId).slice(0,18))}…</code>${ws.budgetTx?` · <a href="${explorerTx(ws.budgetTx)}" target="_blank" rel="noopener">funding tx ${icon('external')}</a>`:""}`:ws.budgetDemo?icon('flask')+" Demo budget (test data) — in the main product the budget is signed and locked from your wallet before creation.":t.budgetSet?"Budget chosen. Funded budget escrow appears here when created with signed funding.":""}</p>
-    <p class="formnote">Honest MVP limit: the funded budget is a locked reserve you can reclaim; each task still locks its own escrow when you approve it, allocated against this budget. Splitting the budget pool directly to freelancers is the Soroban roadmap.</p>
+    <p class="formnote">Budget = reclaimable reserve. Each task locks separately.</p>
     ${ws.budgetBalanceId?`<button class="btn ghost formbtn" id="reclaimBudgetBtn">${icon('undo')} Reclaim unspent budget to my wallet</button>`:""}
     <div class="asset-totals">${ASSETS.map(a=>{const x=t.byAsset[a.code];return`<div class="asset-total"><b>${a.code} tasks</b><span>Allocated ${x.allocated} ${a.code} · Locked ${x.locked} ${a.code} · Claimed ${x.claimed} ${a.code} · Fees ${x.fees} ${a.code}</span></div>`}).join("")}</div>
     <div class="totals">
@@ -1802,7 +1802,7 @@ function renderDetail(){
       <div><b>${t.tasks}</b><span>tasks</span></div>
     </div>
     <h3 class="txh">${icon('package')} Deliverables in ${esc(ws.name)}</h3>
-    ${ws.tasks.some(t=>(t.deliverables||[]).length)?ws.tasks.flatMap(t=>(t.deliverables||[]).map(d=>{const dt=deliverableType(d.type);return`<p>${icon(dt.icon)} <b>${esc(d.label)}</b> <span class="badge draft">${esc(d.typeLabel||dt.label)}</span> ${esc(d.version||"")} — ${esc(ws.name)} · ${esc(t.title)} · ${esc(deliverableStatus(t).label)}<br><a href="${esc(d.url)}" target="_blank" rel="noopener">${icon('external')} Open / download</a>${d.notes?" · "+esc(d.notes):""}</p>`})).join(""):`<p class="formnote">No deliverables submitted in this space yet. When a freelancer submits work inside a task, the payer receives it here and on the task card. Links/records are stored in the workspace; files stay hosted at the freelancer's link (backend file storage is roadmap).</p>`}
+    ${ws.tasks.some(t=>(t.deliverables||[]).length)?ws.tasks.flatMap(t=>(t.deliverables||[]).map(d=>{const dt=deliverableType(d.type);return`<p>${icon(dt.icon)} <b>${esc(d.label)}</b> <span class="badge draft">${esc(d.typeLabel||dt.label)}</span> ${esc(d.version||"")} — ${esc(ws.name)} · ${esc(t.title)} · ${esc(deliverableStatus(t).label)}<br><a href="${esc(d.url)}" target="_blank" rel="noopener">${icon('external')} Open / download</a>${d.notes?" · "+esc(d.notes):""}</p>`})).join(""):`<p class="formnote">No deliverables yet.</p>`}
     <h3 class="txh">Close workspace — mutual agreement only</h3>
     ${(()=>{const st=closeApprovalState(ws,nowUnix());return st.proposed?
       `<div class="note">Close proposed by ${esc(shortAddr(ws.closeProposal.proposedBy))}. Approvals: <b>${st.approvals.length}/${st.required.length}</b>${st.missing.length?" · waiting on "+st.missing.map(a=>esc(shortAddr(a))).join(", "):" · all approved"}
@@ -1811,14 +1811,14 @@ function renderDetail(){
        ${mode==="wallet"?`<button class="btn primary small" id="approveCloseBtn">Approve close as ${esc(shortAddr(walletAddr))}</button>`:""}
        ${mode==="demo"?st.missing.map(a=>{const m=ws.members.find(x=>x.address===a);const d=demoAccounts.find(x=>x.kp.publicKey()===a);return`<button class="btn ghost small" data-approve-close="${esc(a)}">Simulate approval: ${esc(m?.name||d?.name||shortAddr(a))}</button>`}).join(""):""}
        <button class="btn ghost small" id="cancelCloseBtn">Cancel proposal</button></div></div>`
-      :`<p class="formnote">Nobody — including the workspace creator — can wake up and delete this space alone. Closing requires a proposal plus approval from every member with an agreed or locked task, and locked escrows must settle or be released first.</p>
+      :`<p class="formnote">Closing needs everyone to agree.</p>
         <button class="btn ghost formbtn" id="proposeCloseBtn">Propose closing this workspace</button>`})()}
     ${ws.csCloseDecision?`<div class="note">${icon('lifebuoy')} <b>CS close decision recorded</b> (${new Date(ws.csCloseDecision.at).toLocaleString()}): ${esc(ws.csCloseDecision.note)} It substitutes for close approvals, but locked escrows still block deletion until settled/released.</div>`:`<p class="formnote">Parties will not agree to close? <button class="btn ghost small" id="appealCloseBtn">${icon('scale')} Appeal to Support</button> CS chats with both parties and can record a close decision.</p>`}
     `;
   const deliverablesHTML=`
     <h3 class="txh">${icon('package')} Deliverables in ${esc(ws.name)}</h3>
-    <p class="formnote">Work freelancers submitted <b>through the platform</b> for tasks in this space. Open or download each item, then accept it or request revision on its task card — acceptance confirms completion.</p>
-    ${ws.tasks.some(t=>(t.deliverables||[]).length)?`<div class="deliv-list">${ws.tasks.flatMap(t=>(t.deliverables||[]).map(dv=>{const dt=deliverableType(dv.type);return`<article class="deliv-card"><div class="deliv-ic">${icon(dt.icon)}</div><div><b>${esc(dv.label)}</b> <span class="badge draft">${esc(dv.typeLabel||dt.label)}</span> ${esc(dv.version||"")}<br><span>${esc(ws.name)} · ${esc(t.title)} · ${esc(deliverableStatus(t).label)}</span>${dv.notes?`<br><span>${esc(dv.notes)}</span>`:""}<br><a class="btn ghost small" href="${esc(dv.url)}" target="_blank" rel="noopener">${icon('external')} Open / download</a> <a class="btn ghost small" href="#app/tasks">Review on task card</a></div></article>`})).join("")}</div>`:`<div class="empty"><b>No deliverables submitted in ${esc(ws.name)} yet.</b><br>When a freelancer submits work inside a task, the payer receives it here and on the task card.</div>`}
+    <p class="formnote">Submitted work. Review on the task card.</p>
+    ${ws.tasks.some(t=>(t.deliverables||[]).length)?`<div class="deliv-list">${ws.tasks.flatMap(t=>(t.deliverables||[]).map(dv=>{const dt=deliverableType(dv.type);return`<article class="deliv-card"><div class="deliv-ic">${icon(dt.icon)}</div><div><b>${esc(dv.label)}</b> <span class="badge draft">${esc(dv.typeLabel||dt.label)}</span> ${esc(dv.version||"")}<br><span>${esc(ws.name)} · ${esc(t.title)} · ${esc(deliverableStatus(t).label)}</span>${dv.notes?`<br><span>${esc(dv.notes)}</span>`:""}<br><a class="btn ghost small" href="${esc(dv.url)}" target="_blank" rel="noopener">${icon('external')} Open / download</a> <a class="btn ghost small" href="#app/tasks">Review on task card</a></div></article>`})).join("")}</div>`:`<div class="empty"><b>No deliverables submitted in ${esc(ws.name)} yet.</b><br></div>`}
     <p class="formnote">Links/records are stored in the workspace; files stay hosted at the freelancer's link until file upload storage is available.</p>`;
   const appealsHTML=`${appealsSection(ws)}`;
   const chatHTML=chatSection(ws);
@@ -1844,7 +1844,7 @@ function renderDetail(){
   const spaceChips=visibleWorkspaces().map(w=>`<button type="button" class="btn ${w.id===ws.id?"primary":"ghost"} small" data-task-space="${w.id}">${icon('folder')} ${esc(w.name)} (${(w.tasks||[]).length})</button>`).join(" ");
   const tasksHTML=`
     <h3 class="txh">${icon('receipt')} Tasks &amp; escrows — ${esc(ws.name)}</h3>
-    <p class="formnote"><b>Private tasks in ${esc(ws.name)} only.</b> Freelancers added to this space can see these tasks here; tasks assigned to the connected wallet are marked “Assigned to you”. Every task card shows its space name, so if you are in 2–3 spaces you always know which task is from which space. Not a public job market — strangers cannot see or take these tasks.</p>
+    <p class="formnote"><b>Private tasks — ${esc(ws.name)}.</b> Yours are marked “Assigned to you”.</p>
     <p class="formnote"><b>Tasks are optional, never compulsory.</b> ${esc(rec.message)}</p>
     <div class="task-filters" role="group" aria-label="Filter tasks">
       <button type="button" class="btn ${taskScope==="all"?"primary":"ghost"} small" data-task-scope="all">All tasks in this space (${viewer.all.length})</button>
@@ -1862,7 +1862,7 @@ function renderDetail(){
 
     ${manager?`
     <h3 class="txh" id="addTaskForm">${icon('plus')} Add task (optional) — outline it yourself</h3>
-    <p class="formnote">Optional and recommended only for clarity. Choose <b>USDC or XLM per task</b>: ${esc(assetOf(ws))} tasks use the space budget; other-asset tasks lock separately and are not blocked by it. Nothing is posted publicly.</p>
+    <p class="formnote">Optional. USDC or XLM per task. Private.</p>
     <label>Task title</label><input id="tTitle" placeholder="e.g. Logo + landing page design">
     <label>Freelancer</label>
     <select id="tFreelancer">${memberOpts}<option value="custom">${icon('plus')} New freelancer (enter address below)</option></select>
@@ -2353,7 +2353,7 @@ function renderBackend(){
     </section>
     ${reminders.length?`<div class="note">${icon('clock')} <b>Deadline reminders</b><br>${reminders.map(r=>esc(r.message)).join("<br>")}</div>`:""}
     <div class="kv"><span>Wallet</span><b>${me?esc(headerAddr(me)):"Not connected"}</b></div>
-    <p class="formnote">Your connected wallet address is your identity. Albedo may ask for your Albedo password when connecting/signing — that is enough. OrbitEscrow adds no extra password, KYC, or identity form. Connecting your wallet is enough — no separate OrbitEscrow password.</p>
+    <p class="formnote">Wallet = identity. No extra password or KYC.</p>
     <div class="kv"><span>Username</span><b>${prof?.username?"@"+esc(prof.username):"Not claimed yet"}</b></div>
     <h3 class="txh">${icon('user')} Your wallet profile</h3>
     <div class="profilehead">${me?avatarHTML(me,myProfile?.displayName):""}<div><b>${me?esc(profileFor(me).name):"Connect wallet"}</b><br><span>${me?esc(shortAddr(me)):""} ${prof?.username?"· @"+esc(prof.username):""}</span><br><span>${backendConfigured()?(signedIn()?"Saved on backend, keyed by your Stellar address.":"Connect your wallet to create/load your synced profile."):"Profile saved in this browser until you connect your wallet to sync."}</span></div></div>
@@ -2365,7 +2365,7 @@ function renderBackend(){
     <label>Profile picture</label>
     <label class="btn primary upload-avatar-btn" for="profAvatarFile">${icon('upload')} Upload profile picture</label>
     <input id="profAvatarFile" class="visually-hidden-file" type="file" accept="image/*">
-    <p class="formnote">Just upload a picture from your phone or computer. OrbitEscrow crops/resizes it to a square, then saves it ${backendConfigured()?"to your wallet profile":"in this browser until you connect your wallet to sync"}. It shows in Members, Chat, invites and “profile found”. No picture? Your initials show instead.</p></div></div>
+    <p class="formnote">Upload a picture. Shows in chat and members.</p></div></div>
     <label>Bio (optional)</label><textarea id="profBio" rows="2" placeholder="What do you do?">${esc(myProfile?.bio||"")}</textarea>
     <label>Role</label><select id="profRole">
       ${["both","owner","freelancer","support"].map(r=>`<option value="${r}" ${myProfile?.role===r?"selected":""}>${r==="both"?"Both — hire and freelance":r}</option>`).join("")}
@@ -2379,7 +2379,7 @@ function renderBackend(){
       <button class="btn ghost" data-v14="sync-pull">${icon('download')} Load my synced spaces</button>
     </div>
     <h3 class="txh">${icon('users')} Invite to a workspace</h3>
-    <p class="formnote">Invites are by <b>wallet address only</b> — no invite link. Open <a href="#app/members">Members</a>, enter the freelancer's Stellar address (the one they registered with). After you connect your wallet, the invite is sent pending Agree on any phone. If delivery fails, you will see an error to retry.</p>`;
+    <p class="formnote">Invite by wallet address from <a href="#app/members">Members</a>.</p>`;
   const pf=$("profAvatarFile");
   if(pf)pf.onchange=()=>{const f=pf.files?.[0];if(!f)return;
     if(!f.type.startsWith("image/"))return toast("Choose an image file for your profile picture.",true);
@@ -2790,7 +2790,7 @@ function renderV48(){
     <div id="v48Tickets" class="txs"></div>
     <div class="toolbtns"><button class="btn ghost" id="v48ExportBtn">${icon('download')} Export my data (JSON)</button>
     <button class="btn ghost" id="v48DeleteReqBtn">Account deletion request</button></div>
-    <p class="formnote"><b>Lost device?</b> Reconnect the same Albedo wallet and import escrow by balance ID. OrbitEscrow cannot recover keys/Albedo password. Never share recovery phrase.</p>`;
+    <p class="formnote"><b>Lost device?</b> Reconnect same wallet. Never share your phrase.</p>`;
     settings.parentNode.insertBefore(d,settings.nextSibling);
     const renderTickets=()=>{const list=JSON.parse(localStorage.getItem("orbit_tickets_v48")||"[]");document.getElementById("v48Tickets").innerHTML=list.length?list.map(t=>`<div class="tx"><div><b>${esc(t.subject)}</b><br><span>${esc(t.id)} · ${esc(t.status)} · ${new Date(t.createdAt).toLocaleString()}</span></div></div>`).join(""):`<div class="empty">No support tickets yet.</div>`};
     renderTickets();

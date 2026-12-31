@@ -1467,3 +1467,22 @@ input,select,textarea{max-width:100%;min-width:0;box-sizing:border-box}
 .writeup-x{position:absolute;top:4px;right:4px;width:28px;height:28px;border:0;border-radius:50%;background:rgba(255,255,255,.07);color:var(--muted);font-size:18px;line-height:1;display:grid;place-items:center;cursor:pointer}
 .writeup-x:hover{background:rgba(255,255,255,.16);color:var(--text)}
 @media(max-width:480px){#wsChat .chatmsg{max-width:92%}#wsChat .chatlog.wa-chat{padding:12px 8px}}
+
+/* ---------- v74 compact deliverables + less writeup ---------- */
+/* root cause giant circles: global input{width:100%} + #wsTasks input{min-height:52px} stretched radios */
+input[type=radio],input[type=checkbox]{width:18px!important;height:18px;min-height:0!important;padding:0!important;flex:none;accent-color:#7c5cff}
+.deltype-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:4px 0 8px}
+.deltype{position:relative;padding:9px 4px;border-radius:11px;justify-content:center;text-align:center}
+.deltype input{position:absolute;opacity:0;width:1px!important;height:1px;pointer-events:none}
+.deltype>span{flex-direction:column;gap:4px;font-size:12px;line-height:1.15}
+.deltype>span b{font-weight:650;overflow-wrap:anywhere}
+.deltype .ic{width:19px;height:19px}
+.deltype:has(input:checked){border-color:#8b5cf6;background:rgba(124,92,255,.18);box-shadow:inset 0 0 0 1px #8b5cf6}
+.deltype:has(input:focus-visible){outline:2px solid #2dd4bf;outline-offset:2px}
+@media(max-width:480px){.deltype-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:900px){.deltype-grid{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.formnote{font-size:13px;line-height:1.45}
+.note{font-size:14px;line-height:1.5}
+.screenhead .lead{font-size:14px;line-height:1.45}
+.muted-sm{color:var(--muted,#9fb0d4);font-size:13.5px;margin:6px 0}
+.deliverable-form label{font-size:13px;font-weight:650}

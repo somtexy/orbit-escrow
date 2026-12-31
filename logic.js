@@ -870,14 +870,14 @@ export function canRateTask(task,raterWallet){
 /* v35 deliverable types: ALL options available. Freelancer chooses
    the type, each with professional icon, hint and host validation. */
 export const DELIVERABLE_TYPES=[
- {id:"figma",label:"Figma link",icon:"palette",hint:"Paste the Figma file/design link and set sharing so the payer can open it.",placeholder:"https://www.figma.com/design/…",hosts:["figma.com"]},
- {id:"drive",label:"Google Drive file / folder",icon:"folder",hint:"Paste the Drive file or folder link and set sharing to anyone with the link, or share with the payer.",placeholder:"https://drive.google.com/file/d/…",hosts:["drive.google.com","docs.google.com"]},
- {id:"github",label:"GitHub repo",icon:"code",hint:"Paste the repository (or pull request / release) link. Make sure the payer can access it.",placeholder:"https://github.com/owner/repo",hosts:["github.com"]},
- {id:"preview",label:"Live website preview",icon:"globe",hint:"Paste the deployed preview/staging URL the payer can open and test.",placeholder:"https://your-preview.example.com",hosts:null},
- {id:"document",label:"Document",icon:"file",hint:"Link to the document (PDF, Doc, sheet, slides) hosted anywhere the payer can open.",placeholder:"https://…/final-document.pdf",hosts:null},
- {id:"image",label:"Image",icon:"image",hint:"Link to the final image/design export (PNG, JPG, SVG) the payer can view or download.",placeholder:"https://…/final-design.png",hosts:null},
- {id:"final-file",label:"Final file",icon:"package",hint:"Link to the final delivered file or archive (zip, source files) for download.",placeholder:"https://…/final-files.zip",hosts:null},
- {id:"other",label:"Other link",icon:"link",hint:"Any other deliverable link the payer can open — video, audio, Notion, Loom, etc.",placeholder:"https://…",hosts:null},
+ {id:"figma",label:"Figma link",short:"Figma",icon:"palette",hint:"Figma link — payer must be able to open it.",placeholder:"https://www.figma.com/design/…",hosts:["figma.com"]},
+ {id:"drive",label:"Google Drive file / folder",short:"Drive",icon:"folder",hint:"Drive link — set sharing so payer can open it.",placeholder:"https://drive.google.com/file/d/…",hosts:["drive.google.com","docs.google.com"]},
+ {id:"github",label:"GitHub repo",short:"GitHub",icon:"code",hint:"Repo / PR link payer can access.",placeholder:"https://github.com/owner/repo",hosts:["github.com"]},
+ {id:"preview",label:"Live website preview",short:"Preview",icon:"globe",hint:"Live preview URL payer can test.",placeholder:"https://your-preview.example.com",hosts:null},
+ {id:"document",label:"Document",short:"Document",icon:"file",hint:"Document link payer can open.",placeholder:"https://…/final-document.pdf",hosts:null},
+ {id:"image",label:"Image",short:"Image",icon:"image",hint:"Image link payer can view.",placeholder:"https://…/final-design.png",hosts:null},
+ {id:"final-file",label:"Final file",short:"Final file",icon:"package",hint:"Final file / zip download link.",placeholder:"https://…/final-files.zip",hosts:null},
+ {id:"other",label:"Other link",short:"Other",icon:"link",hint:"Any link payer can open.",placeholder:"https://…",hosts:null},
 ];
 export function deliverableType(id){return DELIVERABLE_TYPES.find(t=>t.id===id)||DELIVERABLE_TYPES.at(-1)}
 export function validateDeliverable({label,url,notes,version,type}={}){

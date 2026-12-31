@@ -265,3 +265,7 @@ All form fields (including task asset/amount) survive polling rerenders. Locked 
 
 ## v73 per-task lock isolation
 Task identity is strict (client_id + backend id). Known-lock recovery requires exact asset, title, amount and parties, applies to one task only, and duplicate copied locks are repaired: Task 2 resets to draft 1 USDC with Lock button, Task 1 keeps its XLM lock. Run supabase-migration-v73-task-lock-isolation.sql.
+
+
+## v74 compact deliverables + less writeup
+Deliverable type selector is compact icon chips (no giant radio circles — global input width fix); user-facing notes shortened across app screens, essential help stays short/dismissible.
