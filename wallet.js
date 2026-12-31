@@ -83,57 +83,109 @@ export async function signTransaction(xdr, address, networkPassphrase) {
 
 /**
  * Sign a message via Albedo's native sign_message intent.
- * v53 root-cause fix: Stellar Wallets Kit's Albedo module THROWS
- * 'Albedo does not support the "signMessage" function' (its method is not
- * SEP-43 compatible), so the approval popup never opened. Albedo itself
- * supports sign_message via @albedo-link/intent protocol v3 — implemented
- * here directly (MIT, StellarExpert) so no extra bundle is needed.
- * IMPORTANT: window.open runs synchronously in this call, before any
- * await, so a tap on "Approve sign-in" keeps its user-gesture popup
+ * v53: Stellar Wallets Kit's Albedo module THROWS on signMessage, so the
+ * approval popup never opened. Albedo supports sign_message via the
+ * @albedo-link/intent protocol v3 — implemented here directly.
+ * v54 (albedo.link/confirm not loading on mobile): follow the official
+ * @albedo-link/intent transport exactly and harden the handshake:
+ *  - message listener is registered BEFORE window.open, so a fast/cached
+ *    Albedo page can never post its "ready" handshake before we listen;
+ *  - only official sign_message params are sent ({message, pubkey});
+ *    v53 also sent a non-official `binary:true` field, now removed;
+ *  - official dialog features (named auth.albedo.link, scrollbars=0);
+ *  - if the ready handshake is missed, the intent request is re-sent
+ *    every 4s (same __reqid) until Albedo answers;
+ *  - if Albedo never becomes ready within 15s, reject with code
+ *    "albedo_not_loading" so the UI can show Retry / same-tab fallback
+ *    instead of leaving the user staring at a blank Albedo tab;
+ *  - opts.onStatus(state) reports "opening" | "waiting" | "ready" so
+ *    OrbitEscrow can show its own Opening Albedo loading screen.
+ * IMPORTANT: window.open still runs synchronously in this call, before
+ * any await, so a tap on "Approve sign-in" keeps its user-gesture popup
  * permission on mobile Chrome.
  * Returns {signature, signedMessage, pubkey, originalMessage}.
  */
-export function signMessage(message, address) {
+export function signMessage(message, address, opts = {}) {
+  const onStatus = typeof opts.onStatus === "function" ? opts.onStatus : () => {};
+  const reqid = "orbit-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10);
+  let dialog = null, settled = false, ready = false, intentSent = false;
+  let closedPoll = null, handshakeTimer = null, retryTimer = null, overallTimer = null;
+  let resolveP, rejectP;
+  const promise = new Promise((resolve, reject) => { resolveP = resolve; rejectP = reject; });
+  const cleanup = () => {
+    window.removeEventListener("message", onMsg);
+    clearInterval(closedPoll); clearTimeout(handshakeTimer);
+    clearInterval(retryTimer); clearTimeout(overallTimer);
+  };
+  const done = (fn, v) => {
+    if (settled) return; settled = true; cleanup();
+    try { if (dialog && !dialog.closed) dialog.close(); } catch (e) {}
+    fn(v);
+  };
+  const sendIntent = () => {
+    if (settled || !dialog || dialog.closed) return;
+    try {
+      dialog.postMessage({ intent: "sign_message", message, pubkey: address,
+        __reqid: reqid, __albedo_intent_version: 3 }, "https://albedo.link");
+      intentSent = true;
+    } catch (e) {}
+  };
+  const onMsg = (ev) => {
+    if (ev.origin !== "https://albedo.link") return;
+    if (dialog && ev.source && ev.source !== dialog) return;
+    const data = ev.data || {};
+    if (data.albedo) { // transport ready -> send intent request
+      if (!ready) { ready = true; clearTimeout(handshakeTimer); clearInterval(retryTimer); onStatus("ready"); }
+      if (!intentSent) sendIntent();
+      return;
+    }
+    const res = data.albedoIntentResult;
+    if (!res || res.__reqid !== reqid) return;
+    ready = true; clearTimeout(handshakeTimer); clearInterval(retryTimer);
+    if (res.error || res.code) {
+      const e = new Error(res.message || res.error || "Albedo sign-in was declined.");
+      e.code = res.code; return done(rejectP, e);
+    }
+    if (address && res.pubkey && res.pubkey !== address)
+      return done(rejectP, new Error("Albedo signed with a different wallet (" + res.pubkey.slice(0,4) + "…) than the connected wallet. Sign in with the connected wallet."));
+    if (!res.message_signature) return done(rejectP, new Error("Albedo did not return a signature."));
+    done(resolveP, { signature: res.message_signature, signedMessage: res.signed_message,
+      pubkey: res.pubkey, originalMessage: res.original_message });
+  };
+  // Listener first: no missed-handshake race on fast/cached Albedo loads.
+  window.addEventListener("message", onMsg, false);
+  onStatus("opening");
   const w = 480, h = 600;
-  const left = Math.max(0, (window.innerWidth - w) / 2 + (window.screenLeft || 0));
-  const top = Math.max(0, (window.innerHeight - h) / 2 + (window.screenTop || 0));
-  const dialog = window.open("https://albedo.link/confirm", "auth.albedo.link",
-    `height=${h},width=${w},top=${top},left=${left},menubar=0,toolbar=0,location=0,status=0,personalbar=0,scrollbars=1,dependent=1`);
+  const dualScreenLeft = window.screenLeft !== undefined ? window.screenLeft : window.screenX;
+  const dualScreenTop = window.screenTop !== undefined ? window.screenTop : window.screenY;
+  const currentWindowWidth = window.innerWidth ? window.innerWidth
+    : document.documentElement.clientWidth ? document.documentElement.clientWidth : screen.width;
+  const currentWindowHeight = window.innerHeight ? window.innerHeight
+    : document.documentElement.clientHeight ? document.documentElement.clientHeight : screen.height;
+  const left = ((currentWindowWidth / 2) - (w / 2)) + dualScreenLeft;
+  const top = ((currentWindowHeight / 2) - (h / 2)) + dualScreenTop;
+  dialog = window.open("https://albedo.link/confirm", "auth.albedo.link",
+    `height=${h},width=${w},top=${top},left=${left},menubar=0,toolbar=0,location=0,status=0,personalbar=0,scrollbars=0,dependent=1`);
   if (!dialog) {
-    const e = new Error("Albedo approval popup was blocked by the browser. Tap Approve sign-in again and allow popups for this site.");
-    e.code = "popup_blocked"; return Promise.reject(e);
+    const e = new Error("Albedo approval popup was blocked by the browser. Tap Retry and allow popups for this site, or open Albedo in this tab.");
+    e.code = "popup_blocked"; done(rejectP, e); return promise;
   }
-  return new Promise((resolve, reject) => {
-    const reqid = "orbit-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10);
-    let settled = false;
-    const cleanup = () => { window.removeEventListener("message", onMsg); clearInterval(closedPoll); clearTimeout(timer); };
-    const done = (fn, v) => { if (settled) return; settled = true; cleanup(); try { dialog.close(); } catch (e) {} fn(v); };
-    const onMsg = (ev) => {
-      if (ev.origin !== "https://albedo.link") return;
-      const data = ev.data || {};
-      if (data.albedo) { // transport ready -> send intent request
-        dialog.postMessage({ intent: "sign_message", message, pubkey: address, binary: true,
-          __reqid: reqid, __albedo_intent_version: 3 }, "https://albedo.link");
-        return;
-      }
-      const res = data.albedoIntentResult;
-      if (!res || res.__reqid !== reqid) return;
-      if (res.error || res.code) {
-        const e = new Error(res.message || res.error || "Albedo sign-in was declined.");
-        e.code = res.code; return done(reject, e);
-      }
-      if (address && res.pubkey && res.pubkey !== address)
-        return done(reject, new Error("Albedo signed with a different wallet (" + res.pubkey.slice(0,4) + "…) than the connected wallet. Sign in with the connected wallet."));
-      if (!res.message_signature) return done(reject, new Error("Albedo did not return a signature."));
-      done(resolve, { signature: res.message_signature, signedMessage: res.signed_message,
-        pubkey: res.pubkey, originalMessage: res.original_message });
-    };
-    window.addEventListener("message", onMsg, false);
-    const closedPoll = setInterval(() => {
-      if (dialog.closed) { const e = new Error("Albedo approval was closed before signing. Tap Approve sign-in to try again."); e.code = "user_closed"; done(reject, e); }
-    }, 700);
-    const timer = setTimeout(() => done(reject, new Error("Albedo approval timed out. Tap Approve sign-in to try again.")), 180000);
-  });
+  try { dialog.focus(); } catch (e) {}
+  onStatus("waiting");
+  // Handshake retry: if Albedo loaded before/while we opened, its ready
+  // message may already have passed; re-sending the intent (same reqid)
+  // wakes the transport without creating a second request identity.
+  retryTimer = setInterval(() => { if (!ready) sendIntent(); }, 4000);
+  handshakeTimer = setTimeout(() => {
+    if (ready) return;
+    const e = new Error("Albedo is not loading (no response from albedo.link/confirm in 15 seconds). Check your network, then tap Retry — or open Albedo in this tab, sign in there, come back and tap Retry.");
+    e.code = "albedo_not_loading"; done(rejectP, e);
+  }, 15000);
+  closedPoll = setInterval(() => {
+    if (dialog.closed) { const e = new Error("Albedo approval was closed before signing. Tap Approve sign-in to try again."); e.code = "user_closed"; done(rejectP, e); }
+  }, 700);
+  overallTimer = setTimeout(() => done(rejectP, new Error("Albedo approval timed out. Tap Approve sign-in to try again.")), 180000);
+  return promise;
 }
 
 export async function disconnectWallet() {

@@ -1,7 +1,7 @@
-import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,memberStatus,acceptedMembers,pendingInvites,declinedInvites,isAcceptedMember,createWalletInvite,respondToInvite,cancelWalletInvite,inviteNotificationsFor,inviteDeliveryStatus,markInviteBackendDelivered,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,SPACE_CREATION_MODES,spaceCreationMode,allocationSummary,validateSpaceTasks,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress,taskRecommendation,tasksForViewer,aggregateTasks,groupTasksByWorkspace,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary,isOwnerWallet,adminAccessState,adminMetricsFromLocal,adminFilterRows,platformFeeBreakdown,normalizeFeeSettings,DEFAULT_FEE_SETTINGS,inviteExpiresAt,isInviteExpired,renewInvite,canLeaveWorkspace,leaveWorkspace,canCancelTask,cancelDraftTask,splitMilestones,revisionState,budgetAllocation,receiptText,createSupportTicket,deadlineLabel,trustSummary,deletionRequestText,ASSET_ORDER,normalizeAsset,assetOf,feeRevenueByAsset,trustlineState,recommendedAsset}from"./logic.js?v=53";
-import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,signMessage as kitSignMsg,disconnectWallet as kitDisconnect}from"./wallet.js?v=53";
-import{OWNER_WALLETS,PLATFORM_FEE_WALLET,ASSETS,DEFAULT_ASSET,USDC_TESTNET_ISSUER,CIRCLE_FAUCET_URL}from"./config.js?v=53";
-import{backendConfigured,getBackendConfig,validateBackendConfig,saveBackendConfig,clearBackendConfig,testBackendConnection,hasSession,setAccessToken,requestLoginNonce,verifyWalletSignature,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,respondInviteBackend,myInvites,postNotification,myNotifications,postRating,postDeliverable,postAppealMessage,postChatMessageBackend,pullChatMessages,markChatReadBackend,subscribeChatMessages,syncWorkspaceRecords,ensureWalletProfile,updateWalletProfile,findProfileByWallet,uploadProfilePicture,adminCheck,adminFetchAll,adminUpdateRow,adminUpdateByWallet,adminAudit,adminSaveSetting,fetchPlatformSettings,recordPlatformFee}from"./backend.js?v=53";
+import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,memberStatus,acceptedMembers,pendingInvites,declinedInvites,isAcceptedMember,createWalletInvite,respondToInvite,cancelWalletInvite,inviteNotificationsFor,inviteDeliveryStatus,markInviteBackendDelivered,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,SPACE_CREATION_MODES,spaceCreationMode,allocationSummary,validateSpaceTasks,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress,taskRecommendation,tasksForViewer,aggregateTasks,groupTasksByWorkspace,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary,isOwnerWallet,adminAccessState,adminMetricsFromLocal,adminFilterRows,platformFeeBreakdown,normalizeFeeSettings,DEFAULT_FEE_SETTINGS,inviteExpiresAt,isInviteExpired,renewInvite,canLeaveWorkspace,leaveWorkspace,canCancelTask,cancelDraftTask,splitMilestones,revisionState,budgetAllocation,receiptText,createSupportTicket,deadlineLabel,trustSummary,deletionRequestText,ASSET_ORDER,normalizeAsset,assetOf,feeRevenueByAsset,trustlineState,recommendedAsset}from"./logic.js?v=54";
+import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,signMessage as kitSignMsg,disconnectWallet as kitDisconnect}from"./wallet.js?v=54";
+import{OWNER_WALLETS,PLATFORM_FEE_WALLET,ASSETS,DEFAULT_ASSET,USDC_TESTNET_ISSUER,CIRCLE_FAUCET_URL}from"./config.js?v=54";
+import{backendConfigured,getBackendConfig,validateBackendConfig,saveBackendConfig,clearBackendConfig,testBackendConnection,hasSession,setAccessToken,requestLoginNonce,verifyWalletSignature,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,respondInviteBackend,myInvites,postNotification,myNotifications,postRating,postDeliverable,postAppealMessage,postChatMessageBackend,pullChatMessages,markChatReadBackend,subscribeChatMessages,syncWorkspaceRecords,ensureWalletProfile,updateWalletProfile,findProfileByWallet,uploadProfilePicture,adminCheck,adminFetchAll,adminUpdateRow,adminUpdateByWallet,adminAudit,adminSaveSetting,fetchPlatformSettings,recordPlatformFee}from"./backend.js?v=54";
 const $=id=>document.getElementById(id);
 const SDK=window.StellarSdk||null, NET=SDK?SDK.Networks.TESTNET:"Test SDF Network ; September 2015";
 const horizon=SDK?new SDK.Horizon.Server("https://horizon-testnet.stellar.org"):null;
@@ -246,7 +246,7 @@ async function reconnectWalletSession(){
       mode="wallet";walletAddr=r.address;walletName=r.walletName;demoAccounts=[];pendingReconnect=null;
       toast("Wallet reconnected "+headerAddr(walletAddr)+" ("+walletName+")");
       ensureProfileOnConnect().catch(()=>{});
-      if(backendConfigured()&&!signedIn())setTimeout(()=>showCompleteSignInModal(),600); // v53 restored wallet must complete sign-in, never silent
+      if(backendConfigured()&&!signedIn())setTimeout(()=>showCompleteSignInModal(pendingSignIn()?"Welcome back. Your pending sign-in was kept — tap Approve sign-in to finish. If Albedo was blank, Retry opens a fresh Albedo tab.":undefined),600); // v53/v54 restored wallet must complete sign-in, never silent
     }else{
       pendingReconnect={...sess,plan:{action:"prompt",reason:"Tap Connect and approve in your wallet again."}};
     }
@@ -258,19 +258,71 @@ async function prefetchSignInNonce(me){
   signInNonceCache={wallet:me,nonce,at:Date.now()};
   return nonce;
 }
+// v54 Albedo confirm not loading: OrbitEscrow shows its own loading
+// screen while Albedo opens, with Retry / same-tab fallback on failure.
+// Pending sign-in (and any pending invite) is preserved in localStorage
+// so leaving to Albedo in this tab and coming back loses nothing.
+function savePendingSignIn(me){try{localStorage.setItem("orbit_pending_signin",JSON.stringify({wallet:me,returnUrl:location.href,at:Date.now()}))}catch(e){}}
+function clearPendingSignIn(){try{localStorage.removeItem("orbit_pending_signin")}catch(e){}}
+function pendingSignIn(){try{return JSON.parse(localStorage.getItem("orbit_pending_signin")||"null")}catch(e){return null}}
+function hideAlbedoLoadingModal(){const modal=$("modal");modal.classList.add("hidden");modal.classList.remove("orbit-open");modal.style.removeProperty("display");
+  const confirm=$("modalConfirm"),cancel=$("modalCancel");confirm.textContent="Confirm & sign";cancel.textContent="Cancel";confirm.disabled=false}
+function showAlbedoLoadingModal(me,statusText,errorText){
+  $("modalTitle").textContent=errorText?"Albedo did not load":"Opening Albedo…";
+  $("modalBody").innerHTML=`<div class="albedo-loading">${errorText?"":'<span class="spinner albedo-spinner" aria-hidden="true"></span>'}
+    <p class="lead" id="albedoLoadingStatus">${esc(statusText||"Opening Albedo…")}</p>
+    ${errorText?`<p class="signin-error">${esc(errorText)}</p>`:""}
+    <p class="formnote">Albedo opens in a new tab for your approval. If that tab stays blank, come back here — we retry automatically for 15 seconds, then you can tap <b>Retry sign-in</b> or <b>Open Albedo in this tab</b>. Your pending sign-in${pendingInviteRetry?" and invite":""} will be kept.</p>
+    <button type="button" class="btn ghost formbtn" id="albedoSameTabBtn">Open Albedo in this tab</button>
+    <p class="formnote">Same-tab option: sign in on Albedo, then press Back to return here and tap Retry sign-in. Nothing is lost.</p></div>`;
+  const modal=$("modal");modal.classList.remove("hidden");modal.classList.add("orbit-open");modal.style.setProperty("display","grid","important");
+  const confirm=$("modalConfirm"),cancel=$("modalCancel");
+  confirm.textContent="Retry sign-in";cancel.textContent="Not now";confirm.disabled=!errorText;
+  cancel.onclick=()=>{hideAlbedoLoadingModal();renderSignInBanner()};
+  confirm.onclick=async()=>{confirm.disabled=true;
+    try{const nonce=await prefetchSignInNonce(me);await secureSignIn(me,nonce);await finishSignInSuccess(me)}
+    catch(e){/* secureSignIn already showed the error state with Retry */}};
+  $("albedoSameTabBtn").onclick=()=>{savePendingSignIn(me);
+    toast("Opening Albedo in this tab. Sign in there, press Back, then tap Retry sign-in.");
+    location.href="https://albedo.link/"};
+}
+function updateAlbedoLoadingStatus(text){const el=$("albedoLoadingStatus");if(el)el.textContent=text}
+async function finishSignInSuccess(me){
+  clearPendingSignIn();hideAlbedoLoadingModal();
+  await ensureProfileOnConnect();
+  toast("Connected and signed in securely: "+shortAddr(me)+" — invites and spaces now sync.");
+  render();retryPendingInvite();
+  const act=pendingSignInAction;pendingSignInAction=null;if(act)setTimeout(act,350);
+}
 async function secureSignIn(me,prefetchedNonce){
   // With a prefetched nonce, kitSignMsg runs synchronously in the tap
   // handler (window.open inside) — mobile popup blockers allow it.
-  // Without one we must fetch the nonce first, which can lose the gesture;
-  // callers then fall back to showCompleteSignInModal for a fresh tap.
-  const signPromise=prefetchedNonce?kitSignMsg(loginMessage(me,prefetchedNonce),me):null;
-  const nonce=prefetchedNonce||await prefetchSignInNonce(me);
-  const res=await (signPromise||kitSignMsg(loginMessage(me,nonce),me));
-  const signature=typeof res==="string"?res:res?.signature;
-  if(!signature)throw new Error("Albedo did not return a signature.");
-  signInNonceCache=null;
-  await verifyWalletSignature(me,nonce,signature); // success claimed only after server verification
-  if(!hasSession(me))throw new Error("Sign-in session was not saved. Tap Approve sign-in to try again.");
+  savePendingSignIn(me);
+  const onStatus=st=>{
+    if(st==="opening")showAlbedoLoadingModal(me,"Opening Albedo…");
+    else if(st==="waiting")updateAlbedoLoadingStatus("Waiting for Albedo to load… If the Albedo tab is blank, stay here — retrying automatically.");
+    else if(st==="ready")updateAlbedoLoadingStatus("Albedo loaded. Approve the sign-in message in the Albedo tab.");
+  };
+  try{
+    const signPromise=prefetchedNonce?kitSignMsg(loginMessage(me,prefetchedNonce),me,{onStatus}):null;
+    const nonce=prefetchedNonce||await prefetchSignInNonce(me);
+    if(!prefetchedNonce)showAlbedoLoadingModal(me,"Opening Albedo…");
+    const res=await (signPromise||kitSignMsg(loginMessage(me,nonce),me,{onStatus}));
+    const signature=typeof res==="string"?res:res?.signature;
+    if(!signature)throw new Error("Albedo did not return a signature.");
+    signInNonceCache=null;
+    updateAlbedoLoadingStatus("Signature received. Verifying sign-in…");
+    await verifyWalletSignature(me,nonce,signature); // success claimed only after server verification
+    if(!hasSession(me))throw new Error("Sign-in session was not saved. Tap Approve sign-in to try again.");
+    clearPendingSignIn();hideAlbedoLoadingModal();
+  }catch(e){
+    // Blank/blocked Albedo gets the loading screen's error state with
+    // Retry + same-tab fallback, never a silent failure.
+    if(e&&(e.code==="albedo_not_loading"||e.code==="popup_blocked"))
+      showAlbedoLoadingModal(me,"Albedo did not load.",friendlyError(e));
+    else hideAlbedoLoadingModal();
+    throw e;
+  }
 }
 function renderSignInBanner(){
   const el=$("signInBanner");if(!el)return;
@@ -306,11 +358,8 @@ async function showCompleteSignInModal(reason){
   confirm.onclick=async()=>{
     // secureSignIn with prefetched nonce opens Albedo synchronously in this tap.
     const p=secureSignIn(me,nonce);finish();
-    try{await p;await ensureProfileOnConnect();
-      toast("Connected and signed in securely: "+shortAddr(me)+" — invites and spaces now sync.");
-      render();retryPendingInvite();
-      const act=pendingSignInAction;pendingSignInAction=null;if(act)setTimeout(act,350);
-    }catch(e){render();showCompleteSignInModal(friendlyError(e))}
+    try{await p;await finishSignInSuccess(me)}
+    catch(e){render();if(!(e&&(e.code==="albedo_not_loading"||e.code==="popup_blocked")))showCompleteSignInModal(friendlyError(e))}
   };
 }
 
@@ -359,7 +408,7 @@ async function connectWallet(btn){
         await ensureProfileOnConnect();render();
         // Never silent-skip: popup blocked / declined / nonce or verify
         // failure all land in a clear Complete sign-in modal with retry.
-        showCompleteSignInModal(friendlyError(e));
+        if(!(e&&(e.code==="albedo_not_loading"||e.code==="popup_blocked")))showCompleteSignInModal(friendlyError(e));
       }
     }else{
       await ensureProfileOnConnect();

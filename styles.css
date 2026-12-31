@@ -1249,3 +1249,10 @@ input,select,textarea{max-width:100%;min-width:0;box-sizing:border-box}
 .signin-banner .btn{flex:0 0 auto}
 @media(max-width:640px){.signin-banner{justify-content:stretch}.signin-banner span{flex:1 1 100%}.signin-banner .btn{flex:1 1 100%}}
 .signin-error{background:rgba(255,92,122,.14);border:1px solid rgba(255,92,122,.55);border-radius:12px;padding:10px 12px;color:#ffd7de;font-size:14px;line-height:1.5}
+
+/* v54 Opening Albedo loading screen + Retry / same-tab fallback */
+.albedo-loading{display:grid;gap:12px;justify-items:stretch;text-align:left}
+.albedo-loading .lead{margin:0}
+.albedo-spinner{width:38px;height:38px;border-width:4px;margin:6px auto 2px;justify-self:center}
+.albedo-loading .formbtn{width:100%;min-height:48px}
+@media(max-width:640px){.albedo-loading .lead{font-size:17px}.modalbtns .btn{min-height:48px}}
