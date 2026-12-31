@@ -292,3 +292,8 @@ Wallet Deposit test funds: Friendbot XLM → USDC trustline → Circle faucet US
 
 ## v62 Wallet colour and scale
 Wallet matches OrbitEscrow violet/teal/dark-navy platform colours with compact professional sizing. Deposit uses Friendbot XLM, USDC trustline and Circle faucet only.
+
+
+## v63 invite sync fix
+
+Invite/Add member no longer fails with raw ON CONFLICT database wording. Backend upserts fall back to select/update/insert when the live database has partial unique indexes, duplicate pending invites return the existing invite, and users see plain retry wording. Optional migration `supabase-migration-v63-invite-on-conflict.sql` adds non-partial unique indexes. Wallet v62 design, Circle/Friendbot faucets, fees to admin wallet unchanged.

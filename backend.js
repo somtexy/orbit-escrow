@@ -1,9 +1,9 @@
-// OrbitEscrow v44 backend client (Supabase REST/Auth, no SDK dependency).
+// OrbitEscrow v63 backend client (Supabase REST/Auth, no SDK dependency).
 // v44: Backend Mode by default — config.js ships the live orbitescrow
 // Supabase URL + anon public key for every phone. The in-app Backend
 // Owner Admin System connection setup can override it in one browser. Normal users never see setup fields.
 // NEVER save a service_role / secret key in the browser.
-import { SUPABASE_URL as DEFAULT_SUPABASE_URL, SUPABASE_ANON_KEY as DEFAULT_SUPABASE_ANON_KEY } from "./config.js?v=56";
+import { SUPABASE_URL as DEFAULT_SUPABASE_URL, SUPABASE_ANON_KEY as DEFAULT_SUPABASE_ANON_KEY } from "./config.js?v=63";
 
 export const BACKEND_CONFIG_KEY = "orbit_backend_config_v43";
 function readSavedBackendConfig(){
@@ -132,8 +132,56 @@ async function rest(path, { method = "GET", body, prefer } = {}) {
   });
   const text = await r.text();
   let data = null; try { data = text ? JSON.parse(text) : null; } catch (e) {}
-  if (!r.ok) throw new Error((data && (data.message || data.hint)) || ("Supabase " + r.status));
+  if (!r.ok) { const err = new Error((data && (data.message || data.hint)) || ("Supabase " + r.status));
+    err.code = data && data.code; err.status = r.status; throw err; }
   return data;
+}
+
+
+// ---------- v63 robust upsert (invite ON CONFLICT fix) ----------
+// Live DB has PARTIAL unique indexes (WHERE client_id IS NOT NULL);
+// Postgres ON CONFLICT (client_id) cannot match a partial index, so
+// PostgREST upserts failed: "no unique or exclusion constraint
+// matching the ON CONFLICT specification" (Chinonso 2026-12-31).
+// Fix: try upsert, on that error (42P10) or duplicate (23505) fall
+// back to select -> patch existing / plain insert. Retry-safe.
+export const isOnConflictError = e =>
+  !!e && (e.code === "42P10" || /no unique or exclusion constraint matching the ON CONFLICT/i.test(e.message || ""));
+export const isDuplicateError = e =>
+  !!e && (e.code === "23505" || /duplicate key value violates unique constraint/i.test(e.message || ""));
+const eqQuery = (cols, body) => cols.filter(c => body[c] !== null && body[c] !== undefined)
+  .map(c => c + "=eq." + encodeURIComponent(body[c])).join("&");
+export async function upsertRow(table, cols, body, { returnRep = true } = {}) {
+  const prefer = "resolution=merge-duplicates" + (returnRep ? ",return=representation" : "");
+  try {
+    const rows = await rest(table + "?on_conflict=" + cols.join(","),
+      { method: "POST", prefer, body });
+    return returnRep ? (rows && rows[0]) : rows;
+  } catch (e) {
+    if (!isOnConflictError(e) && !isDuplicateError(e)) throw e;
+  }
+  const q = eqQuery(cols, body);
+  const find = async () => q
+    ? (await rest(table + "?select=*&" + q + "&limit=1").catch(() => []))?.[0] || null : null;
+  let existing = await find();
+  if (existing) {
+    const patchQ = existing.id ? table + "?id=eq." + encodeURIComponent(existing.id)
+      : table + "?" + q;
+    const rows = await rest(patchQ, { method: "PATCH",
+      prefer: returnRep ? "return=representation" : undefined, body })
+      .catch(() => null);
+    return returnRep ? ((rows && rows[0]) || existing) : rows;
+  }
+  try {
+    const rows = await rest(table, { method: "POST",
+      prefer: returnRep ? "return=representation" : undefined, body });
+    return returnRep ? (rows && rows[0]) : rows;
+  } catch (e) {
+    if (!isDuplicateError(e)) throw e;
+    existing = await find();           // raced duplicate: return it
+    if (existing) return existing;
+    throw e;
+  }
 }
 
 // Wallet signature login: 1) ask Edge Function for a nonce,
@@ -189,14 +237,12 @@ export const claimUsername = (username, walletAddress, displayName) =>
 
 // Workspace sync: upsert by client_id so local + backend ids reconcile.
 export const pushWorkspace = (ws, ownerWallet) =>
-  rest("workspaces?on_conflict=client_id", { method: "POST",
-    prefer: "resolution=merge-duplicates,return=representation",
-    body: { client_id: ws.id, name: ws.name, description: ws.description || "",
-            owner_wallet: ownerWallet, archived: !!ws.archived,
-            close_proposal: ws.closeProposal || null,
-            cs_close_decision: ws.csCloseDecision || null,
-            updated_at: new Date().toISOString() } })
-    .then(rows => rows && rows[0]);
+  upsertRow("workspaces", ["client_id"],
+    { client_id: ws.id, name: ws.name, description: ws.description || "",
+      owner_wallet: ownerWallet, archived: !!ws.archived,
+      close_proposal: ws.closeProposal || null,
+      cs_close_decision: ws.csCloseDecision || null,
+      updated_at: new Date().toISOString() });
 export const pullWorkspaces = () =>
   rest("workspaces?select=*,workspace_members(*),tasks(*,escrows(*),deliverables(*)),chat_messages(*)&order=created_at.desc");
 
@@ -204,10 +250,17 @@ export const pullWorkspaces = () =>
 // Creator inserts invite for invitee_wallet; invitee sees it in
 // Notifications (myInvites) and Agrees/Cancels (respondInviteBackend);
 // creator is notified of accepted/declined via notifications table.
-export const createInvite = invite =>
-  rest("invites?on_conflict=client_id", { method: "POST",
-    prefer: "resolution=merge-duplicates,return=representation", body: invite })
-    .then(rows => rows && rows[0]);
+export async function createInvite(invite) {
+  // Duplicate pending invite (retry / double tap): return existing.
+  if (invite.workspace_id && invite.invitee_wallet && (invite.status || "pending") === "pending") {
+    const rows = await rest("invites?select=*&workspace_id=eq."
+      + encodeURIComponent(invite.workspace_id)
+      + "&invitee_wallet=eq." + encodeURIComponent(invite.invitee_wallet)
+      + "&status=eq.pending&order=created_at.desc&limit=1").catch(() => []);
+    if (rows && rows[0]) return rows[0];
+  }
+  return upsertRow("invites", ["client_id"], invite);
+}
 export const myInvites = wallet =>
   rest("invites?select=*&invitee_wallet=eq." + encodeURIComponent(wallet)
     + "&status=eq.pending&order=created_at.desc");
@@ -248,21 +301,16 @@ export const publicEscrowProof = balanceId =>
 
 // ---------- v35: workspace chat, full record sync, realtime, storage ----------
 export const postChatMessageBackend = m =>
-  rest("chat_messages?on_conflict=client_id", { method: "POST",
-    prefer: "resolution=merge-duplicates,return=representation", body: m })
-    .then(rows => rows && rows[0]);
+  upsertRow("chat_messages", ["client_id"], m);
 export const pullChatMessages = workspaceBackendId =>
   rest("chat_messages?select=*&workspace_id=eq." + encodeURIComponent(workspaceBackendId)
     + "&order=created_at.asc&limit=500");
 export const markChatReadBackend = (workspaceBackendId, wallet) =>
-  rest("chat_reads?on_conflict=workspace_id,wallet_address", { method: "POST",
-    prefer: "resolution=merge-duplicates",
-    body: { workspace_id: workspaceBackendId, wallet_address: wallet,
-            last_read_at: new Date().toISOString() } });
+  upsertRow("chat_reads", ["workspace_id", "wallet_address"],
+    { workspace_id: workspaceBackendId, wallet_address: wallet,
+      last_read_at: new Date().toISOString() }, { returnRep: false });
 export const postTransactionRecord = t =>
-  rest("transactions?on_conflict=client_id", { method: "POST",
-    prefer: "resolution=merge-duplicates,return=representation", body: t })
-    .then(rows => rows && rows[0]);
+  upsertRow("transactions", ["client_id"], t);
 
 // Realtime chat via Supabase Realtime (Phoenix channel protocol, no SDK).
 // Returns an unsubscribe function. Only call when backendConfigured()
@@ -308,12 +356,11 @@ export async function syncWorkspaceRecords(ws, ownerWallet) {
     budget_balance_id: ws.budgetBalanceId || null,
     budget_tx: ws.budgetTx || null, budget_funded: !!ws.budgetBalanceId } }); } catch (e) {}
   for (const m of ws.members || []) {
-    try { await rest("workspace_members?on_conflict=workspace_id,wallet_address",
-      { method: "POST", prefer: "resolution=merge-duplicates",
-        body: { workspace_id: wid, wallet_address: m.address,
+    try { await upsertRow("workspace_members", ["workspace_id", "wallet_address"],
+        { workspace_id: wid, wallet_address: m.address,
                 display_name: m.name || null, role: "freelancer",
                 status: m.status === "pending" ? "invited" : m.status === "declined" || m.status === "cancelled" ? "removed" : "active",
-                invited_by: m.invitedBy || null } }); } catch (e) {}
+                invited_by: m.invitedBy || null }, { returnRep: false }); } catch (e) {}
   }
   for (const inv of ws.invites || []) {
     try { await createInvite({ client_id: inv.id, workspace_id: wid, workspace_name: ws.name,
@@ -325,17 +372,16 @@ export async function syncWorkspaceRecords(ws, ownerWallet) {
   const taskBackendIds = {};
   for (const t of ws.tasks || []) {
     if (!t.freelancer || !t.payer) continue;
-    const rows = await rest("tasks?on_conflict=client_id", { method: "POST",
-      prefer: "resolution=merge-duplicates,return=representation",
-      body: { client_id: t.id, workspace_id: wid, title: t.title,
+    const taskRow = await upsertRow("tasks", ["client_id"],
+      { client_id: t.id, workspace_id: wid, title: t.title,
         description: t.description || "", terms: t.terms || "",
         payer_wallet: t.payer, freelancer_wallet: t.freelancer,
         freelancer_name: t.freelancerName || null,
         amount_xlm: Number(t.amount), deadline_unix: t.deadlineUnix,
         status: t.closedAs || (t.balanceId ? "locked" : "draft"),
         deliverable_status: t.deliverableStatus || null,
-        is_example: !!t.templateDraft, template_name: t.templateName || null } });
-    const tid = rows && rows[0] && rows[0].id; if (!tid) continue;
+        is_example: !!t.templateDraft, template_name: t.templateName || null });
+    const tid = taskRow && taskRow.id; if (!tid) continue;
     taskBackendIds[t.id] = tid; t.backendId = tid;
     for (const d of t.deliverables || []) {
       try { await postDeliverable({ client_id: t.id + ":" + (d.version || "") + ":" + (d.at || ""),
@@ -394,12 +440,11 @@ export async function ensureWalletProfile(walletAddress, displayName) {
     return { profile: existing, created: false };
   }
   const username = "wallet_" + walletAddress.slice(1, 9).toLowerCase();
-  const rows = await rest("profiles?on_conflict=wallet_address", { method: "POST",
-    prefer: "resolution=merge-duplicates,return=representation",
-    body: { username, wallet_address: walletAddress,
-            display_name: displayName || null, role: "both",
-            last_seen_at: new Date().toISOString() } });
-  return { profile: rows && rows[0], created: true };
+  const profile = await upsertRow("profiles", ["wallet_address"],
+    { username, wallet_address: walletAddress,
+      display_name: displayName || null, role: "both",
+      last_seen_at: new Date().toISOString() });
+  return { profile, created: true };
 }
 export const updateWalletProfile = (walletAddress, fields) =>
   rest("profiles?wallet_address=eq." + encodeURIComponent(walletAddress),
@@ -455,7 +500,7 @@ export const adminUpdateByWallet=(table,wallet,fields)=>rest(table+"?wallet_addr
 export const adminAudit=(actorWallet,action,targetType,targetId,detail={})=>
   rest("admin_audit_log",{method:"POST",prefer:"return=representation",body:{actor_wallet:actorWallet,action,target_type:targetType,target_id:String(targetId||""),detail}});
 export const adminSaveSetting=(key,value,actorWallet)=>
-  rest("platform_settings?on_conflict=key",{method:"POST",prefer:"resolution=merge-duplicates,return=representation",body:{key,value,updated_by:actorWallet,updated_at:new Date().toISOString()}});
+  upsertRow("platform_settings",["key"],{key,value,updated_by:actorWallet,updated_at:new Date().toISOString()});
 
 export const fetchPlatformSettings=()=>rest("platform_settings?select=*").catch(()=>[]);
 export const recordPlatformFee=f=>rest("platform_fees",{method:"POST",prefer:"return=representation",body:f});
