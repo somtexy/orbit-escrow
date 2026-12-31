@@ -278,3 +278,9 @@ OrbitEscrow now includes a Wallet page (bottom nav: Dashboard, Spaces, Wallet, A
 
 ## v59 Wallet redesign
 Professional wallet hierarchy: balance hero, Receive/Send/Faucet/Trustline quick actions, clean USDC/XLM asset rows, and Receive/Send/Faucets/History/Address book tabs. Custody is one subtle non-custodial line; network, issuer, Horizon and admin fee-wallet details are expandable. Mainnet send remains locked until testnet proof and owner approval.
+
+
+## v60 Wallet design (31 Dec 2026)
+Wallet redesigned from owner inspiration: black Main screen, total balance card with eye toggle and network pill, Deposit/Faucet/Send action cards, My assets USDC/XLM rows, minimal words. Forms open only after action tap; details live in Settings. Mainnet send remains locked; fees still allocate to admin wallet.
+
+Wallet Swap (v60): USDC↔XLM via Stellar DEX path payment. Live Horizon strict-send quote shows estimated/minimum receive, rate, slippage and network fee before Albedo signing; no liquidity = honest failure, no fake quote. Mainnet swap locked until approval.

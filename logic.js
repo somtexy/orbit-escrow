@@ -1309,3 +1309,22 @@ export function faucetClaimState({connected,hasTrustline,amount=5,lastClaimAt=0,
  return{ok:true,reason:"ready",amount:amt,label:"Claim "+amt+" test USDC from the OrbitEscrow faucet."};
 }
 export function bottomNavItems(isOwner){const base=["overview","workspaces","wallet","notifications","profile"];return isOwner?[...base.slice(0,4),"admin","profile"]:base}
+
+export function validateSwap({fromAsset="USDC",toAsset="XLM",amount,balance,network="testnet",slippagePct=1}={}){
+ const net=networkConfig(network);
+ if(!net.sendEnabled)return{ok:false,error:net.name+" swap is locked until testnet proof + owner approval. No real funds can move yet."};
+ const f=normalizeAsset(fromAsset),t=normalizeAsset(toAsset);
+ if(f===t)return{ok:false,error:"Choose two different assets to swap."};
+ if(!["USDC","XLM"].includes(f)||!["USDC","XLM"].includes(t))return{ok:false,error:"Swap supports USDC and XLM only."};
+ const a=validateAmount(amount);if(!a.ok)return{ok:false,error:a.error.replace(" XLM"," "+f)};
+ if(balance!==null&&balance!==undefined&&Number(a.value)>Number(balance))return{ok:false,error:"Insufficient "+f+" balance: you have "+balance+" "+f+"."};
+ const slip=Number(slippagePct);
+ if(![0.5,1,2].includes(slip))return{ok:false,error:"Slippage must be 0.5%, 1% or 2%."};
+ return{ok:true,fromAsset:f,toAsset:t,amount:a.value,network:net.id,slippagePct:slip,networkFeeXlm:"0.00001"};
+}
+export function swapQuoteMath({sendAmount,estimatedReceive,slippagePct=1}={}){
+ const send=Number(sendAmount),est=Number(estimatedReceive),slip=Number(slippagePct);
+ if(!(send>0)||!(est>0)||!(slip>=0))return{ok:false,error:"No liquidity quote available for this pair/amount on Stellar DEX."};
+ const minReceive=est*(1-slip/100);
+ return{ok:true,estimatedReceive:est.toFixed(7),minReceive:minReceive.toFixed(7),rate:(est/send).toFixed(7),slippagePct:slip};
+}

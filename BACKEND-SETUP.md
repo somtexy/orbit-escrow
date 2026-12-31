@@ -207,3 +207,7 @@ Owner seed is in admin_users; add more admins only in SQL Editor. Never paste se
 3. Set Edge Function secrets: `FAUCET_TREASURY_SECRET` (treasury signer S-key, server-only — never browser/repo/chat), optional `FAUCET_DAILY_CAP_USDC` (default 100), `FAUCET_COOLDOWN_HOURS` (default 24).
 4. Fund treasury wallet: Friendbot XLM, add USDC trustline (testnet issuer `GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5`), Circle faucet USDC. Refill when Admin → Settings & Fees shows treasury low.
 5. Until steps 2–4 are done, Wallet honestly shows faucet setup-pending + Circle backup. No fake claims.
+
+
+## v60 Wallet design (31 Dec 2026)
+Wallet redesigned from owner inspiration: black Main screen, total balance card with eye toggle and network pill, Deposit/Faucet/Send action cards, My assets USDC/XLM rows, minimal words. Forms open only after action tap; details live in Settings. Mainnet send remains locked; fees still allocate to admin wallet.
