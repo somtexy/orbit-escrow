@@ -624,3 +624,6 @@ All shared/user data (profiles, spaces, members, invites, tasks, deliverables, c
 
 ## v72 form persistence + locked sync
 All form fields (including task asset/amount) survive polling rerenders. Locked task balance ID/tx/fees sync to backend tasks+escrows and reconcile on reload; transaction records use unique client ids with automatic retry queue. Task 1 1 XLM lock recovered from Horizon proof. Run supabase-migration-v72-locked-sync.sql.
+
+## v73 per-task lock isolation
+Task identity is strict (client_id + backend id). Known-lock recovery requires exact asset, title, amount and parties, applies to one task only, and duplicate copied locks are repaired: Task 2 resets to draft 1 USDC with Lock button, Task 1 keeps its XLM lock. Run supabase-migration-v73-task-lock-isolation.sql.

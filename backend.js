@@ -3,7 +3,7 @@
 // Supabase URL + anon public key for every phone. The in-app Backend
 // Owner Admin System connection setup can override it in one browser. Normal users never see setup fields.
 // NEVER save a service_role / secret key in the browser.
-import { SUPABASE_URL as DEFAULT_SUPABASE_URL, SUPABASE_ANON_KEY as DEFAULT_SUPABASE_ANON_KEY } from "./config.js?v=72";
+import { SUPABASE_URL as DEFAULT_SUPABASE_URL, SUPABASE_ANON_KEY as DEFAULT_SUPABASE_ANON_KEY } from "./config.js?v=73";
 
 export const BACKEND_CONFIG_KEY = "orbit_backend_config_v43";
 function readSavedBackendConfig(){
@@ -620,16 +620,16 @@ export async function syncWorkspaceRecords(ws, ownerWallet) {
       responded_at: inv.respondedAt ? new Date(inv.respondedAt).toISOString() : null }); }
     catch (e) { inviteFailures.push({ inviteeWallet: inv.inviteeWallet, error: e }); }
   }
-  const taskBackendIds = {};
+  const taskBackendIds = {}; const lockOwners = {}; for (const t of ws.tasks || []) { const k=t.balanceId||t.lockTx; if(!k) continue; const score=(/usdc/i.test(t.title||"")?-4:0)+(/xlm|task\s*1/i.test(t.title||"")?4:0)+(String(t.asset||"XLM").toUpperCase()==="XLM"?2:-2); if(!lockOwners[k]||score>lockOwners[k].score) lockOwners[k]={id:t.id,score}; }
   for (const t of ws.tasks || []) {
-    if (!t.freelancer || !t.payer) continue;
+    if (!t.freelancer || !t.payer) continue; const lockKey=t.balanceId||t.lockTx; if(lockKey && lockOwners[lockKey] && lockOwners[lockKey].id!==t.id){ if(/usdc/i.test(t.title||"")) t.asset="USDC"; delete t.balanceId; delete t.lockTx; delete t.lockFee; delete t.releaseFee; delete t.totalFee; delete t.fee; delete t.feeRecipient; delete t.lockedAt; if(!t.closedAs) t.backendStatus="draft"; }
     let taskRow;
     try { taskRow = await upsertRow("tasks", ["client_id"],
       { client_id: t.id, workspace_id: wid, title: t.title,
         description: t.description || "", terms: t.terms || "",
         payer_wallet: t.payer, freelancer_wallet: t.freelancer,
         freelancer_name: t.freelancerName || null,
-        amount: Number(t.amount), amount_xlm: Number(t.amount),
+        amount: Number(t.amount), amount_xlm: String(t.asset||ws.asset||"XLM").toUpperCase()==="XLM" ? Number(t.amount) : null,
         asset_code: ["USDC","XLM"].includes(String(t.asset||ws.asset||"").toUpperCase()) ? String(t.asset||ws.asset).toUpperCase() : "XLM",
         asset: ["USDC","XLM"].includes(String(t.asset||ws.asset||"").toUpperCase()) ? String(t.asset||ws.asset).toUpperCase() : "XLM",
         asset_issuer: String(t.asset||ws.asset||"").toUpperCase()==="USDC" ? "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5" : null,
@@ -647,7 +647,7 @@ export async function syncWorkspaceRecords(ws, ownerWallet) {
     if (t.balanceId) { try { await upsertRow("escrows", ["client_id"],
       { client_id: t.id, workspace_id: wid, task_id: tid, balance_id: t.balanceId,
         claimable_balance_id: t.balanceId, lock_tx: t.lockTx || null, tx_hash: t.lockTx || null,
-        amount: Number(t.amount), amount_xlm: Number(t.amount),
+        amount: Number(t.amount), amount_xlm: String(t.asset||ws.asset||"XLM").toUpperCase()==="XLM" ? Number(t.amount) : null,
         asset_code: String(t.asset||ws.asset||"XLM").toUpperCase(),
         payer_wallet: t.payer, freelancer_wallet: t.freelancer,
         status: t.closedAs || "locked", deadline_unix: t.deadlineUnix }); } catch (e) {} }
