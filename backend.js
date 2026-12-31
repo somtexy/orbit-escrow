@@ -3,7 +3,7 @@
 // Supabase URL + anon public key for every phone. The in-app Backend
 // Owner Admin System connection setup can override it in one browser. Normal users never see setup fields.
 // NEVER save a service_role / secret key in the browser.
-import { SUPABASE_URL as DEFAULT_SUPABASE_URL, SUPABASE_ANON_KEY as DEFAULT_SUPABASE_ANON_KEY } from "./config.js?v=71";
+import { SUPABASE_URL as DEFAULT_SUPABASE_URL, SUPABASE_ANON_KEY as DEFAULT_SUPABASE_ANON_KEY } from "./config.js?v=72";
 
 export const BACKEND_CONFIG_KEY = "orbit_backend_config_v43";
 function readSavedBackendConfig(){
@@ -634,12 +634,23 @@ export async function syncWorkspaceRecords(ws, ownerWallet) {
         asset: ["USDC","XLM"].includes(String(t.asset||ws.asset||"").toUpperCase()) ? String(t.asset||ws.asset).toUpperCase() : "XLM",
         asset_issuer: String(t.asset||ws.asset||"").toUpperCase()==="USDC" ? "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5" : null,
         deadline_unix: t.deadlineUnix,
-        status: t.closedAs || (t.balanceId ? "locked" : "draft"),
+        status: t.closedAs || (t.balanceId || t.lockTx ? "locked" : "draft"),
+        balance_id: t.balanceId || null, claimable_balance_id: t.balanceId || null,
+        lock_tx: t.lockTx || null, settle_tx: t.settleTx || null,
+        lock_fee: t.lockFee ?? null, release_fee: t.releaseFee ?? null,
+        total_fee: t.totalFee ?? null, fee_recipient: t.feeRecipient || null,
         deliverable_status: t.deliverableStatus || null,
         is_example: !!t.templateDraft, template_name: t.templateName || null });
     } catch (e) { continue; } // one task row must not block invites
     const tid = taskRow && taskRow.id; if (!tid) continue;
     taskBackendIds[t.id] = tid; t.backendId = tid;
+    if (t.balanceId) { try { await upsertRow("escrows", ["client_id"],
+      { client_id: t.id, workspace_id: wid, task_id: tid, balance_id: t.balanceId,
+        claimable_balance_id: t.balanceId, lock_tx: t.lockTx || null, tx_hash: t.lockTx || null,
+        amount: Number(t.amount), amount_xlm: Number(t.amount),
+        asset_code: String(t.asset||ws.asset||"XLM").toUpperCase(),
+        payer_wallet: t.payer, freelancer_wallet: t.freelancer,
+        status: t.closedAs || "locked", deadline_unix: t.deadlineUnix }); } catch (e) {} }
     for (const d of t.deliverables || []) {
       try { await postDeliverable({ client_id: t.id + ":" + (d.version || "") + ":" + (d.at || ""),
         task_id: tid, submitted_by: d.by || t.freelancer, label: d.label,
@@ -790,7 +801,7 @@ export async function pullRealtimeState(workspaceIds, wallet) {
   return out;
 }
 
-// ---------- v71 backend-only audit: preferences, address book, tickets, txs ----------
+// ---------- v72 backend-only audit: preferences, address book, tickets, txs ----------
 export const getUserPreferences = wallet =>
   rest("user_preferences?select=*&wallet_address=eq."+encodeURIComponent(wallet)).then(r=>Object.fromEntries((r||[]).map(x=>[x.key,x.value])));
 export const setUserPreference = (wallet,key,value) =>

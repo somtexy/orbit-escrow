@@ -1,7 +1,7 @@
-import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,memberStatus,acceptedMembers,pendingInvites,declinedInvites,isAcceptedMember,createWalletInvite,respondToInvite,cancelWalletInvite,inviteNotificationsFor,inviteDeliveryStatus,markInviteBackendDelivered,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,SPACE_CREATION_MODES,spaceCreationMode,allocationSummary,validateSpaceTasks,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress,taskRecommendation,tasksForViewer,isSpaceCreator,canManageTasks,taskViewerRole,mergeBackendTasks,aggregateTasks,groupTasksByWorkspace,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary,isOwnerWallet,adminAccessState,adminMetricsFromLocal,adminFilterRows,platformFeeBreakdown,normalizeFeeSettings,DEFAULT_FEE_SETTINGS,inviteExpiresAt,isInviteExpired,renewInvite,canLeaveWorkspace,leaveWorkspace,canCancelTask,cancelDraftTask,splitMilestones,revisionState,budgetAllocation,receiptText,createSupportTicket,deadlineLabel,trustSummary,deletionRequestText,ASSET_ORDER,normalizeAsset,assetOf,feeRevenueByAsset,trustlineState,recommendedAsset,validateSend,validateSwap,swapQuoteMath,networkConfig,bottomNavItems}from"./logic.js?v=71";
-import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,disconnectWallet as kitDisconnect}from"./wallet.js?v=71";
-import{OWNER_WALLETS,PLATFORM_FEE_WALLET,ASSETS,DEFAULT_ASSET,USDC_TESTNET_ISSUER,CIRCLE_FAUCET_URL,NETWORK_CONFIGS,MAINNET_SEND_ENABLED}from"./config.js?v=71";
-import{backendConfigured,getBackendConfig,validateBackendConfig,saveBackendConfig,clearBackendConfig,testBackendConnection,setAccessToken,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,respondInviteBackend,findWorkspaceBackend,myInvites,postNotification,myNotifications,postRating,postDeliverable,postAppealMessage,postChatMessageBackend,pullChatMessages,markChatReadBackend,subscribeChatMessages,syncWorkspaceRecords,ensureWalletProfile,updateWalletProfile,findProfileByWallet,uploadProfilePicture,adminCheck,adminFetchAll,adminUpdateRow,adminUpdateByWallet,adminAudit,adminSaveSetting,fetchPlatformSettings,recordPlatformFee,faucetStatus,pullRealtimeState,getUserPreferences,setUserPreference,pullAddressBook,saveAddressBookEntry,deleteAddressBookEntry,postSupportTicket,pullSupportTickets,pullTransactions,postTransactionRecord}from"./backend.js?v=71";
+import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,memberStatus,acceptedMembers,pendingInvites,declinedInvites,isAcceptedMember,createWalletInvite,respondToInvite,cancelWalletInvite,inviteNotificationsFor,inviteDeliveryStatus,markInviteBackendDelivered,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,SPACE_CREATION_MODES,spaceCreationMode,allocationSummary,validateSpaceTasks,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress,taskRecommendation,tasksForViewer,isSpaceCreator,canManageTasks,taskViewerRole,mergeBackendTasks,aggregateTasks,groupTasksByWorkspace,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary,isOwnerWallet,adminAccessState,adminMetricsFromLocal,adminFilterRows,platformFeeBreakdown,normalizeFeeSettings,DEFAULT_FEE_SETTINGS,inviteExpiresAt,isInviteExpired,renewInvite,canLeaveWorkspace,leaveWorkspace,canCancelTask,cancelDraftTask,splitMilestones,revisionState,budgetAllocation,receiptText,createSupportTicket,deadlineLabel,trustSummary,deletionRequestText,ASSET_ORDER,normalizeAsset,assetOf,feeRevenueByAsset,trustlineState,recommendedAsset,validateSend,validateSwap,swapQuoteMath,networkConfig,bottomNavItems,snapshotFormFields,formFieldKey,txRecordClientId,recoverLockedTask,KNOWN_LOCK_RECOVERIES}from"./logic.js?v=72";
+import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,disconnectWallet as kitDisconnect}from"./wallet.js?v=72";
+import{OWNER_WALLETS,PLATFORM_FEE_WALLET,ASSETS,DEFAULT_ASSET,USDC_TESTNET_ISSUER,CIRCLE_FAUCET_URL,NETWORK_CONFIGS,MAINNET_SEND_ENABLED}from"./config.js?v=72";
+import{backendConfigured,getBackendConfig,validateBackendConfig,saveBackendConfig,clearBackendConfig,testBackendConnection,setAccessToken,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,respondInviteBackend,findWorkspaceBackend,myInvites,postNotification,myNotifications,postRating,postDeliverable,postAppealMessage,postChatMessageBackend,pullChatMessages,markChatReadBackend,subscribeChatMessages,syncWorkspaceRecords,ensureWalletProfile,updateWalletProfile,findProfileByWallet,uploadProfilePicture,adminCheck,adminFetchAll,adminUpdateRow,adminUpdateByWallet,adminAudit,adminSaveSetting,fetchPlatformSettings,recordPlatformFee,faucetStatus,pullRealtimeState,getUserPreferences,setUserPreference,pullAddressBook,saveAddressBookEntry,deleteAddressBookEntry,postSupportTicket,pullSupportTickets,pullTransactions,postTransactionRecord}from"./backend.js?v=72";
 const $=id=>document.getElementById(id);
 const SDK=window.StellarSdk||null, NET=SDK?SDK.Networks.TESTNET:"Test SDF Network ; September 2015";
 const horizon=SDK?new SDK.Horizon.Server("https://horizon-testnet.stellar.org"):null;
@@ -28,7 +28,7 @@ let selectedWsId=localStorage.getItem("orbit_selected_ws")||null;
     workspaces.push({id:"ws_imported_v2",name:"Imported escrows (v2)",description:"Invoices created before the workspace model.",createdAt:Date.now(),members:[],tasks:old.map(i=>({id:i.id,title:i.title,freelancerName:"Freelancer",freelancer:i.freelancer,payer:i.employer,amount:i.amount,deadlineUnix:i.deadlineUnix,description:i.description||"",terms:"",balanceId:i.balanceId,lockTx:i.lockTx,settleTx:i.settleTx,closedAs:i.closedAs,createdAt:i.createdAt,mode:i.mode}))});
   }}catch(e){}})();
 const save=()=>{try{localStorage.setItem("orbit_workspaces_v3",JSON.stringify(workspaces));localStorage.setItem("orbit_txs_v3",JSON.stringify(txs));if(selectedWsId)localStorage.setItem("orbit_selected_ws",selectedWsId)}catch(e){} scheduleBackendSync()};
-// v71: localStorage is cache/session only. Shared data syncs to backend.
+// v72: localStorage is cache/session only. Shared data syncs to backend.
 let _syncTimer=null,_syncing=false;
 function scheduleBackendSync(){if(_syncTimer||typeof signedIn!=="function")return;_syncTimer=setTimeout(async()=>{_syncTimer=null;if(_syncing||!backendConfigured()||!signedIn())return;_syncing=true;try{for(const ws of workspaces){if(ws.demo||ws.id==="ws_demo")continue;try{const r=await syncWorkspaceRecords(ws,myAddr());if(r?.workspaceBackendId)ws.backendId=r.workspaceBackendId}catch(e){toast("Sync failed — will retry. "+(e.message||""),true)}}}finally{_syncing=false}},1200)}
 async function syncPreference(key,value){try{localStorage.setItem(key,typeof value==="string"?value:JSON.stringify(value))}catch(e){} if(backendConfigured()&&signedIn()){try{await setUserPreference(myAddr(),key,value)}catch(e){toast("Preference sync failed — will retry on reconnect",true)}}}
@@ -174,7 +174,10 @@ function friendlyError(e){
     return "Sync is temporarily unavailable. Please retry in a moment.";
   return m;
 }
-function recordTx(label,hash,amount,asset){txs.unshift({label,hash,amount,asset:asset||"XLM",at:Date.now()});txs=txs.slice(0,30);save();renderTxs();if(backendConfigured()&&signedIn())postTransactionRecord({client_id:hash,label,tx_hash:hash,amount:Number(amount)||null,asset_code:asset||"XLM",payer_wallet:myAddr()}).catch(()=>toast("Transaction record sync failed — will retry",true))}
+let txSyncQueue=[];try{txSyncQueue=JSON.parse(localStorage.getItem("orbit_tx_sync_queue_v72")||"[]")}catch(e){}
+function queueTxRecord(rec){if(!txSyncQueue.some(r=>r.client_id===rec.client_id))txSyncQueue.push(rec);try{localStorage.setItem("orbit_tx_sync_queue_v72",JSON.stringify(txSyncQueue))}catch(e){}}
+async function flushTxSyncQueue(){if(!backendConfigured()||!signedIn()||!txSyncQueue.length)return;const keep=[];for(const rec of txSyncQueue){try{await postTransactionRecord(rec)}catch(e){keep.push(rec)}}txSyncQueue=keep;try{localStorage.setItem("orbit_tx_sync_queue_v72",JSON.stringify(txSyncQueue))}catch(e){}if(keep.length)setTimeout(flushTxSyncQueue,15000)}
+function recordTx(label,hash,amount,asset,extra={}){txs.unshift({label,hash,amount,asset:asset||"XLM",at:Date.now()});txs=txs.slice(0,30);save();renderTxs();const rec={client_id:txRecordClientId(hash,label),label,tx_hash:hash,amount:Number(amount)||null,amount_xlm:(asset||"XLM")==="XLM"?Number(amount)||null:null,asset_code:asset||"XLM",payer_wallet:extra.payer||myAddr(),freelancer_wallet:extra.freelancer||null,workspace_id:extra.workspaceBackendId||null,task_id:extra.taskBackendId||null,kind:extra.kind||label};queueTxRecord(rec);flushTxSyncQueue().then(()=>{if(txSyncQueue.some(r=>r.client_id===rec.client_id))toast("Transaction confirmed on Stellar. Record sync will retry automatically.",true)})}
 
 /* ---------- v12: XLM/USD price (live, cached, labelled fallback) ---------- */
 let xlmUsd={price:FALLBACK_XLM_USD,at:0,source:"estimate"};
@@ -196,8 +199,7 @@ async function refreshXlmPrice(){
 }
 function renderPriceBits(){
   const note=$("priceNote");if(note)note.textContent=`1 XLM ~ ${formatUsd(xlmUsd.price)} USD (${priceEstimated()?"estimate — live price unavailable":xlmUsd.source}) · USD figures are equivalents only; escrows settle in testnet XLM.`;
-  renderOverview();renderWsList();
-  const ae=document.activeElement;if(!ae||!/INPUT|TEXTAREA|SELECT/.test(ae.tagName))renderDetail();
+  preserveFormState(()=>{renderOverview();renderWsList();renderDetail()});
 }
 
 /* ---------- v12: transaction progress (awaiting -> pending -> confirmed/failed) ---------- */
@@ -819,14 +821,26 @@ async function pullBackendInvitesForMe(){
 let realtimePollBusy=false,realtimePollTimer=null,lastNotificationIds=null;
 const memberNormStatus=s=>s==="active"?"accepted":s==="invited"?"pending":s==="removed"?"declined":s;
 function preserveFormState(fn){
-  const a=document.activeElement,id=a&&a.id,val=a&&("value" in a)?a.value:null,sel=a&&a.selectionStart,y=window.scrollY;
+  const fields=[...document.querySelectorAll("input,textarea,select")];
+  const snap=snapshotFormFields(fields);
+  const a=document.activeElement,activeId=a&&a.id,sel=a&&a.selectionStart,selEnd=a&&a.selectionEnd,y=window.scrollY;
   const log=$("chatLog"),chatTop=log?log.scrollTop:0,chatAtBottom=log?(log.scrollHeight-log.scrollTop-log.clientHeight<80):false;
   fn();
-  if(id&&val!==null){const n=$(id);if(n){n.value=val;n.focus();try{n.setSelectionRange(sel,sel)}catch(e){}}}
+  const now=[...document.querySelectorAll("input,textarea,select")];
+  now.forEach((el,i)=>{const saved=snap[formFieldKey(el,i)];if(!saved||el.type==="file"||el.type==="password")return;
+    if(el.type==="checkbox"||el.type==="radio")el.checked=!!saved.checked;
+    else if(saved.value!==undefined&&el.value!==saved.value)el.value=saved.value;});
+  // refresh derived previews (task asset/amount, allocation, wallet) without rerender loops
+  ["tAmount","wsBudget","walletSendAmount","walletSwapAmount"].forEach(id=>{const el=$(id);if(el)el.dispatchEvent(new Event("input",{bubbles:true}))});
+  document.querySelectorAll(".alloc-amount,.alloc-title").forEach(el=>el.dispatchEvent(new Event("input",{bubbles:true})));
+  if(activeId){const n=$(activeId);if(n){n.focus();try{n.setSelectionRange(sel,selEnd)}catch(e){}}}
   window.scrollTo(0,y);
   const nl=$("chatLog");if(nl)nl.scrollTop=chatAtBottom?nl.scrollHeight:chatTop;
 }
+function renderPreserving(){preserveFormState(()=>render())}
+function recoverKnownLocks(){let changed=false;for(const ws of workspaces)for(const task of ws.tasks||[]){if(task.balanceId||task.closedAs)continue;for(const proof of KNOWN_LOCK_RECOVERIES){const r=recoverLockedTask(task,proof);if(r.ok){Object.assign(task,r.task);changed=true;break}}}if(changed){save();scheduleBackendSync()}return changed}
 async function realtimePoll(){
+  recoverKnownLocks();flushTxSyncQueue();
   if(realtimePollBusy||!backendConfigured()||!signedIn()||mode!=="wallet")return;
   realtimePollBusy=true;
   try{
@@ -858,9 +872,9 @@ async function realtimePoll(){
     for(const r of state.tasks||[]){
       const ws=byBackend.get(String(r.workspace_id));if(!ws)continue;
       let t=(ws.tasks||[]).find(x=>x.backendId===r.id||x.id===r.client_id);
-      if(!t){t={id:r.client_id||uid("task"),backendId:r.id,title:r.title,asset:normalizeAsset(r.asset_code||ws.asset,"XLM"),freelancer:r.freelancer_wallet,freelancerName:r.freelancer_name||"Freelancer",payer:r.payer_wallet,amount:String(r.amount??r.amount_xlm??0),deadlineUnix:Number(r.deadline_unix||0),description:r.description||"",terms:r.terms||""};ws.tasks=[...(ws.tasks||[]),t];changed=true;toasts.push("New task in "+ws.name+": "+t.title)}
+      if(!t){t={id:r.client_id||uid("task"),backendId:r.id,title:r.title,asset:normalizeAsset(r.asset_code||ws.asset,"XLM"),freelancer:r.freelancer_wallet,freelancerName:r.freelancer_name||"Freelancer",payer:r.payer_wallet,amount:String(r.amount??r.amount_xlm??0),deadlineUnix:Number(r.deadline_unix||0),description:r.description||"",terms:r.terms||"",balanceId:r.balance_id||r.claimable_balance_id||undefined,lockTx:r.lock_tx||undefined,settleTx:r.settle_tx||undefined,backendStatus:r.status,closedAs:["claimed","reclaimed","cancelled","refunded"].includes(r.status)?r.status:undefined};ws.tasks=[...(ws.tasks||[]),t];changed=true;toasts.push("New task in "+ws.name+": "+t.title)}
       else{
-        const patch={title:r.title,amount:String(r.amount??r.amount_xlm??t.amount),asset:normalizeAsset(r.asset_code||t.asset,"XLM"),deliverableStatus:r.deliverable_status||t.deliverableStatus};
+        const patch={title:r.title,amount:String(r.amount??r.amount_xlm??t.amount),asset:normalizeAsset(r.asset_code||t.asset,"XLM"),deliverableStatus:r.deliverable_status||t.deliverableStatus,balanceId:r.balance_id||r.claimable_balance_id||t.balanceId,lockTx:r.lock_tx||t.lockTx,settleTx:r.settle_tx||t.settleTx,backendStatus:r.status||t.backendStatus,closedAs:["claimed","reclaimed","cancelled","refunded"].includes(r.status)?r.status:t.closedAs};
         for(const[k,v]of Object.entries(patch))if(v!==undefined&&t[k]!==v){t[k]=v;changed=true}
       }
     }
@@ -918,7 +932,7 @@ async function autoBackendSync(reason){
       }
     }
     const pulled=await pullBackendInvitesForMe().catch(()=>0);
-    save();render();maybeShowInvitePopup();
+    save();renderPreserving();maybeShowInvitePopup();
     if(delivered)toast(delivered+" invite(s) sent — pending Agree.");
     else if(pulled)toast("Invite received — Agree or Cancel in the popup / Notifications.");
   }catch(e){
@@ -1025,7 +1039,7 @@ function importEscrow(ws){
 async function lockTask(ws,task,btn){
   if(!canManageWsTasks(ws)&&myAddr()!==task.payer)return toast("Only the space creator/payer can lock this task escrow.",true);
   if(!mode)return toast("Connect a wallet or start Demo Mode to lock funds.",true);
-  if(task.balanceId)return toast("Already locked — double-lock prevented. Balance ID is on the task card.",true);
+  if(task.balanceId||task.lockTx||["locked","reclaimable"].includes(task.backendStatus))return toast("Already locked — double-lock prevented. Balance ID is on the task card.",true);
   const taskMember=(ws.members||[]).find(m=>m.address===task.freelancer);
   if(taskMember&&memberStatus(taskMember)==="pending")return toast("Freelancer invite is still pending — they must Agree to join "+ws.name+" in Notifications before you lock this escrow.",true);
   if(taskMember&&memberStatus(taskMember)==="declined")return toast("That freelancer declined the invite to "+ws.name+". Invite another wallet address in Members.",true);
@@ -1048,8 +1062,10 @@ async function lockTask(ws,task,btn){
     const result=await signAndSubmit(tx,payer,"Locking task escrow");
     task.payer=payer;task.balanceId=balanceIdFrom(result);task.lockTx=result.hash;
     task.asset=asset;task.lockFee=recip?fb.lockFee:0;task.releaseFee=fb.releaseFee;task.totalFee=fb.totalFee;task.fee=task.lockFee;task.lockFeePercent=fb.lockFeePercent;task.releaseFeePercent=fb.releaseFeePercent;task.feeRecipient=recip||fb.feeWallet;save();recordPlatformFee({workspace_id:ws.id,task_id:task.id,kind:"lock",amount:fb.lockFee,amount_xlm:asset==="XLM"?fb.lockFee:null,asset_code:asset,asset_issuer:assetIssuer(asset),percent:fb.lockFeePercent,fee_wallet:recip||fb.feeWallet,tx_hash:result.hash,payer_wallet:payer}).catch(()=>{});
-    recordTx("Locked · "+ws.name+" · "+task.title,result.hash,fb.amount,asset);
-    if(recip&&fb.lockFee>0)recordTx("Platform lock fee · "+task.title,result.hash,fb.lockFee,asset);
+    task.backendStatus="locked";task.lockedAt=Date.now();save();
+    try{await syncTasksToBackend(ws)}catch(e){toast("Escrow locked on Stellar. Task sync will retry automatically — do not lock again.",true)}
+    recordTx("Locked · "+ws.name+" · "+task.title,result.hash,fb.amount,asset,{payer,freelancer:task.freelancer,workspaceBackendId:ws.backendId,taskBackendId:task.backendId,kind:"lock"});
+    if(recip&&fb.lockFee>0)recordTx("Platform lock fee · "+task.title,result.hash,fb.lockFee,asset,{payer,freelancer:recip,workspaceBackendId:ws.backendId,taskBackendId:task.backendId,kind:"lock-fee"});
     toast("Task escrow locked "+task.freelancerName+" can verify on-chain and claim before the deadline.");
   }catch(e){toast(isUserRejection(e)?"Cancelled in wallet — nothing was locked, no funds moved.":friendlyError(e),!isUserRejection(e))}finally{done();render()}
 }
@@ -1074,8 +1090,8 @@ async function settle(ws,task,kind,btn){
     const result=await signAndSubmit(tx,signer,isClaim?"Claiming payment":"Reclaiming funds");
     task.closedAs=isClaim?"claimed":"reclaimed";task.settleTx=result.hash;
     if(isClaim){task.releaseFeePaid=recip?fb.releaseFee:0;task.netReceived=fb.freelancerReceives;recordPlatformFee({workspace_id:ws.id,task_id:task.id,kind:"release",amount:fb.releaseFee,amount_xlm:asset==="XLM"?fb.releaseFee:null,asset_code:asset,asset_issuer:assetIssuer(asset),percent:fb.releaseFeePercent,fee_wallet:recip||fb.feeWallet,tx_hash:result.hash,payer_wallet:signer}).catch(()=>{})}
-    save();
-    recordTx((isClaim?"Claimed · ":"Reclaimed · ")+ws.name+" · "+task.title,result.hash,isClaim?fb.freelancerReceives:task.amount,asset);
+    task.backendStatus=task.closedAs;save();try{await syncTasksToBackend(ws)}catch(e){}
+    recordTx((isClaim?"Claimed · ":"Reclaimed · ")+ws.name+" · "+task.title,result.hash,isClaim?fb.freelancerReceives:task.amount,asset,{payer:task.payer,freelancer:task.freelancer,workspaceBackendId:ws.backendId,taskBackendId:task.backendId,kind:task.closedAs});
     if(isClaim&&recip&&fb.releaseFee>0)recordTx("Platform release fee · "+task.title,result.hash,fb.releaseFee,asset);
     toast(isClaim?"Payment claimed":"Funds reclaimed");
   }catch(e){
@@ -1712,11 +1728,11 @@ function ensureChatRealtime(ws){
   pullChatMessages(ws.backendId).then(rows=>{let changed=false;
     for(const r of rows||[]){if(!(ws.chat||[]).some(m=>m.id===r.client_id)){
       ws.chat=[...(ws.chat||[]),{id:r.client_id||r.id,text:r.body,by:r.sender_wallet,name:r.sender_name,kind:r.kind,taskId:null,taskTitle:r.task_title,at:new Date(r.created_at).getTime()}];changed=true}}
-    if(changed){save();if(location.hash.includes("chat"))renderDetail()}}).catch(()=>{});
+    if(changed){save();if(location.hash.includes("chat"))preserveFormState(()=>renderDetail())}}).catch(()=>{});
   chatUnsub=subscribeChatMessages(ws.backendId,rec=>{
     if((ws.chat||[]).some(m=>m.id===rec.client_id))return;
     ws.chat=[...(ws.chat||[]),{id:rec.client_id||rec.id,text:rec.body,by:rec.sender_wallet,name:rec.sender_name,kind:rec.kind,taskId:null,taskTitle:rec.task_title,at:new Date(rec.created_at).getTime()}];
-    save();if(location.hash.includes("chat"))renderDetail();else updateChatBadges(ws);});
+    save();if(location.hash.includes("chat"))preserveFormState(()=>renderDetail());else updateChatBadges(ws);});
 }
 function bindChat(ws){
   ensureChatRealtime(ws);
@@ -2309,9 +2325,9 @@ function initAnimations(){if(window.__orbitAnimV16)return; /* v16 inline engine 
   // Hero counters even if hero already in view on load.
   const hero=document.querySelector(".hero");if(hero)runCounters(hero);
 }
-save();render();applyRoute();initAnimations();
+recoverKnownLocks();save();render();applyRoute();initAnimations();setTimeout(flushTxSyncQueue,2000);
 window.__orbitWired=true; /* v20: inline fallback hands over to the app */
-setInterval(()=>{const a=document.activeElement;if(a&&["INPUT","TEXTAREA","SELECT"].includes(a.tagName))return;if(workspaces.length){renderWsList();renderDetail()}},30000);
+setInterval(()=>{if(workspaces.length)preserveFormState(()=>{renderWsList();renderDetail()})},30000);
 
 /* ---------- v12 init ---------- */
 try{$("txClose").onclick=()=>$("txModal").classList.add("hidden")}catch(e){}

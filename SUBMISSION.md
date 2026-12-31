@@ -325,6 +325,10 @@ Invite/member/task/chat/notification status refreshes automatically every 5 seco
 - v70: creator-only task add/edit/lock, member task visibility, immediate task sync + realtime merge.
 
 
-## v71 backend-only audit
+## v72 backend-only audit
 
-All shared/user data (profiles, spaces, members, invites, tasks, deliverables, chat, appeals, notifications, transactions, address book, support tickets, fee/platform settings, preferences incl. dismissed writeups/network/balance-hide) syncs to Supabase backend and pulls on connect/realtime. localStorage is cache/session/device only (wallet session public address, selected space, price cache, device id, backend config). Run `supabase-migration-v71-backend-only.sql`.
+All shared/user data (profiles, spaces, members, invites, tasks, deliverables, chat, appeals, notifications, transactions, address book, support tickets, fee/platform settings, preferences incl. dismissed writeups/network/balance-hide) syncs to Supabase backend and pulls on connect/realtime. localStorage is cache/session/device only (wallet session public address, selected space, price cache, device id, backend config). Run `supabase-migration-v72-backend-only.sql`.
+
+
+## v72 form persistence + locked sync
+All form fields (including task asset/amount) survive polling rerenders. Locked task balance ID/tx/fees sync to backend tasks+escrows and reconcile on reload; transaction records use unique client ids with automatic retry queue. Task 1 1 XLM lock recovered from Horizon proof. Run supabase-migration-v72-locked-sync.sql.
