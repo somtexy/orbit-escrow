@@ -1,9 +1,9 @@
-// OrbitEscrow v63 backend client (Supabase REST/Auth, no SDK dependency).
+// OrbitEscrow v64 backend client (Supabase REST/Auth, no SDK dependency).
 // v44: Backend Mode by default — config.js ships the live orbitescrow
 // Supabase URL + anon public key for every phone. The in-app Backend
 // Owner Admin System connection setup can override it in one browser. Normal users never see setup fields.
 // NEVER save a service_role / secret key in the browser.
-import { SUPABASE_URL as DEFAULT_SUPABASE_URL, SUPABASE_ANON_KEY as DEFAULT_SUPABASE_ANON_KEY } from "./config.js?v=63";
+import { SUPABASE_URL as DEFAULT_SUPABASE_URL, SUPABASE_ANON_KEY as DEFAULT_SUPABASE_ANON_KEY } from "./config.js?v=64";
 
 export const BACKEND_CONFIG_KEY = "orbit_backend_config_v43";
 function readSavedBackendConfig(){
@@ -149,16 +149,30 @@ export const isOnConflictError = e =>
   !!e && (e.code === "42P10" || /no unique or exclusion constraint matching the ON CONFLICT/i.test(e.message || ""));
 export const isDuplicateError = e =>
   !!e && (e.code === "23505" || /duplicate key value violates unique constraint/i.test(e.message || ""));
+export const isNotNullIdError = e =>
+  !!e && (e.code === "23502" || /null value in column "id" of relation/i.test(e.message || ""));
+export const newRowId = () => globalThis.crypto?.randomUUID
+  ? globalThis.crypto.randomUUID()
+  : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
+      const r = Math.random() * 16 | 0;
+      return (c === "x" ? r : (r & 0x3 | 0x8)).toString(16);
+    });
+const withoutNullId = body => {
+  const out = { ...body };
+  if (out.id === null || out.id === undefined || out.id === "") delete out.id;
+  return out;
+};
 const eqQuery = (cols, body) => cols.filter(c => body[c] !== null && body[c] !== undefined)
   .map(c => c + "=eq." + encodeURIComponent(body[c])).join("&");
-export async function upsertRow(table, cols, body, { returnRep = true } = {}) {
+export async function upsertRow(table, cols, rawBody, { returnRep = true } = {}) {
+  const body = withoutNullId(rawBody || {});
   const prefer = "resolution=merge-duplicates" + (returnRep ? ",return=representation" : "");
   try {
     const rows = await rest(table + "?on_conflict=" + cols.join(","),
       { method: "POST", prefer, body });
     return returnRep ? (rows && rows[0]) : rows;
   } catch (e) {
-    if (!isOnConflictError(e) && !isDuplicateError(e)) throw e;
+    if (!isOnConflictError(e) && !isDuplicateError(e) && !isNotNullIdError(e)) throw e;
   }
   const q = eqQuery(cols, body);
   const find = async () => q
@@ -167,16 +181,25 @@ export async function upsertRow(table, cols, body, { returnRep = true } = {}) {
   if (existing) {
     const patchQ = existing.id ? table + "?id=eq." + encodeURIComponent(existing.id)
       : table + "?" + q;
+    const patchBody = { ...body }; delete patchBody.id; // never move a PK
     const rows = await rest(patchQ, { method: "PATCH",
-      prefer: returnRep ? "return=representation" : undefined, body })
+      prefer: returnRep ? "return=representation" : undefined, body: patchBody })
       .catch(() => null);
     return returnRep ? ((rows && rows[0]) || existing) : rows;
   }
+  const insert = async payload => rest(table, { method: "POST",
+    prefer: returnRep ? "return=representation" : undefined, body: payload });
   try {
-    const rows = await rest(table, { method: "POST",
-      prefer: returnRep ? "return=representation" : undefined, body });
+    const rows = await insert(body);
     return returnRep ? (rows && rows[0]) : rows;
   } catch (e) {
+    if (isNotNullIdError(e) && !body.id) {
+      // Live tables created before the canonical schema may have
+      // id uuid/text NOT NULL with NO default (workspaces, Chinonso
+      // 2026-12-31). Supply a UUID; valid for uuid and text ids.
+      const rows = await insert({ ...body, id: newRowId() });
+      return returnRep ? (rows && rows[0]) : rows;
+    }
     if (!isDuplicateError(e)) throw e;
     existing = await find();           // raced duplicate: return it
     if (existing) return existing;
@@ -230,19 +253,69 @@ export const findProfileByUsername = username =>
 export const findProfileByWallet = wallet =>
   rest("profiles?select=*&wallet_address=eq." + encodeURIComponent(wallet) + "&limit=1")
     .then(rows => rows && rows[0] || null);
-export const claimUsername = (username, walletAddress, displayName) =>
-  rest("profiles", { method: "POST", prefer: "return=representation",
-    body: { username: username.toLowerCase(), wallet_address: walletAddress, display_name: displayName || null } })
-    .then(rows => rows && rows[0]);
+export async function claimUsername(username, walletAddress, displayName) {
+  const body = { username: username.toLowerCase(), wallet_address: walletAddress,
+    display_name: displayName || null };
+  try {
+    const rows = await rest("profiles", { method: "POST", prefer: "return=representation", body });
+    return rows && rows[0];
+  } catch (e) {
+    if (!isNotNullIdError(e)) throw e;
+    const rows = await rest("profiles", { method: "POST", prefer: "return=representation",
+      body: { ...body, id: newRowId() } });
+    return rows && rows[0];
+  }
+}
 
-// Workspace sync: upsert by client_id so local + backend ids reconcile.
-export const pushWorkspace = (ws, ownerWallet) =>
-  upsertRow("workspaces", ["client_id"],
-    { client_id: ws.id, name: ws.name, description: ws.description || "",
-      owner_wallet: ownerWallet, archived: !!ws.archived,
-      close_proposal: ws.closeProposal || null,
-      cs_close_decision: ws.csCloseDecision || null,
-      updated_at: new Date().toISOString() });
+// Workspace sync: lookup first (backendId -> client_id -> name+owner),
+// patch existing without touching its PK, insert new with a generated
+// UUID id so a live table with no id default cannot fail invite sync.
+export async function findWorkspaceBackend(ws, ownerWallet) {
+  const tries = [];
+  if (ws?.backendId) tries.push("workspaces?select=*&id=eq." + encodeURIComponent(ws.backendId) + "&limit=1");
+  if (ws?.id) tries.push("workspaces?select=*&client_id=eq." + encodeURIComponent(ws.id) + "&limit=1");
+  if (ws?.name && ownerWallet) tries.push("workspaces?select=*&name=eq."
+    + encodeURIComponent(ws.name) + "&owner_wallet=eq." + encodeURIComponent(ownerWallet)
+    + "&order=created_at.desc&limit=1");
+  for (const q of tries) {
+    const rows = await rest(q).catch(() => []);
+    if (rows && rows[0]?.id) return rows[0];
+  }
+  return null;
+}
+export async function pushWorkspace(ws, ownerWallet) {
+  const fields = { client_id: ws.id || null, name: ws.name,
+    description: ws.description || "", owner_wallet: ownerWallet,
+    archived: !!ws.archived, close_proposal: ws.closeProposal || null,
+    cs_close_decision: ws.csCloseDecision || null,
+    updated_at: new Date().toISOString() };
+  const existing = await findWorkspaceBackend(ws, ownerWallet).catch(() => null);
+  if (existing?.id) {
+    const rows = await rest("workspaces?id=eq." + encodeURIComponent(existing.id),
+      { method: "PATCH", prefer: "return=representation", body: fields }).catch(() => null);
+    return (rows && rows[0]) || existing;
+  }
+  try {
+    const rows = await rest("workspaces", { method: "POST",
+      prefer: "return=representation", body: { ...fields, id: newRowId() } });
+    if (rows && rows[0]?.id) return rows[0];
+  } catch (e) {
+    if (isDuplicateError(e)) {
+      const raced = await findWorkspaceBackend(ws, ownerWallet).catch(() => null);
+      if (raced?.id) return raced;
+    }
+    // id column may be another generated type: retry letting DB default.
+    if (!isNotNullIdError(e)) {
+      const rows = await rest("workspaces", { method: "POST",
+        prefer: "return=representation", body: fields }).catch(() => null);
+      if (rows && rows[0]?.id) return rows[0];
+    }
+    throw e;
+  }
+  const found = await findWorkspaceBackend(ws, ownerWallet).catch(() => null);
+  if (found?.id) return found;
+  throw new Error("Workspace sync failed.");
+}
 export const pullWorkspaces = () =>
   rest("workspaces?select=*,workspace_members(*),tasks(*,escrows(*),deliverables(*)),chat_messages(*)&order=created_at.desc");
 
@@ -259,7 +332,8 @@ export async function createInvite(invite) {
       + "&status=eq.pending&order=created_at.desc&limit=1").catch(() => []);
     if (rows && rows[0]) return rows[0];
   }
-  return upsertRow("invites", ["client_id"], invite);
+  return upsertRow("invites", ["client_id"],
+    { ...invite, client_id: invite.client_id || newRowId() });
 }
 export const myInvites = wallet =>
   rest("invites?select=*&invitee_wallet=eq." + encodeURIComponent(wallet)
@@ -281,9 +355,18 @@ export async function respondInviteBackend({ clientId, backendId, workspaceBacke
       { method: "PATCH", body: { status: memberStatus } }); } catch (e) {}
   }
 }
-export const postNotification = n =>
-  rest("notifications", { method: "POST", prefer: "return=representation", body: n })
-    .then(rows => rows && rows[0]);
+export async function postNotification(n) {
+  try {
+    const rows = await rest("notifications", { method: "POST",
+      prefer: "return=representation", body: withoutNullId(n) });
+    return rows && rows[0];
+  } catch (e) {
+    if (!isNotNullIdError(e)) throw e;
+    const rows = await rest("notifications", { method: "POST",
+      prefer: "return=representation", body: { ...withoutNullId(n), id: newRowId() } });
+    return rows && rows[0];
+  }
+}
 export const myNotifications = wallet =>
   rest("notifications?select=*&wallet_address=eq." + encodeURIComponent(wallet) + "&order=created_at.desc&limit=30");
 export const markNotificationRead = id =>
@@ -372,7 +455,8 @@ export async function syncWorkspaceRecords(ws, ownerWallet) {
   const taskBackendIds = {};
   for (const t of ws.tasks || []) {
     if (!t.freelancer || !t.payer) continue;
-    const taskRow = await upsertRow("tasks", ["client_id"],
+    let taskRow;
+    try { taskRow = await upsertRow("tasks", ["client_id"],
       { client_id: t.id, workspace_id: wid, title: t.title,
         description: t.description || "", terms: t.terms || "",
         payer_wallet: t.payer, freelancer_wallet: t.freelancer,
@@ -381,6 +465,7 @@ export async function syncWorkspaceRecords(ws, ownerWallet) {
         status: t.closedAs || (t.balanceId ? "locked" : "draft"),
         deliverable_status: t.deliverableStatus || null,
         is_example: !!t.templateDraft, template_name: t.templateName || null });
+    } catch (e) { continue; } // one task row must not block invites
     const tid = taskRow && taskRow.id; if (!tid) continue;
     taskBackendIds[t.id] = tid; t.backendId = tid;
     for (const d of t.deliverables || []) {

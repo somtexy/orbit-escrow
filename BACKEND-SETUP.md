@@ -224,3 +224,7 @@ Wallet matches OrbitEscrow violet/teal/dark-navy platform colours with compact p
 ## v63 invite sync fix
 
 Invite/Add member no longer fails with raw ON CONFLICT database wording. Backend upserts fall back to select/update/insert when the live database has partial unique indexes, duplicate pending invites return the existing invite, and users see plain retry wording. Optional migration `supabase-migration-v63-invite-on-conflict.sql` adds non-partial unique indexes. Wallet v62 design, Circle/Friendbot faucets, fees to admin wallet unchanged.
+
+## v64 invite workspace-id fix
+
+Invite/Add member no longer fails when the live `workspaces` table has an `id` column with no database default. Workspace sync looks up the existing space by backend id, client id, then name + owner wallet, patches it without changing its primary key, and inserts new spaces with a generated UUID. Full workspace re-sync failure no longer blocks invite delivery, duplicate pending invites stay graceful, member/notification/profile inserts retry with a generated id when needed, and users never see raw database wording. Migration `supabase-migration-v64-workspace-id-default.sql` sets generated id defaults matching each table's id type.
