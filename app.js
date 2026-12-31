@@ -1,7 +1,7 @@
-import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,memberStatus,acceptedMembers,pendingInvites,declinedInvites,isAcceptedMember,createWalletInvite,respondToInvite,cancelWalletInvite,inviteNotificationsFor,inviteDeliveryStatus,markInviteBackendDelivered,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,SPACE_CREATION_MODES,spaceCreationMode,allocationSummary,validateSpaceTasks,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress,taskRecommendation,tasksForViewer,isSpaceCreator,canManageTasks,taskViewerRole,mergeBackendTasks,taskIdentityMatch,repairDuplicateTaskLocks,aggregateTasks,groupTasksByWorkspace,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary,isOwnerWallet,adminAccessState,adminMetricsFromLocal,adminFilterRows,platformFeeBreakdown,normalizeFeeSettings,DEFAULT_FEE_SETTINGS,inviteExpiresAt,isInviteExpired,renewInvite,canLeaveWorkspace,leaveWorkspace,canCancelTask,cancelDraftTask,splitMilestones,revisionState,budgetAllocation,receiptText,createSupportTicket,deadlineLabel,trustSummary,deletionRequestText,ASSET_ORDER,normalizeAsset,assetOf,feeRevenueByAsset,trustlineState,recommendedAsset,validateSend,validateSwap,swapQuoteMath,networkConfig,bottomNavItems,snapshotFormFields,formFieldKey,txRecordClientId,recoverLockedTask,KNOWN_LOCK_RECOVERIES}from"./logic.js?v=74";
-import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,disconnectWallet as kitDisconnect}from"./wallet.js?v=74";
-import{OWNER_WALLETS,PLATFORM_FEE_WALLET,ASSETS,DEFAULT_ASSET,USDC_TESTNET_ISSUER,CIRCLE_FAUCET_URL,NETWORK_CONFIGS,MAINNET_SEND_ENABLED}from"./config.js?v=74";
-import{backendConfigured,getBackendConfig,validateBackendConfig,saveBackendConfig,clearBackendConfig,testBackendConnection,setAccessToken,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,respondInviteBackend,findWorkspaceBackend,myInvites,postNotification,myNotifications,postRating,postDeliverable,postAppealMessage,postChatMessageBackend,pullChatMessages,markChatReadBackend,subscribeChatMessages,syncWorkspaceRecords,ensureWalletProfile,updateWalletProfile,findProfileByWallet,uploadProfilePicture,adminCheck,adminFetchAll,adminUpdateRow,adminUpdateByWallet,adminAudit,adminSaveSetting,fetchPlatformSettings,recordPlatformFee,faucetStatus,pullRealtimeState,getUserPreferences,setUserPreference,pullAddressBook,saveAddressBookEntry,deleteAddressBookEntry,postSupportTicket,pullSupportTickets,pullTransactions,postTransactionRecord}from"./backend.js?v=74";
+import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,memberStatus,acceptedMembers,pendingInvites,declinedInvites,isAcceptedMember,createWalletInvite,respondToInvite,cancelWalletInvite,inviteNotificationsFor,inviteDeliveryStatus,markInviteBackendDelivered,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,SPACE_CREATION_MODES,spaceCreationMode,allocationSummary,validateSpaceTasks,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress,taskRecommendation,tasksForViewer,isSpaceCreator,canManageTasks,taskViewerRole,mergeBackendTasks,taskIdentityMatch,repairDuplicateTaskLocks,aggregateTasks,groupTasksByWorkspace,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary,isOwnerWallet,adminAccessState,adminMetricsFromLocal,adminFilterRows,platformFeeBreakdown,normalizeFeeSettings,DEFAULT_FEE_SETTINGS,inviteExpiresAt,isInviteExpired,renewInvite,canLeaveWorkspace,leaveWorkspace,canCancelTask,cancelDraftTask,splitMilestones,revisionState,budgetAllocation,receiptText,createSupportTicket,deadlineLabel,trustSummary,deletionRequestText,ASSET_ORDER,normalizeAsset,assetOf,feeRevenueByAsset,trustlineState,recommendedAsset,validateSend,validateSwap,swapQuoteMath,networkConfig,bottomNavItems,snapshotFormFields,formFieldKey,txRecordClientId,recoverLockedTask,KNOWN_LOCK_RECOVERIES,taskActionMatrix}from"./logic.js?v=75";
+import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,disconnectWallet as kitDisconnect}from"./wallet.js?v=75";
+import{OWNER_WALLETS,PLATFORM_FEE_WALLET,ASSETS,DEFAULT_ASSET,USDC_TESTNET_ISSUER,CIRCLE_FAUCET_URL,NETWORK_CONFIGS,MAINNET_SEND_ENABLED}from"./config.js?v=75";
+import{backendConfigured,getBackendConfig,validateBackendConfig,saveBackendConfig,clearBackendConfig,testBackendConnection,setAccessToken,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,respondInviteBackend,findWorkspaceBackend,myInvites,postNotification,myNotifications,postRating,postDeliverable,postAppealMessage,postChatMessageBackend,pullChatMessages,markChatReadBackend,subscribeChatMessages,syncWorkspaceRecords,ensureWalletProfile,updateWalletProfile,findProfileByWallet,uploadProfilePicture,adminCheck,adminFetchAll,adminUpdateRow,adminUpdateByWallet,adminAudit,adminSaveSetting,fetchPlatformSettings,recordPlatformFee,faucetStatus,pullRealtimeState,getUserPreferences,setUserPreference,pullAddressBook,saveAddressBookEntry,deleteAddressBookEntry,postSupportTicket,pullSupportTickets,pullTransactions,postTransactionRecord}from"./backend.js?v=75";
 const $=id=>document.getElementById(id);
 const SDK=window.StellarSdk||null, NET=SDK?SDK.Networks.TESTNET:"Test SDF Network ; September 2015";
 const horizon=SDK?new SDK.Horizon.Server("https://horizon-testnet.stellar.org"):null;
@@ -1067,10 +1067,13 @@ async function lockTask(ws,task,btn){
     try{await syncTasksToBackend(ws)}catch(e){toast("Escrow locked on Stellar. Task sync will retry automatically — do not lock again.",true)}
     recordTx("Locked · "+ws.name+" · "+task.title,result.hash,fb.amount,asset,{payer,freelancer:task.freelancer,workspaceBackendId:ws.backendId,taskBackendId:task.backendId,kind:"lock"});
     if(recip&&fb.lockFee>0)recordTx("Platform lock fee · "+task.title,result.hash,fb.lockFee,asset,{payer,freelancer:recip,workspaceBackendId:ws.backendId,taskBackendId:task.backendId,kind:"lock-fee"});
-    toast("Task escrow locked "+task.freelancerName+" can verify on-chain and claim before the deadline.");
+    toast("Task escrow locked "+task.freelancerName+" can now submit work.");
   }catch(e){toast(isUserRejection(e)?"Cancelled in wallet — nothing was locked, no funds moved.":friendlyError(e),!isUserRejection(e))}finally{done();render()}
 }
 async function settle(ws,task,kind,btn){
+  const mx=taskActionMatrix(ws,task,myAddr(),nowUnix(),{owners:OWNER_WALLETS,demo:mode==="demo"});
+  if(kind==="claim"&&!mx.primary.includes("claim-payment"))return toast("Claim opens after payer confirms the submitted work.",true);
+  if(kind!=="claim"&&!mx.primary.includes("reclaim")&&!mx.help.includes("reclaim"))return toast("Reclaim opens for the payer after the deadline.",true);
   if(task.closedAs)return toast("Already settled ("+task.closedAs+") — double claim/reclaim prevented.",true);
   if(!task.balanceId)return toast("Not locked yet — nothing to settle.",true);
   const isClaim=kind==="claim";
@@ -1104,11 +1107,15 @@ async function settle(ws,task,kind,btn){
 
 /* ---------- v4 scenarios: refund release, dispute, delete/archive ---------- */
 function requestRefund(ws,task){
+  const mx=taskActionMatrix(ws,task,myAddr(),nowUnix(),{owners:OWNER_WALLETS,demo:mode==="demo"});
+  if(!mx.help.includes("request-refund"))return toast("Refund help opens after submission, delay or deadline.",true);
   task.refundRequested=true;save();render();
   toast("Refund requested. Honest rule: payer cannot cancel a locked escrow before the deadline. "+task.freelancerName+" can press 'Release back to payer', or you reclaim after the deadline.");
 }
 async function releaseBack(ws,task,btn){
-  // Freelancer claims, then pays the payer back. Two signed steps, never
+  const mx=taskActionMatrix(ws,task,myAddr(),nowUnix(),{owners:OWNER_WALLETS,demo:mode==="demo"});
+  if(!mx.help.includes("release-back")&&!mx.primary.includes("retry-refund"))return toast("Release back opens only if payer requested a refund.",true);
+  // Freelancer claim step, then pays the payer back. Two signed steps, never
   // platform custody. If step 2 fails, refundOwed keeps a retry button.
   if(mode==="wallet"&&walletAddr!==task.freelancer)return toast("Release must be signed by the freelancer "+shortAddr(task.freelancer)+". Connect that wallet.",true);
   if(!mode)return toast("Connect a wallet or start Demo Mode first.",true);
@@ -1131,8 +1138,10 @@ async function releaseBack(ws,task,btn){
   finally{done();render()}
 }
 function toggleDispute(ws,task){
+  const mx=taskActionMatrix(ws,task,myAddr(),nowUnix(),{owners:OWNER_WALLETS,demo:mode==="demo"});
+  if(!mx.help.includes("dispute")&&!mx.help.includes("clear-dispute"))return toast("Dispute help opens after submission, delay or deadline.",true);
   task.disputed=!task.disputed;save();render();
-  toast(task.disputed?"Marked disputed. If parties cannot agree, press 'Appeal to Support' on this task — CS chats with both parties. Funds still follow the deadline rule until parties execute a resolution.":"Dispute flag cleared.");
+  toast(task.disputed?"Marked disputed. More / Help has settlement and appeal.":"Dispute flag cleared.");
 }
 async function deleteWorkspace(ws){
   const chk=canDeleteWorkspace(ws,nowUnix());
@@ -1335,6 +1344,7 @@ function settlementSection(ws,task,now){
 let appealDraftTaskId=null;
 function appealButtonLabel(ws,task){const a=task?appealForTask(ws,task.id):null;return a?icon('scale')+" Appeal open ("+appealStatusLabel(a.status)+")":icon('scale')+" Appeal to Support"}
 function openAppealForm(ws,task){
+  if(task){const mx=taskActionMatrix(ws,task,myAddr(),nowUnix(),{owners:OWNER_WALLETS,demo:mode==="demo"});if(!mx.help.includes("appeal"))return toast("Appeal opens in More / Help after submission, delay or deadline.",true)}
   appealDraftTaskId=task?task.id:null;render();
   location.hash="#app/appeals";
   const sel=$("apTask");if(sel)sel.value=task?task.id:"";
@@ -1627,6 +1637,38 @@ function renderWsList(){
     </button>`}).join("");
   el.querySelectorAll("[data-ws]").forEach(b=>b.onclick=()=>{selectedWsId=b.dataset.ws;save();location.hash=routeHash("app",selectedWsId);render()});
 }
+
+function taskActionButtons(ws,task,now){
+  const mx=taskActionMatrix(ws,task,myAddr(),now,{owners:OWNER_WALLETS,demo:mode==="demo"});
+  const btn={
+    "submit-work":`<button class="btn primary small" data-deliverable="${task.id}">${icon('package')} Submit work</button>`,
+    "confirm-release":`<button class="btn primary small" data-confirm-done="${task.id}">${icon('check')} Confirm work &amp; release payment</button>`,
+    "request-revision":`<button class="btn ghost small" data-request-revision="${task.id}">${icon('edit')} Request revision</button>`,
+    "claim-payment":`<button class="btn primary small" data-claim="${task.id}">${icon('banknote')} Claim payment</button>`,
+    "lock":`<button class="btn primary small" data-lock="${task.id}">${icon('lock')} Lock ${esc(task.amount)} ${esc(assetOf(ws,task))} payment</button>`,
+    "assign":`<a class="btn primary small" href="#app/members">${icon('users')} Assign freelancer</a>`,
+    "reclaim":`<button class="btn primary small" data-reclaim="${task.id}">${icon('undo')} Reclaim payment</button>`,
+    "retry-refund":`<button class="btn primary small" data-release="${task.id}">Retry refund payment</button>`,
+    "receipt":`<button class="btn ghost small receipt-link" data-proof="${task.id}">${icon('receipt')} Receipt / proof</button>`,
+    "edit":`<button class="btn ghost small" data-edit-task="${task.id}">${icon('edit')} Edit amount</button>`,
+    "delete":`<button class="btn ghost small" data-delete-task="${task.id}">Delete task</button>`,
+    "milestone":`<button class="btn ghost small" data-duplicate="${task.id}">${icon('plus')} Milestone copy</button>`,
+    "request-refund":`<button class="btn ghost small" data-refund-req="${task.id}">${icon('undo')} Request refund</button>`,
+    "release-back":`<button class="btn ghost small" data-release="${task.id}">Release back to payer</button>`,
+    "dispute":`<button class="btn ghost small" data-dispute="${task.id}">${icon('scale')} Mark dispute</button>`,
+    "clear-dispute":`<button class="btn ghost small" data-dispute="${task.id}">Clear dispute</button>`,
+    "settlement":`<button class="btn ghost small" data-settle-open="${task.id}">Propose settlement split</button>`,
+    "appeal":`<button class="btn ghost small" data-appeal-task="${task.id}">${appealButtonLabel(ws,task)}</button>`,
+    "copy-balance":task.balanceId?`<button class="btn ghost small" data-copy="${esc(task.balanceId)}">Copy balance ID</button>`:"",
+    "rate":`<button class="btn ghost small" data-rate="${task.id}">Rate freelancer</button>`};
+  const primary=mx.primary.map(k=>btn[k]||"").join("");
+  const help=mx.help.map(k=>btn[k]||"").join("");
+  const settlement=(mx.help.includes("settlement")||task.settlement)?settlementSection(ws,task,now):"";
+  return`<div class="actions task-actions" data-role="${mx.role}" data-state="${mx.state}">
+    ${primary||(mx.waiting?`<span class="task-waiting">${esc(mx.waiting)}</span>`:"")}
+    ${help||settlement?`<details class="task-more"><summary>More / Help</summary><div class="actions">${help}</div>${settlement}</details>`:""}
+  </div>`;
+}
 function taskCard(ws,task,now){
   const s=statusFor(task,now);
   const mine=!!myAddr()&&task.freelancer===myAddr();const manager=canManageWsTasks(ws);
@@ -1637,11 +1679,10 @@ function taskCard(ws,task,now){
     <p>Deadline: ${new Date(task.deadlineUnix*1000).toLocaleString()} · <b>${countdown(task.deadlineUnix,now)}</b></p>
     ${task.description?`<p>${esc(task.description)}</p>`:""}
     ${task.terms?`<p>${icon('file')} Agreed terms: ${esc(task.terms)}</p>`:""}
-    ${task.lockTx?`<p>Lock tx: <a href="${explorerTx(task.lockTx)}" target="_blank" rel="noopener">${task.lockTx.slice(0,16)}… ${icon('external')}</a></p>`:""}
-    ${task.settleTx?`<p>Settlement tx: <a href="${explorerTx(task.settleTx)}" target="_blank" rel="noopener">${task.settleTx.slice(0,16)}… ${icon('external')}</a></p>`:""}
+    ${task.closedAs&&task.settleTx?`<p class="receipt-line">Receipt: <a href="${explorerTx(task.settleTx)}" target="_blank" rel="noopener">${task.settleTx.slice(0,16)}… ${icon('external')}</a></p>`:""}
     ${task.fee?`<p>Platform fee paid: ${esc(task.fee)} XLM (${esc(task.feePercent)}%)</p>`:""}
-    ${task.refundRequested&&!task.closedAs?`<p>${icon('undo')} Refund requested by payer — freelancer may release it back, or payer reclaims after deadline.</p>`:""}
-    ${task.disputed?`<p>${icon('scale')} Disputed — funds follow the deadline rule; Soroban approval/arbitration is roadmap, no fake resolution.</p>`:""}
+    ${task.refundRequested&&!task.closedAs?`<p>${icon('undo')} Refund requested — open More / Help.</p>`:""}
+    ${task.disputed?`<p>${icon('scale')} Disputed — open More / Help.</p>`:""}
     ${task.refundOwed?`<p>${icon('alert')} Escrow claimed, refund payment still owed to payer.</p>`:""}
     ${(()=>{const ds=deliverableStatus(task);return`<div class="note deliverables"><b>${icon('package')} Deliverables — ${esc(ws.name)} · ${esc(task.title)}</b> <span class="badge ${ds.key==="accepted"?"locked":ds.key==="submitted"?"example":"draft"}">${esc(ds.label)}</span>
       ${(task.deliverables||[]).length?task.deliverables.map(d=>{const dt=deliverableType(d.type);return`<p class="deliverable-entry">${icon(dt.icon)} <b>${esc(d.label)}</b> <span class="badge draft">${icon(dt.icon)} ${esc(d.typeLabel||dt.label)}</span> ${esc(d.version||"")} · ${d.at?new Date(d.at).toLocaleString():""}<br><span>${esc(ws.name)} · ${esc(task.title)} · submitted by ${esc(profileFor(d.by,task.freelancerName).name)} ${d.by?esc(shortAddr(d.by)):""}</span>${d.notes?`<br>${esc(d.notes)}`:""}<br><a class="btn ghost small" href="${esc(d.url)}" target="_blank" rel="noopener">${icon('external')} Open</a></p>`}).join(""):`<p class="muted-sm">No deliverable yet.</p>`}
@@ -1653,42 +1694,28 @@ function taskCard(ws,task,now){
         ${DELIVERABLE_TYPES.map((t,i)=>`<label class="deltype"><input type="radio" name="delType-${task.id}" value="${t.id}" ${i===0?"checked":""} data-deltype="${task.id}"><span>${icon(t.icon)}<b>${esc(t.short||t.label)}</b></span></label>`).join("")}
         </div>
         <p class="formnote" id="delHint-${task.id}">${icon(DELIVERABLE_TYPES[0].icon)} ${esc(DELIVERABLE_TYPES[0].hint)}</p>
-        <label>Deliverable label</label><input id="delLabel-${task.id}" placeholder="e.g. Final Figma file">
-        <label>Deliverable link</label><input id="delUrl-${task.id}" placeholder="${esc(DELIVERABLE_TYPES[0].placeholder)}">
+        <label>Work label</label><input id="delLabel-${task.id}" placeholder="e.g. Final Figma file">
+        <label>Work link</label><input id="delUrl-${task.id}" placeholder="${esc(DELIVERABLE_TYPES[0].placeholder)}">
         <label>Version (optional)</label><input id="delVersion-${task.id}" placeholder="auto">
         <label>Notes (optional)</label><textarea id="delNotes-${task.id}" rows="2" placeholder="What is included, how to review it…"></textarea>
-        <button class="btn primary small" data-submit-deliverable="${task.id}">${icon('package')} Submit</button>
+        <button class="btn primary small" data-submit-deliverable="${task.id}">${icon('package')} Submit work</button>
         <button class="btn ghost small" data-cancel-deliverable="${task.id}">Cancel</button></div>`:""}
     </div>`})()}
     ${(task.ratings||[]).length?`<p>${esc(reputationSummary(task.ratings).label)} — ${(task.ratings).map(r=>esc(r.review||"")).filter(Boolean).join(" · ")}</p>`:""}
-    ${(()=>{const cs=completionState(task,now);const steps=[["funded/locked",!!task.balanceId],["in progress",!!task.balanceId&&!task.completion?.deliveredAt&&!task.closedAs],["delivered",!!task.completion?.deliveredAt],["payer confirmed",!!task.completion?.payerConfirmedAt],["claimed",task.closedAs==="claimed"]];return`<div class="note"><b>Job completion:</b> ${steps.map(([n,on])=>`${icon(on?"check":"circle")} ${n}`).join(" "+icon('arrow')+" ")}${task.disputed?" · "+icon('scale')+" <b>Disputed "+icon('arrow')+" 2-of-3 agreement / CS appeal</b>":""}<br><span>2-of-3: <b>${cs.agreement}</b>${cs.twoOfThree?" — agreement reached, freelancer can claim / parties execute resolution.":""}</span>${task.completion?.evidence?`<br>${icon('package')} Delivery evidence: <a href="${esc(task.completion.evidence)}" target="_blank" rel="noopener">${esc(task.completion.evidence)} ${icon('external')}</a>`:""}</div>`})()}
-    <div class="actions">
-      ${!task.completion?.payerConfirmedAt?`<button class="btn primary small" data-deliverable="${task.id}">${icon('package')} Submit deliverable</button>`:""}
-      ${deliverableStatus(task).key==="submitted"?`<button class="btn primary small" data-confirm-done="${task.id}">${icon('check')} Accept &amp; confirm</button><button class="btn ghost small" data-request-revision="${task.id}">${icon('edit')} Request revision</button>`:""}
-      ${manager&&s==="draft"&&task.freelancer?`<button class="btn primary small" data-lock="${task.id}">${icon('lock')} Lock ${esc(task.amount)} ${esc(assetOf(ws,task))} escrow</button>`:""}
-      ${manager&&s==="draft"&&!task.freelancer?`<a class="btn primary small" href="#app/members">${icon('users')} Assign freelancer first</a><button class="btn ghost small" data-lock-unassigned="${task.id}">${icon('lock')} Why can't I lock yet?</button>`:""}
-      ${s==="locked"?`<button class="btn primary small" data-claim="${task.id}">${icon('banknote')} Freelancer claims${task.completion?.payerConfirmedAt?" (confirmed)":""}</button>`:""}
-      ${s==="locked"||s==="reclaimable"?`<button class="btn ghost small" data-reclaim="${task.id}">${icon('undo')} Payer reclaims</button>`:""}
-      ${manager&&s==="draft"?`<button class="btn ghost small" data-edit-task="${task.id}">${icon('edit')} Edit amount</button><button class="btn ghost small" data-delete-task="${task.id}">Delete task</button>`:""}
-      ${s==="locked"?`<button class="btn ghost small" data-refund-req="${task.id}">${icon('undo')} Request refund</button><button class="btn ghost small" data-release="${task.id}">Release back to payer</button>`:""}
-      ${task.refundOwed?`<button class="btn primary small" data-release="${task.id}">Retry refund payment</button>`:""}
-      ${s==="locked"||s==="reclaimable"?`<button class="btn ghost small" data-dispute="${task.id}">${task.disputed?"Clear dispute":icon('scale')+" Mark dispute"}</button>`:""}
-      ${!task.settlement||task.settlement.status==="rejected"?`<button class="btn ghost small" data-settle-open="${task.id}">Propose settlement split</button>`:""}
-      ${manager?`<button class="btn ghost small" data-duplicate="${task.id}">${icon('plus')} Milestone copy</button>`:""}
-      <button class="btn ghost small" data-appeal-task="${task.id}">${appealButtonLabel(ws,task)}</button>
-      ${task.balanceId?`<button class="btn ghost small" data-copy="${esc(task.balanceId)}">Copy balance ID</button>`:""}
-
-      ${task.closedAs==="claimed"?`<button class="btn ghost small" data-rate="${task.id}">Rate freelancer</button>`:""}
-      <button class="btn ghost small" data-proof="${task.id}">${icon('globe')} Public proof link</button>
-    </div>${settlementSection(ws,task,now)}</div>`;
+    ${(()=>{const ds=deliverableStatus(task).key;const step=task.closedAs?"Done":ds==="accepted"?"Confirmed — claim payment":ds==="submitted"?"Submitted — payer review":ds==="revision-requested"?"Revision requested":s==="locked"?"Payment locked — submit work":s==="reclaimable"?"Deadline passed":"Not locked yet";return`<p class="task-step"><b>Next:</b> ${esc(step)}</p>`})()}
+    ${taskActionButtons(ws,task,now)}</div>`;
 }
 function markDelivered(ws,task){deliverableDraftTaskId=task.id;render();
-  toast("Submit the deliverable inside the task so the payer receives it through OrbitEscrow.");}
+  toast("Submit work inside the task.");}
 function confirmCompletion(ws,task){
+  const mx=taskActionMatrix(ws,task,myAddr(),nowUnix(),{owners:OWNER_WALLETS,demo:mode==="demo"});
+  if(!mx.primary.includes("confirm-release"))return toast("Only the payer can confirm submitted work.",true);
   const r=acceptDeliverable(task);if(!r.ok)return toast(r.error,true);
-  sysChat(ws,`Deliverable accepted for "${task.title}" in ${ws.name} — completion confirmed. Freelancer can claim the escrow.`,task);save();toast("Deliverable accepted in "+ws.name+" — completion confirmed, 2-of-3 agreement recorded. Freelancer can now claim the escrow.");render();
+  sysChat(ws,`Work confirmed for "${task.title}" in ${ws.name} — completion confirmed. Freelancer can now claim payment.`,task);save();toast("Work confirmed in "+ws.name+". Freelancer can now claim payment.");render();
 }
 function requestTaskRevision(ws,task){
+  const mx=taskActionMatrix(ws,task,myAddr(),nowUnix(),{owners:OWNER_WALLETS,demo:mode==="demo"});
+  if(!mx.primary.includes("request-revision"))return toast("Only the payer can request a revision after submission.",true);
   const note=prompt("What should the freelancer revise? (sent with the revision request)","");
   if(note===null)return;
   const r=requestRevision(task,note);if(!r.ok)return toast(r.error,true);
@@ -1886,7 +1913,7 @@ function renderDetail(){
     <label>Freelancer address</label><input id="impFreelancer" placeholder="G...">
     <label>Claim deadline</label><input id="impDeadline" type="datetime-local" value="${defaultDeadline(60)}">
     <button class="btn ghost formbtn" id="impBtn">Add escrow to this workspace</button>
-    <p class="formnote">Workspace records are saved on this device until you connect your wallet to sync. The on-chain claimable balance is the source of truth — import by ID on any device.</p>`:`<p class="formnote"><b>Member view:</b> tasks are added by the space creator/payer. You can see every task in this space, open the one assigned to you, submit your deliverable, chat, and claim after completion. You cannot add, edit or lock tasks unless you created this space.</p>`}`;
+    <p class="formnote">Workspace records are saved on this device until you connect your wallet to sync. The on-chain claimable balance is the source of truth — import by ID on any device.</p>`:`<p class="formnote"><b>Member view:</b> tasks are added by the space creator/payer. You can see every task in this space, open the one assigned to you, submit work, chat, and claim after payer confirms. You cannot add, edit or lock tasks unless you created this space.</p>`}`;
   $("wsDetail").innerHTML=spaceTabsHTML(ws,"Overview")+summaryHTML;$("wsMembers").innerHTML=spaceTabsHTML(ws,"Members")+membersHTML;$("wsTasks").innerHTML=spaceTabsHTML(ws,"Tasks")+tasksHTML;const wd=$("wsDeliverables");if(wd)wd.innerHTML=spaceTabsHTML(ws,"Deliverables")+deliverablesHTML;$("wsAppeals").innerHTML=spaceTabsHTML(ws,"Appeals")+appealsHTML;const wc=$("wsChat");if(wc)wc.innerHTML=spaceTabsHTML(ws,"Chat")+chatHTML;bindChat(ws);updateChatBadges(ws);
   const feePrev=()=>{if(!$("tAmount"))return;const asset=normalizeAsset($("tAsset")?.value||assetOf(ws),"XLM");$("tAmountLabel").textContent="Agreed amount ("+asset+")";document.querySelectorAll("[data-task-asset]").forEach(b=>{const on=b.dataset.taskAsset===asset;b.classList.toggle("primary",on);b.classList.toggle("ghost",!on);b.setAttribute("aria-pressed",on)});const fb=platformFeeBreakdown($("tAmount").value,{...feeSettings,asset});const bc=budgetCheck(ws,$("tAmount").value,null,asset);$("tAssetNote").textContent=bc.independent?bc.note:"This "+asset+" task counts against the "+asset+" space budget.";$("feePreview").textContent=!bc.ok?(""+bc.error):fb.ok?`${bc.independent?"Independent of space budget. ":"Budget remaining after this task: "+bc.remaining+" "+asset+". "}Fee preview: agreed ${fb.amount} ${asset} + ${fb.lockFeePercent}% lock fee ${fb.lockFee} ${asset} to admin wallet = payer pays ${fb.payerPaysAtLock} ${asset} at lock; at claim ${fb.releaseFeePercent}% release fee ${fb.releaseFee} ${asset} to admin wallet, freelancer net ${fb.freelancerReceives} ${asset}. Total platform fee ${fb.totalFee} ${asset}. Balance/trustline checked before locking.`:""};
   if($("tAmount"))$("tAmount").oninput=feePrev;document.querySelectorAll("[data-task-asset]").forEach(b=>b.onclick=()=>{$("tAsset").value=b.dataset.taskAsset;feePrev();toast(b.dataset.taskAsset+" selected for this task.")});if($("tAmount"))feePrev();
@@ -1915,7 +1942,7 @@ function renderDetail(){
     openSettlementForm(ws,target);
     toast("Settlement first Propose a split on '"+target.title+"' — appeal stays available below the task.");
   };
-  el.querySelectorAll("[data-settle-open]").forEach(b=>b.onclick=()=>openSettlementForm(ws,ws.tasks.find(x=>x.id===b.dataset.settleOpen)));
+  el.querySelectorAll("[data-settle-open]").forEach(b=>b.onclick=()=>{const t=ws.tasks.find(x=>x.id===b.dataset.settleOpen);const mx=taskActionMatrix(ws,t,myAddr(),nowUnix(),{owners:OWNER_WALLETS,demo:mode==="demo"});if(!mx.help.includes("settlement"))return toast("Settlement opens in More / Help after submission, delay or deadline.",true);openSettlementForm(ws,t)});
   el.querySelectorAll("[data-settle-counter]").forEach(b=>b.onclick=()=>openSettlementForm(ws,ws.tasks.find(x=>x.id===b.dataset.settleCounter)));
   el.querySelectorAll("[data-settle-cancel]").forEach(b=>b.onclick=()=>{settlementDraftTaskId=null;render()});
   el.querySelectorAll("[data-settle-submit]").forEach(b=>b.onclick=()=>submitSettlement(ws,ws.tasks.find(x=>x.id===b.dataset.settleSubmit)));
@@ -1961,11 +1988,12 @@ function renderDetail(){
   el.querySelectorAll("[data-cancel-deliverable]").forEach(b=>b.onclick=()=>{deliverableDraftTaskId=null;renderDetail()});
   el.querySelectorAll("[data-submit-deliverable]").forEach(b=>b.onclick=()=>{
     const task=ws.tasks.find(x=>x.id===b.dataset.submitDeliverable);if(!task)return;
+    const mx=taskActionMatrix(ws,task,myAddr(),nowUnix(),{owners:OWNER_WALLETS,demo:mode==="demo"});if(!mx.primary.includes("submit-work"))return toast("Only the assigned freelancer can submit work after payment is locked.",true);
     const r=submitDeliverable(task,{type:el.querySelector(`input[name="delType-${task.id}"]:checked`)?.value||"other",label:$("delLabel-"+task.id)?.value,url:$("delUrl-"+task.id)?.value,
       version:$("delVersion-"+task.id)?.value,notes:$("delNotes-"+task.id)?.value},myAddr());
     if(!r.ok)return toast(r.error,true);
-    deliverableDraftTaskId=null;sysChat(ws,`Deliverable submitted for "${task.title}" in ${ws.name}: ${r.entry.typeLabel} — ${r.entry.label} ${r.entry.version}. Payer, please review it on the task card.`,task);save();
-    toast("Deliverable submitted in "+ws.name+" · "+task.title+" ("+r.entry.version+"). Payer can open/download it here, request revision, or accept.");
+    deliverableDraftTaskId=null;sysChat(ws,`Work submitted for "${task.title}" in ${ws.name}: ${r.entry.typeLabel} — ${r.entry.label} ${r.entry.version}. Payer, please review.`,task);save();
+    toast("Work submitted. Payer can review, request revision, or confirm.");
     if(backendConfigured()&&signedIn()&&task.backendId)
       postDeliverable({client_id:task.id+":"+(r.entry.version||"")+":"+(r.entry.at||""),task_id:task.backendId,submitted_by:myAddr(),label:r.entry.label,url:r.entry.url,type:r.entry.type,version:r.entry.version,note:r.entry.notes||""}).catch(()=>{});
     render()});
@@ -2742,7 +2770,7 @@ document.addEventListener("click",async e=>{
     render();return}
   const proof=e.target.closest("[data-proof]");
   if(proof){copyText(location.origin+location.pathname+proofHash(ws.id,proof.dataset.proof),
-    "Public proof link copied. Anyone can verify this escrow.");return}
+    "Receipt / proof link copied.");return}
 });
 /* ---------- v26 home testnet faucet (Friendbot API) ---------- */
 async function homeFaucet(btn){

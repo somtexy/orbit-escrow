@@ -56,7 +56,7 @@ export function statusFor(task,nowUnix){
   if(!task.balanceId&&!task.lockTx&&!["locked","reclaimable"].includes(task.backendStatus))return"draft";
   return nowUnix<task.deadlineUnix?"locked":"reclaimable";
 }
-export function statusLabel(s){return{draft:"Agreed — not funded yet",locked:"Locked · freelancer can claim",reclaimable:"Deadline passed · payer can reclaim",claimed:"Claimed by freelancer",reclaimed:"Reclaimed by payer",refunded:"Released back to payer"}[s]||s}
+export function statusLabel(s){return{draft:"Agreed — not funded yet",locked:"Payment locked",reclaimable:"Deadline passed · payer can reclaim",claimed:"Claimed by freelancer",reclaimed:"Reclaimed by payer",refunded:"Released back to payer"}[s]||s}
 export function validateBudget(value,{required=false,asset="XLM"}={}){asset=normalizeAsset(asset,"XLM");
   if(value===null||value===undefined||String(value).trim()==="")return required?{ok:false,error:"Choose a total budget for this workspace ("+asset+")."}:{ok:true,budget:null,asset};
   const n=Number(value);
@@ -220,7 +220,7 @@ export function appealForTask(ws,taskId){return(ws?.appeals||[]).find(a=>a.taskI
 export function resolutionExecution(action,task){
   const amt=task?task.amount+" XLM":"the task amount";
   return{
-    "release-freelancer":"Freelancer presses 'Freelancer claims' on the task card and signs — CS cannot claim for them in this MVP.",
+    "release-freelancer":"After payer confirms work, freelancer presses 'Claim payment' and signs — CS cannot claim for them in this MVP.",
     "release-payer":"Freelancer presses 'Release back to payer' (claim + payment back, two signed steps), or payer reclaims after the deadline. CS cannot move "+amt+" unilaterally.",
     "split":"Parties execute the split: freelancer claims/releases as agreed, and new milestone tasks are created for the split amounts to lock separately. CS records the split; parties sign.",
     "extend":"A new task with the extended deadline is created to lock separately; the original escrow still follows its original deadline rule.",
@@ -657,7 +657,7 @@ export const ONBOARDING_STEPS=[
   {key:"workspace",label:"Create your first workspace",cta:"Create workspace"},
   {key:"invite",label:"Invite a freelancer",cta:"Invite freelancer"},
   {key:"lock",label:"Agree a task & lock its escrow",cta:"Lock escrow"},
-  {key:"claim",label:"Freelancer claims payment",cta:"View tasks"}];
+  {key:"claim",label:"Claim payment after payer confirms",cta:"View tasks"}];
 export function onboardingProgress({connected=false,workspaces=[]}={}){
   const ws=workspaces||[];
   const done={
@@ -1326,3 +1326,66 @@ export function snapshotFormFields(fields){const out={};[...(fields||[])].forEac
 export function txRecordClientId(hash,label){return String(hash||"")+":"+String(label||"tx").toLowerCase().replace(/[^a-z0-9]+/g,"-").slice(0,60)}
 export function recoverLockedTask(task,proof){if(!task||!proof?.balanceId||!proof?.lockTx)return{ok:false};if(task.balanceId&&task.balanceId!==proof.balanceId)return{ok:false,error:"different-balance"};if(proof.taskClientId&&String(task.id)!==String(proof.taskClientId))return{ok:false,error:"task-identity-mismatch"};if(proof.titleIncludes&&!String(task.title||"").toLowerCase().includes(String(proof.titleIncludes).toLowerCase()))return{ok:false,error:"title-mismatch"};if(normalizeAsset(task.asset,"XLM")!==normalizeAsset(proof.asset,"XLM"))return{ok:false,error:"asset-mismatch"};const amt=Number(task.amount),pamt=Number(proof.amount);if(!pamt||!amt||Math.abs(pamt-amt)>1e-7)return{ok:false,error:"amount-mismatch"};if(!proof.payer||task.payer!==proof.payer)return{ok:false,error:"payer-mismatch"};if(!proof.freelancer||task.freelancer!==proof.freelancer)return{ok:false,error:"freelancer-mismatch"};return{ok:true,task:{...task,balanceId:proof.balanceId,lockTx:proof.lockTx,backendStatus:"locked",asset:normalizeAsset(proof.asset,"XLM"),lockFee:proof.lockFee??task.lockFee,fee:proof.lockFee??task.fee}}}
 export const KNOWN_LOCK_RECOVERIES=[{titleIncludes:"Task 1",lockTx:"52af0666bdf3a13851fa61179263fa112c9fb66a4e532b8c1c741621133ca225",balanceId:"000000002f5653bb1148151ba99c3bfb8b081988a30f5b5f2302876c83e98a325bbc4b79",amount:"1",asset:"XLM",payer:"GA2JWGHNRGZV7ANDKAJ2WUJQT4HEELCVKXU35TWR6T3U2C67KPBZHZV6",freelancer:"GAI32G4X6OLEZBLKOLL2ITMNLYHTOKT4ZTOHQAIXYOWTKTPNBSLPFIWE",lockFee:0.005}];
+
+/* ---------- v75 role/state task actions ----------
+   One primary next step per person. Secondary remedies appear only
+   contextually in More / Help. UI gate only: claimable balances are
+   time-locked on-chain, Soroban approval escrow is the enforcement
+   roadmap (docs/Admin note, not user-facing writeup). */
+export function taskActionMatrix(ws,task,viewer,nowUnix=Math.floor(Date.now()/1000),opts={}){
+  const s=statusFor(task,nowUnix), ds=deliverableStatus(task).key;
+  const payer=!!opts.demo||(!!viewer&&(task?.payer===viewer||isSpaceCreator(ws,viewer)));
+  const freelancer=!!opts.demo||(!!viewer&&task?.freelancer===viewer);
+  const admin=!!viewer&&isOwnerWallet(viewer,opts.owners||[])&&!payer&&!freelancer;
+  const member=!!viewer&&isAcceptedMember(ws,viewer)&&!payer&&!freelancer;
+  const role=opts.demo?"demo":payer?"payer":freelancer?"freelancer":admin?"admin":member?"member":"viewer";
+  const party=payer||freelancer;
+  const deadlinePassed=!!task&&nowUnix>=Number(task.deadlineUnix||0);
+  const submittedAt=task?.completion?.deliveredAt||Math.max(0,...(task?.deliverables||[]).map(d=>d.at||0));
+  const reviewDelay=ds==="submitted"&&submittedAt&&Date.now()-submittedAt>48*3600*1000;
+  const confirmedAt=task?.completion?.payerConfirmedAt||0;
+  const claimDelay=!!confirmedAt&&Date.now()-confirmedAt>24*3600*1000&&!task.closedAs;
+  const disagreement=!!task?.disputed||!!task?.refundRequested||!!task?.settlement&&task.settlement.status==="pending";
+  const helpEligible=party&&(ds!=="none"||deadlinePassed||disagreement||reviewDelay||claimDelay);
+  const primary=[],help=[];let waiting="";
+  if(task?.refundOwed){ if(freelancer)primary.push("retry-refund"); else waiting="Refund payment pending."; }
+  else if(s==="draft"){
+    if(payer)primary.push(task.freelancer?"lock":"assign");
+    else if(freelancer)waiting="Waiting for payer to lock payment.";
+    else waiting="Payment not locked yet.";
+    if(payer)help.push("edit","delete","milestone");
+  }else if(s==="locked"&&ds==="none"){
+    if(freelancer)primary.push("submit-work");
+    else if(payer)waiting="Waiting for work submission.";
+    else waiting="Work in progress.";
+  }else if(s==="locked"&&ds==="revision-requested"){
+    if(freelancer)primary.push("submit-work");
+    else if(payer)waiting="Revision requested — waiting for updated work.";
+    else waiting="Revision in progress.";
+  }else if(s==="locked"&&ds==="submitted"){
+    if(payer)primary.push("confirm-release","request-revision");
+    else if(freelancer)waiting="Submitted — waiting for payer review.";
+    else waiting="Work submitted for review.";
+  }else if(s==="locked"&&ds==="accepted"){
+    if(freelancer)primary.push("claim-payment");
+    else if(payer)waiting="Work confirmed — waiting for freelancer to claim.";
+    else waiting="Payment released for claim.";
+  }else if(s==="reclaimable"){
+    if(payer)primary.push("reclaim");
+    else if(freelancer)waiting="Deadline passed — payer can reclaim.";
+    else waiting="Deadline passed.";
+  }else if(["claimed","reclaimed","refunded"].includes(s)){
+    if(party||member||admin)primary.push("receipt");
+    if(payer&&s==="claimed")help.push("rate");
+    waiting=s==="claimed"?"Payment claimed.":s==="reclaimed"?"Payment reclaimed.":"Payment returned.";
+  }
+  if(helpEligible&&!task.closedAs){
+    if(payer&&s==="reclaimable"&&!primary.includes("reclaim"))help.push("reclaim");
+    if(payer&&s==="locked"&&!task.refundRequested)help.push("request-refund");
+    if(freelancer&&task.refundRequested&&s==="locked")help.push("release-back");
+    if(party&&s!=="draft")help.push(task.disputed?"clear-dispute":"dispute","settlement","appeal");
+    if(party&&task.balanceId)help.push("copy-balance");
+  }
+  if(admin&&task?.balanceId)help.push("copy-balance");
+  return{role,state:s,deliverable:ds,primary:[...new Set(primary)],help:[...new Set(help)],waiting,deadlinePassed,reviewDelay:!!reviewDelay,claimDelay:!!claimDelay,helpEligible:!!helpEligible};
+}

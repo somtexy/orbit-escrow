@@ -339,3 +339,6 @@ Task identity is strict (client_id + backend id). Known-lock recovery requires e
 
 ## v74 compact deliverables + less writeup
 Deliverable type selector is compact icon chips (no giant radio circles — global input width fix); user-facing notes shortened across app screens, essential help stays short/dismissible.
+
+## v75 role/state task actions
+Submit work → payer confirms/releases → freelancer claims → small receipt/proof. Secondary remedies contextual in More / Help only. Claimable-balance time-lock limit and Soroban approval roadmap stated honestly.

@@ -631,3 +631,6 @@ Task identity is strict (client_id + backend id). Known-lock recovery requires e
 
 ## v74 compact deliverables + less writeup
 Deliverable type selector is compact icon chips (no giant radio circles — global input width fix); user-facing notes shortened across app screens, essential help stays short/dismissible.
+
+## v75 role/state task actions
+One primary next step per person: freelancer **Submit work** after lock; payer **Confirm work & release payment** or **Request revision** after submission; freelancer **Claim payment** only after payer confirms. Receipt/proof appears small after claim/reclaim. Refund, release-back, dispute, settlement, appeal and balance ID live only in contextual **More / Help** after submission, delay, deadline or disagreement, role-specific. Honest limit: claimable balances are time-locked on-chain; UI gating is not approval enforcement — Soroban approval escrow remains roadmap.

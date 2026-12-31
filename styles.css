@@ -1486,3 +1486,11 @@ input[type=radio],input[type=checkbox]{width:18px!important;height:18px;min-heig
 .screenhead .lead{font-size:14px;line-height:1.45}
 .muted-sm{color:var(--muted,#9fb0d4);font-size:13.5px;margin:6px 0}
 .deliverable-form label{font-size:13px;font-weight:650}
+
+/* v75 role/state task actions */
+.task-actions{align-items:center}.task-waiting{color:var(--muted,#9fb0d0);font-size:13px}
+.task-step{font-size:13px;color:var(--muted,#9fb0d0);margin:8px 0}
+.task-more{width:100%;margin-top:6px}.task-more>summary{cursor:pointer;font-size:13px;color:var(--muted,#9fb0d0);padding:8px 2px;list-style:none}
+.task-more>summary::-webkit-details-marker{display:none}.task-more .actions{margin-top:4px}
+.receipt-link{font-size:12px;padding:6px 10px}.receipt-line{font-size:12px}
+@media(max-width:560px){.task-actions .btn.primary{width:100%;justify-content:center}.task-more .btn{flex:1 1 42%}}
