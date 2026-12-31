@@ -250,3 +250,6 @@ Invite/member/task/chat/notification status refreshes automatically every 5 seco
 ## v69
 
 No migration. Chat uses existing chat_messages + realtime polling; writeup dismissals are stored per wallet in localStorage.
+
+## v70
+No migration. Task rows sync on add; realtime/pull merges tasks into existing workspaces by backend/client id.

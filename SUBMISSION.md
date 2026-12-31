@@ -321,3 +321,5 @@ Each task now chooses USDC or XLM independently of the space budget asset. The c
 Invite/member/task/chat/notification status refreshes automatically every 5 seconds while visible (30 seconds hidden), plus on focus/online. Pending invites update to accepted/declined live with a toast — no reload needed. No migration required.
 
 - v69: WhatsApp-style space chat (own right / others left, name only, tiny readable time, live without reload) and dismissible long writeups (×, never shown again per user/wallet).
+
+- v70: creator-only task add/edit/lock, member task visibility, immediate task sync + realtime merge.

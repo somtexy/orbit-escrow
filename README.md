@@ -612,3 +612,6 @@ Invite/member/task/chat/notification status refreshes automatically every 5 seco
 ## v69 WhatsApp chat + dismissible writeups
 
 Space chat is compact WhatsApp-style: your messages right (no own profile picture shown to yourself), other members left with their picture and name only — no wallet addresses in chat. Date/time sits tiny but readable at the bottom of each bubble; system messages are small and centred. Messages arrive live without reload (5s polling + realtime), preserving your typed text and scroll position. Every long writeup/instruction box site-wide has an × — once closed it never shows again for that user/wallet on that device (localStorage).
+
+## v70 task visibility/roles
+Creator/payer adds, edits and locks tasks; tasks sync to backend immediately and unsynced creator tasks auto-sync on connect, so existing tasks appear to all accepted members. Members view all space tasks and do their assigned task; they cannot add/edit/lock. Realtime polling merges backend tasks into existing spaces without reload.

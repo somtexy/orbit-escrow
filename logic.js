@@ -555,6 +555,10 @@ export function taskRecommendation(ws){
   return{optional:true,hasTasks:false,blocking:false,
     message:"No tasks yet — and that is completely fine. Tasks are optional, never compulsory. Recommended only if it helps: add tasks and delegate different amounts from your locked "+(budget?budget+" XLM ":"")+"budget to each job. You can also add members first, or continue without tasks."};
 }
+export function isSpaceCreator(ws,addr){return !!addr&&!!ws&&(ws.owner===addr||ws.creator===addr)}
+export function canManageTasks(ws,addr){return isSpaceCreator(ws,addr)||!!ws?.demo}
+export function taskViewerRole(ws,addr,task){if(isSpaceCreator(ws,addr))return"creator";if(task&&addr&&task.freelancer===addr)return"assigned-member";if(addr&&(ws?.members||[]).some(m=>m.address===addr&&(m.status==="accepted"||m.status==="active")))return"member";return"viewer"}
+export function mergeBackendTasks(localTasks=[],rows=[],wsAsset="XLM"){const out=[...(localTasks||[])];let added=0,updated=0;for(const r of rows||[]){const t={id:r.client_id||r.id,backendId:r.id,title:r.title,asset:normalizeAsset(r.asset_code||r.asset||wsAsset,"XLM"),freelancerName:r.freelancer_name||"Freelancer",freelancer:r.freelancer_wallet,payer:r.payer_wallet,amount:String(r.amount??r.amount_xlm??0),deadlineUnix:Number(r.deadline_unix||0),description:r.description||"",terms:r.terms||"",deliverableStatus:r.deliverable_status||undefined,closedAs:["claimed","reclaimed","cancelled"].includes(r.status)?r.status:undefined};const i=out.findIndex(x=>x.backendId===r.id||x.id===r.client_id);if(i<0){out.push(t);added++}else{const before=JSON.stringify(out[i]);out[i]={...out[i],...Object.fromEntries(Object.entries(t).filter(([,v])=>v!==undefined&&v!==""))};if(JSON.stringify(out[i])!==before)updated++}}return{tasks:out,added,updated}}
 export function tasksForViewer(ws,viewerAddress){
   const tasks=ws?.tasks||[];
   return{all:tasks,

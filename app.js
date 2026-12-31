@@ -1,7 +1,7 @@
-import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,memberStatus,acceptedMembers,pendingInvites,declinedInvites,isAcceptedMember,createWalletInvite,respondToInvite,cancelWalletInvite,inviteNotificationsFor,inviteDeliveryStatus,markInviteBackendDelivered,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,SPACE_CREATION_MODES,spaceCreationMode,allocationSummary,validateSpaceTasks,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress,taskRecommendation,tasksForViewer,aggregateTasks,groupTasksByWorkspace,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary,isOwnerWallet,adminAccessState,adminMetricsFromLocal,adminFilterRows,platformFeeBreakdown,normalizeFeeSettings,DEFAULT_FEE_SETTINGS,inviteExpiresAt,isInviteExpired,renewInvite,canLeaveWorkspace,leaveWorkspace,canCancelTask,cancelDraftTask,splitMilestones,revisionState,budgetAllocation,receiptText,createSupportTicket,deadlineLabel,trustSummary,deletionRequestText,ASSET_ORDER,normalizeAsset,assetOf,feeRevenueByAsset,trustlineState,recommendedAsset,validateSend,validateSwap,swapQuoteMath,networkConfig,bottomNavItems}from"./logic.js?v=69";
-import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,disconnectWallet as kitDisconnect}from"./wallet.js?v=69";
-import{OWNER_WALLETS,PLATFORM_FEE_WALLET,ASSETS,DEFAULT_ASSET,USDC_TESTNET_ISSUER,CIRCLE_FAUCET_URL,NETWORK_CONFIGS,MAINNET_SEND_ENABLED}from"./config.js?v=69";
-import{backendConfigured,getBackendConfig,validateBackendConfig,saveBackendConfig,clearBackendConfig,testBackendConnection,setAccessToken,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,respondInviteBackend,findWorkspaceBackend,myInvites,postNotification,myNotifications,postRating,postDeliverable,postAppealMessage,postChatMessageBackend,pullChatMessages,markChatReadBackend,subscribeChatMessages,syncWorkspaceRecords,ensureWalletProfile,updateWalletProfile,findProfileByWallet,uploadProfilePicture,adminCheck,adminFetchAll,adminUpdateRow,adminUpdateByWallet,adminAudit,adminSaveSetting,fetchPlatformSettings,recordPlatformFee,faucetStatus,pullRealtimeState}from"./backend.js?v=69";
+import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,memberStatus,acceptedMembers,pendingInvites,declinedInvites,isAcceptedMember,createWalletInvite,respondToInvite,cancelWalletInvite,inviteNotificationsFor,inviteDeliveryStatus,markInviteBackendDelivered,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,SPACE_CREATION_MODES,spaceCreationMode,allocationSummary,validateSpaceTasks,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress,taskRecommendation,tasksForViewer,isSpaceCreator,canManageTasks,taskViewerRole,mergeBackendTasks,aggregateTasks,groupTasksByWorkspace,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary,isOwnerWallet,adminAccessState,adminMetricsFromLocal,adminFilterRows,platformFeeBreakdown,normalizeFeeSettings,DEFAULT_FEE_SETTINGS,inviteExpiresAt,isInviteExpired,renewInvite,canLeaveWorkspace,leaveWorkspace,canCancelTask,cancelDraftTask,splitMilestones,revisionState,budgetAllocation,receiptText,createSupportTicket,deadlineLabel,trustSummary,deletionRequestText,ASSET_ORDER,normalizeAsset,assetOf,feeRevenueByAsset,trustlineState,recommendedAsset,validateSend,validateSwap,swapQuoteMath,networkConfig,bottomNavItems}from"./logic.js?v=70";
+import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,disconnectWallet as kitDisconnect}from"./wallet.js?v=70";
+import{OWNER_WALLETS,PLATFORM_FEE_WALLET,ASSETS,DEFAULT_ASSET,USDC_TESTNET_ISSUER,CIRCLE_FAUCET_URL,NETWORK_CONFIGS,MAINNET_SEND_ENABLED}from"./config.js?v=70";
+import{backendConfigured,getBackendConfig,validateBackendConfig,saveBackendConfig,clearBackendConfig,testBackendConnection,setAccessToken,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,respondInviteBackend,findWorkspaceBackend,myInvites,postNotification,myNotifications,postRating,postDeliverable,postAppealMessage,postChatMessageBackend,pullChatMessages,markChatReadBackend,subscribeChatMessages,syncWorkspaceRecords,ensureWalletProfile,updateWalletProfile,findProfileByWallet,uploadProfilePicture,adminCheck,adminFetchAll,adminUpdateRow,adminUpdateByWallet,adminAudit,adminSaveSetting,fetchPlatformSettings,recordPlatformFee,faucetStatus,pullRealtimeState}from"./backend.js?v=70";
 const $=id=>document.getElementById(id);
 const SDK=window.StellarSdk||null, NET=SDK?SDK.Networks.TESTNET:"Test SDF Network ; September 2015";
 const horizon=SDK?new SDK.Horizon.Server("https://horizon-testnet.stellar.org"):null;
@@ -823,6 +823,7 @@ async function realtimePoll(){
   try{
     const before=new Map();
     for(const ws of workspaces)for(const m of ws.members||[])before.set(ws.id+"|"+m.address,memberStatus(m));
+    if(workspaces.some(w=>!isDemoWs(w)&&!w.backendId)){const rows=await pullWorkspaces().catch(()=>[]);mergeBackendWorkspaceRows(rows)}
     const state=await pullRealtimeState(workspaces.map(w=>w.backendId).filter(Boolean),myAddr());
     let changed=false;const toasts=[];
     const byBackend=new Map(workspaces.filter(w=>w.backendId).map(w=>[String(w.backendId),w]));
@@ -897,7 +898,8 @@ async function autoBackendSync(reason){
     let delivered=0;
     for(const ws of workspaces.filter(w=>!isDemoWs(w))){
       const localPending=pendingInvites(ws).filter(m=>["local-pending","backend-error"].includes(inviteDeliveryStatus(m).key));
-      if(!localPending.length)continue;
+      const unsyncedTasks=isSpaceCreator(ws,myAddr())&&(ws.tasks||[]).some(t=>!t.backendId&&t.freelancer&&t.payer);
+      if(!localPending.length&&!unsyncedTasks)continue;
       const synced=await syncWorkspaceRecords(ws,myAddr());
       const failed=new Set((synced.inviteFailures||[]).map(f=>f.inviteeWallet));
       for(const m of localPending.filter(m=>!failed.has(m.address))){
@@ -961,7 +963,10 @@ async function cancelInviteFlow(ws,address){
   }
   toast(r.message);render();
 }
+const canManageWsTasks=ws=>canManageTasks(ws,myAddr())||mode==="demo";
+async function syncTasksToBackend(ws){if(!backendConfigured()||!signedIn()||mode!=="wallet"||isDemoWs(ws))return false;const r=await syncWorkspaceRecords(ws,myAddr());if(r?.workspaceBackendId)ws.backendId=r.workspaceBackendId;save();return true}
 async function addTask(ws){
+  if(!canManageWsTasks(ws))return toast("Only the space creator/payer can add tasks. Members can view tasks here and do the task assigned to them.",true);
   const sel=$("tFreelancer").value;
   const member=acceptedMembers(ws).find(m=>m.address===sel);
   const freelancer=sel==="custom"?$("tAddr").value.trim():sel;
@@ -989,11 +994,14 @@ async function addTask(ws){
   }
   let assetNote=bc.independent?" "+bc.note:"";
   if(mode==="wallet"){const tl=await requireTrustline(payer,asset,"Payer wallet");const bal=await assetBalance(payer,asset);if(!tl.ok)assetNote+=" "+tl.error+" Add it before locking.";else if(bal!==null&&bal<Number(v.amount))assetNote+=" Payer balance is "+bal+" "+asset+"; fund before locking.";const ftl=await requireTrustline(freelancer,asset,"Freelancer wallet");if(!ftl.ok)assetNote+=" Freelancer needs a "+asset+" trustline before locking.";}
-  ws.tasks.unshift(task);save();
-  toast("Task agreed in workspace."+assetNote+(pendingNote||" Lock its escrow when ready — freelancer verifies on-chain before starting."));
+  ws.tasks.unshift(task);save();render();
+  try{const synced=await syncTasksToBackend(ws);if(synced&&freelancer)await postNotification({wallet_address:freelancer,sender_wallet:payer,kind:"task-assigned",title:"New task in "+ws.name,body:task.title+" — "+task.amount+" "+asset+" assigned to you."}).catch(()=>{});
+    toast("Task agreed in workspace."+(synced?" Members can see it now.":"")+assetNote+(pendingNote||" Lock its escrow when ready — freelancer verifies on-chain before starting."));}
+  catch(e){toast("Task saved here but NOT synced yet: "+friendlyError(e)+" Members will see it after sync — tap Sync my spaces to retry.",true)}
   render();
 }
 function importEscrow(ws){
+  if(!canManageWsTasks(ws))return toast("Only the space creator/payer can add tasks/escrows.",true);
   const id=$("impId").value.trim(),payer=$("impPayer").value.trim(),freelancer=$("impFreelancer").value.trim()||myAddr();
   if(id.length<20)return toast("Paste the full claimable balance ID.",true);
   if(!isStellarAddress(payer))return toast("Enter the payer's valid Stellar address.",true);
@@ -1006,6 +1014,7 @@ function importEscrow(ws){
 
 /* ---------- Escrow actions (per task) ---------- */
 async function lockTask(ws,task,btn){
+  if(!canManageWsTasks(ws)&&myAddr()!==task.payer)return toast("Only the space creator/payer can lock this task escrow.",true);
   if(!mode)return toast("Connect a wallet or start Demo Mode to lock funds.",true);
   if(task.balanceId)return toast("Already locked — double-lock prevented. Balance ID is on the task card.",true);
   const taskMember=(ws.members||[]).find(m=>m.address===task.freelancer);
@@ -1139,6 +1148,7 @@ function removeMember(ws,address){
   ws.members=ws.members.filter(m=>m.address!==address);save();toast("Member removed from workspace view. Locked escrows unchanged on-chain.");render();
 }
 function editTask(ws,task){
+  if(!canManageWsTasks(ws))return toast("Only the space creator/payer can add or edit tasks. Members view and do their assigned task.",true);
   const chk=canEditTask(task);if(!chk.ok)return toast(chk.error,true);
   const amt=prompt("New agreed amount ("+assetOf(ws,task)+") for '"+task.title+"':",task.amount);if(amt===null)return;
   const v=validateTask({amount:amt,asset:assetOf(ws,task),freelancer:task.freelancer,payer:task.payer,deadlineUnix:task.deadlineUnix,nowUnix:nowUnix()});
@@ -1148,6 +1158,7 @@ function editTask(ws,task){
   task.amount=v.amount;save();toast("Task amount updated (not locked yet)");render();
 }
 function deleteDraftTask(ws,task){
+  if(!canManageWsTasks(ws))return toast("Only the space creator/payer can add or edit tasks. Members view and do their assigned task.",true);
   const chk=canEditTask(task);if(!chk.ok)return toast(chk.error,true);
   if(!confirm("Delete agreed task '"+task.title+"'? No funds are locked for it."))return;
   ws.tasks=ws.tasks.filter(x=>x.id!==task.id);save();toast("Task deleted");render();
@@ -1160,6 +1171,7 @@ function deleteExampleTasks(ws){
   save();toast("Example tasks deleted. This space now has only tasks you outlined yourself.");render();
 }
 function duplicateTask(ws,task){
+  if(!canManageWsTasks(ws))return toast("Only the space creator/payer can add or edit tasks. Members view and do their assigned task.",true);
   const bc=budgetCheck(ws,task.amount,null,assetOf(ws,task));
   if(!bc.ok)return toast(bc.error,true);
   const copy={...task,id:uid("task"),title:task.title+" (milestone)",balanceId:undefined,lockTx:undefined,settleTx:undefined,closedAs:undefined,fee:undefined,refundRequested:false,refundOwed:false,disputed:false,deadlineUnix:Math.max(task.deadlineUnix,nowUnix()+3600),createdAt:Date.now()};
@@ -1591,7 +1603,7 @@ function renderWsList(){
 }
 function taskCard(ws,task,now){
   const s=statusFor(task,now);
-  const mine=!!myAddr()&&task.freelancer===myAddr();
+  const mine=!!myAddr()&&task.freelancer===myAddr();const manager=canManageWsTasks(ws);
   return`<div class="escrow"><div class="escrow-top"><div><h4>${esc(task.title)}</h4><p class="space-line">${icon('folder')} Space: <b>${esc(ws.name)}</b>${mine?' <span class="badge example">Assigned to you</span>':""}</p><div class="amt">${esc(task.amount)} ${esc(assetOf(ws,task))}</div></div><span class="badge ${s}">${statusLabel(s)}</span></div>
     ${task.templateDraft?`<p><span class="badge example">Example / template task</span> <b>Not funded.</b> This came from the ${esc(task.templateName||"example")} template when the space was created — you did not outline it yourself. Delete it, or edit/assign it if you want to keep it.</p>`:""}
     ${ws.demo?`<p><span class="badge example">Demo sample</span> Sample task with test data — not a real job post.</p>`:""}
@@ -1627,16 +1639,16 @@ function taskCard(ws,task,now){
     <div class="actions">
       ${!task.completion?.payerConfirmedAt?`<button class="btn primary small" data-deliverable="${task.id}">${icon('package')} Freelancer: submit deliverable</button>`:""}
       ${deliverableStatus(task).key==="submitted"?`<button class="btn primary small" data-confirm-done="${task.id}">${icon('check')} Payer: accept deliverable &amp; confirm completion</button><button class="btn ghost small" data-request-revision="${task.id}">${icon('edit')} Payer: request revision</button>`:""}
-      ${s==="draft"&&task.freelancer?`<button class="btn primary small" data-lock="${task.id}">${icon('lock')} Lock ${esc(task.amount)} ${esc(assetOf(ws,task))} escrow</button>`:""}
-      ${s==="draft"&&!task.freelancer?`<a class="btn primary small" href="#app/members">${icon('users')} Assign freelancer first</a><button class="btn ghost small" data-lock-unassigned="${task.id}">${icon('lock')} Why can't I lock yet?</button>`:""}
+      ${manager&&s==="draft"&&task.freelancer?`<button class="btn primary small" data-lock="${task.id}">${icon('lock')} Lock ${esc(task.amount)} ${esc(assetOf(ws,task))} escrow</button>`:""}
+      ${manager&&s==="draft"&&!task.freelancer?`<a class="btn primary small" href="#app/members">${icon('users')} Assign freelancer first</a><button class="btn ghost small" data-lock-unassigned="${task.id}">${icon('lock')} Why can't I lock yet?</button>`:""}
       ${s==="locked"?`<button class="btn primary small" data-claim="${task.id}">${icon('banknote')} Freelancer claims${task.completion?.payerConfirmedAt?" (confirmed)":""}</button>`:""}
       ${s==="locked"||s==="reclaimable"?`<button class="btn ghost small" data-reclaim="${task.id}">${icon('undo')} Payer reclaims</button>`:""}
-      ${s==="draft"?`<button class="btn ghost small" data-edit-task="${task.id}">${icon('edit')} Edit amount</button><button class="btn ghost small" data-delete-task="${task.id}">Delete task</button>`:""}
+      ${manager&&s==="draft"?`<button class="btn ghost small" data-edit-task="${task.id}">${icon('edit')} Edit amount</button><button class="btn ghost small" data-delete-task="${task.id}">Delete task</button>`:""}
       ${s==="locked"?`<button class="btn ghost small" data-refund-req="${task.id}">${icon('undo')} Request refund</button><button class="btn ghost small" data-release="${task.id}">Release back to payer</button>`:""}
       ${task.refundOwed?`<button class="btn primary small" data-release="${task.id}">Retry refund payment</button>`:""}
       ${s==="locked"||s==="reclaimable"?`<button class="btn ghost small" data-dispute="${task.id}">${task.disputed?"Clear dispute":icon('scale')+" Mark dispute"}</button>`:""}
       ${!task.settlement||task.settlement.status==="rejected"?`<button class="btn ghost small" data-settle-open="${task.id}">Propose settlement split</button>`:""}
-      <button class="btn ghost small" data-duplicate="${task.id}">${icon('plus')} Milestone copy</button>
+      ${manager?`<button class="btn ghost small" data-duplicate="${task.id}">${icon('plus')} Milestone copy</button>`:""}
       <button class="btn ghost small" data-appeal-task="${task.id}">${appealButtonLabel(ws,task)}</button>
       ${task.balanceId?`<button class="btn ghost small" data-copy="${esc(task.balanceId)}">Copy balance ID</button>`:""}
 
@@ -1801,7 +1813,7 @@ function renderDetail(){
 
     `;
   const exampleCount=ws.tasks.filter(t=>t.templateDraft&&!t.balanceId&&!t.closedAs).length;
-  const viewer=tasksForViewer(ws,myAddr());
+  const viewer=tasksForViewer(ws,myAddr());const manager=canManageWsTasks(ws);
   const rec=taskRecommendation(ws);
   const spaceChips=visibleWorkspaces().map(w=>`<button type="button" class="btn ${w.id===ws.id?"primary":"ghost"} small" data-task-space="${w.id}">${icon('folder')} ${esc(w.name)} (${(w.tasks||[]).length})</button>`).join(" ");
   const tasksHTML=`
@@ -1818,10 +1830,11 @@ function renderDetail(){
     <div class="escrows">${(()=>{const taskStatus=["draft","locked","reclaimable","claimed"].includes(dashFilter)?dashFilter:"all";
       const scoped=taskScope==="mine"?viewer.assignedToMe:taskScope==="unassigned"?viewer.unassigned:viewer.all;
       const visibleTasks=filterTasks(scoped.map(t=>({...t,workspaceName:ws.name})),dashQuery,taskStatus,now);
-      if(!ws.tasks.length)return`<div class="empty"><b>No tasks yet in ${esc(ws.name)} — and that is completely fine.</b><br>Tasks are <b>optional, never compulsory</b>. This space, its members and its locked budget work with zero tasks. <b>Recommended only if it helps:</b> add tasks and delegate different amounts from the locked budget to each job, then lock each task escrow before work starts.<br><button class="btn primary" id="emptyAddTaskBtn" type="button">${icon('plus')} Add a task (optional)</button> <a class="btn ghost" href="#app/members">Add members</a> <a class="btn ghost" href="#app/overview">Continue without tasks</a></div>`;
+      if(!ws.tasks.length)return`<div class="empty"><b>No tasks yet in ${esc(ws.name)} — and that is completely fine.</b><br>Tasks are <b>optional, never compulsory</b>. This space, its members and its locked budget work with zero tasks. <b>Recommended only if it helps:</b> add tasks and delegate different amounts from the locked budget to each job, then lock each task escrow before work starts.<br>${manager?`<button class="btn primary" id="emptyAddTaskBtn" type="button">${icon('plus')} Add a task (optional)</button> <a class="btn ghost" href="#app/members">Add members</a>`:`<span>Only the space creator/payer adds tasks here. Members view tasks and do the one assigned to them.</span>`} <a class="btn ghost" href="#app/overview">Continue without tasks</a></div>`;
       if(!visibleTasks.length)return`<div class="empty">${taskScope==="mine"?"No tasks are assigned to your connected wallet in "+esc(ws.name)+". You can still see all tasks in this space with the filter above.":"No tasks match search/filter in "+esc(ws.name)+"."}</div>`;
       return visibleTasks.map(task=>taskCard(ws,task,now)).join("")})()}</div>
 
+    ${manager?`
     <h3 class="txh" id="addTaskForm">${icon('plus')} Add task (optional) — outline it yourself</h3>
     <p class="formnote">Optional and recommended only for clarity. Choose <b>USDC or XLM per task</b>: ${esc(assetOf(ws))} tasks use the space budget; other-asset tasks lock separately and are not blocked by it. Nothing is posted publicly.</p>
     <label>Task title</label><input id="tTitle" placeholder="e.g. Logo + landing page design">
@@ -1847,10 +1860,10 @@ function renderDetail(){
     <label>Freelancer address</label><input id="impFreelancer" placeholder="G...">
     <label>Claim deadline</label><input id="impDeadline" type="datetime-local" value="${defaultDeadline(60)}">
     <button class="btn ghost formbtn" id="impBtn">Add escrow to this workspace</button>
-    <p class="formnote">Workspace records are saved on this device until you connect your wallet to sync. The on-chain claimable balance is the source of truth — import by ID on any device.</p>`;
+    <p class="formnote">Workspace records are saved on this device until you connect your wallet to sync. The on-chain claimable balance is the source of truth — import by ID on any device.</p>`:`<p class="formnote"><b>Member view:</b> tasks are added by the space creator/payer. You can see every task in this space, open the one assigned to you, submit your deliverable, chat, and claim after completion. You cannot add, edit or lock tasks unless you created this space.</p>`}`;
   $("wsDetail").innerHTML=spaceTabsHTML(ws,"Overview")+summaryHTML;$("wsMembers").innerHTML=spaceTabsHTML(ws,"Members")+membersHTML;$("wsTasks").innerHTML=spaceTabsHTML(ws,"Tasks")+tasksHTML;const wd=$("wsDeliverables");if(wd)wd.innerHTML=spaceTabsHTML(ws,"Deliverables")+deliverablesHTML;$("wsAppeals").innerHTML=spaceTabsHTML(ws,"Appeals")+appealsHTML;const wc=$("wsChat");if(wc)wc.innerHTML=spaceTabsHTML(ws,"Chat")+chatHTML;bindChat(ws);updateChatBadges(ws);
-  const feePrev=()=>{const asset=normalizeAsset($("tAsset")?.value||assetOf(ws),"XLM");$("tAmountLabel").textContent="Agreed amount ("+asset+")";document.querySelectorAll("[data-task-asset]").forEach(b=>{const on=b.dataset.taskAsset===asset;b.classList.toggle("primary",on);b.classList.toggle("ghost",!on);b.setAttribute("aria-pressed",on)});const fb=platformFeeBreakdown($("tAmount").value,{...feeSettings,asset});const bc=budgetCheck(ws,$("tAmount").value,null,asset);$("tAssetNote").textContent=bc.independent?bc.note:"This "+asset+" task counts against the "+asset+" space budget.";$("feePreview").textContent=!bc.ok?(""+bc.error):fb.ok?`${bc.independent?"Independent of space budget. ":"Budget remaining after this task: "+bc.remaining+" "+asset+". "}Fee preview: agreed ${fb.amount} ${asset} + ${fb.lockFeePercent}% lock fee ${fb.lockFee} ${asset} to admin wallet = payer pays ${fb.payerPaysAtLock} ${asset} at lock; at claim ${fb.releaseFeePercent}% release fee ${fb.releaseFee} ${asset} to admin wallet, freelancer net ${fb.freelancerReceives} ${asset}. Total platform fee ${fb.totalFee} ${asset}. Balance/trustline checked before locking.`:""};
-  $("tAmount").oninput=feePrev;document.querySelectorAll("[data-task-asset]").forEach(b=>b.onclick=()=>{$("tAsset").value=b.dataset.taskAsset;feePrev();toast(b.dataset.taskAsset+" selected for this task.")});feePrev();
+  const feePrev=()=>{if(!$("tAmount"))return;const asset=normalizeAsset($("tAsset")?.value||assetOf(ws),"XLM");$("tAmountLabel").textContent="Agreed amount ("+asset+")";document.querySelectorAll("[data-task-asset]").forEach(b=>{const on=b.dataset.taskAsset===asset;b.classList.toggle("primary",on);b.classList.toggle("ghost",!on);b.setAttribute("aria-pressed",on)});const fb=platformFeeBreakdown($("tAmount").value,{...feeSettings,asset});const bc=budgetCheck(ws,$("tAmount").value,null,asset);$("tAssetNote").textContent=bc.independent?bc.note:"This "+asset+" task counts against the "+asset+" space budget.";$("feePreview").textContent=!bc.ok?(""+bc.error):fb.ok?`${bc.independent?"Independent of space budget. ":"Budget remaining after this task: "+bc.remaining+" "+asset+". "}Fee preview: agreed ${fb.amount} ${asset} + ${fb.lockFeePercent}% lock fee ${fb.lockFee} ${asset} to admin wallet = payer pays ${fb.payerPaysAtLock} ${asset} at lock; at claim ${fb.releaseFeePercent}% release fee ${fb.releaseFee} ${asset} to admin wallet, freelancer net ${fb.freelancerReceives} ${asset}. Total platform fee ${fb.totalFee} ${asset}. Balance/trustline checked before locking.`:""};
+  if($("tAmount"))$("tAmount").oninput=feePrev;document.querySelectorAll("[data-task-asset]").forEach(b=>b.onclick=()=>{$("tAsset").value=b.dataset.taskAsset;feePrev();toast(b.dataset.taskAsset+" selected for this task.")});if($("tAmount"))feePrev();
   const rb=$("reclaimBudgetBtn");if(rb)rb.onclick=()=>reclaimBudget(ws,rb);
   const sb=$("saveBudgetBtn");if(sb)sb.onclick=()=>{const bv=validateBudget($("wsBudgetEdit").value,{required:true});if(!bv.ok)return toast(bv.error,true);if(Number(bv.budget)<t.allocated)return toast(`Budget cannot be below ${t.allocated} ${esc(assetOf(ws))} already allocated to tasks.`,true);ws.budget=bv.budget;save();toast(`Workspace budget saved: ${bv.budget} ${assetOf(ws)}`);render()};
   $("archiveWsBtn").onclick=()=>{ws.archived=!ws.archived;save();toast(ws.archived?"Workspace archived (hidden state only — escrows untouched).":"Workspace unarchived");render()};
@@ -1907,12 +1920,12 @@ function renderDetail(){
   $("addMemberBtn").onclick=e=>addMember(ws,e.currentTarget);
   el.querySelectorAll("[data-cancel-invite]").forEach(b=>b.onclick=()=>cancelInviteFlow(ws,b.dataset.cancelInvite));
   document.querySelectorAll("[data-retry-invite]").forEach(b=>b.onclick=async()=>{const addr=b.dataset.retryInvite;const inv=(ws.invites||[]).find(i=>i.inviteeWallet===addr&&inviteStatus(i)==="pending");if(!inv)return toast("No pending invite to retry.",true);const done=busy(b,"Retrying…");try{await deliverInviteToBackend(ws,inv,addr);toast("Invite sent — pending Agree for "+shortAddr(addr))}catch(e){toast("Invite NOT sent: "+friendlyError(e)+" Retry again after Connect Wallet.",true)}finally{done();render()}});
-  $("addTaskBtn").onclick=()=>addTask(ws);
+  if($("addTaskBtn"))$("addTaskBtn").onclick=()=>addTask(ws);
   const deb=$("deleteExamplesBtn");if(deb)deb.onclick=()=>deleteExampleTasks(ws);
   const eat=$("emptyAddTaskBtn");if(eat)eat.onclick=()=>{const f=$("addTaskForm");if(f)f.scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>$("tTitle")?.focus(),350)};
   el.querySelectorAll("[data-task-scope]").forEach(b=>b.onclick=()=>{taskScope=b.dataset.taskScope;renderDetail()});
   el.querySelectorAll("[data-task-space]").forEach(b=>b.onclick=()=>{selectedWsId=b.dataset.taskSpace;save();location.hash="#app/tasks";render()});
-  $("impBtn").onclick=()=>importEscrow(ws);
+  if($("impBtn"))$("impBtn").onclick=()=>importEscrow(ws);
   el.querySelectorAll("[data-delivered]").forEach(b=>b.onclick=()=>markDelivered(ws,ws.tasks.find(x=>x.id===b.dataset.delivered)));
   el.querySelectorAll("[data-confirm-done]").forEach(b=>b.onclick=()=>confirmCompletion(ws,ws.tasks.find(x=>x.id===b.dataset.confirmDone)));
   el.querySelectorAll("[data-request-revision]").forEach(b=>b.onclick=()=>requestTaskRevision(ws,ws.tasks.find(x=>x.id===b.dataset.requestRevision)));
@@ -2650,29 +2663,22 @@ async function syncPush(btn){
     save();toast("Workspaces synced. Invites are sent — pending Agree. ");
   }catch(e){toast(friendlyError(e),true)}finally{done();render()}
 }
+function mergeBackendWorkspaceRows(rows){let added=0,changed=0;for(const r of rows||[]){let ws=workspaces.find(w=>w.backendId===r.id||(r.client_id&&w.id===r.client_id))||workspaces.find(w=>w.name===r.name&&r.owner_wallet&&w.owner===r.owner_wallet);
+  if(!ws){ws={id:r.client_id||uid("ws"),backendId:r.id,name:r.name,description:r.description||"",createdAt:r.created_at?new Date(r.created_at).getTime():Date.now(),owner:r.owner_wallet,members:[],tasks:[],chat:[],invites:[]};workspaces.push(ws);added++}
+  const before=JSON.stringify([ws.backendId,ws.owner,ws.budget,ws.tasks,ws.members]);
+  ws.backendId=r.id;if(r.owner_wallet)ws.owner=r.owner_wallet;ws.asset=normalizeAsset(r.asset_code||ws.asset,"XLM");if(r.budget_xlm)ws.budget=String(r.budget_xlm);if(r.budget_balance_id)ws.budgetBalanceId=r.budget_balance_id;if(r.budget_tx)ws.budgetTx=r.budget_tx;
+  for(const m of r.workspace_members||[]){const addr=m.wallet_address||m.wallet;if(!addr)continue;const st=m.status==="active"?"accepted":m.status==="invited"?"pending":m.status;const ex=(ws.members||[]).find(x=>x.address===addr);if(!ex)ws.members=[...(ws.members||[]),{name:m.display_name||m.username||"Member",address:addr,status:st,invitedBy:m.invited_by||null}];else if(st)ex.status=st}
+  const merged=mergeBackendTasks(ws.tasks,r.tasks||[],ws.asset);ws.tasks=merged.tasks;
+  for(const m of r.chat_messages||[])if(!(ws.chat||[]).some(x=>x.id===(m.client_id||m.id)))ws.chat=[...(ws.chat||[]),{id:m.client_id||m.id,text:m.body,by:m.sender_wallet,name:m.sender_name,kind:m.kind,taskTitle:m.task_title,at:m.created_at?new Date(m.created_at).getTime():Date.now()}];
+  if(JSON.stringify([ws.backendId,ws.owner,ws.budget,ws.tasks,ws.members])!==before)changed++}
+  if(added||changed)save();return{added,changed}}
 async function syncPull(btn){
   if(!backendConfigured())return toast("Sync is unavailable right now. Please try again shortly or contact Support.",true);
   if(!signedIn())return toast("Connect your wallet first, then load.",true);
   const done=busy(btn,"Pulling…");
   try{
-    const rows=await pullWorkspaces();
-    let added=0;
-    for(const r of rows||[]){
-      if(workspaces.some(w=>w.id===r.client_id||w.backendId===r.id))continue;
-      workspaces.push({id:r.client_id||uid("ws"),backendId:r.id,name:r.name,description:r.description||"",
-        createdAt:new Date(r.created_at).getTime(),owner:r.owner_wallet,archived:r.archived,
-        members:(r.workspace_members||[]).map(m=>({name:m.display_name||m.username||"Member",address:m.wallet_address,status:m.status==="active"?"accepted":m.status==="invited"?"pending":m.status,invitedBy:m.invited_by||null})),
-        tasks:(r.tasks||[]).map(t=>({id:t.client_id||uid("task"),backendId:t.id,title:t.title,asset:normalizeAsset(t.asset_code||r.asset_code,"XLM"),
-          freelancerName:t.freelancer_name||"Freelancer",freelancer:t.freelancer_wallet,payer:t.payer_wallet,
-          amount:String(t.amount_xlm),deadlineUnix:Number(t.deadline_unix),description:t.description||"",
-          terms:t.terms||"",balanceId:t.escrows?.[0]?.balance_id||undefined,
-          lockTx:t.escrows?.[0]?.lock_tx||undefined,settleTx:t.escrows?.[0]?.settle_tx||undefined,
-          deliverableStatus:t.deliverable_status||undefined,deliverables:(t.deliverables||[]).map(d=>({label:d.label,url:d.url,type:d.type||"other",typeLabel:deliverableType(d.type).label,icon:deliverableType(d.type).icon,version:d.version||"",notes:d.note||"",by:d.submitted_by,at:d.created_at?new Date(d.created_at).getTime():null,storagePath:d.storage_path||undefined}))})),
-        asset:normalizeAsset(r.asset_code,"XLM"),budget:r.budget_xlm?String(r.budget_xlm):undefined,budgetBalanceId:r.budget_balance_id||undefined,budgetTx:r.budget_tx||undefined,
-        chat:(r.chat_messages||[]).map(m=>({id:m.client_id||m.id,text:m.body,by:m.sender_wallet,name:m.sender_name,kind:m.kind,taskTitle:m.task_title,at:new Date(m.created_at).getTime()}))});
-      added++;
-    }
-    save();toast(added?added+" synced space(s) loaded":"Already up to date");
+    const rows=await pullWorkspaces();const merged=mergeBackendWorkspaceRows(rows);const added=merged.added;
+    save();toast(added?added+" synced space(s) loaded":merged.changed?"Tasks/members updated":"Already up to date");
     if(myAddr()){try{const notes=await myNotifications(myAddr());
       if(notes?.length)toast(notes.length+" notification(s) — latest: "+notes[0].title)}catch(e){}}
   }catch(e){toast(friendlyError(e),true)}finally{done();render()}
