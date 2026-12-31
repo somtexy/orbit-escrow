@@ -1251,3 +1251,25 @@ input,select,textarea{max-width:100%;min-width:0;box-sizing:border-box}
 .albedo-spinner{width:38px;height:38px;border-width:4px;margin:6px auto 2px;justify-self:center}
 .albedo-loading .formbtn{width:100%;min-height:48px}
 @media(max-width:640px){.albedo-loading .lead{font-size:17px}.modalbtns .btn{min-height:48px}}
+
+/* v58 Wallet page */
+.wallet-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.wallet-card{min-width:0;overflow:hidden}
+.wallet-history{grid-column:1/-1}
+.wallet-bals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.wallet-bals>div{background:rgba(124,92,255,.10);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
+.wallet-bals span{display:block;color:var(--muted);font-size:12px;font-weight:800;letter-spacing:.06em}
+.wallet-bals b{font-size:20px;overflow-wrap:anywhere}
+.wallet-netswitch{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.wallet-netswitch .formnote{flex:1 1 220px;overflow-wrap:anywhere}
+.wallet-receive{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.wallet-qr{border-radius:14px;background:#fff;padding:6px;max-width:100%;height:auto}
+.wallet-addr{font-family:"IBM Plex Mono",monospace;font-size:13px;overflow-wrap:anywhere;background:rgba(124,92,255,.10);border:1px solid var(--line);border-radius:12px;padding:12px;margin:6px 0 10px}
+.wallet-sendrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:end}
+.wallet-bookadd{margin-top:16px}
+.wallet-booklist{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.wallet-bookdel{background:none;border:0;color:inherit;cursor:pointer;font-weight:900;padding:0 2px}
+.wallet-empty{text-align:left}
+.wallet-empty .admin-ic{margin-bottom:10px}
+.bottomnav a{min-width:0}
+@media(max-width:900px){.wallet-grid{grid-template-columns:minmax(0,1fr)}.wallet-sendrow{grid-template-columns:minmax(0,1fr)}.bottomnav a{padding:4px 5px}.bottomnav a span{font-size:10px}}

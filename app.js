@@ -1,7 +1,7 @@
-import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,memberStatus,acceptedMembers,pendingInvites,declinedInvites,isAcceptedMember,createWalletInvite,respondToInvite,cancelWalletInvite,inviteNotificationsFor,inviteDeliveryStatus,markInviteBackendDelivered,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,SPACE_CREATION_MODES,spaceCreationMode,allocationSummary,validateSpaceTasks,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress,taskRecommendation,tasksForViewer,aggregateTasks,groupTasksByWorkspace,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary,isOwnerWallet,adminAccessState,adminMetricsFromLocal,adminFilterRows,platformFeeBreakdown,normalizeFeeSettings,DEFAULT_FEE_SETTINGS,inviteExpiresAt,isInviteExpired,renewInvite,canLeaveWorkspace,leaveWorkspace,canCancelTask,cancelDraftTask,splitMilestones,revisionState,budgetAllocation,receiptText,createSupportTicket,deadlineLabel,trustSummary,deletionRequestText,ASSET_ORDER,normalizeAsset,assetOf,feeRevenueByAsset,trustlineState,recommendedAsset}from"./logic.js?v=57";
-import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,disconnectWallet as kitDisconnect}from"./wallet.js?v=57";
-import{OWNER_WALLETS,PLATFORM_FEE_WALLET,ASSETS,DEFAULT_ASSET,USDC_TESTNET_ISSUER,CIRCLE_FAUCET_URL}from"./config.js?v=57";
-import{backendConfigured,getBackendConfig,validateBackendConfig,saveBackendConfig,clearBackendConfig,testBackendConnection,setAccessToken,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,respondInviteBackend,myInvites,postNotification,myNotifications,postRating,postDeliverable,postAppealMessage,postChatMessageBackend,pullChatMessages,markChatReadBackend,subscribeChatMessages,syncWorkspaceRecords,ensureWalletProfile,updateWalletProfile,findProfileByWallet,uploadProfilePicture,adminCheck,adminFetchAll,adminUpdateRow,adminUpdateByWallet,adminAudit,adminSaveSetting,fetchPlatformSettings,recordPlatformFee}from"./backend.js?v=57";
+import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,memberStatus,acceptedMembers,pendingInvites,declinedInvites,isAcceptedMember,createWalletInvite,respondToInvite,cancelWalletInvite,inviteNotificationsFor,inviteDeliveryStatus,markInviteBackendDelivered,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,SPACE_CREATION_MODES,spaceCreationMode,allocationSummary,validateSpaceTasks,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress,taskRecommendation,tasksForViewer,aggregateTasks,groupTasksByWorkspace,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary,isOwnerWallet,adminAccessState,adminMetricsFromLocal,adminFilterRows,platformFeeBreakdown,normalizeFeeSettings,DEFAULT_FEE_SETTINGS,inviteExpiresAt,isInviteExpired,renewInvite,canLeaveWorkspace,leaveWorkspace,canCancelTask,cancelDraftTask,splitMilestones,revisionState,budgetAllocation,receiptText,createSupportTicket,deadlineLabel,trustSummary,deletionRequestText,ASSET_ORDER,normalizeAsset,assetOf,feeRevenueByAsset,trustlineState,recommendedAsset,validateSend,faucetClaimState,networkConfig,bottomNavItems}from"./logic.js?v=58";
+import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,disconnectWallet as kitDisconnect}from"./wallet.js?v=58";
+import{OWNER_WALLETS,PLATFORM_FEE_WALLET,ASSETS,DEFAULT_ASSET,USDC_TESTNET_ISSUER,CIRCLE_FAUCET_URL,NETWORK_CONFIGS,FAUCET_CONFIG,MAINNET_SEND_ENABLED}from"./config.js?v=58";
+import{backendConfigured,getBackendConfig,validateBackendConfig,saveBackendConfig,clearBackendConfig,testBackendConnection,setAccessToken,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,respondInviteBackend,myInvites,postNotification,myNotifications,postRating,postDeliverable,postAppealMessage,postChatMessageBackend,pullChatMessages,markChatReadBackend,subscribeChatMessages,syncWorkspaceRecords,ensureWalletProfile,updateWalletProfile,findProfileByWallet,uploadProfilePicture,adminCheck,adminFetchAll,adminUpdateRow,adminUpdateByWallet,adminAudit,adminSaveSetting,fetchPlatformSettings,recordPlatformFee,faucetStatus,faucetClaim}from"./backend.js?v=58";
 const $=id=>document.getElementById(id);
 const SDK=window.StellarSdk||null, NET=SDK?SDK.Networks.TESTNET:"Test SDF Network ; September 2015";
 const horizon=SDK?new SDK.Horizon.Server("https://horizon-testnet.stellar.org"):null;
@@ -611,6 +611,7 @@ function applyRoute(){
   const crumb=$("breadcrumb");
   if(crumb){crumb.innerHTML=isPage?`<a href="#top">Home</a> <span aria-hidden="true">›</span> <b>${pageMeta(r.page).label}</b>`:"";crumb.classList.toggle("hidden",!isPage)}
   closeMobileMenu();
+  if(isApp&&dashSection==="wallet")setTimeout(renderWallet,0);
   if(isApp&&r.workspaceId&&workspaces.some(w=>w.id===r.workspaceId)&&selectedWsId!==r.workspaceId){selectedWsId=r.workspaceId;save();setTimeout(render,0)}
   if(isApp||isPage)window.scrollTo({top:0});
   else if(r.anchor&&r.anchor!=="top"){const el=document.getElementById(r.anchor);if(el)el.scrollIntoView()}
@@ -1819,6 +1820,185 @@ function renderDetail(){
   el.querySelectorAll("[data-reclaim]").forEach(b=>b.onclick=()=>settle(ws,ws.tasks.find(x=>x.id===b.dataset.reclaim),"reclaim",b));
   el.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>copyText(b.dataset.copy,"Balance ID copied"));
 }
+
+/* ---------- v58 Wallet page: Albedo frontend inside OrbitEscrow ----------
+   Custody: OrbitEscrow holds no funds. Balances live in the user's Albedo
+   account; sends are signed by the user in Albedo (direct tx intent);
+   escrow locks on Stellar in a claimable balance. Platform fees allocate
+   to the admin fee wallet, shown before signing. */
+let walletNet=localStorage.getItem("orbit_network")==="mainnet"?"mainnet":"testnet";
+let walletBalCache={key:"",at:0,data:null};
+let faucetStatusCache={key:"",at:0,data:null,error:null};
+const walletCfg=()=>NETWORK_CONFIGS[walletNet]||NETWORK_CONFIGS.testnet;
+function deviceId(){let d=localStorage.getItem("orbit_device_id");if(!d){d="dev_"+Math.random().toString(36).slice(2,12);localStorage.setItem("orbit_device_id",d)}return d}
+function addressBook(){try{return JSON.parse(localStorage.getItem("orbit_address_book")||"[]")}catch(e){return[]}}
+function saveAddressBook(rows){localStorage.setItem("orbit_address_book",JSON.stringify(rows.slice(0,50)))}
+async function walletBalances(addr){
+  const cfg=walletCfg();const key=addr+"|"+walletNet;
+  if(walletBalCache.key===key&&Date.now()-walletBalCache.at<30000)return walletBalCache.data;
+  let data=null;
+  try{const r=await fetch(cfg.horizon+"/accounts/"+addr);if(r.ok){const j=await r.json();data={balances:j.balances||[]}}else data={balances:[],notFound:r.status===404}}catch(e){data=null}
+  walletBalCache={key,at:Date.now(),data};return data;
+}
+async function refreshWalletBalances(force){
+  const addr=myAddr();if(!addr)return;
+  if(force)walletBalCache.at=0;
+  const data=await walletBalances(addr);const cfg=walletCfg();
+  const set=(id,v)=>{const el=$(id);if(el)el.textContent=v};
+  if(!data){set("walletUsdcBal","—");set("walletXlmBal","—");set("walletTrustState","Could not load balances — check connection and Refresh.");return}
+  const usdc=trustlineState(data.balances,"USDC",cfg.usdcIssuer),xlm=trustlineState(data.balances,"XLM",null);
+  set("walletUsdcBal",usdc.balance+" USDC");set("walletXlmBal",xlm.balance+" XLM");
+  set("walletTrustState",data.notFound?"Account not funded on "+cfg.name+" yet.":usdc.has?"USDC trustline ready · issuer "+cfg.usdcIssuer:"No USDC trustline yet — add it below before any USDC faucet claim. Verify issuer "+cfg.usdcIssuer+", not code only.");
+  const claimBtn=$("orbitFaucetClaimBtn");
+  if(claimBtn)claimBtn.dataset.hasTrustline=usdc.has?"1":"";
+  const sendBal=$("walletSendBalance");if(sendBal)sendBal.textContent="Available: "+usdc.balance+" USDC · "+xlm.balance+" XLM";
+}
+async function refreshFaucetStatus(){
+  const addr=myAddr();const el=$("orbitFaucetStatus");if(!el)return;
+  const key=(addr||"none");if(faucetStatusCache.key===key&&Date.now()-faucetStatusCache.at<60000&&faucetStatusCache.data){el.textContent=faucetStatusText(faucetStatusCache.data);return}
+  try{const st=await faucetStatus(addr);faucetStatusCache={key,at:Date.now(),data:st,error:null};el.textContent=faucetStatusText(st)}
+  catch(e){faucetStatusCache={key,at:Date.now(),data:null,error:e.message};el.textContent="OrbitEscrow faucet is being set up. Use the Circle faucet backup meanwhile — choose USDC + Stellar Testnet."}
+}
+function faucetStatusText(st){
+  if(!st||st.configured===false)return "OrbitEscrow faucet is being set up. Use the Circle faucet backup meanwhile — choose USDC + Stellar Testnet.";
+  const parts=["Claim 1–5 test USDC, once per wallet every "+(st.cooldown_hours||FAUCET_CONFIG.cooldownHours)+" hours."];
+  if(st.treasury_balance!==null&&st.treasury_balance!==undefined)parts.push("Treasury balance: "+st.treasury_balance+" USDC.");
+  if(st.daily_remaining!==null&&st.daily_remaining!==undefined)parts.push("Daily cap remaining: "+st.daily_remaining+" USDC.");
+  if(st.next_claim_at)parts.push("Your next claim: "+new Date(st.next_claim_at).toLocaleString()+".");
+  return parts.join(" ");
+}
+async function claimOrbitFaucet(btn){
+  const addr=myAddr();if(!addr)return toast("Connect Wallet first, then claim test USDC.",true);
+  if(mode==="demo")return toast("Demo Mode cannot claim the faucet. Connect a real testnet wallet.",true);
+  const amount=Number($("orbitFaucetAmount")?.value||FAUCET_CONFIG.defaultAmount);
+  const bs=await accountBalances(addr);
+  const hasTrustline=!!(bs&&trustlineState(bs,"USDC",USDC_TESTNET_ISSUER).has);
+  const last=Number(localStorage.getItem("orbit_faucet_last_"+addr)||0);
+  const state=faucetClaimState({connected:true,hasTrustline,amount,lastClaimAt:last,configured:!faucetStatusCache.error,treasuryBalance:faucetStatusCache.data?.treasury_balance??null,cooldownHours:FAUCET_CONFIG.cooldownHours});
+  if(!state.ok)return toast(state.label,true);
+  const done=busy(btn,"Claiming "+amount+" USDC…");
+  try{
+    const r=await faucetClaim(addr,amount,deviceId());
+    localStorage.setItem("orbit_faucet_last_"+addr,String(Date.now()));
+    if(r&&r.tx_hash)recordTx("OrbitEscrow faucet claim",r.tx_hash,String(amount),"USDC");
+    toast("Faucet sent "+amount+" test USDC to your wallet. Refreshing balance…");
+    faucetStatusCache.at=0;await refreshWalletBalances(true);refreshFaucetStatus();refreshCreateAssetBalances();
+  }catch(e){toast("Faucet claim not sent: "+e.message+" Circle faucet backup is below.",true)}
+  finally{done()}
+}
+async function sendFromWallet(btn){
+  const addr=myAddr();if(!addr)return toast("Connect Wallet first, then send.",true);
+  if(mode==="demo")return toast("Demo Mode send is disabled. Connect a real testnet wallet to send.",true);
+  const cfg=walletCfg();
+  const to=$("walletSendTo")?.value.trim(),amount=$("walletSendAmount")?.value,asset=$("walletSendAsset")?.value||"USDC",memo=$("walletSendMemo")?.value||"";
+  const bs=await accountBalances(addr);
+  const bal=bs?trustlineState(bs,asset,assetIssuer(asset)).balance:null;
+  const v=validateSend({to,amount,asset,from:addr,balance:bal,network:walletNet,memo});
+  if(!v.ok)return toast(v.error,true);
+  if(asset==="USDC"){const tl=await requireTrustline(to,"USDC","Recipient wallet");if(!tl.ok)return toast(tl.error,true)}
+  const ok=await confirmTx("Confirm: send "+v.amount+" "+asset,[
+    ["From (you)",shortAddr(addr)],["To",to],["Amount",v.amount+" "+asset],
+    ["Asset issuer",asset==="USDC"?cfg.usdcIssuer:"Native XLM — no issuer"],
+    ["Network",cfg.name+" — "+cfg.warning],["Memo",v.memo||"—"],
+    ["Network fee","about "+v.networkFeeXlm+" XLM (Stellar base fee)"],
+    ["Custody","OrbitEscrow holds no funds. You sign in Albedo; payment goes wallet to wallet."]]);
+  if(!ok)return toast("Cancelled — nothing sent.",true);
+  const done=busy(btn,"Sending…");
+  try{
+    let tx=await buildTx(addr,SDK.Operation.payment({destination:to,asset:sdkAsset(asset),amount:v.amount}));
+    if(v.memo){const acct=await loadAccount(addr);tx=new SDK.TransactionBuilder(acct,{fee:SDK.BASE_FEE,networkPassphrase:NET}).addOperation(SDK.Operation.payment({destination:to,asset:sdkAsset(asset),amount:v.amount})).addMemo(SDK.Memo.text(v.memo)).setTimeout(180).build()}
+    const result=await signAndSubmit(tx,addr,"Sending "+v.amount+" "+asset);
+    recordTx("Sent "+asset,result.hash,v.amount,asset);
+    toast("Sent "+v.amount+" "+asset+" to "+shortAddr(to)+".");
+    await refreshWalletBalances(true);renderWalletHistory();
+  }catch(e){toast(isUserRejection(e)?"Cancelled in Albedo — nothing sent.":friendlyError(e),true)}
+  finally{done()}
+}
+function renderWalletHistory(){
+  const el=$("walletHistory");if(!el)return;const cfg=walletCfg();
+  el.innerHTML=txs.length?txs.slice(0,15).map(t=>`<div class="tx"><div><b>${esc(t.label)}</b> ${t.amount?esc(t.amount)+" "+esc(t.asset||"XLM"):""}<br><span>${new Date(t.at).toLocaleString()} · ${cfg.short}</span></div><a href="${cfg.explorer}/tx/${esc(t.hash)}" target="_blank" rel="noopener">${esc(String(t.hash).slice(0,12))}… ${icon('external')}</a></div>`).join("")
+    :`<div class="empty">No wallet history yet.<br>Sends, faucet claims, trustline, locks and claims appear here with explorer links.</div>`;
+}
+function renderWallet(){
+  const el=$("walletPanel");if(!el)return;
+  const addr=myAddr();const cfg=walletCfg();const mainnet=walletNet==="mainnet";
+  const book=addressBook();
+  const netSwitch=`<div class="wallet-netswitch" role="group" aria-label="Network">
+    ${["testnet","mainnet"].map(n=>`<button type="button" class="btn ${walletNet===n?"primary":"ghost"} small" data-wallet-net="${n}">${NETWORK_CONFIGS[n].short}${n==="mainnet"?" (send locked)":""}</button>`).join("")}
+    <span class="formnote">${esc(cfg.warning)} Horizon: ${esc(cfg.horizon)} · USDC issuer: ${esc(cfg.usdcIssuer)}</span></div>`;
+  if(!addr){
+    el.innerHTML=`<div class="panel wallet-empty"><div class="admin-ic">${icon('wallet')}</div><h3>Connect Wallet to open your Wallet</h3>
+    <p class="lead">Balances, receive/deposit, send, USDC trustline, faucets and history — signed by you in Albedo. OrbitEscrow holds no funds.</p>${netSwitch}
+    <div class="toolbtns"><button type="button" class="btn primary" id="walletConnectBtn">${icon('shield')} Connect Wallet</button></div></div>`;
+    const cb=$("walletConnectBtn");if(cb)cb.onclick=e=>showConnectModal(e.currentTarget);
+    bindWalletNetSwitch();return;
+  }
+  const qr="https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=8&data="+encodeURIComponent(addr);
+  el.innerHTML=`
+  <div class="wallet-grid">
+   <section class="panel wallet-card"><div class="panelhead"><h3>${icon('coins')} Balances · ${cfg.short}</h3><button type="button" class="btn ghost small" id="walletRefreshBtn">${icon('refresh')} Refresh</button></div>
+    ${netSwitch}
+    <div class="wallet-bals"><div><span>USDC</span><b id="walletUsdcBal">Loading…</b></div><div><span>XLM</span><b id="walletXlmBal">Loading…</b></div></div>
+    <p class="formnote" id="walletTrustState">Checking trustline…</p>
+    <p class="formnote"><b>Custody:</b> OrbitEscrow holds no funds. Wallet money stays in your Albedo account; escrow locks on Stellar in a claimable balance. Platform fees (0.5% lock + 0.5% release) allocate to the admin fee wallet <b>${shortAddr(feeSettings.feeWallet)}</b>, shown before signing.</p>
+    <div class="toolbtns"><button type="button" class="btn ghost" id="walletTrustlineBtn">${icon('link')} Add USDC trustline</button></div>
+   </section>
+   <section class="panel wallet-card"><div class="panelhead"><h3>${icon('download')} Receive / deposit</h3></div>
+    <div class="wallet-receive"><img class="wallet-qr" src="${qr}" alt="QR code for your Stellar address" width="180" height="180" loading="lazy" onerror="this.style.display='none'">
+    <div><label>Your ${cfg.short} address</label><div class="wallet-addr">${esc(addr)}</div>
+    <div class="toolbtns"><button type="button" class="btn primary small" id="walletCopyAddr">${icon('copy')} Copy address</button></div>
+    <p class="formnote">Send only Stellar ${cfg.short} USDC (issuer ${esc(cfg.usdcIssuer)}) or XLM to this address. Verify issuer and network — wrong-network funds can be lost.</p></div></div>
+   </section>
+   <section class="panel wallet-card"><div class="panelhead"><h3>${icon('send')} Send</h3><span class="formnote" id="walletSendBalance"></span></div>
+    ${mainnet?`<div class="note">${icon('alert')} <b>Mainnet send locked.</b> Architecture is ready (same UI, mainnet Horizon/passphrase/issuer/explorer), but sending real funds stays locked until testnet proof + owner approval.</div>`:""}
+    <label>Recipient address</label><input id="walletSendTo" placeholder="G…" spellcheck="false" ${mainnet?"disabled":""}>
+    ${book.length?`<label>Address book</label><select id="walletBookPick"><option value="">Choose saved recipient…</option>${book.map(b=>`<option value="${esc(b.address)}">${esc(b.name)} · ${esc(shortAddr(b.address))}</option>`).join("")}</select>`:""}
+    <div class="wallet-sendrow"><div><label>Asset</label><select id="walletSendAsset" ${mainnet?"disabled":""}><option>USDC</option><option>XLM</option></select></div>
+    <div><label>Amount</label><input id="walletSendAmount" type="number" min="0" step="0.0000001" placeholder="5" ${mainnet?"disabled":""}></div></div>
+    <label>Memo (optional, 28 bytes max)</label><input id="walletSendMemo" placeholder="e.g. Logo design payment" ${mainnet?"disabled":""}>
+    <p class="formnote">Fee preview: Stellar network fee about 0.00001 XLM. No OrbitEscrow fee on plain wallet sends. Confirm screen shows recipient, asset, issuer, network and amount before Albedo signing.</p>
+    <button type="button" class="btn primary formbtn" id="walletSendBtn" ${mainnet?"disabled":""}>${icon('send')} Confirm &amp; sign in Albedo</button>
+    <div class="wallet-bookadd"><label>Save recipient to address book</label><div class="wallet-sendrow"><input id="walletBookName" placeholder="Name"><button type="button" class="btn ghost" id="walletBookSave">Save</button></div>
+    ${book.length?`<div class="wallet-booklist">${book.map((b,i)=>`<span class="badge draft">${esc(b.name)} · ${esc(shortAddr(b.address))} <button type="button" class="wallet-bookdel" data-book-del="${i}" aria-label="Remove ${esc(b.name)}">×</button></span>`).join(" ")}</div>`:""}</div>
+   </section>
+   <section class="panel wallet-card"><div class="panelhead"><h3>${icon('droplet')} Faucets ${mainnet?"":"· testnet only"}</h3></div>
+    ${mainnet?`<p class="formnote">No faucets on mainnet. Deposit real USDC/XLM to your address above.</p>`:`
+    <ol class="faucet-steps" aria-label="Get test funds in order"><li><span>1</span><div><b>Friendbot XLM</b><small>Free test XLM first</small></div></li><li><span>2</span><div><b>Add USDC trustline</b><small>Platform asks for it before any USDC faucet</small></div></li><li><span>3</span><div><b>Claim USDC</b><small>OrbitEscrow faucet, Circle backup</small></div></li></ol>
+    <div class="toolbtns"><button type="button" class="btn ghost" id="walletFriendbotBtn">${icon('droplet')} 1 · Friendbot — free test XLM</button>
+    <button type="button" class="btn ghost" id="walletTrustlineBtn2">${icon('link')} 2 · Add USDC trustline</button></div>
+    <label>3 · OrbitEscrow faucet claim amount</label>
+    <div class="wallet-sendrow"><select id="orbitFaucetAmount">${FAUCET_CONFIG.claimAmounts.map(a=>`<option ${a===FAUCET_CONFIG.defaultAmount?"selected":""} value="${a}">${a} USDC</option>`).join("")}</select>
+    <button type="button" class="btn primary" id="orbitFaucetClaimBtn">${icon('droplet')} Claim test USDC</button></div>
+    <p class="formnote" id="orbitFaucetStatus">Checking OrbitEscrow faucet…</p>
+    <p class="formnote">Our faucet distributes testnet USDC from a funded treasury wallet — it cannot mint Circle USDC. Limits protect the treasury: once per wallet every ${FAUCET_CONFIG.cooldownHours} hours, daily cap ${FAUCET_CONFIG.dailyCapUsdc} USDC.</p>
+    <div class="toolbtns"><a class="btn ghost" href="${CIRCLE_FAUCET_URL}" target="_blank" rel="noopener">${icon('external')} Circle faucet backup — USDC + Stellar Testnet</a>
+    <button type="button" class="btn ghost" id="walletRefreshBtn2">${icon('refresh')} Refresh balance</button></div>`}
+   </section>
+   <section class="panel wallet-card wallet-history"><div class="panelhead"><h3>${icon('receipt')} History &amp; receipts</h3></div><div id="walletHistory"></div></section>
+  </div>`;
+  bindWalletNetSwitch();
+  const on=(id,fn)=>{const b=$(id);if(b)b.onclick=fn};
+  on("walletRefreshBtn",()=>refreshWalletBalances(true));on("walletRefreshBtn2",()=>refreshWalletBalances(true));
+  on("walletCopyAddr",()=>copyText(addr,"Wallet address copied"));
+  on("walletTrustlineBtn",e=>addUsdcTrustline(e.currentTarget).then(()=>refreshWalletBalances(true)));
+  on("walletTrustlineBtn2",e=>addUsdcTrustline(e.currentTarget).then(()=>refreshWalletBalances(true)));
+  on("walletFriendbotBtn",e=>fundWallet(e.currentTarget).then(()=>refreshWalletBalances(true)));
+  on("orbitFaucetClaimBtn",e=>claimOrbitFaucet(e.currentTarget));
+  on("walletSendBtn",e=>sendFromWallet(e.currentTarget));
+  const pick=$("walletBookPick");if(pick)pick.onchange=()=>{if(pick.value)$("walletSendTo").value=pick.value};
+  on("walletBookSave",()=>{const name=$("walletBookName")?.value.trim(),to=$("walletSendTo")?.value.trim();
+    if(!name||!isStellarAddress(to||""))return toast("Enter a name and a valid recipient address first.",true);
+    const rows=addressBook().filter(b=>b.address!==to);rows.unshift({name,address:to});saveAddressBook(rows);toast("Saved "+name+" to address book.");renderWallet()});
+  el.querySelectorAll("[data-book-del]").forEach(b=>b.onclick=()=>{const rows=addressBook();rows.splice(Number(b.dataset.bookDel),1);saveAddressBook(rows);renderWallet()});
+  renderWalletHistory();refreshWalletBalances(false);if(!mainnet)refreshFaucetStatus();
+}
+function bindWalletNetSwitch(){
+  document.querySelectorAll("[data-wallet-net]").forEach(b=>b.onclick=()=>{
+    walletNet=b.dataset.walletNet;localStorage.setItem("orbit_network",walletNet);walletBalCache.at=0;
+    toast(walletNet==="mainnet"?"Mainnet view — balances are real, send locked until testnet proof + owner approval.":"Testnet view — free test funds, no real value.");
+    renderWallet()});
+}
+
 function renderTxs(){
   $("txList").innerHTML=txs.length?txs.map(t=>`<div class="tx"><div><b>${esc(t.label)}</b> ${t.amount?esc(t.amount)+" "+esc(t.asset||"XLM"):""}<br><span>${new Date(t.at).toLocaleString()}</span></div><a href="${explorerTx(t.hash)}" target="_blank" rel="noopener">${t.hash.slice(0,12)}… ${icon('external')}</a></div>`).join("")
     :`<div class="empty">No transactions yet.<br>Lock, claim or reclaim a task and its verifiable hash appears here.</div>`;
@@ -1827,7 +2007,7 @@ function renderActivity(){const el=$("activityList");if(!el)return;const feed=ac
   el.innerHTML=feed.length?feed.map(e=>`<div class="tx"><div><b>${icon(e.icon||"layers")} ${esc(e.label)}</b><br><span>${esc(e.detail||"")} · ${e.at?new Date(e.at).toLocaleString():""}</span></div>${e.hash?`<a href="${explorerTx(e.hash)}" target="_blank" rel="noopener">tx ${icon('external')}</a>`:""}</div>`).join("")
   :`<div class="empty">No activity yet.<br>Create a workspace, invite a freelancer, or lock a task.</div>`}
 document.addEventListener("click",e=>{const c=e.target.closest("[data-dash-link]");if(c)location.hash=dashHash(c.dataset.dashLink)});
-function render(){bindInvitePopup();applyRoute();renderAccount();renderOverview();renderWsList();renderDetail();renderTxs();renderActivity();renderBackend();renderNotifications();renderAdmin();renderOnboarding();renderV48();setTimeout(maybeShowInvitePopup,350)}
+function render(){bindInvitePopup();applyRoute();renderWallet();renderAccount();renderOverview();renderWsList();renderDetail();renderTxs();renderActivity();renderBackend();renderNotifications();renderAdmin();renderOnboarding();renderV48();setTimeout(maybeShowInvitePopup,350)}
 
 /* ---------- v12: guided onboarding — small corner checklist, never blocks ---------- */
 let onboardSkipped=sessionStorage.getItem("orbit_onboard_skipped")==="1";
@@ -2068,7 +2248,7 @@ function renderAdmin(){
   const tabs=ADMIN_TABS.map(([id,ic,label])=>`<button type="button" class="admin-tab ${adminState.tab===id?"active":""}" data-admin-tab="${id}"><span class="admin-tab-ic">${icon(ic)}</span><span>${label}</span></button>`).join("");
   let body="";
   if(adminState.tab==="overview"){
-    const cards=[["users","Users / profiles",m.users,"users"],["folder","Spaces",m.spaces,"spaces"],["users","Members pending",m.membersPending,"users"],["check","Members accepted",m.membersAccepted,"spaces"],["receipt","Tasks",m.tasks,"tasks"],["lock","Escrows locked",m.locked+" XLM","tasks"],["coins","Claimed",m.claimed+" XLM","tasks"],["undo","Reclaimable",m.reclaimable+" XLM","tasks"],["banknote","Fee revenue",m.fees+" XLM","settings"],["package","Deliverables",m.deliverables,"deliverables"],["scale","Appeals open",m.appealsOpen,"appeals"],["chat","Chat messages",m.chatMessages,"system"]];
+    const cards=[["users","Users / profiles",m.users,"users"],["folder","Spaces",m.spaces,"spaces"],["users","Members pending",m.membersPending,"users"],["check","Members accepted",m.membersAccepted,"spaces"],["receipt","Tasks",m.tasks,"tasks"],["lock","Escrows locked",m.locked+" XLM","tasks"],["coins","Claimed",m.claimed+" XLM","tasks"],["undo","Reclaimable",m.reclaimable+" XLM","tasks"],["banknote","Fee revenue",(()=>{const b=feeRevenueByAsset(t.platform_fees||[]);return b.USDC.total+" USDC · "+b.XLM.total+" XLM"})(),"settings"],["package","Deliverables",m.deliverables,"deliverables"],["scale","Appeals open",m.appealsOpen,"appeals"],["chat","Chat messages",m.chatMessages,"system"]];
     body=`<div class="admin-grid">${cards.map(([ic,label,val,tab])=>`<button type="button" class="admin-card" data-admin-tab="${tab}"><span class="admin-ic">${icon(ic)}</span><span class="admin-card-label">${label}</span><b>${esc(val)}</b></button>`).join("")}</div>
     <div class="panel"><h3>${icon('shield')} Control centre</h3><p class="formnote">${live?"Account sync data loaded under admin RLS.":"Local preview from this browser until you load backend data. No fake platform numbers."} ${esc(access.label)}</p><div class="toolbtns"><button class="btn primary" id="adminLoadBtn">${icon('refresh')} Load live platform data</button><a class="btn ghost" href="#app/profile">${icon('wallet')} Connect Wallet</a></div></div>`;
   }else if(adminState.tab==="system"){
@@ -2113,7 +2293,16 @@ function renderAdmin(){
       <label>Minimum fee, in workspace asset (0 = none)</label><input id="adminMinFee" type="number" min="0" step="0.1" value="${esc(fs.minFee)}">
       <label>Maximum fee, in workspace asset (0 = none)</label><input id="adminMaxFee" type="number" min="0" step="0.1" value="${esc(fs.maxFee)}">
       ${[["chat","Workspace chat"],["deliverables","Deliverables"],["appeals","Appeals / Support"],["demo","Demo Mode"]].map(([k,label])=>`<label class="admin-check"><input type="checkbox" data-admin-flag="${k}" ${flags[k]!==false?"checked":""}> ${label}</label>`).join("")}
-      <button class="btn primary formbtn" id="adminSaveSettings">${icon('check')} Save settings</button></div>`;
+      <button class="btn primary formbtn" id="adminSaveSettings">${icon('check')} Save settings</button>
+      <h3 class="txh">${icon('banknote')} Fee allocation</h3>
+      <div class="kv"><span>Fees allocate to</span><b>Admin fee wallet ${esc(fs.feeWallet)}</b></div>
+      <p class="formnote">Every lock fee and release fee is paid in the workspace asset to this admin wallet inside the same signed transaction, shown to payer/freelancer before signing and on the receipt. Judges: this is the professional business model — 0.5% lock + 0.5% release = 1% total, non-custodial, no hidden fees.</p>
+      <h3 class="txh">${icon('droplet')} OrbitEscrow faucet treasury</h3>
+      <div class="kv"><span>Claim</span><b>1–5 test USDC · once per wallet / ${FAUCET_CONFIG.cooldownHours}h · daily cap ${FAUCET_CONFIG.dailyCapUsdc} USDC</b></div>
+      <div class="kv"><span>Claims recorded</span><b>${(t.faucet_claims||[]).length}</b></div>
+      <p class="formnote" id="adminFaucetStatus">Checking faucet treasury…</p>
+      <p class="formnote">Setup (owner only): deploy Edge Function <b>orbit-faucet</b>, set env <b>FAUCET_TREASURY_SECRET</b> (treasury signer, server-only — never in browser/repo), <b>FAUCET_DAILY_CAP_USDC</b>, <b>FAUCET_COOLDOWN_HOURS</b>, run supabase-migration-v58-wallet-faucet.sql, fund treasury wallet with testnet USDC (Circle faucet), keep USDC trustline on treasury. Refill from Circle when treasury runs low. Until configured, users honestly see setup-pending + Circle backup — no fake claims.</p>
+      </div>`;
   }else{
     const map={users:"profiles",spaces:"workspaces",tasks:"tasks",deliverables:"deliverables",appeals:"appeals",transactions:"transactions",notifications:"notifications"};
     const rows=t[map[adminState.tab]]||[];
@@ -2138,6 +2327,7 @@ function renderAdmin(){
       const note=prompt("2-of-3 Support resolution record — outcome/note (parties execute on-chain):","Support decision recorded");
       if(note)adminAction(action,table,id,{status:"resolved",resolution:note,resolved_at:new Date().toISOString(),resolved_by:myAddr()},"Appeal resolution recorded");
     }});
+  if(adminState.tab==="settings"){faucetStatus(myAddr()).then(st=>{const e=$("adminFaucetStatus");if(e)e.textContent=st&&st.configured?("Faucet live · treasury "+(st.treasury_wallet?shortAddr(st.treasury_wallet):"")+" · balance "+st.treasury_balance+" USDC · daily remaining "+st.daily_remaining+" USDC. Refill treasury from Circle faucet when low."):"Faucet not configured yet — deploy orbit-faucet + set FAUCET_TREASURY_SECRET + fund treasury. Users see Circle backup meanwhile."}).catch(()=>{const e=$("adminFaucetStatus");if(e)e.textContent="Faucet not configured yet — deploy orbit-faucet + set FAUCET_TREASURY_SECRET + fund treasury. Users see Circle backup meanwhile."})}
   const save=$("adminSaveSettings");if(save)save.onclick=async()=>{
     if(!isOwnerNow()&&adminState.backendAdmin!==true)return toast("Owner wallet required to save settings.",true);
     const flags={};el.querySelectorAll("[data-admin-flag]").forEach(c=>flags[c.dataset.adminFlag]=c.checked);

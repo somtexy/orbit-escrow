@@ -199,3 +199,11 @@ a valid anon key.
 2. Owner wallet connects + Backend sign-in (Albedo signature).
 3. Open Dashboard → Admin → Load live platform data.
 Owner seed is in admin_users; add more admins only in SQL Editor. Never paste service_role into the site.
+
+## v58 Wallet faucet setup (owner only)
+
+1. Run `supabase-migration-v58-wallet-faucet.sql` in SQL Editor (creates `faucet_claims`, records default fee settings allocating fees to admin wallet).
+2. Deploy Edge Function **orbit-faucet** from `supabase-functions-orbit-faucet.ts`, JWT verification OFF.
+3. Set Edge Function secrets: `FAUCET_TREASURY_SECRET` (treasury signer S-key, server-only — never browser/repo/chat), optional `FAUCET_DAILY_CAP_USDC` (default 100), `FAUCET_COOLDOWN_HOURS` (default 24).
+4. Fund treasury wallet: Friendbot XLM, add USDC trustline (testnet issuer `GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5`), Circle faucet USDC. Refill when Admin → Settings & Fees shows treasury low.
+5. Until steps 2–4 are done, Wallet honestly shows faucet setup-pending + Circle backup. No fake claims.

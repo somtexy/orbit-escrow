@@ -5,9 +5,11 @@ export function shortAddr(a){return a&&a.length>12?a.slice(0,6)+"…"+a.slice(-6
 // Header pill: GABC…WXYZ (first 4 + last 4), middle hidden.
 export function headerAddr(a){return a&&a.length>10?a.slice(0,4)+"…"+a.slice(-4):a||"—"}
 export const NETWORKS=[
- {id:"testnet",name:"Stellar Testnet",short:"Testnet",passphrase:"Test SDF Network ; September 2015",active:true,comingSoon:false,note:"Active — free testnet XLM via Friendbot, no real money."},
- {id:"mainnet",name:"Stellar Mainnet",short:"Mainnet",passphrase:"Public Global Stellar Network ; September 2015",active:false,comingSoon:true,note:"Coming soon — this MVP is testnet-only, honestly. No real funds yet."},
+ {id:"testnet",name:"Stellar Testnet",short:"Testnet",passphrase:"Test SDF Network ; September 2015",horizon:"https://horizon-testnet.stellar.org",explorer:"https://stellar.expert/explorer/testnet",usdcIssuer:"GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",faucetsEnabled:true,sendEnabled:true,active:true,comingSoon:false,note:"Active — free testnet XLM/USDC via faucets, no real money."},
+ {id:"mainnet",name:"Stellar Mainnet",short:"Mainnet",passphrase:"Public Global Stellar Network ; September 2015",horizon:"https://horizon.stellar.org",explorer:"https://stellar.expert/explorer/public",usdcIssuer:"GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",faucetsEnabled:false,sendEnabled:false,active:false,comingSoon:true,note:"Architecture ready — mainnet send locked until testnet proof + owner approval. No faucets on mainnet."},
 ];
+export function networkConfig(id){return NETWORKS.find(n=>n.id===String(id||"testnet").toLowerCase())||NETWORKS[0]}
+export function explorerTxFor(hash,networkId){return networkConfig(networkId).explorer+"/tx/"+hash}
 export function networkState(walletNetwork,mode){
   const wrong=!!(mode==="wallet"&&walletNetwork&&String(walletNetwork).toUpperCase()!=="TESTNET");
   return{active:NETWORKS[0],networks:NETWORKS,wrongNetwork:wrong,walletNetwork:walletNetwork||null,
@@ -502,7 +504,7 @@ export const PAGES=[
  {id:"app",hash:"#app",label:"Dashboard",title:"Dashboard — OrbitEscrow"}];
 export const PAGE_IDS=PAGES.map(p=>p.id);
 export function pageMeta(id){return PAGES.find(p=>p.id===id)||PAGES[0]}
-export const DASH_SECTIONS=["overview","workspaces","create","workspace","members","tasks","deliverables","chat","appeals","transactions","notifications","tools","profile","admin"];
+export const DASH_SECTIONS=["overview","workspaces","wallet","create","workspace","members","tasks","deliverables","chat","appeals","transactions","notifications","tools","profile","admin"];
 export function dashHash(section){return "#app/"+(DASH_SECTIONS.includes(section)?section:"overview")}
 export function parseRoute(hash=""){
   const h=String(hash).replace(/^#/,"").replace(/^\//,"");
@@ -1269,7 +1271,7 @@ export function splitMilestones(amount,parts){const n=Number(amount),p=Math.floo
 export const MAX_REVISIONS=3;
 export function revisionState(task){const count=(task?.deliverables||[]).filter(d=>d.status==="revision-requested").length+(task?.revisionCount||0);return{count,max:MAX_REVISIONS,remaining:Math.max(0,MAX_REVISIONS-count),exhausted:count>=MAX_REVISIONS,note:count>=MAX_REVISIONS?"Revision limit reached — accept, settle a split, or appeal to Support with evidence.":"Revision "+(count+1)+" of "+MAX_REVISIONS+" available. Be specific so the freelancer can fix it once."}}
 export function budgetAllocation(ws){const budget=Number(ws?.budget)||0;const active=(ws?.tasks||[]).filter(t=>t.closedAs!=="cancelled");const allocated=active.reduce((s,t)=>s+(Number(t.amount)||0),0);const locked=active.filter(t=>t.balanceId&&!t.closedAs).reduce((s,t)=>s+(Number(t.amount)||0),0);const claimed=active.filter(t=>t.closedAs==="claimed").reduce((s,t)=>s+(Number(t.amount)||0),0);return{budget,allocated:Math.round(allocated*1e7)/1e7,locked,claimed,remaining:budget?Math.round((budget-allocated)*1e7)/1e7:null,overBudget:budget>0&&allocated>budget,percent:budget?Math.min(999,Math.round(allocated/budget*100)):null,note:"Budget reserve is a planning/lock reserve; each task locks its own escrow. Allocated tasks must not exceed budget — that prevents double-counting the same money."}}
-export function receiptText({workspace,task,tx}={}){const lines=["OrbitEscrow receipt (Stellar Testnet — no real funds)","Workspace: "+(workspace?.name||tx?.workspace||"—"),"Task: "+(task?.title||tx?.label||"—"),"Asset: "+(task?.asset||workspace?.asset||tx?.asset||"XLM")+" (verify issuer, not code only)","Amount: "+(task?.amount||tx?.amount||"—")+" "+(task?.asset||workspace?.asset||tx?.asset||"XLM"),"Lock fee: "+(task?.lockFee??"—")+" "+(task?.asset||workspace?.asset||tx?.asset||"XLM"),"Release fee: "+(task?.releaseFee??"—")+" "+(task?.asset||workspace?.asset||tx?.asset||"XLM"),"Freelancer net: "+(task?.netReceived??"—")+" "+(task?.asset||workspace?.asset||tx?.asset||"XLM"),"Payer: "+(task?.payer||"—"),"Freelancer: "+(task?.freelancer||"—"),"Balance ID: "+(task?.balanceId||"—"),"Transaction: "+(tx?.hash||task?.lockTx||task?.settleTx||"—"),"Deadline: "+(task?.deadlineUnix?new Date(task.deadlineUnix*1000).toISOString():"—"),"Generated: "+new Date().toISOString()];return lines.join("\n")}
+export function receiptText({workspace,task,tx}={}){const lines=["OrbitEscrow receipt (Stellar Testnet — no real funds)","Workspace: "+(workspace?.name||tx?.workspace||"—"),"Task: "+(task?.title||tx?.label||"—"),"Asset: "+(task?.asset||workspace?.asset||tx?.asset||"XLM")+" (verify issuer, not code only)","Amount: "+(task?.amount||tx?.amount||"—")+" "+(task?.asset||workspace?.asset||tx?.asset||"XLM"),"Lock fee: "+(task?.lockFee??"—")+" "+(task?.asset||workspace?.asset||tx?.asset||"XLM"),"Release fee: "+(task?.releaseFee??"—")+" "+(task?.asset||workspace?.asset||tx?.asset||"XLM"),"Platform fee destination (admin wallet): "+(task?.feeRecipient||tx?.feeRecipient||FEE_RECIPIENT)+" — fees allocate to the platform admin wallet, shown before signing","Freelancer net: "+(task?.netReceived??"—")+" "+(task?.asset||workspace?.asset||tx?.asset||"XLM"),"Payer: "+(task?.payer||"—"),"Freelancer: "+(task?.freelancer||"—"),"Balance ID: "+(task?.balanceId||"—"),"Transaction: "+(tx?.hash||task?.lockTx||task?.settleTx||"—"),"Deadline: "+(task?.deadlineUnix?new Date(task.deadlineUnix*1000).toISOString():"—"),"Generated: "+new Date().toISOString()];return lines.join("\n")}
 export function validateSupportTicket({subject,message}={}){if(!String(subject||"").trim())return{ok:false,error:"Add a short subject."};if(String(message||"").trim().length<10)return{ok:false,error:"Describe the issue in at least 10 characters."};return{ok:true}}
 export function createSupportTicket(input,at=Date.now()){const v=validateSupportTicket(input);if(!v.ok)return v;return{ok:true,ticket:{id:"ticket_"+at,subject:String(input.subject).trim().slice(0,120),message:String(input.message).trim().slice(0,2000),wallet:input.wallet||null,status:"open",createdAt:at}}}
 export function deadlineLabel(unix){if(!unix)return"—";const d=new Date(unix*1000);return d.toLocaleString()+" local · "+d.toISOString().replace("T"," ").slice(0,16)+" UTC"}
@@ -1283,3 +1285,27 @@ export function assetOf(ws,task){return normalizeAsset(task?.asset||ws?.asset,"X
 export function recommendedAsset(states={}){const u=Number(states.USDC?.balance)||0,x=Number(states.XLM?.balance)||0;if(u>0)return{asset:"USDC",reason:x>0?"You hold both — USDC keeps the dollar amount stable.":"You hold USDC, so lock USDC."};if(x>0)return{asset:"XLM",reason:"You hold XLM, so lock XLM."};return{asset:"USDC",reason:"No USDC or XLM balance found yet — fund testnet first."}}
 export function feeRevenueByAsset(rows=[]){const out={USDC:{lock:0,release:0,total:0},XLM:{lock:0,release:0,total:0}};for(const r of rows){const raw=String(r.asset_code||r.asset||"XLM").toUpperCase();if(!ASSET_ORDER.includes(raw))continue;const a=raw;const amt=Number(r.amount??r.amount_xlm)||0;if(r.kind==="release")out[a].release+=amt;else out[a].lock+=amt;out[a].total+=amt}for(const a of ASSET_ORDER)for(const k of["lock","release","total"])out[a][k]=Math.round(out[a][k]*1e7)/1e7;return out}
 export function trustlineState(balances,code,issuer){if(code==="XLM")return{has:true,balance:Number(balances?.find(b=>b.asset_type==="native")?.balance)||0};const b=(balances||[]).find(x=>x.asset_code===code&&x.asset_issuer===issuer);return{has:!!b,balance:b?Number(b.balance)||0:0,warning:b?"":"No trustline for "+code+" issuer "+issuer+". Add trustline first — verify issuer, not code only; anyone can issue a token with same code."}}
+
+/* ---------- v58 Wallet send + OrbitEscrow faucet rules (pure) ---------- */
+export function validateSend({to,amount,asset="USDC",from,balance,network="testnet",memo=""}={}){
+ const net=networkConfig(network);
+ if(!net.sendEnabled)return{ok:false,error:net.name+" send is locked until testnet proof + owner approval. Architecture is ready; no real funds can move yet."};
+ if(!isStellarAddress(to||""))return{ok:false,error:"Recipient must be a valid Stellar address (starts with G, 56 characters)."};
+ if(from&&to.trim()===from)return{ok:false,error:"Recipient is your own wallet. Choose a different recipient."};
+ const a=validateAmount(amount);if(!a.ok)return{ok:false,error:a.error.replace(" XLM"," "+asset)};
+ if(balance!==null&&balance!==undefined&&Number(a.value)>Number(balance))return{ok:false,error:"Insufficient "+asset+" balance: you have "+balance+" "+asset+", sending "+a.value+" "+asset+"." };
+ if(memo&&new TextEncoder().encode(String(memo)).length>28)return{ok:false,error:"Memo is too long (28 bytes max for a Stellar text memo)."};
+ return{ok:true,to:to.trim(),amount:a.value,asset:normalizeAsset(asset),network:net.id,memo:String(memo||"").trim(),networkFeeXlm:"0.00001"};
+}
+export function faucetClaimState({connected,hasTrustline,amount=5,lastClaimAt=0,now=Date.now(),treasuryBalance=null,configured=true,cooldownHours=24}={}){
+ const amt=Number(amount);
+ if(![1,2,3,4,5].includes(amt))return{ok:false,reason:"amount",label:"Choose a claim amount between 1 and 5 USDC."};
+ if(!connected)return{ok:false,reason:"connect",label:"Connect Wallet first, then claim test USDC."};
+ if(!hasTrustline)return{ok:false,reason:"trustline",label:"Add the USDC trustline first — the platform already asks for it before any faucet request. Verify the issuer, not the code only."};
+ if(!configured)return{ok:false,reason:"setup",label:"OrbitEscrow faucet is being set up. Use the Circle faucet backup meanwhile — choose USDC + Stellar Testnet."};
+ if(treasuryBalance!==null&&Number(treasuryBalance)<amt)return{ok:false,reason:"empty",label:"OrbitEscrow faucet treasury is refilling. Use the Circle faucet backup meanwhile."};
+ const waitMs=cooldownHours*3600*1000-(now-(lastClaimAt||0));
+ if(lastClaimAt&&waitMs>0)return{ok:false,reason:"cooldown",label:"Already claimed. Next OrbitEscrow faucet claim in about "+Math.ceil(waitMs/3600000)+" hour(s). Circle faucet remains available as backup.",retryAfterMs:waitMs};
+ return{ok:true,reason:"ready",amount:amt,label:"Claim "+amt+" test USDC from the OrbitEscrow faucet."};
+}
+export function bottomNavItems(isOwner){const base=["overview","workspaces","wallet","notifications","profile"];return isOwner?[...base.slice(0,4),"admin","profile"]:base}

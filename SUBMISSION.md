@@ -270,3 +270,7 @@ USDC balance area now explains a 0 balance honestly: if the wallet has XLM but n
 
 
 Header button is short “Connect Wallet” only (no long sign-in text overlapping the logo on mobile). Tapping it opens a connect modal explaining under the Albedo option: connect Albedo, then approve one sign-in message to sync invites/chat, no extra password.
+
+## v58 update — Wallet, faucet, professional fee model
+
+OrbitEscrow now includes a Wallet page (bottom nav: Dashboard, Spaces, Wallet, Alerts, Profile; owner also sees Admin) — an Albedo frontend inside the platform: balances, receive/deposit with QR, send USDC/XLM signed in Albedo, USDC trustline, Friendbot + OrbitEscrow 1–5 test USDC faucet (after trustline, treasury-funded, Circle backup), address book and history. OrbitEscrow holds no funds: wallet money stays in the user's Albedo account and escrow locks on Stellar in a claimable balance. Testnet/Mainnet share one config switch (Horizon/passphrase/issuer/explorer/faucets); mainnet send stays locked until testnet proof + owner approval. Business model: 0.5% lock fee + 0.5% release fee = 1% total, shown before signing, allocated to the admin fee wallet in the same signed transaction, receipted, and reported by asset in the owner Admin dashboard.

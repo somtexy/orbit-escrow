@@ -1,4 +1,4 @@
-// OrbitEscrow backend config — v52 faucet visibility · v51 profile cleanup · v50 USDC/XLM · v48 audit · v47 owner Admin Dashboard. v44 LIVE Supabase backend defaults for
+// OrbitEscrow backend config — v58 Wallet/faucet/fees · v52 faucet visibility · v51 profile cleanup · v50 USDC/XLM · v48 audit · v47 owner Admin Dashboard. v44 LIVE Supabase backend defaults for
 // every phone. Project: orbitescrow (ref jlygnqenyotewffpsgbq).
 // The anon public key is safe to publish: Row Level Security in
 // supabase-schema.sql / supabase-migration-v44.sql protects the data.
@@ -32,3 +32,16 @@ export const ASSETS=[
 export const DEFAULT_ASSET="USDC";
 export const USDC_TESTNET_ISSUER="GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5";
 export const CIRCLE_FAUCET_URL="https://faucet.circle.com";
+
+// v58 network architecture: one config switch drives Horizon, passphrase,
+// USDC issuer, explorer and faucet visibility. Mainnet SEND stays locked
+// until testnet proof + owner approval (MAINNET_SEND_ENABLED=false).
+export const NETWORK_CONFIGS={
+ testnet:{id:"testnet",name:"Stellar Testnet",short:"Testnet",horizon:"https://horizon-testnet.stellar.org",passphrase:"Test SDF Network ; September 2015",explorer:"https://stellar.expert/explorer/testnet",usdcIssuer:"GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",faucetsEnabled:true,sendEnabled:true,warning:"Testnet funds have no real value."},
+ mainnet:{id:"mainnet",name:"Stellar Mainnet",short:"Mainnet",horizon:"https://horizon.stellar.org",passphrase:"Public Global Stellar Network ; September 2015",explorer:"https://stellar.expert/explorer/public",usdcIssuer:"GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",faucetsEnabled:false,sendEnabled:false,warning:"Mainnet moves real funds. Verify recipient, asset issuer and network before signing."}};
+export const DEFAULT_NETWORK="testnet";
+export const MAINNET_SEND_ENABLED=false;
+// v58 OrbitEscrow faucet: distributes testnet USDC from a funded treasury
+// wallet. It cannot mint Circle USDC. Treasury secret lives ONLY in the
+// Supabase Edge Function env (FAUCET_TREASURY_SECRET) — never here.
+export const FAUCET_CONFIG={claimAmounts:[1,2,3,4,5],defaultAmount:5,cooldownHours:24,dailyCapUsdc:100,edgeFunction:"orbit-faucet",asset:"USDC"};

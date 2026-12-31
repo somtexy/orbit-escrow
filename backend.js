@@ -437,7 +437,7 @@ export async function uploadProfilePicture(walletAddress, blob) {
 // anon policies from supabase-migration-v56-connect-only.sql for the
 // hackathon MVP. Honest limit: anon API access is not owner-proof —
 // restore signed admin auth after the hackathon.
-export const ADMIN_TABLES=["profiles","workspaces","workspace_members","invites","tasks","escrows","deliverables","appeals","appeal_messages","chat_messages","transactions","notifications","admin_audit_log","platform_settings","platform_fees"];
+export const ADMIN_TABLES=["profiles","workspaces","workspace_members","invites","tasks","escrows","deliverables","appeals","appeal_messages","chat_messages","transactions","notifications","admin_audit_log","platform_settings","platform_fees","faucet_claims"];
 export async function adminCheck(){
   try{const rows=await rest("admin_users?select=wallet_address,role&limit=5");return{isAdmin:Array.isArray(rows)&&rows.length>0,rows:rows||[]}}
   catch(e){return{isAdmin:false,error:e.message}}
@@ -459,3 +459,20 @@ export const adminSaveSetting=(key,value,actorWallet)=>
 
 export const fetchPlatformSettings=()=>rest("platform_settings?select=*").catch(()=>[]);
 export const recordPlatformFee=f=>rest("platform_fees",{method:"POST",prefer:"return=representation",body:f});
+
+// ---------- v58 OrbitEscrow faucet (Edge Function orbit-faucet) ----------
+// Treasury signer secret lives ONLY in Edge Function env. Browser only
+// asks: status (configured? treasury balance? limits) and claim.
+// Any non-OK answer is surfaced honestly — never fake claim success.
+async function faucetCall(payload){
+  if(!backendConfigured())throw new Error("Backend not configured.");
+  const r=await fetch(backendUrl().replace(/\/$/,"")+"/functions/v1/orbit-faucet",{
+    method:"POST",
+    headers:{apikey:backendAnonKey(),Authorization:"Bearer "+backendAnonKey(),"Content-Type":"application/json"},
+    body:JSON.stringify(payload)});
+  const text=await r.text();let data=null;try{data=text?JSON.parse(text):null}catch(e){}
+  if(!r.ok)throw new Error((data&&(data.error||data.message))||("Faucet service "+r.status));
+  return data;
+}
+export const faucetStatus=wallet=>faucetCall({action:"status",wallet:wallet||null});
+export const faucetClaim=(wallet,amount,deviceId)=>faucetCall({action:"claim",wallet,amount,device_id:deviceId||null});
