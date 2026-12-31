@@ -86,12 +86,23 @@ export async function restoreWallet() {
   return null;
 }
 
-/** Sign a transaction XDR in Albedo. Returns signed XDR. */
-export async function signTransaction(xdr, address, networkPassphrase) {
-  const kit = await loadKit();
-  const { signedTxXdr } = await kit.signTransaction(xdr, { address, networkPassphrase });
-  if (!signedTxXdr) throw new Error("Albedo did not return a signed transaction.");
-  return signedTxXdr;
+/** Sign a transaction XDR in Albedo. Returns signed XDR.
+ * v57: direct Albedo `tx` intent — v56 connect uses public_key directly
+ * and never calls kit.setWallet(), so kit.signTransaction threw
+ * "Please set the wallet first" on trustline/Sign Budget/lock/claim/
+ * reclaim. Direct intent needs only xdr + pubkey + network; app submits
+ * the signed envelope to Horizon itself (submit:false). */
+export function signTransaction(xdr, address, networkPassphrase, opts = {}) {
+  if (!address) return Promise.reject(new Error("Connect Wallet first, then retry signing."));
+  const network = /Test SDF/i.test(networkPassphrase || "") ? "testnet" : "public";
+  return albedoIntent("tx",
+    { xdr, pubkey: address, network, submit: false },
+    { ...opts, expectPubkey: address })
+    .then(res => {
+      const signed = res.signed_envelope_xdr || res.signedTxXdr;
+      if (!signed) throw new Error("Albedo did not return a signed transaction. Tap Retry to sign again.");
+      return signed;
+    });
 }
 
 /**
@@ -162,6 +173,11 @@ export function albedoIntent(intent, params, opts = {}) {
     }
     if (address && res.pubkey && res.pubkey !== address)
       return done(rejectP, new Error("Albedo signed with a different wallet (" + res.pubkey.slice(0,4) + "…) than the connected wallet. Connect with the connected wallet."));
+    if (intent === "tx") {
+      if (!res.signed_envelope_xdr)
+        return done(rejectP, new Error("Albedo did not return a signed transaction. Tap Retry to sign again."));
+      return done(resolveP, res);
+    }
     if (intent === "public_key") {
       if (!res.pubkey)
         return done(rejectP, new Error("Albedo did not return an address."));
