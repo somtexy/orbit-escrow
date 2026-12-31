@@ -608,3 +608,7 @@ Each task now chooses USDC or XLM independently of the space budget asset. The c
 
 ## v68 realtime status
 Invite/member/task/chat/notification status refreshes automatically every 5 seconds while visible (30 seconds hidden), plus on focus/online. Pending invites update to accepted/declined live with a toast — no reload needed. No migration required.
+
+## v69 WhatsApp chat + dismissible writeups
+
+Space chat is compact WhatsApp-style: your messages right (no own profile picture shown to yourself), other members left with their picture and name only — no wallet addresses in chat. Date/time sits tiny but readable at the bottom of each bubble; system messages are small and centred. Messages arrive live without reload (5s polling + realtime), preserving your typed text and scroll position. Every long writeup/instruction box site-wide has an × — once closed it never shows again for that user/wallet on that device (localStorage).

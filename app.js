@@ -1,7 +1,7 @@
-import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,memberStatus,acceptedMembers,pendingInvites,declinedInvites,isAcceptedMember,createWalletInvite,respondToInvite,cancelWalletInvite,inviteNotificationsFor,inviteDeliveryStatus,markInviteBackendDelivered,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,SPACE_CREATION_MODES,spaceCreationMode,allocationSummary,validateSpaceTasks,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress,taskRecommendation,tasksForViewer,aggregateTasks,groupTasksByWorkspace,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary,isOwnerWallet,adminAccessState,adminMetricsFromLocal,adminFilterRows,platformFeeBreakdown,normalizeFeeSettings,DEFAULT_FEE_SETTINGS,inviteExpiresAt,isInviteExpired,renewInvite,canLeaveWorkspace,leaveWorkspace,canCancelTask,cancelDraftTask,splitMilestones,revisionState,budgetAllocation,receiptText,createSupportTicket,deadlineLabel,trustSummary,deletionRequestText,ASSET_ORDER,normalizeAsset,assetOf,feeRevenueByAsset,trustlineState,recommendedAsset,validateSend,validateSwap,swapQuoteMath,networkConfig,bottomNavItems}from"./logic.js?v=68";
-import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,disconnectWallet as kitDisconnect}from"./wallet.js?v=68";
-import{OWNER_WALLETS,PLATFORM_FEE_WALLET,ASSETS,DEFAULT_ASSET,USDC_TESTNET_ISSUER,CIRCLE_FAUCET_URL,NETWORK_CONFIGS,MAINNET_SEND_ENABLED}from"./config.js?v=68";
-import{backendConfigured,getBackendConfig,validateBackendConfig,saveBackendConfig,clearBackendConfig,testBackendConnection,setAccessToken,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,respondInviteBackend,findWorkspaceBackend,myInvites,postNotification,myNotifications,postRating,postDeliverable,postAppealMessage,postChatMessageBackend,pullChatMessages,markChatReadBackend,subscribeChatMessages,syncWorkspaceRecords,ensureWalletProfile,updateWalletProfile,findProfileByWallet,uploadProfilePicture,adminCheck,adminFetchAll,adminUpdateRow,adminUpdateByWallet,adminAudit,adminSaveSetting,fetchPlatformSettings,recordPlatformFee,faucetStatus,pullRealtimeState}from"./backend.js?v=68";
+import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,memberStatus,acceptedMembers,pendingInvites,declinedInvites,isAcceptedMember,createWalletInvite,respondToInvite,cancelWalletInvite,inviteNotificationsFor,inviteDeliveryStatus,markInviteBackendDelivered,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,SPACE_CREATION_MODES,spaceCreationMode,allocationSummary,validateSpaceTasks,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress,taskRecommendation,tasksForViewer,aggregateTasks,groupTasksByWorkspace,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary,isOwnerWallet,adminAccessState,adminMetricsFromLocal,adminFilterRows,platformFeeBreakdown,normalizeFeeSettings,DEFAULT_FEE_SETTINGS,inviteExpiresAt,isInviteExpired,renewInvite,canLeaveWorkspace,leaveWorkspace,canCancelTask,cancelDraftTask,splitMilestones,revisionState,budgetAllocation,receiptText,createSupportTicket,deadlineLabel,trustSummary,deletionRequestText,ASSET_ORDER,normalizeAsset,assetOf,feeRevenueByAsset,trustlineState,recommendedAsset,validateSend,validateSwap,swapQuoteMath,networkConfig,bottomNavItems}from"./logic.js?v=69";
+import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,disconnectWallet as kitDisconnect}from"./wallet.js?v=69";
+import{OWNER_WALLETS,PLATFORM_FEE_WALLET,ASSETS,DEFAULT_ASSET,USDC_TESTNET_ISSUER,CIRCLE_FAUCET_URL,NETWORK_CONFIGS,MAINNET_SEND_ENABLED}from"./config.js?v=69";
+import{backendConfigured,getBackendConfig,validateBackendConfig,saveBackendConfig,clearBackendConfig,testBackendConnection,setAccessToken,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,respondInviteBackend,findWorkspaceBackend,myInvites,postNotification,myNotifications,postRating,postDeliverable,postAppealMessage,postChatMessageBackend,pullChatMessages,markChatReadBackend,subscribeChatMessages,syncWorkspaceRecords,ensureWalletProfile,updateWalletProfile,findProfileByWallet,uploadProfilePicture,adminCheck,adminFetchAll,adminUpdateRow,adminUpdateByWallet,adminAudit,adminSaveSetting,fetchPlatformSettings,recordPlatformFee,faucetStatus,pullRealtimeState}from"./backend.js?v=69";
 const $=id=>document.getElementById(id);
 const SDK=window.StellarSdk||null, NET=SDK?SDK.Networks.TESTNET:"Test SDF Network ; September 2015";
 const horizon=SDK?new SDK.Horizon.Server("https://horizon-testnet.stellar.org"):null;
@@ -811,9 +811,11 @@ let realtimePollBusy=false,realtimePollTimer=null,lastNotificationIds=null;
 const memberNormStatus=s=>s==="active"?"accepted":s==="invited"?"pending":s==="removed"?"declined":s;
 function preserveFormState(fn){
   const a=document.activeElement,id=a&&a.id,val=a&&("value" in a)?a.value:null,sel=a&&a.selectionStart,y=window.scrollY;
+  const log=$("chatLog"),chatTop=log?log.scrollTop:0,chatAtBottom=log?(log.scrollHeight-log.scrollTop-log.clientHeight<80):false;
   fn();
   if(id&&val!==null){const n=$(id);if(n){n.value=val;n.focus();try{n.setSelectionRange(sel,sel)}catch(e){}}}
   window.scrollTo(0,y);
+  const nl=$("chatLog");if(nl)nl.scrollTop=chatAtBottom?nl.scrollHeight:chatTop;
 }
 async function realtimePoll(){
   if(realtimePollBusy||!backendConfigured()||!signedIn()||mode!=="wallet")return;
@@ -1654,24 +1656,27 @@ function requestTaskRevision(ws,task){
   const r=requestRevision(task,note);if(!r.ok)return toast(r.error,true);
   sysChat(ws,`Revision requested for "${task.title}" in ${ws.name}${note?": "+note:""}. Freelancer, please resubmit a new deliverable version.`,task);save();toast("Revision requested for '"+task.title+"' in "+ws.name+". Freelancer resubmits a new deliverable version.");render();
 }
+function chatTime(at){return at?new Date(at).toLocaleString([],{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):""}
 function chatSection(ws){
   const msgs=chatMessages(ws);const me=myAddr();
   const accepted=acceptedMembers(ws);
-  const memberNames=[...(ws.owner?[ws.owner]:[]),...accepted.map(m=>m.address)];
   const mePending=me&&pendingInvites(ws).some(m=>m.address===me);
   const canChat=!me||isAcceptedMember(ws,me)||mode==="demo";
   return`<h3 class="txh">${icon('chat')} Chat — ${esc(ws.name)}</h3>
   <p class="formnote">Private mini chat for people in <b>${esc(ws.name)}</b> only. Discuss the work, deliverables and revisions here. Deliverable submissions, revision requests and acceptances appear here as system messages. Support appeal chat is separate, in Appeals.</p>
   ${backendConfigured()&&signedIn()&&ws.backendId
-    ?`<p class="formnote">${icon('check')} <b>Synced account:</b> chat syncs with realtime updates for members of this space.</p>`
-    :`<p class="formnote">${icon('alert')} <b>Chat sync:</b> connect your wallet and sync this space so messages sync across devices. No fake realtime.</p>`}
-  <p class="formnote">In this space (accepted members only): ${accepted.length?accepted.map(m=>esc(m.name)+" ("+esc(shortAddr(m.address))+")").join(", "):"no accepted freelancers yet — invite by wallet address in Members; they join chat after they Agree."}${pendingInvites(ws).length?"<br>"+icon('clock')+" Pending invites (not in chat yet): "+pendingInvites(ws).map(m=>esc(m.name)+" ("+esc(shortAddr(m.address))+")").join(", "):""}</p>
+    ?`<p class="formnote">${icon('check')} <b>Synced account:</b> chat syncs with realtime updates for members of this space — new messages appear here without reloading the page.</p>`
+    :`<p class="formnote">${icon('alert')} <b>Chat sync:</b> connect your wallet and sync this space so messages sync across devices in realtime. No fake realtime.</p>`}
+  <p class="formnote">In this space: ${accepted.length?accepted.map(m=>esc(profileFor(m.address,m.name).name)).join(", "):"no accepted members yet — invite by wallet address in Members; they join chat after they Agree."}${pendingInvites(ws).length?"<br>"+icon('clock')+" Pending invites (not in chat yet): "+pendingInvites(ws).map(m=>esc(profileFor(m.address,m.name).name)).join(", "):""}</p>
   ${mePending?`<div class="note">${icon('bell')} <b>You have a pending invite to ${esc(ws.name)}.</b> Agree or Cancel in <a href="#app/notifications">Notifications</a> — chat opens after you agree.</div>`:""}
-  <div class="chatlog" id="chatLog" aria-live="polite">
-  ${msgs.length?msgs.map(m=>m.kind==="system"
-    ?`<div class="chatmsg system">${icon('spark')}<div><b>OrbitEscrow</b> <span>${m.at?new Date(m.at).toLocaleString():""}</span>${m.taskTitle?`<br><span>${esc(ws.name)} · ${esc(m.taskTitle)}</span>`:""}<p>${esc(m.text)}</p></div></div>`
-    :`<div class="chatmsg ${m.by&&m.by===me?"mine":""}">${avatarHTML(m.by,m.name,m.by&&m.by===me?"emp":"fre")}<div><b>${esc(m.name||shortAddr(m.by||""))}</b> <span>${m.by?esc(shortAddr(m.by)):""} · ${m.at?new Date(m.at).toLocaleString():""}</span>${m.taskTitle?`<br><span>${esc(ws.name)} · ${esc(m.taskTitle)}</span>`:""}<p>${esc(m.text)}</p></div></div>`).join("")
-    :`<div class="empty">No messages yet in ${esc(ws.name)}. Say hello, agree next steps, or discuss a deliverable — people in this space will see it here.</div>`}
+  <div class="chatlog wa-chat" id="chatLog" aria-live="polite">
+  ${msgs.length?msgs.map(m=>{
+    if(m.kind==="system")return`<div class="chatmsg system"><div class="bubble"><p>${esc(m.text)}</p>${m.taskTitle?`<span class="chat-task">${esc(m.taskTitle)}</span>`:""}<span class="chat-time">${chatTime(m.at)}</span></div></div>`;
+    const mine=!!(m.by&&me&&m.by===me);
+    const name=profileFor(m.by,m.name).name;
+    return`<div class="chatmsg ${mine?"mine":"theirs"}">${mine?"":avatarHTML(m.by,m.name,"fre")}<div class="bubble">${mine?"":`<b class="chat-name">${esc(name)}</b>`}<p>${esc(m.text)}</p>${m.taskTitle?`<span class="chat-task">${esc(m.taskTitle)}</span>`:""}<span class="chat-time">${chatTime(m.at)}</span></div></div>`;
+  }).join("")
+    :`<div class="empty">No messages yet in ${esc(ws.name)}. Say hello — people in this space will see it here.</div>`}
   </div>
   <label for="chatInput">Message people in ${esc(ws.name)}</label>
   <textarea id="chatInput" rows="2" maxlength="2000" placeholder="Write a message to this space…" ${canChat?"":"disabled"}></textarea>
@@ -2786,3 +2791,50 @@ document.addEventListener("click",e=>{
   const cd=e.target.closest("[data-v48-cancel]");if(cd){const ws=selectedWs();const r=cancelDraftTask(ws,cd.dataset.v48Cancel);if(!r.ok)return toast(r.error,true);save();toast("Draft task cancelled. No funds were locked.");render();return}
   const r=e.target.closest("[data-v48-receipt]");if(r){const tx=txs[Number(r.dataset.v48Receipt)];downloadText("orbiteescrow-receipt.txt",receiptText({tx}));toast("Receipt downloaded.")}
 });
+
+// v69: every long writeup/instruction box gets an X. Once closed it
+// never shows again for this user/wallet on this device.
+function dismissedWriteups(){
+  const keys=["orbit_dismissed_writeups_v69:anon"];
+  const me=typeof myAddr==="function"?myAddr():null;
+  if(me)keys.push("orbit_dismissed_writeups_v69:"+me);
+  const set=new Set();
+  for(const k of keys){try{for(const x of JSON.parse(localStorage.getItem(k)||"[]"))set.add(x)}catch(e){}}
+  return set;
+}
+function writeupId(text){
+  let h=5381;const s=text.replace(/\s+/g," ").trim().toLowerCase();
+  for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;
+  return "w"+h.toString(36)+"-"+s.length;
+}
+function dismissWriteup(id){
+  const keys=["orbit_dismissed_writeups_v69:anon"];
+  const me=myAddr();if(me)keys.push("orbit_dismissed_writeups_v69:"+me);
+  for(const k of keys){try{const a=JSON.parse(localStorage.getItem(k)||"[]");if(!a.includes(id))a.push(id);localStorage.setItem(k,JSON.stringify(a))}catch(e){}}
+}
+let writeupScanQueued=false;
+function enhanceDismissibleWriteups(){
+  const dismissed=dismissedWriteups();
+  document.querySelectorAll("p.formnote,div.note,p.note,div.formnote").forEach(el=>{
+    if(el.dataset.writeupDone)return;
+    if(el.id||el.closest("button,label,.panelhead,.modal,header,nav"))return;
+    const text=(el.textContent||"").replace(/\s+/g," ").trim();
+    const min=el.classList.contains("note")?80:110;
+    if(text.length<min)return;
+    const id=writeupId(text);
+    el.dataset.writeupDone=id;
+    if(dismissed.has(id)){el.remove();return}
+    el.classList.add("dismissible-writeup");
+    const x=document.createElement("button");
+    x.type="button";x.className="writeup-x";x.textContent="×";
+    x.setAttribute("aria-label","Close this note");x.title="Close — never show again";
+    x.onclick=()=>{dismissWriteup(id);el.remove()};
+    el.appendChild(x);
+  });
+}
+function queueWriteupScan(){
+  if(writeupScanQueued)return;writeupScanQueued=true;
+  requestAnimationFrame(()=>{writeupScanQueued=false;enhanceDismissibleWriteups()});
+}
+new MutationObserver(queueWriteupScan).observe(document.body,{childList:true,subtree:true});
+queueWriteupScan();

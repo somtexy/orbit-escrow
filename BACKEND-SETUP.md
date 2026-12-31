@@ -246,3 +246,7 @@ Each task now chooses USDC or XLM independently of the space budget asset. The c
 
 ## v68 realtime status
 Invite/member/task/chat/notification status refreshes automatically every 5 seconds while visible (30 seconds hidden), plus on focus/online. Pending invites update to accepted/declined live with a toast — no reload needed. No migration required.
+
+## v69
+
+No migration. Chat uses existing chat_messages + realtime polling; writeup dismissals are stored per wallet in localStorage.

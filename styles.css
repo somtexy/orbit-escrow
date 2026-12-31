@@ -1445,3 +1445,25 @@ input,select,textarea{max-width:100%;min-width:0;box-sizing:border-box}
 .asset-totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:14px 0}.asset-total{border:1px solid var(--line-soft);border-radius:14px;padding:12px;background:rgba(124,92,255,.08)}.asset-total b,.asset-total span{display:block}.asset-total span{color:var(--muted);margin-top:4px}
 .alloc-row{grid-template-columns:44px minmax(0,1.3fr) minmax(0,.7fr) minmax(92px,.45fr) auto}
 @media(max-width:640px){.alloc-row{grid-template-columns:36px minmax(0,1fr)}.alloc-row .alloc-amt,.alloc-row .alloc-asset-field,.alloc-row .alloc-remove{grid-column:2}.task-asset-picker .btn{flex:1}}
+
+/* v69 WhatsApp-style chat + dismissible writeups */
+#wsChat .chatlog.wa-chat{display:flex;flex-direction:column;gap:6px;padding:16px 12px;min-height:42vh;max-height:62vh}
+#wsChat .chatmsg{display:flex;gap:7px;align-items:flex-end;max-width:86%;background:none;border:0;padding:0;border-radius:0}
+#wsChat .chatmsg.theirs{align-self:flex-start}
+#wsChat .chatmsg.mine{align-self:flex-end;flex-direction:row}
+#wsChat .chatmsg.system{align-self:center;max-width:92%}
+#wsChat .chatmsg .avatar{width:30px;height:30px;flex:none;margin:0;font-size:12px}
+#wsChat .bubble{position:relative;padding:7px 10px 5px;border-radius:12px;line-height:1.45;min-width:0;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+#wsChat .theirs .bubble{background:#16224a;border-top-left-radius:3px}
+#wsChat .mine .bubble{background:linear-gradient(135deg,#4b2fb8,#5a3df0);border-top-right-radius:3px;color:#fff}
+#wsChat .system .bubble{background:rgba(0,212,166,.13);border:1px solid rgba(0,212,166,.25);border-radius:10px;text-align:center;font-size:12.5px;color:var(--muted);padding:5px 12px 4px}
+#wsChat .chat-name{display:block;font-size:12.5px;color:var(--accent2);margin-bottom:1px}
+#wsChat .chatmsg p{margin:0;font-size:15px;white-space:pre-wrap;overflow-wrap:break-word}
+#wsChat .system p{font-size:12.5px}
+#wsChat .chat-task{display:block;font-size:11px;opacity:.75;margin-top:2px}
+#wsChat .chat-time{display:block;text-align:right;font-size:10.5px;line-height:1.3;opacity:.72;margin-top:2px;white-space:nowrap}
+#wsChat .system .chat-time{text-align:center}
+.dismissible-writeup{position:relative;padding-right:38px!important}
+.writeup-x{position:absolute;top:4px;right:4px;width:28px;height:28px;border:0;border-radius:50%;background:rgba(255,255,255,.07);color:var(--muted);font-size:18px;line-height:1;display:grid;place-items:center;cursor:pointer}
+.writeup-x:hover{background:rgba(255,255,255,.16);color:var(--text)}
+@media(max-width:480px){#wsChat .chatmsg{max-width:92%}#wsChat .chatlog.wa-chat{padding:12px 8px}}
