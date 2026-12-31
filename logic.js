@@ -23,7 +23,7 @@ export function headerState(mode,address){
   return{connected:false,label:"Connect Wallet",fullAddress:null,actionLabel:null,demo:false};
 }
 export function isStellarAddress(a){return typeof a==="string"&&/^G[A-Z2-7]{55}$/.test(a.trim())}
-export function validateAmount(v){const n=Number(v);if(!Number.isFinite(n)||n<=0)return{ok:false,error:"Enter an amount greater than 0 XLM."};if(n>100000)return{ok:false,error:"Amount is too large for this testnet demo."};if(String(v).split(".")[1]?.length>7)return{ok:false,error:"Stellar supports up to 7 decimal places."};return{ok:true,value:String(n)}}
+export function validateAmount(v,asset="XLM"){asset=normalizeAsset(asset,"XLM");const n=Number(v);if(!Number.isFinite(n)||n<=0)return{ok:false,error:"Enter an amount greater than 0 "+asset+"."};if(n>100000)return{ok:false,error:"Amount is too large for this testnet demo."};if(String(v).split(".")[1]?.length>7)return{ok:false,error:"Stellar supports up to 7 decimal places."};return{ok:true,value:String(n)}}
 export function validateWorkspace({name}){
   if(!name||!String(name).trim())return{ok:false,error:"Give your workspace / project a name."};
   if(String(name).trim().length>80)return{ok:false,error:"Workspace name is too long (80 characters max)."};
@@ -38,14 +38,14 @@ export function validateMember({name,address,members=[]}){
 }
 // payer = whoever locks this task's escrow (workspace creator, or any member
 // funding a task). freelancer = who can claim before the deadline.
-export function validateTask({amount,freelancer,payer,deadlineUnix,nowUnix}){
-  const a=validateAmount(amount);if(!a.ok)return a;
+export function validateTask({amount,asset="XLM",freelancer,payer,deadlineUnix,nowUnix}){
+  asset=normalizeAsset(asset,"XLM");const a=validateAmount(amount,asset);if(!a.ok)return a;
   if(!isStellarAddress(freelancer||""))return{ok:false,error:"Freelancer address must be a valid Stellar public key (starts with G, 56 characters)."};
   if(payer&&!isStellarAddress(payer))return{ok:false,error:"Payer address is not a valid Stellar public key."};
   if(payer&&freelancer.trim()===payer.trim())return{ok:false,error:"Payer and freelancer must be different accounts for this task."};
   if(!deadlineUnix||deadlineUnix<=nowUnix+30)return{ok:false,error:"Choose a deadline at least 1 minute in the future."};
   if(deadlineUnix>nowUnix+365*86400)return{ok:false,error:"Deadline cannot be more than 1 year away."};
-  return{ok:true,amount:a.value};
+  return{ok:true,amount:a.value,asset};
 }
 export const validateInvoice=validateTask; // back-compat alias
 export function statusFor(task,nowUnix){
@@ -57,45 +57,30 @@ export function statusFor(task,nowUnix){
   return nowUnix<task.deadlineUnix?"locked":"reclaimable";
 }
 export function statusLabel(s){return{draft:"Agreed — not funded yet",locked:"Locked · freelancer can claim",reclaimable:"Deadline passed · payer can reclaim",claimed:"Claimed by freelancer",reclaimed:"Reclaimed by payer",refunded:"Released back to payer"}[s]||s}
-export function validateBudget(value,{required=false}={}){
-  if(value===null||value===undefined||String(value).trim()==="")return required?{ok:false,error:"Choose a total budget for this workspace (XLM)."}:{ok:true,budget:null};
+export function validateBudget(value,{required=false,asset="XLM"}={}){asset=normalizeAsset(asset,"XLM");
+  if(value===null||value===undefined||String(value).trim()==="")return required?{ok:false,error:"Choose a total budget for this workspace ("+asset+")."}:{ok:true,budget:null,asset};
   const n=Number(value);
-  if(!Number.isFinite(n)||n<=0)return{ok:false,error:"Workspace budget must be a number greater than 0 XLM."};
+  if(!Number.isFinite(n)||n<=0)return{ok:false,error:"Workspace budget must be a number greater than 0 "+asset+"."};
   if(n>100000000)return{ok:false,error:"Workspace budget is too large."};
-  return{ok:true,budget:String(Math.round(n*1e7)/1e7)};
+  return{ok:true,budget:String(Math.round(n*1e7)/1e7),asset};
 }
-export function budgetCheck(ws,amount,excludeTaskId=null){
-  const allocated=(ws?.tasks||[]).filter(t=>t.id!==excludeTaskId).reduce((t,x)=>t+(Number(x.amount)||0),0);
+export function budgetCheck(ws,amount,excludeTaskId=null,asset=null){
+  const budgetAsset=normalizeAsset(ws?.asset,"XLM");
+  const taskAsset=normalizeAsset(asset||budgetAsset,"XLM");
+  const allocated=Math.round((ws?.tasks||[]).filter(t=>t.id!==excludeTaskId&&assetOf(ws,t)===taskAsset).reduce((t,x)=>t+(Number(x.amount)||0),0)*1e7)/1e7;
+  const amt=Number(amount)||0;
+  if(taskAsset!==budgetAsset)return{ok:true,asset:taskAsset,budgetAsset,independent:true,budget:null,allocated,remaining:null,note:taskAsset+" task locks separately from your wallet; the "+budgetAsset+" space budget does not block it."};
   const chosen=Number(ws?.budget)||0;
   const budget=chosen>0?chosen:allocated;
   const remaining=Math.round((budget-allocated)*1e7)/1e7;
-  const amt=Number(amount)||0;
-  if(chosen>0&&amt>remaining)return{ok:false,budget,allocated,remaining,error:`This task (${amt} XLM) exceeds the workspace budget: ${budget} XLM chosen, ${allocated} XLM already allocated, ${remaining} XLM remaining. Increase the workspace budget or lower the task amount.`};
-  return{ok:true,budget,allocated,remaining:Math.round((remaining-amt)*1e7)/1e7};
+  if(chosen>0&&amt>remaining)return{ok:false,asset:taskAsset,budgetAsset,independent:false,budget,allocated,remaining,error:`This task (${amt} ${taskAsset}) exceeds the workspace ${budgetAsset} budget: ${budget} ${budgetAsset} chosen, ${allocated} ${budgetAsset} already allocated, ${remaining} ${budgetAsset} remaining. Increase the workspace budget, lower the task amount, or choose the other asset.`};
+  return{ok:true,asset:taskAsset,budgetAsset,independent:false,budget,allocated,remaining:Math.round((remaining-amt)*1e7)/1e7};
 }
 export function workspaceTotals(ws,nowUnix){
-  const tasks=ws?.tasks||[];
-  const sum=pred=>tasks.filter(pred).reduce((t,x)=>t+(Number(x.amount)||0),0);
-  const r2=n=>Math.round(n*1e7)/1e7;
-  const allocated=r2(sum(()=>true));
-  const chosen=Number(ws?.budget)||0;
-  const budget=chosen>0?r2(chosen):allocated;
-  return{
-    members:acceptedMembers(ws).length,
-    tasks:tasks.length,
-    budget,
-    budgetSet:chosen>0,
-    allocated,
-    remaining:r2(budget-allocated),
-    locked:r2(sum(x=>statusFor(x,nowUnix)==="locked")),
-    reclaimable:r2(sum(x=>statusFor(x,nowUnix)==="reclaimable")),
-    claimed:r2(sum(x=>statusFor(x,nowUnix)==="claimed")),
-    reclaimed:r2(sum(x=>statusFor(x,nowUnix)==="reclaimed")),
-    refunded:r2(sum(x=>statusFor(x,nowUnix)==="refunded")),
-    agreed:r2(sum(x=>statusFor(x,nowUnix)==="draft")),
-    unfunded:r2(sum(x=>statusFor(x,nowUnix)==="draft")),
-    fees:r2(tasks.reduce((t,x)=>t+(Number(x.fee)||0),0)),
-  };
+  const tasks=ws?.tasks||[];const budgetAsset=normalizeAsset(ws?.asset,"XLM");const r2=n=>Math.round(n*1e7)/1e7;
+  const byAsset={};for(const asset of ASSET_ORDER){const list=tasks.filter(t=>assetOf(ws,t)===asset);const sum=pred=>r2(list.filter(pred).reduce((t,x)=>t+(Number(x.amount)||0),0));byAsset[asset]={asset,tasks:list.length,allocated:sum(()=>true),locked:sum(x=>statusFor(x,nowUnix)==="locked"),reclaimable:sum(x=>statusFor(x,nowUnix)==="reclaimable"),claimed:sum(x=>statusFor(x,nowUnix)==="claimed"),reclaimed:sum(x=>statusFor(x,nowUnix)==="reclaimed"),refunded:sum(x=>statusFor(x,nowUnix)==="refunded"),agreed:sum(x=>statusFor(x,nowUnix)==="draft"),unfunded:sum(x=>statusFor(x,nowUnix)==="draft"),fees:r2(list.reduce((t,x)=>t+(Number(x.fee)||0),0))};}
+  const chosen=Number(ws?.budget)||0;const allocated=byAsset[budgetAsset].allocated;const budget=chosen>0?r2(chosen):allocated;
+  return{members:acceptedMembers(ws).length,tasks:tasks.length,budget,budgetAsset,budgetSet:chosen>0,allocated,remaining:r2(budget-allocated),locked:byAsset[budgetAsset].locked,reclaimable:byAsset[budgetAsset].reclaimable,claimed:byAsset[budgetAsset].claimed,reclaimed:byAsset[budgetAsset].reclaimed,refunded:byAsset[budgetAsset].refunded,agreed:byAsset[budgetAsset].agreed,unfunded:byAsset[budgetAsset].unfunded,fees:byAsset[budgetAsset].fees,byAsset};
 }
 export function countdown(deadlineUnix,nowUnix){
   let d=deadlineUnix-nowUnix;if(d<=0)return"deadline passed";
@@ -1020,23 +1005,23 @@ export const SPACE_CREATION_MODES=[
  {id:"no-tasks",icon:"folder",name:"Create space without specific tasks",description:"No funds allocation or division yet. Invite your people first and add tasks later only if you want them."},
  {id:"with-tasks",icon:"layers",name:"Create space with tasks",description:"Divide the budget now. You decide each task name and amount; total allocation is checked against the budget."}];
 export function spaceCreationMode(id){return SPACE_CREATION_MODES.find(m=>m.id===id)||SPACE_CREATION_MODES[0]}
-export function allocationSummary(tasks=[],budget=0){
- const clean=(tasks||[]).map(x=>({title:String(x?.title||"").trim(),amount:Number(x?.amount)||0}));
- const allocated=Math.round(clean.reduce((s,x)=>s+x.amount,0)*1e7)/1e7;
- const total=Math.round((Number(budget)||0)*1e7)/1e7;
- const remaining=Math.round((total-allocated)*1e7)/1e7;
- return{tasks:clean,allocated,budget:total,remaining,over:allocated>total,percent:total>0?Math.min(100,Math.round(allocated/total*1000)/10):0};
+export function allocationSummary(tasks=[],budget=0,budgetAsset="XLM"){
+ budgetAsset=normalizeAsset(budgetAsset,"XLM");
+ const clean=(tasks||[]).map(x=>({title:String(x?.title||"").trim(),amount:Number(x?.amount)||0,asset:normalizeAsset(x?.asset,budgetAsset)}));
+ const allocatedByAsset={USDC:0,XLM:0};for(const x of clean)allocatedByAsset[x.asset]=Math.round((allocatedByAsset[x.asset]+x.amount)*1e7)/1e7;
+ const allocated=allocatedByAsset[budgetAsset];const total=Math.round((Number(budget)||0)*1e7)/1e7;const remaining=Math.round((total-allocated)*1e7)/1e7;
+ return{tasks:clean,allocated,allocatedByAsset,budget:total,budgetAsset,remaining,over:allocated>total,percent:total>0?Math.min(100,Math.round(allocated/total*1000)/10):0};
 }
-export function validateSpaceTasks(mode,tasks=[],budget=0){
- if(mode!=="with-tasks")return{ok:true,tasks:[],...allocationSummary([],budget)};
+export function validateSpaceTasks(mode,tasks=[],budget=0,budgetAsset="XLM"){
+ if(mode!=="with-tasks")return{ok:true,tasks:[],...allocationSummary([],budget,budgetAsset)};
  const rows=(tasks||[]).filter(x=>String(x?.title||"").trim()||String(x?.amount??"").trim()!=="");
  if(!rows.length)return{ok:false,error:"Add at least one task with a name and amount, or choose Create space without specific tasks."};
  for(const [i,x] of rows.entries()){
   if(!String(x.title||"").trim())return{ok:false,error:"Task "+(i+1)+" needs a name."};
   if(!(Number(x.amount)>0))return{ok:false,error:"Task "+(i+1)+" amount must be above zero."};
  }
- const s=allocationSummary(rows,budget);
- if(s.over)return{ok:false,error:"Task allocation "+s.allocated+" is above the space budget "+s.budget+". Reduce task amounts or increase the budget.",...s};
+ const s=allocationSummary(rows,budget,budgetAsset);
+ if(s.over)return{ok:false,error:"Task allocation "+s.allocated+" "+s.budgetAsset+" is above the space budget "+s.budget+" "+s.budgetAsset+". Reduce "+s.budgetAsset+" task amounts, increase the budget, or put a task in the other asset.",...s};
  return{ok:true,...s,tasks:s.tasks};
 }
 // Tasks whose deadline is near (locked) or passed unclaimed — reminder banner.
@@ -1045,7 +1030,7 @@ export function deadlineReminders(workspaces=[],nowUnix,horizonHours=24){
   for(const ws of workspaces||[])for(const t of ws.tasks||[]){
     const s=statusFor(t,nowUnix);
     if(s==="reclaimable")out.push({workspace:ws.name,task:t.title,kind:"reclaimable",
-      message:`${ws.name} · "${t.title}" deadline passed — payer can reclaim ${t.amount} XLM.`});
+      message:`${ws.name} · "${t.title}" deadline passed — payer can reclaim ${t.amount} ${assetOf(ws,t)}.`});
     else if(s==="locked"&&t.deadlineUnix-nowUnix<=horizonHours*3600)
       out.push({workspace:ws.name,task:t.title,kind:"soon",
         message:`${ws.name} · "${t.title}" claim deadline ${countdown(t.deadlineUnix,nowUnix)} — freelancer should claim in time.`});
@@ -1270,7 +1255,7 @@ export function cancelDraftTask(ws,taskId){const t=(ws?.tasks||[]).find(x=>x.id=
 export function splitMilestones(amount,parts){const n=Number(amount),p=Math.floor(Number(parts));if(!(n>0)||!(p>=2&&p<=12))return{ok:false,error:"Split into 2–12 milestones with amount above 0."};const each=Math.floor((n/p)*1e7)/1e7;const arr=Array(p).fill(each);arr[p-1]=Math.round((n-each*(p-1))*1e7)/1e7;return{ok:true,milestones:arr,total:Math.round(arr.reduce((a,b)=>a+b,0)*1e7)/1e7}}
 export const MAX_REVISIONS=3;
 export function revisionState(task){const count=(task?.deliverables||[]).filter(d=>d.status==="revision-requested").length+(task?.revisionCount||0);return{count,max:MAX_REVISIONS,remaining:Math.max(0,MAX_REVISIONS-count),exhausted:count>=MAX_REVISIONS,note:count>=MAX_REVISIONS?"Revision limit reached — accept, settle a split, or appeal to Support with evidence.":"Revision "+(count+1)+" of "+MAX_REVISIONS+" available. Be specific so the freelancer can fix it once."}}
-export function budgetAllocation(ws){const budget=Number(ws?.budget)||0;const active=(ws?.tasks||[]).filter(t=>t.closedAs!=="cancelled");const allocated=active.reduce((s,t)=>s+(Number(t.amount)||0),0);const locked=active.filter(t=>t.balanceId&&!t.closedAs).reduce((s,t)=>s+(Number(t.amount)||0),0);const claimed=active.filter(t=>t.closedAs==="claimed").reduce((s,t)=>s+(Number(t.amount)||0),0);return{budget,allocated:Math.round(allocated*1e7)/1e7,locked,claimed,remaining:budget?Math.round((budget-allocated)*1e7)/1e7:null,overBudget:budget>0&&allocated>budget,percent:budget?Math.min(999,Math.round(allocated/budget*100)):null,note:"Budget reserve is a planning/lock reserve; each task locks its own escrow. Allocated tasks must not exceed budget — that prevents double-counting the same money."}}
+export function budgetAllocation(ws){const budgetAsset=normalizeAsset(ws?.asset,"XLM");const budget=Number(ws?.budget)||0;const active=(ws?.tasks||[]).filter(t=>t.closedAs!=="cancelled");const byAsset={};for(const asset of ASSET_ORDER){const list=active.filter(t=>assetOf(ws,t)===asset);byAsset[asset]={asset,allocated:Math.round(list.reduce((s,t)=>s+(Number(t.amount)||0),0)*1e7)/1e7,locked:list.filter(t=>t.balanceId&&!t.closedAs).reduce((s,t)=>s+(Number(t.amount)||0),0),claimed:list.filter(t=>t.closedAs==="claimed").reduce((s,t)=>s+(Number(t.amount)||0),0)};}const a=byAsset[budgetAsset];return{budget,budgetAsset,allocated:a.allocated,locked:a.locked,claimed:a.claimed,remaining:budget?Math.round((budget-a.allocated)*1e7)/1e7:null,overBudget:budget>0&&a.allocated>budget,percent:budget?Math.min(999,Math.round(a.allocated/budget*100)):null,byAsset,note:"Budget reserve is in "+budgetAsset+" only. "+budgetAsset+" tasks allocate against it; tasks in the other asset lock separately from the payer wallet and are not blocked by this budget. Each task locks its own escrow."}}
 export function receiptText({workspace,task,tx}={}){const lines=["OrbitEscrow receipt (Stellar Testnet — no real funds)","Workspace: "+(workspace?.name||tx?.workspace||"—"),"Task: "+(task?.title||tx?.label||"—"),"Asset: "+(task?.asset||workspace?.asset||tx?.asset||"XLM")+" (verify issuer, not code only)","Amount: "+(task?.amount||tx?.amount||"—")+" "+(task?.asset||workspace?.asset||tx?.asset||"XLM"),"Lock fee: "+(task?.lockFee??"—")+" "+(task?.asset||workspace?.asset||tx?.asset||"XLM"),"Release fee: "+(task?.releaseFee??"—")+" "+(task?.asset||workspace?.asset||tx?.asset||"XLM"),"Platform fee destination (admin wallet): "+(task?.feeRecipient||tx?.feeRecipient||FEE_RECIPIENT)+" — fees allocate to the platform admin wallet, shown before signing","Freelancer net: "+(task?.netReceived??"—")+" "+(task?.asset||workspace?.asset||tx?.asset||"XLM"),"Payer: "+(task?.payer||"—"),"Freelancer: "+(task?.freelancer||"—"),"Balance ID: "+(task?.balanceId||"—"),"Transaction: "+(tx?.hash||task?.lockTx||task?.settleTx||"—"),"Deadline: "+(task?.deadlineUnix?new Date(task.deadlineUnix*1000).toISOString():"—"),"Generated: "+new Date().toISOString()];return lines.join("\n")}
 export function validateSupportTicket({subject,message}={}){if(!String(subject||"").trim())return{ok:false,error:"Add a short subject."};if(String(message||"").trim().length<10)return{ok:false,error:"Describe the issue in at least 10 characters."};return{ok:true}}
 export function createSupportTicket(input,at=Date.now()){const v=validateSupportTicket(input);if(!v.ok)return v;return{ok:true,ticket:{id:"ticket_"+at,subject:String(input.subject).trim().slice(0,120),message:String(input.message).trim().slice(0,2000),wallet:input.wallet||null,status:"open",createdAt:at}}}

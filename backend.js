@@ -1,9 +1,9 @@
-// OrbitEscrow v66 backend client (Supabase REST/Auth, no SDK dependency).
+// OrbitEscrow v67 backend client (Supabase REST/Auth, no SDK dependency).
 // v44: Backend Mode by default — config.js ships the live orbitescrow
 // Supabase URL + anon public key for every phone. The in-app Backend
 // Owner Admin System connection setup can override it in one browser. Normal users never see setup fields.
 // NEVER save a service_role / secret key in the browser.
-import { SUPABASE_URL as DEFAULT_SUPABASE_URL, SUPABASE_ANON_KEY as DEFAULT_SUPABASE_ANON_KEY } from "./config.js?v=66";
+import { SUPABASE_URL as DEFAULT_SUPABASE_URL, SUPABASE_ANON_KEY as DEFAULT_SUPABASE_ANON_KEY } from "./config.js?v=67";
 
 export const BACKEND_CONFIG_KEY = "orbit_backend_config_v43";
 function readSavedBackendConfig(){
@@ -185,6 +185,9 @@ export function workspacePayload(ws = {}, ownerWallet) {
     close_proposal: ws.closeProposal ?? ws.close_proposal ?? null,
     cs_close_decision: ws.csCloseDecision ?? ws.cs_close_decision ?? null,
     updated_at: new Date().toISOString() };
+  const asset = ["USDC","XLM"].includes(String(ws.asset||ws.asset_code||"").toUpperCase()) ? String(ws.asset||ws.asset_code).toUpperCase() : "XLM";
+  out.asset_code = asset; out.asset = asset;
+  out.asset_issuer = asset === "USDC" ? "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5" : null;
   fillAliases(out, ["owner_wallet","owner","owner_address","creator_wallet","created_by","wallet","from_wallet"], owner);
   fillAliases(out, ["name","title","workspace_name","space_name"], name);
   return out;
@@ -601,6 +604,7 @@ export async function syncWorkspaceRecords(ws, ownerWallet) {
   // budget fields (separate patch so older schemas still sync the core)
   try { await restWrite("workspaces?id=eq." + wid, { method: "PATCH", body: {
     budget_xlm: ws.budget ? Number(ws.budget) : null,
+    asset_code: ["USDC","XLM"].includes(String(ws.asset||"").toUpperCase()) ? String(ws.asset).toUpperCase() : "XLM",
     budget_balance_id: ws.budgetBalanceId || null,
     budget_tx: ws.budgetTx || null, budget_funded: !!ws.budgetBalanceId } }); } catch (e) {}
   for (const m of ws.members || []) {
@@ -625,7 +629,11 @@ export async function syncWorkspaceRecords(ws, ownerWallet) {
         description: t.description || "", terms: t.terms || "",
         payer_wallet: t.payer, freelancer_wallet: t.freelancer,
         freelancer_name: t.freelancerName || null,
-        amount_xlm: Number(t.amount), deadline_unix: t.deadlineUnix,
+        amount: Number(t.amount), amount_xlm: Number(t.amount),
+        asset_code: ["USDC","XLM"].includes(String(t.asset||ws.asset||"").toUpperCase()) ? String(t.asset||ws.asset).toUpperCase() : "XLM",
+        asset: ["USDC","XLM"].includes(String(t.asset||ws.asset||"").toUpperCase()) ? String(t.asset||ws.asset).toUpperCase() : "XLM",
+        asset_issuer: String(t.asset||ws.asset||"").toUpperCase()==="USDC" ? "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5" : null,
+        deadline_unix: t.deadlineUnix,
         status: t.closedAs || (t.balanceId ? "locked" : "draft"),
         deliverable_status: t.deliverableStatus || null,
         is_example: !!t.templateDraft, template_name: t.templateName || null });

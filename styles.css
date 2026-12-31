@@ -1439,3 +1439,9 @@ input,select,textarea{max-width:100%;min-width:0;box-sizing:border-box}
 .w60 .wallet-backup-row a{color:var(--accent2)}.w60 .wallet-backup-row button{color:var(--muted)}.w60 .wallet-details{color:var(--muted)}.w60 .empty{color:var(--muted)}
 @media(max-width:430px){.w60{padding:15px 13px 17px;border-radius:21px}.w60-head h2{font-size:25px}.w60-total{font-size:36px}.w60-graph{height:62px}.w60-action{padding:14px 4px 12px}.w60-action-ic{width:40px;height:40px}.w60-assets-title{font-size:19px}.w60-asset{padding:12px}.w60-asset-ic{width:40px;height:40px}.w60-asset strong{font-size:15px}}
 @media(min-width:900px){.w60{padding:24px}.w60-graph{height:88px}}
+
+/* v67 per-task asset */
+.task-asset-picker{display:flex;gap:8px;margin:6px 0 12px}.task-asset-picker .btn{min-width:96px}
+.asset-totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:14px 0}.asset-total{border:1px solid var(--line-soft);border-radius:14px;padding:12px;background:rgba(124,92,255,.08)}.asset-total b,.asset-total span{display:block}.asset-total span{color:var(--muted);margin-top:4px}
+.alloc-row{grid-template-columns:44px minmax(0,1.3fr) minmax(0,.7fr) minmax(92px,.45fr) auto}
+@media(max-width:640px){.alloc-row{grid-template-columns:36px minmax(0,1fr)}.alloc-row .alloc-amt,.alloc-row .alloc-asset-field,.alloc-row .alloc-remove{grid-column:2}.task-asset-picker .btn{flex:1}}
