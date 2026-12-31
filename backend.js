@@ -151,11 +151,24 @@ export async function requestLoginNonce(walletAddress) {
   if (!r.ok || !j.nonce) throw new Error(j.error || "Could not get login nonce. Is the verify-wallet Edge Function deployed? (BACKEND-SETUP.md step 4)");
   return j.nonce;
 }
-export async function verifyWalletSignature(walletAddress, nonce, signature) {
+export async function requestLoginChallenge() {
+  // v55: challenge issued BEFORE the wallet is known, so it can ride
+  // inside the single Albedo public_key connect approval as token.
+  if (!backendConfigured()) throw new Error("Backend not configured (Local Mode).");
   const r = await fetch(backendUrl().replace(/\/$/, "") + "/functions/v1/verify-wallet", {
     method: "POST",
     headers: { apikey: backendAnonKey(), Authorization: "Bearer " + backendAnonKey(), "Content-Type": "application/json" },
-    body: JSON.stringify({ action: "verify", wallet_address: walletAddress, nonce, signature })
+    body: JSON.stringify({ action: "challenge" })
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.nonce) throw new Error(j.error || "Could not get login challenge. Is the verify-wallet Edge Function deployed?");
+  return j.nonce;
+}
+export async function verifyWalletSignature(walletAddress, nonce, signature, signedMessage) {
+  const r = await fetch(backendUrl().replace(/\/$/, "") + "/functions/v1/verify-wallet", {
+    method: "POST",
+    headers: { apikey: backendAnonKey(), Authorization: "Bearer " + backendAnonKey(), "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "verify", wallet_address: walletAddress, nonce, signature, signed_message: signedMessage || null, mode: "public_key_token" })
   });
   const j = await r.json().catch(() => ({}));
   if (!r.ok || !j.access_token) throw new Error(j.error || "Signature verification failed.");

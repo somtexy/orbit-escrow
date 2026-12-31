@@ -1,4 +1,4 @@
-// OrbitEscrow verify-wallet Edge Function (Supabase / Deno) — v53 (Albedo sign_message sha256(pubkey:message) verification; REDEPLOY this file)
+// OrbitEscrow verify-wallet Edge Function (Supabase / Deno) — v55 (Albedo public_key token sha256(pubkey:nonce) in ONE connect approval; REDEPLOY this file)
 // Deploy as function name: verify-wallet with JWT verification OFF
 // (dashboard: Verify JWT = off / --no-verify-jwt): this function does
 // its own Stellar-signature auth, and the legacy anon JWT is rejected
@@ -29,7 +29,19 @@ Deno.serve(async (req) => {
     Deno.env.get("SUPABASE_URL")!,
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
   );
-  const { action, wallet_address, nonce, signature } = await req.json().catch(() => ({}));
+  const { action, wallet_address, nonce, signature, signed_message } =
+    await req.json().catch(() => ({}));
+  if (action === "challenge") {
+    // v55: single-use challenge issued before the wallet is known; it
+    // becomes the Albedo public_key token in the connect approval.
+    const fresh = crypto.randomUUID();
+    const { error } = await admin.from("login_nonces").upsert({
+      wallet_address: "challenge:" + fresh, nonce: fresh,
+      expires_at: new Date(Date.now() + 5 * 60 * 1000).toISOString(),
+    });
+    if (error) return json({ error: "login_nonces: " + error.message }, 500);
+    return json({ nonce: fresh });
+  }
   if (!wallet_address || !StellarSdk.StrKey.isValidEd25519PublicKey(wallet_address))
     return json({ error: "Invalid Stellar wallet address." }, 400);
 
@@ -46,12 +58,14 @@ Deno.serve(async (req) => {
 
   if (action === "verify") {
     const { data: row, error: nonceErr } = await admin.from("login_nonces")
-      .select("*").eq("wallet_address", wallet_address).maybeSingle();
+      .select("*").eq("nonce", nonce).maybeSingle();
     if (nonceErr) return json({ error: "login_nonces: " + nonceErr.message +
       " — run supabase-migration-v44.sql in the SQL Editor." }, 500);
-    if (!row || row.nonce !== nonce || new Date(row.expires_at) < new Date())
+    if (!row || new Date(row.expires_at) < new Date() ||
+        (row.wallet_address !== wallet_address &&
+         row.wallet_address !== "challenge:" + nonce))
       return json({ error: "Nonce expired or invalid. Try signing in again." }, 401);
-    await admin.from("login_nonces").delete().eq("wallet_address", wallet_address);
+    await admin.from("login_nonces").delete().eq("nonce", nonce);
 
     const message =
       `OrbitEscrow login\nWallet: ${wallet_address}\nNonce: ${nonce}\n` +
@@ -70,9 +84,15 @@ Deno.serve(async (req) => {
     // Albedo sign_message signs sha256("<pubkey>:<message>") — see
     // @albedo-link/signature-verification verifyMessageSignature.
     const albedo = StellarSdk.hash(Buffer.from(wallet_address + ":" + message));
-    const ok = kp.verify(albedo, sig) || kp.verify(sep53, sig)
+    // v55 public_key token: Albedo signs sha256("<pubkey>:<token>")
+    // where token is our nonce; signed_message returns "<pubkey>:<nonce>".
+    const tokenHash = StellarSdk.hash(Buffer.from(wallet_address + ":" + nonce));
+    const signedOk = !signed_message ||
+      signed_message === wallet_address + ":" + nonce ||
+      signed_message === Buffer.from(wallet_address + ":" + nonce).toString("hex");
+    const ok = signedOk && (kp.verify(tokenHash, sig) || kp.verify(albedo, sig) || kp.verify(sep53, sig)
       || kp.verify(Buffer.from(message), sig)
-      || kp.verify(StellarSdk.hash(Buffer.from(message)), sig);
+      || kp.verify(StellarSdk.hash(Buffer.from(message)), sig));
     if (!ok) return json({ error: "Signature does not match this wallet." }, 401);
 
     // Deterministic internal email per wallet (never shown to users).

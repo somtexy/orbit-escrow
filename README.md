@@ -1,3 +1,7 @@
+## v55 — one Albedo approval (no blank confirm page)
+
+Connect Wallet uses Albedo's official `public_key` intent with `token` set to a single-use server challenge. That one approval returns the address plus an ownership signature over `sha256(pubkey:nonce)`, verified by the `verify-wallet` Edge Function (**redeploy `supabase-functions-verify-wallet.ts`**). There is no second `sign_message` confirm popup to reload. Already connected without a session? One reconnect approval with a fresh token finishes sign-in. If Albedo stays blank, do not keep reloading it — close the tab, return to OrbitEscrow, tap Retry.
+
 # OrbitEscrow
 
 **Project workspaces with on-chain escrow on Stellar — one space, every

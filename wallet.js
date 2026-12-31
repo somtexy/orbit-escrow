@@ -54,11 +54,22 @@ function selected(kit) {
 }
 
 /** Open the kit picker (Albedo only) and connect. {address, walletId, walletName}. */
-export async function connectWallet() {
-  const kit = await loadKit();
-  const { address } = await kit.authModal();
-  if (!address) throw new Error("Albedo did not return an address.");
-  return { address, ...selected(kit) };
+export function connectWallet(token, opts = {}) {
+  // v55: ONE Albedo approval does connect + mandatory sign-in.
+  // Official public_key intent with token=<server nonce> returns
+  // {pubkey, signed_message, signature}; Albedo signs
+  // sha256("<pubkey>:<token>") in that same approval (frontend
+  // signing-actions.js: public_key -> signMessage(token)), so no
+  // second sign_message confirm popup — the blank page Chinonso hit.
+  // window.open runs synchronously here, inside the tap gesture.
+  const p = albedoIntent("public_key", { token }, opts);
+  return p.then(res => {
+    if (!res.pubkey) throw new Error("Albedo did not return an address.");
+    if (!res.signature) throw new Error("Albedo did not return a sign-in signature.");
+    try { localStorage.setItem("orbit_albedo_addr", res.pubkey); } catch (e) {}
+    return { address: res.pubkey, walletId: "albedo", walletName: "Albedo",
+      signature: res.signature, signedMessage: res.signed_message };
+  });
 }
 
 /** Restore the kit's persisted session on reload. Result or null. */
@@ -70,7 +81,13 @@ export async function restoreWallet() {
     const sel = selected(kit);
     if (!sel.walletId) return null;
     return { address, ...sel };
-  } catch (e) { return null; }
+  } catch (e) {
+    try {
+      const a = localStorage.getItem("orbit_albedo_addr");
+      if (a) return { address: a, walletId: "albedo", walletName: "Albedo" };
+    } catch (e2) {}
+    return null;
+  }
 }
 
 /** Sign a transaction XDR in Albedo. Returns signed XDR. */
@@ -105,7 +122,8 @@ export async function signTransaction(xdr, address, networkPassphrase) {
  * permission on mobile Chrome.
  * Returns {signature, signedMessage, pubkey, originalMessage}.
  */
-export function signMessage(message, address, opts = {}) {
+export function albedoIntent(intent, params, opts = {}) {
+  const address = opts.expectPubkey || null;
   const onStatus = typeof opts.onStatus === "function" ? opts.onStatus : () => {};
   const reqid = "orbit-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10);
   let dialog = null, settled = false, ready = false, intentSent = false;
@@ -125,7 +143,7 @@ export function signMessage(message, address, opts = {}) {
   const sendIntent = () => {
     if (settled || !dialog || dialog.closed) return;
     try {
-      dialog.postMessage({ intent: "sign_message", message, pubkey: address,
+      dialog.postMessage({ intent, ...params,
         __reqid: reqid, __albedo_intent_version: 3 }, "https://albedo.link");
       intentSent = true;
     } catch (e) {}
@@ -148,6 +166,11 @@ export function signMessage(message, address, opts = {}) {
     }
     if (address && res.pubkey && res.pubkey !== address)
       return done(rejectP, new Error("Albedo signed with a different wallet (" + res.pubkey.slice(0,4) + "…) than the connected wallet. Sign in with the connected wallet."));
+    if (intent === "public_key") {
+      if (!res.pubkey || !res.signature)
+        return done(rejectP, new Error("Albedo did not return a sign-in signature."));
+      return done(resolveP, res);
+    }
     if (!res.message_signature) return done(rejectP, new Error("Albedo did not return a signature."));
     done(resolveP, { signature: res.message_signature, signedMessage: res.signed_message,
       pubkey: res.pubkey, originalMessage: res.original_message });
@@ -178,7 +201,7 @@ export function signMessage(message, address, opts = {}) {
   retryTimer = setInterval(() => { if (!ready) sendIntent(); }, 4000);
   handshakeTimer = setTimeout(() => {
     if (ready) return;
-    const e = new Error("Albedo is not loading (no response from albedo.link/confirm in 15 seconds). Check your network, then tap Retry — or open Albedo in this tab, sign in there, come back and tap Retry.");
+    const e = new Error("Albedo is not loading. Do not keep reloading the blank Albedo tab — close it, come back to OrbitEscrow and tap Retry. One approval connects and signs you in.");
     e.code = "albedo_not_loading"; done(rejectP, e);
   }, 15000);
   closedPoll = setInterval(() => {
@@ -188,6 +211,12 @@ export function signMessage(message, address, opts = {}) {
   return promise;
 }
 
+export function signMessage(message, address, opts = {}) {
+  return albedoIntent("sign_message", { message, pubkey: address },
+    { ...opts, expectPubkey: address });
+}
+
 export async function disconnectWallet() {
+  try { localStorage.removeItem("orbit_albedo_addr"); } catch (e) {}
   try { const kit = await loadKit(); await kit.disconnect(); } catch (e) {}
 }
