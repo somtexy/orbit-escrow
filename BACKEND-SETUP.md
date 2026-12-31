@@ -200,7 +200,7 @@ a valid anon key.
 3. Open Dashboard → Admin → Load live platform data.
 Owner seed is in admin_users; add more admins only in SQL Editor. Never paste service_role into the site.
 
-## v58 Wallet faucet setup (owner only)
+## v59 Wallet faucet setup (owner only)
 
 1. Run `supabase-migration-v58-wallet-faucet.sql` in SQL Editor (creates `faucet_claims`, records default fee settings allocating fees to admin wallet).
 2. Deploy Edge Function **orbit-faucet** from `supabase-functions-orbit-faucet.ts`, JWT verification OFF.

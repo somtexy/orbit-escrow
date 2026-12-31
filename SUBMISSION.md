@@ -274,3 +274,7 @@ Header button is short “Connect Wallet” only (no long sign-in text overlappi
 ## v58 update — Wallet, faucet, professional fee model
 
 OrbitEscrow now includes a Wallet page (bottom nav: Dashboard, Spaces, Wallet, Alerts, Profile; owner also sees Admin) — an Albedo frontend inside the platform: balances, receive/deposit with QR, send USDC/XLM signed in Albedo, USDC trustline, Friendbot + OrbitEscrow 1–5 test USDC faucet (after trustline, treasury-funded, Circle backup), address book and history. OrbitEscrow holds no funds: wallet money stays in the user's Albedo account and escrow locks on Stellar in a claimable balance. Testnet/Mainnet share one config switch (Horizon/passphrase/issuer/explorer/faucets); mainnet send stays locked until testnet proof + owner approval. Business model: 0.5% lock fee + 0.5% release fee = 1% total, shown before signing, allocated to the admin fee wallet in the same signed transaction, receipted, and reported by asset in the owner Admin dashboard.
+
+
+## v59 Wallet redesign
+Professional wallet hierarchy: balance hero, Receive/Send/Faucet/Trustline quick actions, clean USDC/XLM asset rows, and Receive/Send/Faucets/History/Address book tabs. Custody is one subtle non-custodial line; network, issuer, Horizon and admin fee-wallet details are expandable. Mainnet send remains locked until testnet proof and owner approval.

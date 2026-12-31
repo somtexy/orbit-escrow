@@ -1,4 +1,4 @@
-// OrbitEscrow backend config — v58 Wallet/faucet/fees · v52 faucet visibility · v51 profile cleanup · v50 USDC/XLM · v48 audit · v47 owner Admin Dashboard. v44 LIVE Supabase backend defaults for
+// OrbitEscrow backend config — v59 Wallet/faucet/fees · v52 faucet visibility · v51 profile cleanup · v50 USDC/XLM · v48 audit · v47 owner Admin Dashboard. v44 LIVE Supabase backend defaults for
 // every phone. Project: orbitescrow (ref jlygnqenyotewffpsgbq).
 // The anon public key is safe to publish: Row Level Security in
 // supabase-schema.sql / supabase-migration-v44.sql protects the data.

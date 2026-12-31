@@ -1286,7 +1286,7 @@ export function recommendedAsset(states={}){const u=Number(states.USDC?.balance)
 export function feeRevenueByAsset(rows=[]){const out={USDC:{lock:0,release:0,total:0},XLM:{lock:0,release:0,total:0}};for(const r of rows){const raw=String(r.asset_code||r.asset||"XLM").toUpperCase();if(!ASSET_ORDER.includes(raw))continue;const a=raw;const amt=Number(r.amount??r.amount_xlm)||0;if(r.kind==="release")out[a].release+=amt;else out[a].lock+=amt;out[a].total+=amt}for(const a of ASSET_ORDER)for(const k of["lock","release","total"])out[a][k]=Math.round(out[a][k]*1e7)/1e7;return out}
 export function trustlineState(balances,code,issuer){if(code==="XLM")return{has:true,balance:Number(balances?.find(b=>b.asset_type==="native")?.balance)||0};const b=(balances||[]).find(x=>x.asset_code===code&&x.asset_issuer===issuer);return{has:!!b,balance:b?Number(b.balance)||0:0,warning:b?"":"No trustline for "+code+" issuer "+issuer+". Add trustline first — verify issuer, not code only; anyone can issue a token with same code."}}
 
-/* ---------- v58 Wallet send + OrbitEscrow faucet rules (pure) ---------- */
+/* ---------- v59 Wallet send + OrbitEscrow faucet rules (pure) ---------- */
 export function validateSend({to,amount,asset="USDC",from,balance,network="testnet",memo=""}={}){
  const net=networkConfig(network);
  if(!net.sendEnabled)return{ok:false,error:net.name+" send is locked until testnet proof + owner approval. Architecture is ready; no real funds can move yet."};
