@@ -286,5 +286,9 @@ Wallet redesigned from owner inspiration: black Main screen, total balance card 
 Wallet Swap (v60): USDC↔XLM via Stellar DEX path payment. Live Horizon strict-send quote shows estimated/minimum receive, rate, slippage and network fee before Albedo signing; no liquidity = honest failure, no fake quote. Mainnet swap locked until approval.
 
 
-## v61 — Circle/Friendbot faucet route (31 Dec 2026)
+## v62 — Circle/Friendbot faucet route (31 Dec 2026)
 Wallet Deposit test funds: Friendbot XLM → USDC trustline → Circle faucet USDC (Stellar Testnet) → Refresh. OrbitEscrow 1–5 faucet claim UI removed until ready; no setup-pending promise to users.
+
+
+## v62 Wallet colour and scale
+Wallet matches OrbitEscrow violet/teal/dark-navy platform colours with compact professional sizing. Deposit uses Friendbot XLM, USDC trustline and Circle faucet only.
