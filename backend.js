@@ -1,9 +1,9 @@
-// OrbitEscrow v67 backend client (Supabase REST/Auth, no SDK dependency).
+// OrbitEscrow v68 backend client (Supabase REST/Auth, no SDK dependency).
 // v44: Backend Mode by default — config.js ships the live orbitescrow
 // Supabase URL + anon public key for every phone. The in-app Backend
 // Owner Admin System connection setup can override it in one browser. Normal users never see setup fields.
 // NEVER save a service_role / secret key in the browser.
-import { SUPABASE_URL as DEFAULT_SUPABASE_URL, SUPABASE_ANON_KEY as DEFAULT_SUPABASE_ANON_KEY } from "./config.js?v=67";
+import { SUPABASE_URL as DEFAULT_SUPABASE_URL, SUPABASE_ANON_KEY as DEFAULT_SUPABASE_ANON_KEY } from "./config.js?v=68";
 
 export const BACKEND_CONFIG_KEY = "orbit_backend_config_v43";
 function readSavedBackendConfig(){
@@ -775,3 +775,17 @@ async function faucetCall(payload){
 }
 export const faucetStatus=wallet=>faucetCall({action:"status",wallet:wallet||null});
 export const faucetClaim=(wallet,amount,deviceId)=>faucetCall({action:"claim",wallet,amount,device_id:deviceId||null});
+
+// v68 realtime polling state: lightweight rows for known spaces only.
+export async function pullRealtimeState(workspaceIds, wallet) {
+  const ids=[...new Set((workspaceIds||[]).filter(Boolean))];
+  const out={members:[],invites:[],tasks:[],chat:[],notifications:[]};
+  if(ids.length){
+    const q="workspace_id=in.("+ids.map(encodeURIComponent).join(",")+")";
+    const jobs=[["members","workspace_members?select=*&"+q],["invites","invites?select=*&"+q],
+      ["tasks","tasks?select=*&"+q],["chat","chat_messages?select=*&"+q+"&order=created_at.desc&limit=100"]];
+    await Promise.all(jobs.map(async([k,path])=>{try{out[k]=await rest(path)||[]}catch(e){out[k]=[]}}));
+  }
+  if(wallet) out.notifications=await myNotifications(wallet).catch(()=>[]);
+  return out;
+}

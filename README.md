@@ -603,4 +603,8 @@ The v65 migration failed in Supabase with "multidimensional arrays must have mat
 
 ## v67 per-task USDC/XLM asset
 
-Each task now chooses USDC or XLM independently of the space budget asset. The creation allocation rows and Add Task form have an asset selector with a dynamic amount label and fee preview. Only tasks in the budget asset count against the space budget; a USDC task in an XLM-budget space (or vice versa) locks separately from the payer wallet and is not blocked when the budget is fully allocated. Allocation, totals and fees are reported by asset. Locking checks payer/freelancer/admin trustlines and payer balance in the task asset, and lock/release fees go to the admin wallet in that asset. Existing tasks without an asset inherit the workspace asset. Run `supabase-migration-v67-task-assets.sql`; app cache is `?v=67`.
+Each task now chooses USDC or XLM independently of the space budget asset. The creation allocation rows and Add Task form have an asset selector with a dynamic amount label and fee preview. Only tasks in the budget asset count against the space budget; a USDC task in an XLM-budget space (or vice versa) locks separately from the payer wallet and is not blocked when the budget is fully allocated. Allocation, totals and fees are reported by asset. Locking checks payer/freelancer/admin trustlines and payer balance in the task asset, and lock/release fees go to the admin wallet in that asset. Existing tasks without an asset inherit the workspace asset. Run `supabase-migration-v67-task-assets.sql`; app cache is `?v=68`.
+
+
+## v68 realtime status
+Invite/member/task/chat/notification status refreshes automatically every 5 seconds while visible (30 seconds hidden), plus on focus/online. Pending invites update to accepted/declined live with a toast — no reload needed. No migration required.

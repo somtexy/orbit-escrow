@@ -1,7 +1,7 @@
-import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,memberStatus,acceptedMembers,pendingInvites,declinedInvites,isAcceptedMember,createWalletInvite,respondToInvite,cancelWalletInvite,inviteNotificationsFor,inviteDeliveryStatus,markInviteBackendDelivered,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,SPACE_CREATION_MODES,spaceCreationMode,allocationSummary,validateSpaceTasks,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress,taskRecommendation,tasksForViewer,aggregateTasks,groupTasksByWorkspace,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary,isOwnerWallet,adminAccessState,adminMetricsFromLocal,adminFilterRows,platformFeeBreakdown,normalizeFeeSettings,DEFAULT_FEE_SETTINGS,inviteExpiresAt,isInviteExpired,renewInvite,canLeaveWorkspace,leaveWorkspace,canCancelTask,cancelDraftTask,splitMilestones,revisionState,budgetAllocation,receiptText,createSupportTicket,deadlineLabel,trustSummary,deletionRequestText,ASSET_ORDER,normalizeAsset,assetOf,feeRevenueByAsset,trustlineState,recommendedAsset,validateSend,validateSwap,swapQuoteMath,networkConfig,bottomNavItems}from"./logic.js?v=67";
-import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,disconnectWallet as kitDisconnect}from"./wallet.js?v=67";
-import{OWNER_WALLETS,PLATFORM_FEE_WALLET,ASSETS,DEFAULT_ASSET,USDC_TESTNET_ISSUER,CIRCLE_FAUCET_URL,NETWORK_CONFIGS,MAINNET_SEND_ENABLED}from"./config.js?v=67";
-import{backendConfigured,getBackendConfig,validateBackendConfig,saveBackendConfig,clearBackendConfig,testBackendConnection,setAccessToken,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,respondInviteBackend,findWorkspaceBackend,myInvites,postNotification,myNotifications,postRating,postDeliverable,postAppealMessage,postChatMessageBackend,pullChatMessages,markChatReadBackend,subscribeChatMessages,syncWorkspaceRecords,ensureWalletProfile,updateWalletProfile,findProfileByWallet,uploadProfilePicture,adminCheck,adminFetchAll,adminUpdateRow,adminUpdateByWallet,adminAudit,adminSaveSetting,fetchPlatformSettings,recordPlatformFee,faucetStatus}from"./backend.js?v=67";
+import{shortAddr,headerAddr,headerState,NETWORKS,networkState,isStellarAddress,validateWorkspace,validateBudget,budgetCheck,completionState,validateMember,validateTask,statusFor,statusLabel,workspaceTotals,countdown,explorerTx,feeBreakdown,PLATFORM_FEE_PERCENT,FEE_RECIPIENT,canDeleteWorkspace,closeApprovalState,canEditTask,memberRemovalImpact,refundState,SUPPORT_CONTACT,APPEAL_CATEGORIES,APPEAL_OUTCOMES,APPEAL_STATUSES,RESOLUTION_ACTIONS,appealStatusLabel,validateAppeal,canTransitionAppeal,openAppeals,appealForTask,resolutionExecution,validateResolution,appealPackText,parseRoute,routeHash,dashHash,DASH_SECTIONS,PAGES,pageMeta,dashboardTotals,filterWorkspaces,filterTasks,activityFeed,workspaceReportCSV,workspaceReportJSON,reportFilename,horizonStatusLabel,txStateSteps,txStateLabel,isUserRejection,txErrorState,FALLBACK_XLM_USD,xlmUsdLabel,formatUsd,onboardingProgress,shouldShowOnboarding,SETTLEMENT_REMINDER,settlementStatusLabel,validateSettlementProposal,settlementAmounts,newSettlement,canRespondToSettlement,applySettlementAction,settlementExecution,WALLET_SESSION_KEY,serializeWalletSession,parseWalletSession,backendModeLabel,validateUsername,validateInviteTarget,inviteStatus,memberStatus,acceptedMembers,pendingInvites,declinedInvites,isAcceptedMember,createWalletInvite,respondToInvite,cancelWalletInvite,inviteNotificationsFor,inviteDeliveryStatus,markInviteBackendDelivered,loginMessage,validateRating,reputationSummary,canRateTask,validateDeliverable,deliverableStatus,submitDeliverable,requestRevision,acceptDeliverable,DELIVERABLE_TYPES,deliverableType,postChatMessage,postSystemChat,chatMessages,unreadChatCount,markChatRead,SPACE_CREATION_MODES,spaceCreationMode,allocationSummary,validateSpaceTasks,deadlineReminders,proofData,proofHash,notificationList,normalizeKitAddress,taskRecommendation,tasksForViewer,aggregateTasks,groupTasksByWorkspace,normalizeProfile,profileDisplay,validateProfileEdit,profileSummary,isOwnerWallet,adminAccessState,adminMetricsFromLocal,adminFilterRows,platformFeeBreakdown,normalizeFeeSettings,DEFAULT_FEE_SETTINGS,inviteExpiresAt,isInviteExpired,renewInvite,canLeaveWorkspace,leaveWorkspace,canCancelTask,cancelDraftTask,splitMilestones,revisionState,budgetAllocation,receiptText,createSupportTicket,deadlineLabel,trustSummary,deletionRequestText,ASSET_ORDER,normalizeAsset,assetOf,feeRevenueByAsset,trustlineState,recommendedAsset,validateSend,validateSwap,swapQuoteMath,networkConfig,bottomNavItems}from"./logic.js?v=68";
+import{preloadWallet,connectWallet as kitConnect,restoreWallet,signTransaction as kitSignTx,disconnectWallet as kitDisconnect}from"./wallet.js?v=68";
+import{OWNER_WALLETS,PLATFORM_FEE_WALLET,ASSETS,DEFAULT_ASSET,USDC_TESTNET_ISSUER,CIRCLE_FAUCET_URL,NETWORK_CONFIGS,MAINNET_SEND_ENABLED}from"./config.js?v=68";
+import{backendConfigured,getBackendConfig,validateBackendConfig,saveBackendConfig,clearBackendConfig,testBackendConnection,setAccessToken,findProfileByUsername,claimUsername,pushWorkspace,pullWorkspaces,createInvite,respondInviteBackend,findWorkspaceBackend,myInvites,postNotification,myNotifications,postRating,postDeliverable,postAppealMessage,postChatMessageBackend,pullChatMessages,markChatReadBackend,subscribeChatMessages,syncWorkspaceRecords,ensureWalletProfile,updateWalletProfile,findProfileByWallet,uploadProfilePicture,adminCheck,adminFetchAll,adminUpdateRow,adminUpdateByWallet,adminAudit,adminSaveSetting,fetchPlatformSettings,recordPlatformFee,faucetStatus,pullRealtimeState}from"./backend.js?v=68";
 const $=id=>document.getElementById(id);
 const SDK=window.StellarSdk||null, NET=SDK?SDK.Networks.TESTNET:"Test SDF Network ; September 2015";
 const horizon=SDK?new SDK.Horizon.Server("https://horizon-testnet.stellar.org"):null;
@@ -75,7 +75,7 @@ async function ensureProfileOnConnect(){
     }catch(e){/* local profile already saved; sync retries on connect */}
   }
   render();
-  if(backendConfigured())autoBackendSync("connect").catch(()=>{});
+  if(backendConfigured()){autoBackendSync("connect").catch(()=>{});setTimeout(realtimePoll,1200)}
   else maybeShowInvitePopup();
 }
 const sysChat=(ws,text,task)=>{try{postSystemChat(ws,text,{taskId:task?.id,taskTitle:task?.title})}catch(e){}};
@@ -804,6 +804,88 @@ async function pullBackendInvitesForMe(){
   if(added)save();
   return added;
 }
+
+// v68: live status without reload. Poll lightweight backend rows every
+// 5s while visible (30s hidden), immediately on focus/visibility/online.
+let realtimePollBusy=false,realtimePollTimer=null,lastNotificationIds=null;
+const memberNormStatus=s=>s==="active"?"accepted":s==="invited"?"pending":s==="removed"?"declined":s;
+function preserveFormState(fn){
+  const a=document.activeElement,id=a&&a.id,val=a&&("value" in a)?a.value:null,sel=a&&a.selectionStart,y=window.scrollY;
+  fn();
+  if(id&&val!==null){const n=$(id);if(n){n.value=val;n.focus();try{n.setSelectionRange(sel,sel)}catch(e){}}}
+  window.scrollTo(0,y);
+}
+async function realtimePoll(){
+  if(realtimePollBusy||!backendConfigured()||!signedIn()||mode!=="wallet")return;
+  realtimePollBusy=true;
+  try{
+    const before=new Map();
+    for(const ws of workspaces)for(const m of ws.members||[])before.set(ws.id+"|"+m.address,memberStatus(m));
+    const state=await pullRealtimeState(workspaces.map(w=>w.backendId).filter(Boolean),myAddr());
+    let changed=false;const toasts=[];
+    const byBackend=new Map(workspaces.filter(w=>w.backendId).map(w=>[String(w.backendId),w]));
+    for(const r of state.members||[]){
+      const ws=byBackend.get(String(r.workspace_id));if(!ws)continue;
+      const addr=r.wallet_address||r.wallet||r.member_wallet||r.to_wallet;if(!addr)continue;
+      let m=(ws.members||[]).find(x=>x.address===addr);
+      const status=memberNormStatus(r.status);
+      if(!m){m={name:r.display_name||r.username||"Member",address:addr,status,deliveryStatus:"backend-delivered"};ws.members=[...(ws.members||[]),m];changed=true}
+      else if(status&&memberStatus(m)!==status){m.status=status;changed=true}
+      if(r.display_name&&m.name!==r.display_name){m.name=r.display_name;changed=true}
+    }
+    for(const r of state.invites||[]){
+      const ws=byBackend.get(String(r.workspace_id));if(!ws)continue;
+      const addr=r.invitee_wallet||r.to_wallet||r.invited_wallet||r.freelancer_wallet;if(!addr)continue;
+      let inv=(ws.invites||[]).find(i=>i.backendId===r.id||i.id===r.client_id);
+      if(!inv){inv={id:r.client_id||r.id,backendId:r.id,workspaceId:ws.id,workspaceName:ws.name,inviteeWallet:addr,inviteeName:r.invitee_name||r.to_name,invitedBy:r.invited_by||r.from_wallet,status:r.status,deliveryStatus:"backend-delivered"};ws.invites=[...(ws.invites||[]),inv];changed=true}
+      else if(r.status&&inv.status!==r.status){inv.status=r.status;changed=true}
+      let m=(ws.members||[]).find(x=>x.address===addr);
+      const status=memberNormStatus(r.status);
+      if(m&&status&&memberStatus(m)!==status){m.status=status;changed=true}
+    }
+    for(const r of state.tasks||[]){
+      const ws=byBackend.get(String(r.workspace_id));if(!ws)continue;
+      let t=(ws.tasks||[]).find(x=>x.backendId===r.id||x.id===r.client_id);
+      if(!t){t={id:r.client_id||uid("task"),backendId:r.id,title:r.title,asset:normalizeAsset(r.asset_code||ws.asset,"XLM"),freelancer:r.freelancer_wallet,freelancerName:r.freelancer_name||"Freelancer",payer:r.payer_wallet,amount:String(r.amount??r.amount_xlm??0),deadlineUnix:Number(r.deadline_unix||0),description:r.description||"",terms:r.terms||""};ws.tasks=[...(ws.tasks||[]),t];changed=true;toasts.push("New task in "+ws.name+": "+t.title)}
+      else{
+        const patch={title:r.title,amount:String(r.amount??r.amount_xlm??t.amount),asset:normalizeAsset(r.asset_code||t.asset,"XLM"),deliverableStatus:r.deliverable_status||t.deliverableStatus};
+        for(const[k,v]of Object.entries(patch))if(v!==undefined&&t[k]!==v){t[k]=v;changed=true}
+      }
+    }
+    for(const r of [...(state.chat||[])].reverse()){
+      const ws=byBackend.get(String(r.workspace_id));if(!ws)continue;
+      if(!(ws.chat||[]).some(m=>m.id===(r.client_id||r.id))){
+        ws.chat=[...(ws.chat||[]),{id:r.client_id||r.id,text:r.body,by:r.sender_wallet,name:r.sender_name,kind:r.kind,taskTitle:r.task_title,at:new Date(r.created_at).getTime()}];
+        changed=true;if(r.sender_wallet&&r.sender_wallet!==myAddr())toasts.push("New message in "+ws.name);
+      }
+    }
+    const pulled=await pullBackendInvitesForMe().catch(()=>0);
+    if(pulled){changed=true;toasts.push("Invite received — Agree or Cancel in Alerts.")}
+    const notes=state.notifications||[];
+    const noteIds=new Set(notes.map(n=>String(n.id||n.created_at+n.title)));
+    if(lastNotificationIds){
+      for(const n of notes)if(!lastNotificationIds.has(String(n.id||n.created_at+n.title))&&n.title)toasts.push(n.title+(n.body?": "+n.body:""));
+    }
+    lastNotificationIds=noteIds;
+    for(const ws of workspaces)for(const m of ws.members||[]){
+      const old=before.get(ws.id+"|"+m.address),now=memberStatus(m);
+      if(old==="pending"&&now==="accepted")toasts.push((m.name||shortAddr(m.address))+" accepted your invite to "+ws.name+"");
+      if(old==="pending"&&now==="declined")toasts.push((m.name||shortAddr(m.address))+" declined the invite to "+ws.name);
+    }
+    if(changed){save();preserveFormState(()=>render())}
+    [...new Set(toasts)].slice(0,3).forEach(t=>toast(t));
+  }catch(e){/* silent: next poll retries, no reload/error spam */}
+  finally{realtimePollBusy=false}
+}
+function scheduleRealtimePoll(){
+  clearTimeout(realtimePollTimer);
+  realtimePollTimer=setTimeout(async()=>{await realtimePoll();scheduleRealtimePoll()},document.hidden?30000:5000);
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){realtimePoll();scheduleRealtimePoll()}});
+window.addEventListener("focus",()=>realtimePoll());
+window.addEventListener("online",()=>realtimePoll());
+scheduleRealtimePoll();
+
 async function autoBackendSync(reason){
   // v44: existing pending invites sync automatically on wallet
   // connect / Connect Wallet — no manual Sync tap, no more invite not sent yet.
