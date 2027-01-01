@@ -1,9 +1,9 @@
 // OrbitEscrow v76 backend client (2-of-3 escrow sync; v68 base) (Supabase REST/Auth, no SDK dependency).
-// v44: Backend Mode by default — config.js?v=78 ships the live orbitescrow
+// v44: Backend Mode by default — config.js?v=79 ships the live orbitescrow
 // Supabase URL + anon public key for every phone. The in-app Backend
 // Owner Admin System connection setup can override it in one browser. Normal users never see setup fields.
 // NEVER save a service_role / secret key in the browser.
-import { SUPABASE_URL as DEFAULT_SUPABASE_URL, SUPABASE_ANON_KEY as DEFAULT_SUPABASE_ANON_KEY } from "./config.js?v=78";
+import { SUPABASE_URL as DEFAULT_SUPABASE_URL, SUPABASE_ANON_KEY as DEFAULT_SUPABASE_ANON_KEY } from "./config.js?v=79";
 
 export const BACKEND_CONFIG_KEY = "orbit_backend_config_v43";
 function readSavedBackendConfig(){
@@ -883,8 +883,11 @@ export async function pullRealtimeState(workspaceIds, wallet) {
   if(ids.length){
     const q="workspace_id=in.("+ids.map(encodeURIComponent).join(",")+")";
     const jobs=[["members","workspace_members?select=*&"+q],["invites","invites?select=*&"+q],
-      ["tasks","tasks?select=*&"+q],["chat","chat_messages?select=*&"+q+"&order=created_at.desc&limit=100"]];
+      ["tasks","tasks?select=*&"+q]];
     await Promise.all(jobs.map(async([k,path])=>{try{out[k]=await rest(path)||[]}catch(e){out[k]=[]}}));
+    // v79: chat per workspace (global limit=100 starved quieter spaces)
+    const chats=await Promise.all(ids.map(id=>rest("chat_messages?select=*&workspace_id=eq."+encodeURIComponent(id)+"&order=created_at.desc&limit=100").catch(()=>[])));
+    out.chat=chats.flat();
   }
   if(wallet) out.notifications=await myNotifications(wallet).catch(()=>[]);
   return out;
